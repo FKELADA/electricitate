@@ -1,16 +1,322 @@
 \chapter{Faraday et l'induction}
 \label{chap:faraday-induction}
-% Résumé du plan : 1831 : loi de Faraday--Lenz, inductances, énergie magnétique, circuits RL et RLC. Chapitre pilote.
+
+% Chapitre pilote : il fixe le ton et le gabarit des autres chapitres.
 
 \section{Récit}
-\afaire{1831 : loi de Faraday--Lenz, inductances, énergie magnétique, circuits RL et RLC. Chapitre pilote.}
+
+\subsection{Le relieur de Blandford Street}
+
+\annee{1791}
+Michael Faraday naît le 22 septembre 1791 à Newington Butts, alors un faubourg au sud de Londres. Son père, James, est forgeron, souvent malade, et la famille vit pauvrement. Elle appartient à une petite communauté chrétienne, les sandemaniens, dont Faraday restera membre toute sa vie : une foi austère, qui tient la nature pour un livre écrit par Dieu et qu'on lit avec patience. L'école s'arrête pour lui aux rudiments : lire, écrire, compter. Il n'apprendra jamais les mathématiques au-delà.
+
+\annee{1805}
+À quatorze ans, il entre en apprentissage chez George Riebau, libraire et relieur de Blandford Street. C'est là que tout commence, et pas dans une université. Faraday relie des livres, et il lit ceux qu'il relie. L'article « Electricity » de l'\emph{Encyclopædia Britannica} lui passe entre les mains, puis les \emph{Conversations on Chemistry} de Jane Marcet, un ouvrage de vulgarisation écrit pour les jeunes femmes, qui lui donne le goût de l'expérience. Il fabrique dans l'arrière-boutique une petite pile et une machine électrostatique avec des bouteilles de récupération.
+
+\annee{1812}
+En 1812, un client de Riebau lui offre des places pour les dernières conférences que donne Humphry Davy à la Royal Institution. Davy est alors le chimiste le plus célèbre d'Angleterre ; il a isolé le sodium et le potassium par électrolyse grâce à la pile de Volta (\cref{chap:la-pile}). Faraday prend des notes, les recopie au propre, les illustre, les relie, et envoie le volume à Davy avec une demande d'emploi. Quelques mois plus tard, au début de 1813, un poste d'assistant se libère au laboratoire de la Royal Institution, et Davy se souvient du jeune relieur. Faraday y restera plus de cinquante ans.
+
+\begin{portrait}{Michael Faraday}{1791--1867}
+Fils de forgeron, apprenti relieur, assistant puis directeur du laboratoire de la Royal Institution de Londres. Chimiste autant que physicien : on lui doit la liquéfaction du chlore, la découverte du benzène, les lois de l'électrolyse et les mots \emph{électrode}, \emph{anode}, \emph{cathode} et \emph{ion}. En électricité, il découvre l'induction électromagnétique (1831), l'effet du magnétisme sur la lumière (1845) et le diamagnétisme, et il invente la notion de champ sous la forme des \emph{lignes de force}. Ses \emph{Experimental Researches in Electricity}, publiées en trente séries de 1832 à 1855, ne contiennent pratiquement aucune équation. Il refuse l'anoblissement et la présidence de la Royal Society, et meurt à Hampton Court le 25 août 1867.
+\end{portrait}
+
+\subsection{Si l'électricité produit du magnétisme…}
+
+\annee{1821}
+En 1820, Ørsted a montré qu'un courant fait dévier une aiguille aimantée (\cref{chap:oersted-ampere}). Toute l'Europe savante refait l'expérience. En 1821, Faraday, à qui l'on a demandé une revue historique du sujet pour une revue savante, refait lui aussi toutes les expériences publiées. Il en tire la sienne : un fil parcouru par un courant, suspendu au-dessus d'une coupelle de mercure où se dresse un aimant, se met à tourner autour de l'aimant, et continue tant que le courant passe. C'est la première conversion continue d'énergie électrique en mouvement : le premier moteur, au sens le plus littéral.
+
+L'idée qui le guide dans les dix années suivantes est une idée de symétrie. Si un courant électrique produit un effet magnétique, un aimant doit pouvoir produire un courant électrique. On lit souvent que Faraday nota dans un carnet, dès 1822, l'injonction de « convertir le magnétisme en électricité ».\afaire{vérifier la source de cette note de 1822 et sa formulation exacte.} Il n'est pas le seul à chercher : Ampère, Arago, d'autres encore placent des aimants près de fils, ou des fils près d'aimants, et ne trouvent rien.
+
+\annee{1824}
+Un indice pourtant traîne depuis 1824. Arago a observé qu'un disque de cuivre en rotation entraîne une aiguille aimantée suspendue au-dessus de lui, alors que le cuivre n'est pas magnétique. On appelle cela le « magnétisme de rotation », et personne ne l'explique. Faraday donnera la clé sept ans plus tard : le disque est le siège de courants induits.
+
+L'erreur commune à tous ces essais est de chercher un effet \emph{permanent}. Un aimant immobile posé près d'un fil ne produit rien, et c'est ce que tout le monde observe. Ce qui compte, Faraday va le découvrir presque par accident, c'est le \emph{changement}.
+
+\subsection{L'anneau de fer, 29 août 1831}
+
+\annee{1831}
+À l'été 1831, Faraday fait forger un anneau de fer doux d'environ quinze centimètres de diamètre extérieur. Sur une moitié de l'anneau, il enroule plusieurs couches de fil de cuivre isolé (côté « A ») ; sur l'autre moitié, un second enroulement (côté « B »), relié à un galvanomètre placé assez loin pour que les fils eux-mêmes n'agissent pas sur l'aiguille. Le 29 août, il relie l'enroulement A à une pile.
+
+L'aiguille du galvanomètre bouge. Mais elle ne reste pas déviée : elle oscille, puis revient au repos, alors que la pile débite toujours. Quand Faraday coupe le circuit A, l'aiguille bouge de nouveau, cette fois dans l'autre sens. Le journal de laboratoire de Faraday, qu'il tient avec des paragraphes numérotés, consigne l'expérience le jour même \parencite{faraday1932diary}.\afaire{citer l'entrée du 29 août 1831 d'après l'édition Martin, vol.~I, avec la traduction.}
+
+Le courant dans B n'existe donc que pendant que le courant de A \emph{s'établit} ou \emph{disparaît}. Un courant constant n'induit rien ; un courant qui varie induit un courant. Voilà pourquoi dix ans d'expériences avec des aimants immobiles n'avaient rien donné.
+
+\subsection{Six semaines d'automne}
+
+Les semaines suivantes, Faraday élimine la pile. Le 17 octobre, il enfonce d'un coup un barreau aimanté dans une bobine cylindrique reliée au galvanomètre : l'aiguille dévie. Il le retire : l'aiguille dévie en sens inverse. Laissé immobile au centre de la bobine, l'aimant ne produit rien. Le magnétisme seul, sans aucun courant initial, produit de l'électricité, à condition de bouger.
+
+\begin{figure}[ht]
+  \centering
+  \begin{circuitikz}[scale=0.9, transform shape]
+    % primaire : E, K, R1 en haut, L1 à droite
+    \draw (0,0) to[battery1, l=$E$] (0,3)
+          to[nos, l=$K$] (1.6,3)
+          to[R, l=$R_1$] (3.4,3) -- (3.4,2.6)
+          to[L, l_=$L_1$] (3.4,0.4) -- (3.4,0) -- (0,0);
+    % noyau de fer
+    \draw[thick] (4.0,0.3) -- (4.0,2.7);
+    \draw[thick] (4.2,0.3) -- (4.2,2.7);
+    \node at (4.1,3.1) {$M$};
+    % secondaire : L2 à gauche, galvanomètre à droite
+    \draw (4.8,0) -- (4.8,0.4) to[L, l_=$L_2$] (4.8,2.6) -- (4.8,3)
+          -- (7,3) to[rmeter, t=G, l=$R_2$] (7,0) -- (4.8,0);
+  \end{circuitikz}
+  \caption{L'expérience du 29 août 1831 en schéma moderne. Le circuit primaire (pile $E$, interrupteur $K$, enroulement A d'inductance $L_1$) et le secondaire (enroulement B d'inductance $L_2$, galvanomètre G) n'ont aucun contact électrique : ils ne sont couplés que par le flux magnétique qui circule dans l'anneau de fer, ce que traduit l'inductance mutuelle $M$.}
+  \label{fig:anneau-faraday}
+\end{figure}
+
+\annee{1831}
+Le 28 octobre, il obtient un courant \emph{continu}. Il fait tourner un disque de cuivre entre les pôles du grand aimant en fer à cheval de la Royal Society, et recueille le courant par deux frotteurs, l'un sur l'axe, l'autre sur le bord. Tant que le disque tourne, le galvanomètre indique un courant constant. C'est le premier générateur électromagnétique, et du même coup l'explication du magnétisme de rotation d'Arago : le disque d'Arago était parcouru de courants semblables, qui réagissaient sur l'aiguille.
+
+\annee{1831}
+Le 24 novembre 1831, Faraday lit devant la Royal Society la première série de ses \emph{Experimental Researches in Electricity} \parencite{faraday1832}. On y trouve l'anneau, la bobine et l'aimant, le disque, et le mot qui restera : \emph{induction}. On n'y trouve aucune équation. Faraday formule sa loi en mots et en images : le courant apparaît quand un conducteur \emph{coupe} les « courbes magnétiques » qu'on voit se dessiner quand on saupoudre de la limaille de fer autour d'un aimant.
+
+\subsection{Henry, Lenz, Pixii}
+
+\annee{1832}
+De l'autre côté de l'Atlantique, Joseph Henry, professeur à l'Albany Academy, a observé des effets d'induction à peu près au même moment, peut-être avant. Mais il ne publie qu'en 1832, après avoir eu connaissance des travaux de Faraday \parencite{henry1832}. Dans le même article, il décrit un phénomène que Faraday étudiera à son tour en 1834 : un circuit qui s'induit lui-même. À l'ouverture d'un circuit contenant une longue bobine, une étincelle jaillit, bien plus forte que ce que la pile seule laisserait attendre. C'est l'\emph{auto-induction}.\afaire{vérifier la chronologie exacte des observations de Henry (1830 ou 1831) dans une biographie de référence.}
+
+\annee{1834}
+À Saint-Pétersbourg, Heinrich Lenz donne en 1834 une règle simple pour le sens du courant induit : il s'oppose toujours à la cause qui l'a produit \parencite{lenz1834}. Quand l'aimant entre dans la bobine, le courant induit crée un champ qui repousse l'aimant ; quand on le retire, un champ qui le retient. Cette règle, nous le verrons, n'est rien d'autre que la conservation de l'énergie : si le courant induit aidait la cause, on obtiendrait un mouvement perpétuel.
+
+\annee{1832}
+Les constructeurs, eux, n'attendent pas la théorie. Dès 1832, à Paris, Hippolyte Pixii présente une machine où un aimant en fer à cheval, entraîné par une manivelle, tourne devant deux bobines. Elle produit un courant qui change de sens à chaque demi-tour : un courant alternatif, dont personne ne veut alors. On lui ajoute bientôt un commutateur pour le redresser. Il faudra soixante ans et une « guerre des courants » (\cref{chap:guerre-des-courants}) pour que l'alternatif prenne sa revanche.
+
+\subsection{Les lignes de force}
+
+Faraday ne se contente pas de ses courbes de limaille comme d'une image commode. Pendant vingt ans, il les prend de plus en plus au sérieux, jusqu'à soutenir en 1852 qu'elles ont une existence physique propre \parencite{faraday1852lines} : l'espace autour d'un aimant ou d'un courant n'est pas vide, il est le siège d'un état, et c'est cet état qui agit. La plupart des physiciens mathématiciens de l'époque, formés à l'action à distance de Newton, Coulomb et Ampère, n'y voient qu'une métaphore d'autodidacte.
+
+Un jeune Écossais de vingt-quatre ans les prend au mot. En 1855, James Clerk Maxwell lit à la Cambridge Philosophical Society un mémoire intitulé \emph{On Faraday's Lines of Force} \parencite{maxwell1856faraday}, où il traduit les lignes de Faraday en langage mathématique. Dans la préface de son \emph{Treatise} de 1873, il écrira que la méthode de Faraday était, elle aussi, une méthode mathématique, simplement pas écrite avec les symboles habituels \parencite{maxwell1873treatise}. C'est le sujet du \cref{chap:maxwell}.
+
+\begin{ordres}
+\begin{itemize}
+  \item Le disque de Faraday : en prenant un rayon de l'ordre de \qty{15}{\centi\metre}, une rotation de cinq tours par seconde et un champ de \qty{0.1}{\tesla} entre les pôles, la formule~\eqref{eq:disque} donne une force électromotrice de quelques centièmes de volt.\afaire{vérifier les dimensions du disque et du grand aimant de la Royal Society.}
+  \item Un turboalternateur de centrale nucléaire : environ \qty{20}{\kilo\volt} aux bornes et plus de \qty{1}{\giga\watt}, avec le même principe.
+  \item Le facteur entre les deux, environ $10^{15}$ en puissance, résume cent cinquante ans d'électrotechnique.
+\end{itemize}
+\end{ordres}
 
 \section{Formalisation}
-\afaire{dériver les équations à partir des chapitres précédents.}
+
+Faraday n'a pas écrit d'équations ; nous allons les écrire pour lui, avec les notations de l'électromagnétisme établies aux chapitres précédents et les outils de l'\cref{annexe:maths}. Les formes que nous utilisons ici sont dues pour l'essentiel à Franz Neumann (1845) et à Maxwell (1861--1873), et la force de Lorentz qui sert à la \cref{sec:fem-mouvement} n'apparaît qu'en 1895 : c'est l'un des endroits où le fil logique devance le fil historique.
+
+\subsection{Flux magnétique et loi de Faraday}
+
+Soit un circuit filiforme fermé $\mathcal{C}$, orienté, et $\mathcal{S}$ une surface quelconque qui s'appuie sur lui, orientée par la règle de la main droite. Le \emph{flux magnétique} à travers le circuit est
+\begin{equation}
+  \Phi = \iint_{\mathcal{S}} \vect{B}\cdot\dd\vect{S}.
+  \label{eq:flux}
+\end{equation}
+Il ne dépend pas du choix de la surface, puisque $\divg\vect{B} = 0$ (\cref{chap:oersted-ampere}) : la différence entre deux surfaces s'appuyant sur le même contour est le flux à travers une surface fermée, qui est nul. C'est la traduction mathématique de l'image de Faraday : les lignes de champ ne commencent ni ne finissent nulle part, et l'on peut parler sans ambiguïté du « nombre de lignes » qui traversent un circuit.
+
+\begin{loi}[Faraday, 1831 ; forme de Neumann, 1845]
+La force électromotrice induite dans un circuit fermé est égale à l'opposé de la dérivée temporelle du flux magnétique qui le traverse :
+\begin{equation}
+  e = -\frac{\dd\Phi}{\dd t}.
+  \label{eq:faraday}
+\end{equation}
+\end{loi}
+
+La force électromotrice $e$ est la circulation, le long du circuit, de la force par unité de charge qui met les porteurs en mouvement. Le signe moins est la règle de Lenz : avec l'orientation choisie, le courant induit crée lui-même un flux qui s'oppose à la variation de $\Phi$. Pour une bobine de $N$ spires traversées chacune par le même flux $\Phi$, les forces électromotrices s'ajoutent et $e = -N\,\dd\Phi/\dd t$ ; on appelle $\Psi = N\Phi$ le \emph{flux total}, ou flux embrassé.
+
+\begin{demonstration}[la règle de Lenz est la conservation de l'énergie]
+Considérons une barre conductrice de longueur $\ell$ qui glisse à la vitesse $v$ sur deux rails reliés par une résistance $R$, dans un champ $\vect{B}$ uniforme perpendiculaire au plan des rails. L'aire du circuit croît de $\ell v$ par unité de temps, donc $|\dd\Phi/\dd t| = B\ell v$ et le courant vaut $i = B\ell v/R$. La barre parcourue par ce courant subit la force de Laplace (\cref{chap:oersted-ampere}) de norme $F = i\ell B = B^2\ell^2 v/R$.
+
+Si cette force était dans le sens du mouvement, la barre accélérerait, le courant croîtrait, la force aussi : la barre partirait vers l'infini en dissipant de plus en plus de chaleur dans $R$, sans rien recevoir. La force est donc nécessairement opposée au mouvement, et c'est ce que fixe le signe moins de~\eqref{eq:faraday}. Le bilan se vérifie : pour maintenir la vitesse, l'opérateur fournit la puissance $Fv = B^2\ell^2v^2/R$, exactement égale à la puissance dissipée $Ri^2$.
+\end{demonstration}
+
+\subsection{Forme locale}
+
+Lorsque le circuit est fixe et indéformable, seule la variation de $\vect{B}$ peut faire varier le flux. La force électromotrice est alors la circulation d'un champ électrique, $e = \oint_{\mathcal{C}} \vect{E}\cdot\dd\vect{\ell}$, et la loi de Faraday s'écrit
+\[
+  \oint_{\mathcal{C}} \vect{E}\cdot\dd\vect{\ell}
+  = -\frac{\dd}{\dd t}\iint_{\mathcal{S}} \vect{B}\cdot\dd\vect{S}
+  = -\iint_{\mathcal{S}} \pd{\vect{B}}{t}\cdot\dd\vect{S}.
+\]
+Le théorème de Stokes (\cref{annexe:maths}) transforme le membre de gauche en $\iint_{\mathcal{S}} (\rotn\vect{E})\cdot\dd\vect{S}$. L'égalité valant pour toute surface $\mathcal{S}$, aussi petite soit-elle, les intégrandes sont égaux :
+\begin{equation}
+  \rotn\vect{E} = -\pd{\vect{B}}{t}.
+  \label{eq:maxwell-faraday}
+\end{equation}
+
+C'est l'équation de Maxwell--Faraday, la première des quatre équations de Maxwell que nous rencontrons sous sa forme définitive. Elle dit quelque chose de plus fort que l'expérience de Faraday : un champ magnétique variable crée un champ électrique \emph{partout}, même là où il n'y a aucun conducteur pour le révéler. Le fil ne crée pas le phénomène ; il le rend visible. Elle dit aussi qu'en régime variable, le champ électrique n'est plus un gradient : sa circulation sur un contour fermé n'est plus nulle, et la notion de potentiel électrique du \cref{chap:mesurer-une-force} ne suffit plus.
+
+\subsection{Force électromotrice de mouvement : le disque}
+\label{sec:fem-mouvement}
+
+Quand c'est le conducteur qui bouge dans un champ constant, la force qui met les charges en mouvement n'est plus un champ électrique mais la partie magnétique de la force de Lorentz, $q\,\vect{v}\times\vect{B}$. Dans le cas général, la force électromotrice s'écrit
+\begin{equation}
+  e = \oint_{\mathcal{C}} \left(\vect{E} + \vect{v}\times\vect{B}\right)\cdot\dd\vect{\ell},
+  \label{eq:fem-generale}
+\end{equation}
+où $\vect{v}$ est la vitesse de l'élément de conducteur $\dd\vect{\ell}$. Pour un circuit filiforme qui se déforme, on montre que~\eqref{eq:fem-generale} redonne exactement~\eqref{eq:faraday}.\afaire{démonstration en annexe A, ou renvoi au chapitre 7.}
+
+\begin{demonstration}[force électromotrice du disque de Faraday]
+Un disque conducteur de rayon $a$ tourne à la vitesse angulaire $\omega$ dans un champ $\vect{B} = B\,\vect{e}_z$ uniforme, parallèle à son axe. Une charge située à la distance $r$ de l'axe a la vitesse $\vect{v} = \omega r\,\vect{e}_\theta$, et subit par unité de charge la force
+\[
+  \vect{v}\times\vect{B} = \omega r B\,(\vect{e}_\theta\times\vect{e}_z) = \omega r B\,\vect{e}_r,
+\]
+radiale. Entre le frotteur de l'axe et celui du bord, le long d'un rayon, la force électromotrice vaut donc
+\begin{equation}
+  e = \int_0^a \omega B\, r \dd r = \frac{1}{2}\,\omega B a^2.
+  \label{eq:disque}
+\end{equation}
+Elle est constante tant que la vitesse est constante : c'est un générateur de courant continu.
+\end{demonstration}
+
+Le disque est un cas célèbre où la « règle du flux »~\eqref{eq:faraday}, appliquée naïvement, semble en défaut : le circuit formé par les fils, les frotteurs et un rayon du disque ne change pas de forme, et le flux qui le traverse paraît constant. Le paradoxe se lève en revenant à~\eqref{eq:fem-generale}, qui porte sur la matière en mouvement : c'est elle qui fait foi. On peut aussi raisonner en flux en suivant le rayon conducteur, qui balaie l'aire $\tfrac12 a^2\,\omega\,\dd t$ pendant $\dd t$ : il « coupe » des lignes de champ au rythme $\tfrac12 \omega B a^2$, ce qui est exactement le langage de Faraday.
+
+\subsection{Inductance propre et inductance mutuelle}
+
+Le champ magnétique créé par un circuit est proportionnel au courant qui le parcourt (loi de Biot--Savart, \cref{chap:oersted-ampere}), tant qu'aucun matériau ferromagnétique saturé n'intervient. Il en va donc de même du flux. Pour deux circuits 1 et 2, on écrit
+\begin{equation}
+  \Psi_1 = L_1 i_1 + M i_2, \qquad \Psi_2 = M i_1 + L_2 i_2.
+  \label{eq:inductances}
+\end{equation}
+$L_1$ et $L_2$ sont les \emph{inductances propres} ; $M$ est l'\emph{inductance mutuelle}. L'unité est le henry (\unit{\henry}), en hommage à Joseph Henry ; \qty{1}{\henry} est l'inductance d'un circuit où un courant variant de \qty{1}{\ampere} par seconde induit \qty{1}{\volt}.
+
+Que le même coefficient $M$ apparaisse dans les deux relations n'a rien d'évident : pourquoi le flux envoyé par 1 dans 2 serait-il égal au flux envoyé par 2 dans 1, pour des circuits de formes quelconques ?
+
+\begin{demonstration}[formule de Neumann et symétrie de $M$]
+Le champ créé par le circuit 1 dérive d'un potentiel vecteur, $\vect{B}_1 = \rotn\vect{A}_1$, avec (\cref{chap:oersted-ampere})
+\[
+  \vect{A}_1(\vect{r}) = \frac{\mu_0 i_1}{4\pi} \oint_{\mathcal{C}_1} \frac{\dd\vect{\ell}_1}{\lVert \vect{r} - \vect{r}_1 \rVert}.
+\]
+Par le théorème de Stokes, le flux de $\vect{B}_1$ à travers le circuit 2 est la circulation de $\vect{A}_1$ le long de $\mathcal{C}_2$ :
+\[
+  \Phi_{2\leftarrow1} = \iint_{\mathcal{S}_2} (\rotn\vect{A}_1)\cdot\dd\vect{S}
+  = \oint_{\mathcal{C}_2} \vect{A}_1\cdot\dd\vect{\ell}_2
+  = \frac{\mu_0 i_1}{4\pi} \oint_{\mathcal{C}_1}\oint_{\mathcal{C}_2}
+    \frac{\dd\vect{\ell}_1\cdot\dd\vect{\ell}_2}{\lVert \vect{r}_2 - \vect{r}_1 \rVert}.
+\]
+D'où la formule de Neumann (1845) :
+\begin{equation}
+  M = \frac{\mu_0}{4\pi} \oint_{\mathcal{C}_1}\oint_{\mathcal{C}_2}
+      \frac{\dd\vect{\ell}_1\cdot\dd\vect{\ell}_2}{\lVert \vect{r}_2 - \vect{r}_1 \rVert}.
+  \label{eq:neumann}
+\end{equation}
+L'expression est symétrique en 1 et 2 : $M_{12} = M_{21}$. Elle montre aussi que $M$ ne dépend que de la géométrie des deux circuits.
+\end{demonstration}
+
+Pour l'anneau de Faraday, la géométrie se simplifie. Presque tout le flux reste canalisé dans le fer, de réluctance $\mathcal{R}$ (l'analogue magnétique de la résistance, définie au \cref{chap:guerre-des-courants}). Un enroulement de $N_1$ spires parcouru par $i_1$ crée le flux $\Phi = N_1 i_1/\mathcal{R}$, que les $N_2$ spires de l'autre enroulement embrassent en entier. On en tire
+\begin{equation}
+  L_1 = \frac{N_1^2}{\mathcal{R}}, \qquad L_2 = \frac{N_2^2}{\mathcal{R}}, \qquad
+  M = \frac{N_1 N_2}{\mathcal{R}} = \sqrt{L_1 L_2}.
+  \label{eq:couplage-parfait}
+\end{equation}
+C'est le couplage parfait. Dans le cas général, une partie du flux de chaque enroulement « fuit » sans traverser l'autre, et l'on écrit $M = k\sqrt{L_1L_2}$ avec un \emph{coefficient de couplage} $0 \le k \le 1$. L'anneau de Faraday est, à peu de chose près, un transformateur : il lui manque seulement d'être alimenté en alternatif.
+
+\subsection{Énergie magnétique}
+
+Établir un courant dans une bobine demande du travail, puisqu'il faut vaincre la force contre-électromotrice $L\,\dd i/\dd t$. La puissance fournie par la source à l'inductance est $p = u\,i = L i\,\dd i/\dd t = \tfrac{\dd}{\dd t}\left(\tfrac12 L i^2\right)$. En partant d'un courant nul, l'énergie stockée vaut donc
+\begin{equation}
+  W_m = \frac{1}{2} L i^2,
+  \qquad\text{et pour deux circuits :}\qquad
+  W_m = \frac{1}{2} L_1 i_1^2 + M i_1 i_2 + \frac{1}{2} L_2 i_2^2.
+  \label{eq:energie-magnetique}
+\end{equation}
+Cette énergie est restituée quand le courant s'annule. Si on ouvre brutalement le circuit, elle n'a nulle part où aller, sinon dans l'étincelle qu'avait observée Henry. Au \cref{chap:maxwell}, nous verrons qu'elle est localisée dans le champ lui-même, avec une densité $B^2/2\mu_0$ : les lignes de force de Faraday portent de l'énergie.
+
+La positivité de $W_m$ pour tous les courants $(i_1, i_2)$ impose que la forme quadratique~\eqref{eq:energie-magnetique} soit positive, c'est-à-dire $M^2 \le L_1L_2$ : c'est la justification de $k \le 1$.
+
+\subsection{Première équation différentielle : le circuit RL}
+
+Revenons au circuit primaire de l'anneau (\cref{fig:anneau-faraday}), d'abord en ignorant le secondaire. Une source de tension $E$, une résistance $R_1$ et une inductance $L_1$ en série ; on ferme l'interrupteur à $t = 0$. La loi des mailles (\cref{chap:ohm-joule-kirchhoff}), complétée par la force électromotrice d'auto-induction, donne
+\begin{equation}
+  L_1 \frac{\dd i_1}{\dd t} + R_1 i_1 = E, \qquad i_1(0) = 0.
+  \label{eq:rl}
+\end{equation}
+C'est une équation différentielle linéaire du premier ordre à coefficients constants. Sa solution est
+\begin{equation}
+  i_1(t) = \frac{E}{R_1}\left(1 - \mathrm{e}^{-t/\tau_1}\right),
+  \qquad \tau_1 = \frac{L_1}{R_1}.
+  \label{eq:rl-solution}
+\end{equation}
+Le courant ne s'établit pas instantanément : il tend vers la valeur $E/R_1$ prévue par la loi d'Ohm, avec la \emph{constante de temps} $\tau_1$. Une inductance s'oppose aux variations du courant comme une masse s'oppose aux variations de la vitesse ; l'analogie est exacte, et nous la retrouverons au \cref{chap:synchronisme} avec l'inertie des alternateurs.
+
+\subsection{Ce que voyait l'aiguille de Faraday}
+
+Ajoutons le secondaire : l'enroulement B, d'inductance $L_2$, fermé sur le galvanomètre de résistance $R_2$. Les deux équations de maille sont couplées par $M$ :
+\begin{align}
+  L_1 \frac{\dd i_1}{\dd t} + M \frac{\dd i_2}{\dd t} + R_1 i_1 &= E, \label{eq:primaire}\\
+  M \frac{\dd i_1}{\dd t} + L_2 \frac{\dd i_2}{\dd t} + R_2 i_2 &= 0. \label{eq:secondaire}
+\end{align}
+Le secondaire n'a pas de source : son seul moteur est le terme $M\,\dd i_1/\dd t$. Dès que $i_1$ est constant, $i_2$ décroît vers zéro. C'est exactement l'observation du 29 août : un courant dans B à l'établissement et à la coupure du courant de A, rien entre les deux.
+
+\begin{demonstration}[la charge qui traverse le galvanomètre]
+Un galvanomètre dont l'aiguille est lourde et oscille lentement par rapport à la durée de l'impulsion de courant (galvanomètre \emph{balistique}) mesure la charge totale $q_2 = \int_0^\infty i_2\,\dd t$ qui l'a traversé, et non le courant instantané. Intégrons~\eqref{eq:secondaire} de $t = 0$ (interrupteur fermé, $i_1 = i_2 = 0$) à $t \to \infty$ (régime établi, $i_1 = E/R_1$, $i_2 = 0$) :
+\[
+  M\left[i_1\right]_0^\infty + L_2\left[i_2\right]_0^\infty + R_2\, q_2 = 0
+  \quad\Longrightarrow\quad
+  q_2 = -\frac{M}{R_2}\,\frac{E}{R_1} = -\frac{\Delta\Psi_2}{R_2}.
+\]
+Le résultat est remarquable : la charge induite ne dépend ni de $L_2$, ni de la rapidité avec laquelle le courant s'établit, ni même du couplage en retour du secondaire sur le primaire. Elle ne dépend que de la variation totale du flux embrassé par B. À l'ouverture, $i_1$ passe de $E/R_1$ à $0$, et $q_2$ change de signe : l'aiguille part dans l'autre sens. Faraday ne pouvait pas l'écrire, mais son anneau et son galvanomètre formaient un \emph{fluxmètre}.
+\end{demonstration}
+
+Si l'on néglige la réaction du secondaire sur le primaire (ce qui revient à supprimer le terme $M\,\dd i_2/\dd t$ dans~\eqref{eq:primaire}, légitime si $R_2$ est grand), $i_1$ suit~\eqref{eq:rl-solution} et l'on obtient, en négligeant aussi $L_2$ devant $R_2\tau_1$,
+\begin{equation}
+  i_2(t) \approx -\frac{M}{R_2}\frac{\dd i_1}{\dd t} = -\frac{M E}{R_2 L_1}\,\mathrm{e}^{-t/\tau_1}.
+  \label{eq:i2}
+\end{equation}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}
+    \begin{groupplot}[
+      group style={group size=1 by 2, vertical sep=0.6cm, xlabels at=edge bottom, xticklabels at=edge bottom},
+      width=0.85\textwidth, height=3.6cm,
+      xmin=0, xmax=10, axis lines=left, xlabel={$t/\tau_1$},
+      xtick={0,1,2,3,4,5,6,7,8,9,10}, xticklabels={0,,,,,5,,,,,10},
+      every axis plot/.append style={thick, samples=100},
+      extra x ticks={5}, extra x tick labels={}, extra x tick style={grid=major, grid style={gray, dotted}}]
+      \nextgroupplot[ymin=0, ymax=1.15, ytick={0,1}, ylabel={$\dfrac{i_1}{E/R_1}$}]
+        \addplot[demo, domain=0:5] {1 - exp(-x)};
+        \addplot[demo, domain=5:10] {(1 - exp(-5))*exp(-(x-5))};
+        \node[font=\small, anchor=west] at (axis cs:0.3,0.25) {fermeture};
+        \node[font=\small, anchor=west] at (axis cs:5.3,0.25) {ouverture};
+      \nextgroupplot[ymin=-1.15, ymax=1.15, ytick={-1,0,1}, ylabel={$\dfrac{i_2}{ME/R_2L_1}$}]
+        \addplot[recit, domain=0:5] {-exp(-x)};
+        \addplot[recit, domain=5:10] {(1 - exp(-5))*exp(-(x-5))};
+        \draw[gray, thin] (axis cs:0,0) -- (axis cs:10,0);
+    \end{groupplot}
+  \end{tikzpicture}
+  \caption{Courants dans l'anneau de Faraday, selon l'approximation~\eqref{eq:i2}. Fermeture à $t = 0$, ouverture à $t = 5\tau_1$ (la coupure est modélisée comme une décroissance avec la même constante de temps). Le courant induit $i_2$ n'existe que pendant les transitoires, et change de signe entre la fermeture et l'ouverture.}
+  \label{fig:transitoires-anneau}
+\end{figure}
+
+\subsection{Le circuit RLC}
+
+Ajoutons enfin un condensateur de capacité $C$ (\cref{chap:mesurer-une-force}) en série dans un circuit RL alimenté par une force électromotrice $e(t)$. Avec $q$ la charge du condensateur et $i = \dd q/\dd t$, la loi des mailles devient
+\begin{equation}
+  L\frac{\dd^2 q}{\dd t^2} + R\frac{\dd q}{\dd t} + \frac{q}{C} = e(t).
+  \label{eq:rlc}
+\end{equation}
+C'est l'équation de l'oscillateur harmonique amorti, la même que celle d'une masse $L$ accrochée à un ressort de raideur $1/C$ et freinée par un frottement visqueux $R$. En régime libre ($e = 0$), on cherche des solutions en $\mathrm{e}^{st}$ ; l'équation caractéristique $Ls^2 + Rs + 1/C = 0$ a pour racines
+\begin{equation}
+  s_{1,2} = -\zeta\omega_0 \pm \omega_0\sqrt{\zeta^2 - 1},
+  \qquad \omega_0 = \frac{1}{\sqrt{LC}}, \qquad \zeta = \frac{R}{2}\sqrt{\frac{C}{L}}.
+  \label{eq:rlc-racines}
+\end{equation}
+Si $\zeta < 1$, les racines sont complexes conjuguées : le circuit oscille à la pulsation $\omega_0\sqrt{1-\zeta^2}$, avec une amplitude qui décroît en $\mathrm{e}^{-\zeta\omega_0 t}$. Si $\zeta \ge 1$, il revient au repos sans osciller.
+
+Ces deux nombres, la pulsation propre $\omega_0$ et le taux d'amortissement $\zeta$, sont les plus importants du livre. Nous les retrouverons au \cref{chap:steinmetz-phaseurs} pour le régime sinusoïdal forcé et la résonance, et surtout au \cref{chap:petites-oscillations}, où chaque mode d'oscillation d'un réseau de plusieurs milliers de kilomètres sera caractérisé par une valeur propre $s = -\zeta\omega_0 \pm \ju\,\omega_0\sqrt{1-\zeta^2}$, exactement comme ce circuit de trois composants.
 
 \begin{versreseau}
-\afaire{ce que ces lois deviennent dans un réseau d'aujourd'hui.}
+La loi de Faraday est la loi de fonctionnement de presque tout le matériel d'un réseau électrique.
+
+\textbf{Les alternateurs.} Chaque centrale thermique, nucléaire ou hydraulique produit son électricité selon~\eqref{eq:faraday} : un rotor porteur d'un champ magnétique tourne devant les enroulements fixes du stator, dont le flux embrassé varie sinusoïdalement. Une bobine de $N$ spires d'aire $S$ tournant à $\omega$ dans un champ $B$ voit $\Psi = NBS\cos\omega t$, donc $e = NBS\omega\sin\omega t$ : la machine de Pixii, à l'échelle du gigawatt. Le modèle complet de l'alternateur est l'objet du \cref{chap:park}.
+
+\textbf{Les transformateurs.} L'anneau de Faraday alimenté en alternatif est un transformateur, et les relations~\eqref{eq:couplage-parfait} contiennent déjà le rapport de transformation $N_2/N_1$. Le \cref{chap:guerre-des-courants} racontera comment cet objet a décidé du choix de l'alternatif pour les réseaux.
+
+\textbf{Les lignes.} Une ligne aérienne à haute tension est d'abord une inductance : de l'ordre de \qty{1}{\milli\henry\per\kilo\metre}, soit une réactance d'environ \qty{0.3}{\ohm\per\kilo\metre} à \qty{50}{\hertz}, bien supérieure à sa résistance. C'est cette prédominance de l'inductance qui lie, dans un réseau, la puissance active aux angles des tensions et la puissance réactive à leurs amplitudes (\cref{chap:steinmetz-phaseurs,chap:calculer-le-reseau}).
+
+\textbf{Les disjoncteurs.} Couper un courant de défaut de plusieurs dizaines de kiloampères dans un circuit inductif, c'est affronter l'étincelle de Henry à l'échelle industrielle : l'énergie $\tfrac12 Li^2$ doit être dissipée dans un arc que le disjoncteur doit éteindre au passage du courant par zéro, sans que la surtension $L\,\dd i/\dd t$ ne détruise l'isolation.
+
+\textbf{La mesure.} Les transformateurs de courant et les tores de Rogowski, qui alimentent toutes les protections du réseau, sont des fluxmètres de Faraday.
 \end{versreseau}
 
+\afaire{carnet : un souvenir de terrain lié à l'induction (mise sous tension d'un transformateur et courant d'appel, coupure d'un circuit inductif, mesure par TC...).}
+
 \section*{Pour aller plus loin}
-\afaire{sources primaires et ouvrages de référence.}
+
+La première série des \emph{Experimental Researches} \parencite{faraday1832} se lit sans difficulté : Faraday écrit pour être compris, et ses descriptions d'expériences sont des modèles de précision. Son journal de laboratoire a été publié intégralement \parencite{faraday1932diary}. Parmi les biographies, celle de \textcite{williams1965faraday} reste la référence détaillée, et celle de \textcite{james2010faraday} la meilleure introduction courte. Les articles fondateurs de Henry \parencite{henry1832}, Lenz \parencite{lenz1834} et Neumann \parencite{neumann1845}, ainsi que le premier mémoire de Maxwell sur les lignes de force \parencite{maxwell1856faraday}, complètent le tableau.

@@ -17,12 +17,21 @@
 \RequirePackage{graphicx}
 \RequirePackage{xcolor}
 \RequirePackage{tikz}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
 \RequirePackage[european,siunitx]{circuitikz}
 \RequirePackage{marginnote}
 \RequirePackage[most]{tcolorbox}
 \RequirePackage[backend=biber,style=authoryear-comp,maxcitenames=2]{biblatex}
 \RequirePackage[colorlinks,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
 \RequirePackage[french,nameinlink]{cleveref}
+\crefname{appendix}{annexe}{annexes}
+\Crefname{appendix}{Annexe}{Annexes}
+% KOMA redéfinit \appendix : cleveref ne voit pas le changement de type
+\AddToHook{cmd/appendix/after}{\crefalias{chapter}{appendix}}
+\crefname{loi}{loi}{lois}
+\Crefname{loi}{Loi}{Lois}
 
 % --- Couleurs ---
 \definecolor{accent}{HTML}{1F4E79}
