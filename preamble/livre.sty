@@ -1,0 +1,76 @@
+% Mise en page, polices, notations et encadrés du livre.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{preamble/livre}
+
+% --- Langue et polices (LuaLaTeX) ---
+\RequirePackage[french]{babel}
+\RequirePackage{fontspec}
+\RequirePackage{amsmath,amsthm,mathtools}
+\RequirePackage[math-style=ISO,bold-style=ISO]{unicode-math}
+\setmainfont{Libertinus Serif}
+\setsansfont{Libertinus Sans}
+\setmathfont{Libertinus Math}
+
+% --- Outils ---
+\RequirePackage[autostyle]{csquotes}
+\RequirePackage[locale=FR]{siunitx}
+\RequirePackage{graphicx}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\RequirePackage[european,siunitx]{circuitikz}
+\RequirePackage{marginnote}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage[backend=biber,style=authoryear-comp,maxcitenames=2]{biblatex}
+\RequirePackage[colorlinks,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+\RequirePackage[french,nameinlink]{cleveref}
+
+% --- Couleurs ---
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{recit}{HTML}{8A5A00}
+\definecolor{demo}{HTML}{1F4E79}
+\definecolor{reseau}{HTML}{2E7D32}
+\definecolor{carnet}{HTML}{6A1B9A}
+
+% --- Notations (à changer ici seulement) ---
+\newcommand{\vect}[1]{\vec{#1}}                     % flèche, convention française
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}             % différentielle droite
+\newcommand{\grad}{\vect{\nabla}}
+\newcommand{\divg}{\vect{\nabla}\cdot}
+\newcommand{\rotn}{\vect{\nabla}\times}
+\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\cplx}[1]{\underline{#1}}               % grandeur complexe (phaseur)
+\newcommand{\conj}[1]{\cplx{#1}^{*}}
+\newcommand{\ju}{\mathrm{j}}                        % unité imaginaire des électriciens
+\newcommand{\pu}{\,\mathrm{p.u.}}
+
+% --- Dates en marge : \annee{1831} ---
+\newcommand{\annee}[1]{\marginnote{\sffamily\bfseries\color{recit}#1}}
+
+% --- Théorèmes ---
+\theoremstyle{definition}
+\newtheorem{definition}{Définition}[chapter]
+\theoremstyle{plain}
+\newtheorem{loi}{Loi}[chapter]
+
+% --- Encadrés ---
+\tcbset{livre/.style={enhanced,breakable,sharp corners,boxrule=0pt,leftrule=3pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,fonttitle=\sffamily\bfseries}}
+% Portrait d'un savant : \begin{portrait}{Michael Faraday}{1791--1867} ... \end{portrait}
+\newtcolorbox{portrait}[2]{livre,colback=recit!6,colframe=recit,coltitle=recit,
+  title={#1 \normalfont(#2)},attach title to upper={\par\smallskip}}
+% Démonstration pas à pas
+\newtcolorbox{demonstration}[1][]{livre,colback=demo!5,colframe=demo,coltitle=demo,
+  title={Démonstration\ifx&#1&\else\ : #1\fi},attach title to upper={\par\smallskip}}
+% Ce que la loi devient dans un réseau d'aujourd'hui
+\newtcolorbox{versreseau}{livre,colback=reseau!6,colframe=reseau,coltitle=reseau,
+  title={Vers le réseau},attach title to upper={\par\smallskip}}
+% Retour d'expérience personnel
+\newtcolorbox{carnet}{livre,colback=carnet!5,colframe=carnet,coltitle=carnet,
+  title={Carnet de l'ingénieur},attach title to upper={\par\smallskip}}
+% Ordres de grandeur
+\newtcolorbox{ordres}{livre,colback=black!4,colframe=black!50,coltitle=black!70,
+  title={Ordres de grandeur},attach title to upper={\par\smallskip}}
+
+% --- Notes de rédaction (désactivées avec \finaltrue dans main.tex) ---
+\newif\iffinal
+\newcommand{\afaire}[1]{\iffinal\else{\sffamily\small\color{red!70!black}[À faire : #1]}\fi}

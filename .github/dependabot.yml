@@ -1,0 +1,10 @@
+# Mises à jour mensuelles des actions GitHub, groupées en une seule PR.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
