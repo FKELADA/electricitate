@@ -23,9 +23,11 @@
   --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
   color-scheme: light;
 }
+:root[data-theme="light"] { color-scheme: light; }
 
+/* Dark palette: follows the system unless the reader chose a theme (data-theme on <html>). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #14130f;
     --surface: #1c1a16;
     --surface-2: #26231e;
@@ -47,6 +49,28 @@
     --fam-formal: #57534e;
     color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --bg: #14130f;
+  --surface: #1c1a16;
+  --surface-2: #26231e;
+  --ink: #ece7dd;
+  --muted: #a39d92;
+  --line: #36322b;
+  --accent: #f59e0b;
+  --accent-soft: #2e2416;
+  --ok: #4ade80;
+  --ko: #f87171;
+  --part-genesis: #fb923c;
+  --part-electrification: #60a5fa;
+  --part-modern: #2dd4bf;
+  --part-future: #a78bfa;
+  --fam-logic: #60a5fa;
+  --fam-learning: #4ade80;
+  --fam-history: #fb923c;
+  --fam-application: #2dd4bf;
+  --fam-formal: #57534e;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -406,8 +430,9 @@ a.sym:hover, a.eqref:hover { color: var(--accent); text-decoration: none; }
   --fig-north: #dc2626;
   --fig-south: #2563eb;
 }
+/* Dark palette: follows the system unless the reader chose a theme (data-theme on <html>). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --fig-ink: #e7e2d8;
     --fig-field: #60a5fa;
     --fig-current: #f87171;
@@ -419,6 +444,18 @@ a.sym:hover, a.eqref:hover { color: var(--accent); text-decoration: none; }
     --fig-north: #ef4444;
     --fig-south: #3b82f6;
   }
+}
+:root[data-theme="dark"] {
+  --fig-ink: #e7e2d8;
+  --fig-field: #60a5fa;
+  --fig-current: #f87171;
+  --fig-motion: #4ade80;
+  --fig-force: #c4b5fd;
+  --fig-copper: #e0975a;
+  --fig-copper-fill: #7a4a28;
+  --fig-iron: #57534e;
+  --fig-north: #ef4444;
+  --fig-south: #3b82f6;
 }
 .fig { margin: 1.6rem 0; }
 .fig-body { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0.8rem; display: flex; justify-content: center; }
@@ -503,3 +540,9 @@ a.sym:hover, a.eqref:hover { color: var(--accent); text-decoration: none; }
 .fig-grid.portraits { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .fig-grid h3 { margin: 0.4rem 0 0; font-size: 1rem; }
 .fig-grid .fig.kind-portrait img { max-width: 100%; }
+
+/* theme switch */
+.theme-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.theme-switch button { border: none; background: transparent; color: var(--muted); padding: 0.25rem 0.55rem; cursor: pointer; font-size: 0.95rem; line-height: 1; }
+.theme-switch button + button { border-left: 1px solid var(--line); }
+.theme-switch button.on { background: var(--surface-2); color: var(--ink); }

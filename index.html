@@ -6,6 +6,13 @@
     <meta name="description" content="An interactive encyclopedia of electricity: a graph of ideas, live equations, worked problems and labs." />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
     <title>Encyclopedia Electricitate</title>
+    <script>
+      // Apply the reader's theme before the first paint (see src/components/ThemeSwitch.tsx).
+      try {
+        var t = localStorage.getItem('ee-theme')
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t)
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

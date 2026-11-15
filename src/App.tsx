@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { HashRouter, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { ThemeSwitch } from './components/ThemeSwitch'
 import { content } from './lib/content'
 import { Article } from './views/Article'
 import { EquationPage, EquationsIndex } from './views/Equation'
@@ -81,6 +82,7 @@ export default function App() {
           <NavLink to="/notation">Notation</NavLink>
         </nav>
         <Search />
+        <ThemeSwitch />
       </header>
       <main>
         <Routes>
