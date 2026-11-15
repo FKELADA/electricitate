@@ -260,7 +260,7 @@ export function Constellation() {
           ))}
         </fieldset>
       </div>
-      <GraphView nodes={nodes} edges={edges} height={720} byPart={byPart} highlight={highlight} labels="pages" />
+      <GraphView nodes={nodes} edges={edges} height={1000} byPart={byPart} highlight={highlight} labels="pages" />
       <section className="pathfinder">
         <h2>Find a path</h2>
         <p>How do you get from one idea to another? The shortest chain of relations, in either direction.</p>

@@ -334,6 +334,8 @@ a.sym:hover, a.eqref:hover { color: var(--accent); text-decoration: none; }
 .gedge.fam-history { stroke: var(--fam-history); }
 .gedge.fam-application { stroke: var(--fam-application); }
 .gedge.fam-formal { stroke: var(--fam-formal); opacity: 0.55; }
+/* The full constellation uses the whole window. */
+.constellation > .graph-wrap { width: calc(100vw - 2.5rem); margin-left: calc(50% - 50vw + 1.25rem); max-height: 88vh !important; }
 .constellation-zone polygon { fill: var(--c); stroke: var(--c); stroke-linejoin: round; opacity: 0.08; pointer-events: none; }
 .constellation-zone text { fill: var(--c); font-family: var(--sans); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.9; pointer-events: none; }
 .gedge.dim { opacity: 0.08; }

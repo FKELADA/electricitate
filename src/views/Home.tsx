@@ -112,7 +112,7 @@ export function PartView() {
         <p className="part-sub">{part.subtitle}</p>
         <p className="summary">{part.summary}</p>
       </header>
-      <GraphView nodes={sub.nodes} edges={sub.edges} height={480} labels="pages" />
+      <GraphView nodes={sub.nodes} edges={sub.edges} height={720} labels="pages" />
       <h2>Contents</h2>
       <ol className="timeline">
         {items.map((p) => (

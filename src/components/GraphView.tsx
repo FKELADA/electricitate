@@ -160,7 +160,7 @@ function layout(nodes: GNode[], edges: GEdge[], opts: { width: number; height: n
   const byId = new Map(sim.map((n) => [n.id, n]))
   const links: SimLink[] = edges.filter((e) => byId.has(e.source) && byId.has(e.target)).map((e) => ({ source: byId.get(e.source)!, target: byId.get(e.target)!, edge: e }))
   const s = forceSimulation(sim)
-    .force('charge', forceManyBody().strength(opts.focus ? -520 : -180).distanceMax(opts.focus ? Infinity : 220))
+    .force('charge', forceManyBody().strength(opts.focus ? -520 : -260).distanceMax(opts.focus ? Infinity : 300))
     .force(
       'link',
       forceLink<SimNode, SimLink>(links)
@@ -168,8 +168,8 @@ function layout(nodes: GNode[], edges: GEdge[], opts: { width: number; height: n
         // Links across parts pull less, so each part stays a constellation of its own.
         .strength((l) => (opts.byPart && l.source.part !== l.target.part ? 0.05 : layered && isPage(l.source) && isPage(l.target) ? 0.15 : 0.5)),
     )
-    .force('collide', forceCollide<SimNode>((n) => radius(n) + (opts.focus ? 5 : 9)))
-    .force('y', forceY<SimNode>(0).strength((n) => (n.degree === 0 ? 0.4 : layered && isPage(n) ? 0.03 : 0.06)))
+    .force('collide', forceCollide<SimNode>((n) => radius(n) + (opts.focus ? 5 : 16)))
+    .force('y', forceY<SimNode>(0).strength((n) => (n.degree === 0 ? 0.4 : layered ? (isPage(n) ? 0.012 : 0.03) : 0.06)))
     .force(
       'x',
       layered
@@ -186,6 +186,26 @@ function layout(nodes: GNode[], edges: GEdge[], opts: { width: number; height: n
       const b = bands.get(n.part)!
       n.x = Math.max(b.x0 + 22, Math.min(b.x1 - 22, n.x!))
       n.y = Math.max(-half, Math.min(half, n.y!))
+    }
+  }
+  // A single part: stack the pages of each column at an even spacing, then let equations settle around them.
+  if (layered && !opts.byPart) {
+    const cols = new Map<number, SimNode[]>()
+    for (const n of sim) if (isPage(n) && colX.has(n.id)) cols.set(colX.get(n.id)!, [...(cols.get(colX.get(n.id)!) ?? []), n])
+    for (const [x, col] of cols) {
+      col.sort((a, b) => a.y! - b.y!)
+      col.forEach((n, k) => {
+        n.fx = x
+        n.fy = (k - (col.length - 1) / 2) * 150
+      })
+    }
+    s.alpha(0.5)
+    for (let i = 0; i < 200; i++) s.tick()
+    for (const n of sim) {
+      if (n.fx != null) n.x = n.fx
+      if (n.fy != null) n.y = n.fy
+      n.fx = null
+      n.fy = null
     }
   }
   if (opts.focus) {
@@ -253,7 +273,8 @@ export function GraphView({
   /** Approximate rendered width in pixels, so labels and nodes keep a readable size. */
   displayWidth?: number
 }) {
-  const width = 1000
+  // The whole constellation is laid out on a wide canvas, matching the shape of the screen.
+  const width = byPart ? Math.round(height * 1.35) : 1000
   const navigate = useNavigate()
   const data = useMemo(() => layout(nodes, edges, { width, height, byPart, focus }), [nodes, edges, height, byPart, focus])
   const [hover, setHover] = useState<string | null>(null)
