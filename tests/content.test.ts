@@ -10,6 +10,7 @@ import { content, problemEquations } from '../src/lib/content'
 import { constantsScope, equationNames, exprToTex, symbolLatex } from '../src/lib/math'
 import { defaultGivens, randomGivens, runProblem } from '../src/lib/problem'
 import { extractRefs } from '../src/lib/refs'
+import { existsSync } from 'node:fs'
 import { LAB, LABS } from '../src/labs/registry'
 
 const { symbols, equations, pages, problems, planned, parts } = content
@@ -184,6 +185,8 @@ describe('pages', () => {
       for (const s of refs.symbols) expect(content.symbol.has(s), `{{sym:${s}}}`).toBe(true)
       for (const p of refs.problems) expect(content.problem.has(p), `:::problem ${p}`).toBe(true)
       for (const l of refs.labs) expect(LAB.has(l), `:::lab ${l}`).toBe(true)
+      for (const f of refs.figures) expect(content.figure.has(f), `:::figure ${f}`).toBe(true)
+      if (page.portrait) expect(content.figure.get(page.portrait)?.kind, `portrait ${page.portrait}`).toBe('portrait')
     })
   }
   it('planned pages are well formed', () => {
@@ -194,6 +197,37 @@ describe('pages', () => {
     }
   })
   it('there are four parts', () => expect(parts.map((p) => p.id)).toEqual(['genesis', 'electrification', 'modern', 'future']))
+})
+
+describe('figures', () => {
+  const figures = content.figures
+  it('have unique ids', () => {
+    const ids = figures.map((f) => f.id)
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([])
+  })
+  for (const f of figures) {
+    it(`${f.id} is complete and its references resolve`, () => {
+      expect(['portrait', 'photo', 'schematic', 'computed']).toContain(f.kind)
+      expect(f.title && f.caption && f.alt, 'title, caption and alt text are required').toBeTruthy()
+      if (f.kind === 'portrait' || f.kind === 'photo') {
+        expect(f.file, 'image file').toBeTruthy()
+        expect(existsSync(`public/${f.file}`), `public/${f.file}`).toBe(true)
+        expect(f.credit?.artist && f.credit.license, 'credit: artist and licence').toBeTruthy()
+        expect(f.credit?.source, 'credit: source URL').toMatch(/^https:\/\//)
+      } else {
+        expect(f.component, 'drawn figures need a component').toBeTruthy()
+      }
+      for (const s of f.symbols ?? []) expect(content.symbol.has(s), `symbol ${s}`).toBe(true)
+      for (const e of f.equations ?? []) expect(content.equation.has(e), `equation ${e}`).toBe(true)
+      const refs = extractRefs(f.caption)
+      for (const s of refs.symbols) expect(content.symbol.has(s), `caption {{sym:${s}}}`).toBe(true)
+      for (const e of refs.equations) expect(content.equation.has(e), `caption equation ${e}`).toBe(true)
+    })
+  }
+  it('equations and problems point to existing figures', () => {
+    for (const e of equations) if (e.figure) expect(content.figure.has(e.figure), `${e.id} -> ${e.figure}`).toBe(true)
+    for (const p of problems) if (p.figure) expect(content.figure.has(p.figure), `${p.id} -> ${p.figure}`).toBe(true)
+  })
 })
 
 describe('labs', () => {

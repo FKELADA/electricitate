@@ -65,7 +65,7 @@ export function EquationCard({ id, compact = false, openLive = false }: { id: st
             {live ? 'Close calculator' : 'Make it live'}
           </button>
           <a className="btn small ghost" href={`#/eq/${eq.id}`}>
-            Derivation and uses
+            Derivation{eq.figure ? ', figure' : ''} and uses
           </a>
         </div>
       )}

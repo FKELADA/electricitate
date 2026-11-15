@@ -1,5 +1,6 @@
 import { useParams } from 'react-router-dom'
 import { FORM_LABEL, SymbolChips } from '../components/EquationCard'
+import { Figure } from '../components/Figure'
 import { LiveEquation } from '../components/LiveEquation'
 import { Md, Tex } from '../components/Tex'
 import { LABS } from '../labs/registry'
@@ -55,6 +56,7 @@ export function EquationPage() {
         </div>
         <SymbolChips ids={eq.symbols} />
         {eq.note && <Md text={eq.note} />}
+        {eq.figure && <Figure id={eq.figure} />}
         {eq.assumptions?.length ? (
           <div className="assumptions">
             <strong>Valid when</strong>
@@ -139,7 +141,7 @@ export function EquationPage() {
       <aside className="sidebar">
         <div className="side-block">
           <h4>Neighbourhood</h4>
-          <LocalGraph id={id} />
+          <LocalGraph id={id} formal />
         </div>
         {pages.length > 0 && (
           <div className="side-block">

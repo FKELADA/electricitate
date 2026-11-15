@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useParams, useSearchParams } from 'react-router-dom'
+import { Figure } from '../components/Figure'
 import { GraphView } from '../components/GraphView'
 import { ProblemCard } from '../components/ProblemCard'
 import { Tex } from '../components/Tex'
@@ -90,6 +91,36 @@ export function LabsIndex() {
           </a>
         ))}
       </div>
+    </div>
+  )
+}
+
+export function FiguresIndex() {
+  const groups = [
+    ['Portraits', content.figures.filter((f) => f.kind === 'portrait' || f.kind === 'photo')],
+    ['Schematics and computed figures', content.figures.filter((f) => f.kind === 'schematic' || f.kind === 'computed')],
+  ] as const
+  return (
+    <div className="article wide">
+      <header className="article-head">
+        <h1>Figures</h1>
+        <p className="summary">
+          Schematics are drawn from one kit, with labels taken from the notation registry; computed figures are traced from the equations themselves. Every image carries its credit and licence.
+        </p>
+      </header>
+      {groups.map(([title, list]) => (
+        <section key={title}>
+          <h2>{title}</h2>
+          <div className={title === 'Portraits' ? 'fig-grid portraits' : 'fig-grid'}>
+            {list.map((f) => (
+              <div key={f.id} id={f.id}>
+                <h3>{f.title}</h3>
+                <Figure id={f.id} compact />
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   )
 }

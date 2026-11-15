@@ -21,11 +21,17 @@ problems: [faraday-disc-1831]
 
 **The iron ring, 29 August 1831.** Faraday had a ring of soft iron forged, about fifteen centimetres across. On one half he wound several layers of insulated copper wire (side A); on the other half a second winding (side B), connected to a galvanometer placed far enough away that the wires themselves could not move its needle. He connected winding A to a battery.
 
+:::figure fig-faraday-ring
+
 The needle moved, but it did not stay deflected: it swung, then came back to rest while the battery was still connected. When Faraday broke circuit A, the needle moved again, the other way. The current in B existed only while the current in A was *being established* or *dying away*. A steady current induces nothing; a changing one does. That is why ten years of experiments with motionless magnets had found nothing.
 
 **The magnet and the coil, 17 October.** Faraday got rid of the battery. He thrust a bar magnet into a cylindrical coil connected to the galvanometer: the needle swung. He pulled it out: it swung the other way. Left motionless inside the coil, the magnet produced nothing. Magnetism alone, with no current to begin with, produces electricity, provided it moves.
 
+:::figure fig-magnet-into-coil
+
 **The disc, 28 October.** He spun a copper disc between the poles of the Royal Society's large horseshoe magnet and collected the current with two sliding contacts, one on the axle, one on the rim. As long as the disc turned, the galvanometer showed a steady current: the first electromagnetic generator, and at the same stroke the explanation of Arago's rotation magnetism.
+
+:::figure fig-faraday-disc
 
 **24 November 1831.** Faraday read the first series of his *Experimental Researches in Electricity* to the Royal Society. The ring, the coil and the magnet, the disc, and the word that stayed, *induction*, are all there. There is no equation.
 

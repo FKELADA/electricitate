@@ -1,0 +1,121 @@
+# Drawn figures. `component` is the id in src/figures/index.tsx; `symbols` are the registered
+# symbols the drawing labels (the tests check them); captions may use {{sym:id}}.
+
+- id: fig-bar-magnet-field
+  title: Lines of force of a bar magnet
+  kind: computed
+  component: BarMagnetField
+  symbols: [Bvec]
+  alt: Field lines leave the north pole of a bar magnet, curve around and return to the south pole.
+  caption: >-
+    Faraday's *lines of force*, traced here by integrating the field of the magnet's two poles. Iron filings
+    draw the same curves. The field {{sym:Bvec}} is tangent to the lines and strongest where they crowd together.
+
+- id: fig-flux-through-surface
+  title: Flux through a tilted surface
+  kind: computed
+  component: FluxThroughSurface
+  symbols: [Bvec, area, angle]
+  equations: [flux-uniform]
+  alt: Vertical field lines cross a flat surface; a slider tilts the surface and fewer lines cross it.
+  caption: >-
+    The flux counts the field lines that cross the surface. Tilt it by {{sym:angle}} and the surface
+    "seen" by the field shrinks to {{sym:area}} cos θ, which is {{eq:flux-uniform}}.
+
+- id: fig-faraday-ring
+  title: Faraday's iron ring, 29 August 1831
+  kind: schematic
+  component: FaradayRing
+  symbols: [flux]
+  equations: [faraday-coil]
+  alt: An iron ring with winding A connected to a battery and a switch, and winding B connected to a galvanometer.
+  caption: >-
+    The ring in today's symbols. Windings A and B never touch; they are coupled only by the flux {{sym:flux}}
+    that circulates in the iron. The galvanometer G moves when the switch closes or opens, never while the
+    current in A is steady.
+
+- id: fig-magnet-into-coil
+  title: A magnet pushed into a coil
+  kind: schematic
+  component: MagnetIntoCoil
+  symbols: [velocity, current]
+  equations: [faraday-coil]
+  alt: A bar magnet moves towards a coil wired to a galvanometer; arrows show the induced current and the induced field pointing back at the magnet.
+  caption: >-
+    Push the north pole in at speed {{sym:velocity}}: the induced current {{sym:current}} turns the near face of
+    the coil into a north pole, which repels the magnet. Pull it out and everything reverses. That is Lenz's rule.
+
+- id: fig-faraday-disc
+  title: Faraday's disc
+  kind: schematic
+  component: FaradayDisc
+  symbols: [angularSpeed, Bvec, radius, emf]
+  equations: [faraday-disc, emf-definition]
+  alt: A copper disc turning clockwise in a field pointing into the page, with contacts on the axle and the rim connected to a galvanometer.
+  caption: >-
+    A disc of radius {{sym:radius}} turning at {{sym:angularSpeed}} in a field {{sym:Bvec}} (⊗, into the page).
+    The magnetic force v × B pushes charges along each radius, giving a steady EMF {{sym:emf}} between the axle and the rim.
+
+- id: fig-sliding-bar
+  title: The sliding bar on rails
+  kind: schematic
+  component: SlidingBar
+  symbols: [B, resistance, current, velocity, force, length]
+  equations: [motional-emf, laplace-force]
+  alt: A bar slides to the right on two rails joined by a resistor, in a field pointing out of the page; the current circulates clockwise and the force on the bar points left.
+  caption: >-
+    Seen from above, with {{sym:B}} pointing out of the page (⊙). As the bar moves right, the area and the flux
+    grow, so the induced current {{sym:current}} circulates clockwise to oppose it, and the force
+    {{sym:force}} = {{sym:current}}{{sym:length}}{{sym:B}} on the bar points against the motion.
+
+- id: fig-rl-circuit
+  title: Series RL circuit
+  kind: schematic
+  component: RlCircuit
+  symbols: [sourceVoltage, resistance, inductance, current]
+  equations: [rl-ode]
+  alt: A DC source, a switch, a resistor and an inductor in series.
+  caption: The switch closes at t = 0; the inductance {{sym:inductance}} keeps the current {{sym:current}} from jumping to {{sym:sourceVoltage}}/{{sym:resistance}}.
+
+- id: fig-rlc-circuit
+  title: Series RLC circuit
+  kind: schematic
+  component: RlcCircuit
+  symbols: [emf, resistance, inductance, capacitance, charge, current]
+  equations: [rlc-ode]
+  alt: A source, a resistor, an inductor and a capacitor in series.
+  caption: >-
+    The capacitor holds the charge {{sym:charge}}, and the current is its rate of change. Energy moves back and
+    forth between {{sym:inductance}} and {{sym:capacitance}} while {{sym:resistance}} turns it into heat.
+
+- id: fig-falling-magnet-eddy
+  title: Eddy currents around a falling magnet
+  kind: schematic
+  component: FallingMagnetEddy
+  symbols: [velocity, force, magneticMoment, radius]
+  equations: [eddy-drag-coefficient]
+  alt: Cross-section of a copper tube with a magnet falling inside; dots and crosses on the walls show opposite eddy currents above and below the magnet.
+  caption: >-
+    Below the falling magnet the flux through each ring of the tube rises; above it, the flux falls. The two
+    sets of rings carry opposite currents (⊙ out of the page, ⊗ into it), and both push the magnet up: a
+    braking force {{sym:force}} proportional to {{sym:velocity}}.
+
+- id: fig-coil-flux-linkage
+  title: Flux linkage of a coil
+  kind: schematic
+  component: CoilFluxLinkage
+  symbols: [flux, turns, current]
+  equations: [flux-linkage, faraday-coil]
+  alt: A coil of several turns with the same field lines passing through every turn.
+  caption: Every one of the {{sym:turns}} turns links the same flux {{sym:flux}}, so the winding links {{eq:flux-linkage}} in total.
+
+- id: fig-dipole-ring
+  title: A small magnet on the axis of a ring
+  kind: computed
+  component: DipoleRing
+  symbols: [magneticMoment, flux, axialPosition, radius]
+  equations: [dipole-axial-flux]
+  alt: Field lines of a small magnet placed on the axis of a ring, at a distance z from the ring.
+  caption: >-
+    The geometry of {{eq:dipole-axial-flux}}: a magnet of moment {{sym:magneticMoment}} at distance
+    {{sym:axialPosition}} from a ring of radius {{sym:radius}}. The field lines crossing the ring carry its flux.

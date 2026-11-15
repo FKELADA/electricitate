@@ -22,6 +22,8 @@ Add a [[capacitance|capacitor]] to an [[rl-circuit|RL circuit]] and something ne
 
 With {{sym:charge}} the charge on the capacitor, so that $i = \mathrm{d}q/\mathrm{d}t$, the voltage law gives
 
+:::figure fig-rlc-circuit
+
 :::equation rlc-ode
 
 Looking for free solutions in $\mathrm{e}^{st}$ gives the characteristic equation $Ls^2 + Rs + 1/C = 0$, whose roots are written with two numbers:

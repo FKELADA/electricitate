@@ -1,4 +1,5 @@
 id: rlc-critical-damping
+figure: fig-rlc-circuit
 title: Choosing the resistor for critical damping
 kind: inverse
 difficulty: 2

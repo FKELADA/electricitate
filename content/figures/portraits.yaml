@@ -1,0 +1,48 @@
+# Portraits. Images must be public domain or openly licensed; credit, licence and source are required.
+
+- id: portrait-michael-faraday
+  title: Michael Faraday
+  kind: portrait
+  file: figures/portraits/michael-faraday.jpg
+  alt: Oil portrait of Michael Faraday at about fifty, in a dark coat, seated.
+  caption: Michael Faraday in 1842, oil portrait by Thomas Phillips.
+  credit:
+    artist: Thomas Phillips
+    date: '1842'
+    license: Public domain
+    source: https://commons.wikimedia.org/wiki/File:M_Faraday_Th_Phillips_oil_1842.jpg
+
+- id: portrait-joseph-henry
+  title: Joseph Henry
+  kind: portrait
+  file: figures/portraits/joseph-henry.jpg
+  alt: Black and white photograph of Joseph Henry in later life.
+  caption: Joseph Henry, photographed by the Brady–Handy studio, between 1865 and 1880.
+  credit:
+    artist: Mathew Brady or Levin Handy
+    date: 1865–1880
+    license: Public domain
+    source: https://commons.wikimedia.org/wiki/File:Joseph_Henry_-_Brady-Handy.jpg
+
+- id: portrait-heinrich-lenz
+  title: Heinrich Lenz
+  kind: portrait
+  file: figures/portraits/heinrich-lenz.jpg
+  alt: Engraved portrait of Heinrich Lenz wearing round spectacles.
+  caption: Heinrich Friedrich Emil Lenz, engraving.
+  credit:
+    artist: Unknown engraver
+    license: Public domain
+    source: https://commons.wikimedia.org/wiki/File:Emil_Lenz_cropped.jpg
+
+- id: portrait-georg-simon-ohm
+  title: Georg Simon Ohm
+  kind: portrait
+  file: figures/portraits/georg-simon-ohm.jpg
+  alt: Portrait of Georg Simon Ohm in a dark coat with an order on a ribbon at his neck.
+  caption: Georg Simon Ohm, from a print published around 1900 after an earlier portrait.
+  credit:
+    artist: Unknown
+    date: c. 1900 (print)
+    license: Public domain
+    source: https://commons.wikimedia.org/wiki/File:Georg_Simon_Ohm3.jpg

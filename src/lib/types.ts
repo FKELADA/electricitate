@@ -64,6 +64,8 @@ export interface EquationDef {
   page?: string
   /** Scalar relation lhs = rhs in mathjs syntax, using symbol ids as variables. Makes the equation live. */
   relation?: { lhs: string; rhs: string }
+  /** Figure that illustrates the equation. */
+  figure?: string
   /** Explicit solved forms, unknown symbol id -> mathjs expression of the others. */
   solve?: Record<string, string>
   history?: string
@@ -89,6 +91,27 @@ export interface PageLink {
   note?: string
 }
 
+export type FigureKind = 'portrait' | 'photo' | 'schematic' | 'computed'
+
+/** A figure of the registry: an image file with its credit, or a drawing made from the figure kit. */
+export interface FigureDef {
+  id: string
+  title: string
+  kind: FigureKind
+  /** Markdown, may use {{sym:id}}. */
+  caption: string
+  alt: string
+  /** Image under public/, e.g. figures/portraits/michael-faraday.jpg. */
+  file?: string
+  credit?: { artist: string; date?: string; license: string; source: string }
+  /** Drawn figure: component id in src/figures/index.tsx. */
+  component?: string
+  /** Registered symbols the drawing labels. */
+  symbols?: string[]
+  /** Registered equations the drawing illustrates or computes with. */
+  equations?: string[]
+}
+
 export interface PageMeta {
   id: string
   title: string
@@ -102,6 +125,8 @@ export interface PageMeta {
   equations?: string[]
   problems?: string[]
   labs?: string[]
+  /** Figure shown in the page header (portraits of people). */
+  portrait?: string
 }
 
 export interface Page extends PageMeta {
@@ -181,4 +206,5 @@ export interface ProblemDef {
   checks?: string[]
   whatIf?: string
   lab?: string
+  figure?: string
 }

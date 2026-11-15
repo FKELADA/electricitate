@@ -52,7 +52,7 @@ The tests check, for each live equation: dimensional consistency of `relation` (
 
 ## Pages (`content/pages/<part>/<id>.md`)
 
-Frontmatter: `title, type (person|event|concept|law|device|method|phenomenon), part, year, years, summary, prerequisites, links [{to, type, note}], equations, problems, labs`. Link types: `derives-from, prerequisite-for, generalises, special-case-of, discovered-by, led-to, contemporary-of, used-in, explains, related`.
+Frontmatter: `portrait` (person pages, a portrait figure id), `title, type (person|event|concept|law|device|method|phenomenon), part, year, years, summary, prerequisites, links [{to, type, note}], equations, problems, labs`. Link types: `derives-from, prerequisite-for, generalises, special-case-of, discovered-by, led-to, contemporary-of, used-in, explains, related`.
 
 Body, split by `## ` sections. Usual sections: **Story**, **Formalisation** (hidden in "story only" mode), **Lab**, **Toward the grid**, **Orders of magnitude**, **Problems**, **Sources**.
 
@@ -64,6 +64,7 @@ Body, split by `## ` sections. Usual sections: **Story**, **Formalisation** (hid
 | `{{eq:id}}` | A registered equation, inline |
 | `:::equation id` | Equation card (with "make it live") |
 | `:::problem id` / `:::lab id` | Embedded problem / lab |
+| `:::figure id` | Figure from `content/figures/` (also allowed inside a proof) |
 | `:::proof Title` … `:::` | Collapsible derivation |
 | `$…$`, `$$…$$` | Free LaTeX, only for expressions that aren't registry entries |
 
@@ -75,6 +76,17 @@ Body, split by `## ` sections. Usual sections: **Story**, **Formalisation** (hid
 - `kind: define`, `expr`, `latex`, `as`: geometry or bookkeeping only (areas, ratios of a uniform ramp…), never physics.
 
 `questions` point to a local quantity (`answer`), with `hints`, `tolerance`, `magnitude`, and `mistakes` (expressions of typical wrong answers with a targeted message). Problem kinds: `direct, inverse, multi-law, estimation, real-case, historical`.
+
+## Figures (`content/figures/*.yaml`, `src/figures/`)
+
+Every image or drawing is a registry entry: `id` (prefix `fig-` for drawings, `portrait-` for portraits), `title`, `kind` (`portrait | photo | schematic | computed`), `caption` (Markdown, `{{sym:}}`/`{{eq:}}` allowed), `alt` (required, describes what is shown).
+
+- **Images** (`portrait`, `photo`): `file` under `public/` and `credit: { artist, date, license, source }`. Only public-domain or openly licensed images, with the source page URL. Download a ~500 px version, not the original.
+- **Drawings** (`schematic`, `computed`): `component` (id in `src/figures/index.tsx`), `symbols` (every symbol the drawing labels; the render test checks the list is exact), `equations` (what it illustrates).
+
+Drawings use only the kit in `src/figures/kit.tsx`: `Svg`, `Wire`, `Resistor`, `Inductor`, `Capacitor`, `DcSource`, `AcSource`, `Switch`, `Meter`, `Magnet`, `Coil`, `Arrow`, `MidArrow`, `FieldDot`, `Dim`, field lines (`trace`, `FieldLine`, `barMagnetField`), and labels `L` (a registered symbol, typeset) or `T` (plain words). Colours have fixed meanings: blue = field, red = current, green = motion, violet = force, copper and iron for materials; north pole red, south pole blue. Circuit symbols follow IEC 60617. Directions must be physically right (Lenz, right-hand rules): write the reasoning in a comment.
+
+Equations and problems take an optional `figure:` id.
 
 ## Labs (`src/labs/`)
 

@@ -5,6 +5,7 @@ import { canPrefix, displayUnit, formatTex, fromShown, INPUT_PREFIXES, quantityL
 import { checkAnswer, defaultGivens, randomGivens, runProblem, statementParts } from '../lib/problem'
 import type { GivenQuantity, ProblemDef } from '../lib/types'
 import { LAB } from '../labs/registry'
+import { Figure } from './Figure'
 import { Md, Tex } from './Tex'
 
 const KIND_LABEL: Record<ProblemDef['kind'], string> = {
@@ -153,6 +154,7 @@ export function ProblemCard({ id, standalone = false }: { id: string; standalone
           ),
         )}
       </p>
+      {p.figure && <Figure id={p.figure} compact />}
       <div className="uses">
         Uses{' '}
         {uses.map((e) => (

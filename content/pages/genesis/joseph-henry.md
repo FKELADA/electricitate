@@ -4,6 +4,7 @@ type: person
 part: genesis
 year: 1797
 years: 1797–1878
+portrait: portrait-joseph-henry
 summary: American physicist who built the strongest electromagnets of his time, observed induction independently of Faraday and discovered self-induction.
 links:
   - { to: faraday-lenz-law, type: contemporary-of }

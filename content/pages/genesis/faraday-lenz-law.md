@@ -27,6 +27,8 @@ For ten years after [[oersted-1820|Ørsted]] showed that a current deflects a co
 
 They were looking for a *permanent* effect. [[michael-faraday|Michael Faraday]] found, in the late summer of 1831, that what matters is *change*. A current appears in a circuit only while the magnetism through it is growing or shrinking: when a nearby current is switched on or off, when a magnet is pushed in or pulled out, when a conductor sweeps across the field ([[faraday-1831|the experiments of 1831]]). Faraday called it *induction*, and stated it without a single equation: a current flows when a conductor *cuts* the magnetic curves that iron filings draw around a magnet.
 
+:::figure fig-magnet-into-coil
+
 Three years later in St Petersburg, [[heinrich-lenz|Heinrich Lenz]] gave the rule for the direction: the induced current always opposes the cause that produces it. In 1845 Franz Neumann wrote the law as an equation, and Maxwell later turned it into a statement about fields that holds everywhere in space, conductor or not.
 
 ## Formalisation
@@ -49,6 +51,8 @@ Integrating it over any fixed surface and applying Stokes' theorem gives the int
 
 :::equation motional-emf
 
+:::figure fig-sliding-bar
+
 :::proof Lenz's rule is energy conservation
 Take a bar of length {{sym:length}} sliding at speed {{sym:velocity}} on two rails joined by a resistor {{sym:resistance}}, in a uniform field {{sym:B}} perpendicular to the rails. The EMF is {{eq:motional-emf}}, so the current is $i = B\ell v/R$, and the bar carrying this current feels the force {{eq:laplace-force}}, that is $F = B^2\ell^2 v/R$.
 
@@ -60,6 +64,8 @@ A changing field creates a circulating electric field *everywhere*, even where t
 ## Lab
 
 Drop a strong magnet down a copper tube and it falls slowly, as if through honey. No iron, no contact: the tube is not magnetic. Each ring of copper below the magnet sees its flux grow, each ring above sees it shrink, and both carry eddy currents that oppose the motion. Change the tube and the magnet and watch the terminal speed.
+
+:::figure fig-falling-magnet-eddy
 
 :::lab falling-magnet
 

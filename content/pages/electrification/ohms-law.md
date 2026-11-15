@@ -16,6 +16,8 @@ equations: [ohm-local, resistance-conductor, ohm-law, electric-power, joule-powe
 
 Georg Simon Ohm, a schoolteacher in Cologne, measured how the current from a thermocouple changed with the length of wire connected to it. In 1827 he published *Die galvanische Kette, mathematisch bearbeitet* ("The galvanic circuit investigated mathematically"), modelled on Fourier's theory of heat (1822): current flows along a wire as heat flows along a bar, driven by a difference of "electroscopic force" as heat is driven by a difference of temperature.
 
+:::figure portrait-georg-simon-ohm
+
 The book was badly received in Germany, where theory was suspected of replacing experiment, and Ohm struggled for years to get a university post. Recognition came from abroad: the Royal Society awarded him its Copley Medal in 1841. The unit of resistance was named after him in 1881.
 
 ## Formalisation

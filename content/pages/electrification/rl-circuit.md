@@ -26,6 +26,8 @@ Going around the loop, [[kirchhoff-laws|Kirchhoff's voltage law]] is itself deve
 
 With a DC source {{sym:sourceVoltage}}, a resistance {{sym:resistance}} and an inductance {{sym:inductance}} in series:
 
+:::figure fig-rl-circuit
+
 :::equation rl-ode
 
 This is a first-order linear differential equation. Dividing by {{sym:resistance}} shows a time constant:

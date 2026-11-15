@@ -28,6 +28,8 @@ A winding of {{sym:turns}} turns that each link the flux {{sym:flux}} links in t
 
 The field of a current is proportional to the current (Biot–Savart), and so is the flux it creates, as long as no saturated iron is involved. The ratio is the inductance {{sym:inductance}}, which depends only on the geometry and the materials:
 
+:::figure fig-coil-flux-linkage
+
 :::equation inductance-def
 
 Faraday's law applied to the winding's own flux gives the voltage across an inductor, and the power it absorbs gives the energy stored in its magnetic field:

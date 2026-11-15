@@ -4,11 +4,14 @@ import { content } from './lib/content'
 import { Article } from './views/Article'
 import { EquationPage, EquationsIndex } from './views/Equation'
 import { Home, PartView } from './views/Home'
-import { Constellation, LabPage, LabsIndex, Notation, ProblemPage, ProblemsIndex } from './views/Misc'
+import { Constellation, FiguresIndex, LabPage, LabsIndex, Notation, ProblemPage, ProblemsIndex } from './views/Misc'
 
 function ScrollTop() {
   const { pathname } = useLocation()
-  useEffect(() => window.scrollTo(0, 0), [pathname])
+  // Braces matter: recent browsers make scrollTo return a Promise, which React would take for a cleanup.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
   return null
 }
 
@@ -74,6 +77,7 @@ export default function App() {
           <NavLink to="/equations">Equations</NavLink>
           <NavLink to="/problems">Problems</NavLink>
           <NavLink to="/labs">Labs</NavLink>
+          <NavLink to="/figures">Figures</NavLink>
           <NavLink to="/notation">Notation</NavLink>
         </nav>
         <Search />
@@ -91,6 +95,7 @@ export default function App() {
           <Route path="/labs" element={<LabsIndex />} />
           <Route path="/graph" element={<Constellation />} />
           <Route path="/notation" element={<Notation />} />
+          <Route path="/figures" element={<FiguresIndex />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>

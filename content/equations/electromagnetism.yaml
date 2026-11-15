@@ -11,6 +11,7 @@
   history: Faraday found the effect in 1831 and stated it in words; Neumann wrote the circuit form in 1845; Maxwell (1861–1865) gave the field form; Heaviside wrote it in today's vector notation in the 1880s.
 
 - id: magnetic-flux-def
+  figure: fig-flux-through-surface
   title: Magnetic flux
   form: definition
   latex: '\Phi = \iint_S \mathbf{B}\cdot\mathrm{d}\mathbf{A}'
@@ -19,6 +20,7 @@
   note: Because the divergence of B is zero, the flux does not depend on which surface S is drawn on a given contour.
 
 - id: flux-uniform
+  figure: fig-flux-through-surface
   title: Flux of a uniform field through a flat surface
   form: derived
   latex: '\Phi = B A \cos\theta'
@@ -75,6 +77,7 @@
   page: faraday-lenz-law
 
 - id: faraday-emf
+  figure: fig-magnet-into-coil
   title: Faraday's law (flux rule)
   form: derived
   latex: '\mathcal{E} = -\frac{\mathrm{d}\Phi}{\mathrm{d}t}'
@@ -99,6 +102,7 @@
   history: Stated in words by Faraday (1831); the minus sign is Lenz's rule (1834); written as an equation by Neumann (1845).
 
 - id: flux-linkage
+  figure: fig-coil-flux-linkage
   title: Flux linkage of a winding
   form: definition
   latex: '\Psi = N\Phi'
@@ -113,6 +117,7 @@
     flux: 'fluxLinkage / turns'
 
 - id: faraday-coil
+  figure: fig-coil-flux-linkage
   title: Faraday's law for a coil of N turns
   form: derived
   latex: '\mathcal{E} = -N\frac{\mathrm{d}\Phi}{\mathrm{d}t}'
@@ -134,6 +139,7 @@
     fluxRate: '-emf / turns'
 
 - id: motional-emf
+  figure: fig-sliding-bar
   title: EMF of a conductor moving in a field
   form: derived
   latex: '\mathcal{E} = B\ell v'
@@ -155,6 +161,7 @@
     velocity: 'emf / (B * length)'
 
 - id: faraday-disc
+  figure: fig-faraday-disc
   title: EMF of the Faraday disc
   form: derived
   latex: '\mathcal{E} = \tfrac{1}{2}\,\omega B a^2'
@@ -177,6 +184,7 @@
     radius: 'sqrt(2 * emf / (angularSpeed * B))'
 
 - id: laplace-force
+  figure: fig-sliding-bar
   title: Force on a straight current-carrying wire
   form: derived
   latex: 'F = i\ell B'
@@ -215,6 +223,7 @@
   history: Biot and Savart, 1820, weeks after Ørsted's discovery.
 
 - id: dipole-axial-flux
+  figure: fig-dipole-ring
   title: Flux of a magnetic dipole through a coaxial ring
   form: model
   latex: '\Phi = \frac{\mu_0\,\mathfrak{m}\,a^2}{2\left(a^2+z^2\right)^{3/2}}'
@@ -237,6 +246,7 @@
     magneticMoment: '2 * flux * (radius^2 + axialPosition^2)^(3/2) / (mu0 * radius^2)'
 
 - id: eddy-drag-coefficient
+  figure: fig-falling-magnet-eddy
   title: Eddy-current braking of a magnet falling in a thin tube
   form: model
   latex: 'k_\mathrm{d} = \frac{45\,\mu_0^2\,\mathfrak{m}^2\,\sigma\,w}{1024\,a^4}'

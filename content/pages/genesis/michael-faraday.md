@@ -4,6 +4,7 @@ type: person
 part: genesis
 year: 1791
 years: 1791–1867
+portrait: portrait-michael-faraday
 summary: Bookbinder's apprentice turned experimenter; discovered electromagnetic induction and invented the idea of the field.
 links:
   - { to: faraday-1831, type: led-to }
@@ -21,6 +22,8 @@ At fourteen he was apprenticed to George Riebau, bookseller and bookbinder in Bl
 In 1812 a customer gave him tickets to Humphry Davy's last lectures at the Royal Institution. Faraday took notes, wrote them up, illustrated and bound them, and sent the volume to Davy with a request for a job. Early in 1813 a post of laboratory assistant fell vacant, and Davy remembered the young bookbinder. Faraday stayed at the Royal Institution for more than fifty years.
 
 In 1821 he made a current-carrying wire turn continuously around a magnet, the first electric motor in the most literal sense. Ten years later he discovered [[faraday-lenz-law|electromagnetic induction]] ([[faraday-1831|the experiments of 1831]]). He went on to state the laws of electrolysis, coining the words *electrode*, *anode*, *cathode* and *ion*, to show that magnetism acts on light (1845), and to discover diamagnetism.
+
+:::figure fig-bar-magnet-field
 
 His most lasting idea had no equation in it. Faraday took his *lines of force* more and more seriously, until he argued in 1852 that they have a physical existence of their own: the space around a magnet or a current is not empty, it holds a state, and that state acts. Most mathematical physicists saw only a self-taught man's metaphor. A young Scot, [[james-clerk-maxwell|James Clerk Maxwell]], took it literally and turned it into [[maxwell-equations|the field equations]].
 

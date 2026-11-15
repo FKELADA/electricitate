@@ -2,6 +2,7 @@
 import yaml from 'js-yaml'
 import type {
   EquationDef,
+  FigureDef,
   Page,
   PageMeta,
   Part,
@@ -30,6 +31,10 @@ const problems = raw(
   import.meta.glob('/content/problems/*.yaml', { query: '?raw', import: 'default', eager: true }),
 ).map(({ text }) => yaml.load(text) as ProblemDef)
 
+const figures = yamlFiles(
+  import.meta.glob('/content/figures/*.yaml', { query: '?raw', import: 'default', eager: true }),
+) as FigureDef[]
+
 const planned = yamlFiles(
   import.meta.glob('/content/outline.yaml', { query: '?raw', import: 'default', eager: true }),
 ) as PlannedPage[]
@@ -56,6 +61,8 @@ export const content = {
   equations,
   problems,
   pages,
+  figures,
+  figure: byId(figures),
   planned: planned.filter((p) => !pages.some((w) => w.id === p.id)),
   part: byId(parts),
   symbol: byId(symbols),

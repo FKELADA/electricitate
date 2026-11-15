@@ -26,11 +26,11 @@ function layout(nodes: GNode[], edges: GEdge[], opts: { width: number; height: n
   const byId = new Map(sim.map((n) => [n.id, n]))
   const links: SimLink[] = edges.filter((e) => byId.has(e.source) && byId.has(e.target)).map((e) => ({ source: byId.get(e.source)!, target: byId.get(e.target)!, edge: e }))
   const s = forceSimulation(sim)
-    .force('charge', forceManyBody().strength(opts.focus ? -260 : -90))
+    .force('charge', forceManyBody().strength(opts.focus ? -520 : -90))
     .force(
       'link',
       forceLink<SimNode, SimLink>(links)
-        .distance((l) => (l.edge.type === 'states' || l.edge.type === 'uses' ? 34 : 60))
+        .distance((l) => (opts.focus ? 110 : l.edge.type === 'states' || l.edge.type === 'uses' ? 34 : 60))
         .strength(0.5),
     )
     .force('collide', forceCollide<SimNode>((n) => radius(n) + 4))
@@ -73,6 +73,7 @@ export function GraphView({
   focus,
   labels = 'auto',
   highlight,
+  displayWidth = 1000,
 }: {
   nodes: GNode[]
   edges: GEdge[]
@@ -81,6 +82,8 @@ export function GraphView({
   focus?: string
   labels?: 'auto' | 'all' | 'pages'
   highlight?: Set<string>
+  /** Approximate rendered width in pixels, so labels and nodes keep a readable size. */
+  displayWidth?: number
 }) {
   const width = 1000
   const navigate = useNavigate()
@@ -111,7 +114,7 @@ export function GraphView({
   const vbW = (maxX - minX) / view.k
   const vbH = (maxY - minY) / view.k
   const vb = `${minX + (maxX - minX - vbW) / 2 - view.x} ${minY + (maxY - minY - vbH) / 2 - view.y} ${vbW} ${vbH}`
-  const unit = (maxX - minX) / width
+  const unit = (maxX - minX) / displayWidth
 
   const showLabel = (n: SimNode) => {
     if (near?.has(n.id) || n.id === focus || highlight?.has(n.id)) return true

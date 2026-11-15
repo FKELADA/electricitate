@@ -3,7 +3,7 @@
 //   [[eq:equation-id]] or [[eq:id|text]]   link to an equation
 //   {{sym:symbol-id}}                      a registered symbol, typeset
 //   {{eq:equation-id}}                     a registered equation, typeset inline
-//   :::equation id / :::problem id / :::lab id      embedded blocks (one line)
+//   :::equation id / :::problem id / :::lab id / :::figure id   embedded blocks (one line)
 //   :::proof Title  ...  :::                         collapsible derivation
 
 export type Block =
@@ -11,6 +11,7 @@ export type Block =
   | { kind: 'equation'; id: string }
   | { kind: 'problem'; id: string }
   | { kind: 'lab'; id: string }
+  | { kind: 'figure'; id: string }
   | { kind: 'proof'; title: string; text: string }
 
 export interface Section {
@@ -31,7 +32,7 @@ export function parseBlocks(body: string): Block[] {
     buf = []
   }
   for (let i = 0; i < lines.length; i++) {
-    const m = /^:::(equation|problem|lab|proof)\s*(.*)$/.exec(lines[i].trim())
+    const m = /^:::(equation|problem|lab|figure|proof)\s*(.*)$/.exec(lines[i].trim())
     if (!m) {
       buf.push(lines[i])
       continue
@@ -68,21 +69,26 @@ export interface Refs {
   symbols: string[]
   problems: string[]
   labs: string[]
+  figures: string[]
 }
 
 export function extractRefs(body: string): Refs {
-  const refs: Refs = { pages: [], equations: [], symbols: [], problems: [], labs: [] }
+  const refs: Refs = { pages: [], equations: [], symbols: [], problems: [], labs: [], figures: [] }
   for (const m of body.matchAll(/\[\[(eq:)?([\w-]+)(\|[^\]]*)?\]\]/g)) (m[1] ? refs.equations : refs.pages).push(m[2])
   for (const m of body.matchAll(/\{\{(sym|eq):([\w-]+)\}\}/g)) (m[1] === 'sym' ? refs.symbols : refs.equations).push(m[2])
   for (const b of parseBlocks(body)) {
     if (b.kind === 'equation') refs.equations.push(b.id)
     if (b.kind === 'problem') refs.problems.push(b.id)
     if (b.kind === 'lab') refs.labs.push(b.id)
+    if (b.kind === 'figure') refs.figures.push(b.id)
     if (b.kind === 'proof') {
       const inner = extractRefs(b.text)
       refs.pages.push(...inner.pages)
       refs.equations.push(...inner.equations)
       refs.symbols.push(...inner.symbols)
+      refs.figures.push(...inner.figures)
+      refs.problems.push(...inner.problems)
+      refs.labs.push(...inner.labs)
     }
   }
   return refs

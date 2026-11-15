@@ -36,6 +36,22 @@ export const EDGE_LABEL: Record<EdgeType, string> = {
   uses: 'uses',
 }
 
+/** How a relation reads from its target's side. */
+export const EDGE_INVERSE: Record<EdgeType, string> = {
+  'derives-from': 'leads to',
+  'prerequisite-for': 'requires',
+  generalises: 'generalised by',
+  'special-case-of': 'general case of',
+  'discovered-by': 'discovered',
+  'led-to': 'came from',
+  'contemporary-of': 'contemporary of',
+  'used-in': 'uses',
+  explains: 'explained by',
+  related: 'related to',
+  states: 'stated on',
+  uses: 'used by',
+}
+
 /** Edge families, for colouring and filtering. */
 export const EDGE_FAMILY: Record<EdgeType, 'logic' | 'learning' | 'history' | 'application' | 'formal'> = {
   'derives-from': 'logic',

@@ -1,24 +1,27 @@
 import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { EquationCard } from '../components/EquationCard'
+import { Figure, Portrait } from '../components/Figure'
 import { GraphView } from '../components/GraphView'
 import { ProblemCard } from '../components/ProblemCard'
 import { Md } from '../components/Tex'
 import { Lab } from '../labs'
 import { LAB } from '../labs/registry'
 import { content, titleOf } from '../lib/content'
-import { EDGE_LABEL, graph, neighbours, nodeById, nodeHref, type GEdge } from '../lib/graph'
-import { parseSections, type Block } from '../lib/refs'
+import { EDGE_INVERSE, EDGE_LABEL, graph, neighbours, nodeById, nodeHref, type GEdge } from '../lib/graph'
+import { parseBlocks, parseSections, type Block } from '../lib/refs'
 import { NotFound, PartBadge, TYPE_LABEL } from './common'
 
 type Depth = 'story' | 'standard' | 'full'
 
-export function LocalGraph({ id, height = 300 }: { id: string; height?: number }) {
+export function LocalGraph({ id, height = 300, displayWidth = 300, formal = false }: { id: string; height?: number; displayWidth?: number; formal?: boolean }) {
   const { nodes, edges } = useMemo(() => {
-    const ids = new Set([id, ...neighbours(id).map((n) => n.other.id)])
+    // Article pages show their related pages; equation pages also show equations and problems.
+    const near = neighbours(id).filter((n) => formal || n.other.kind === 'page' || n.other.kind === 'planned')
+    const ids = new Set([id, ...near.map((n) => n.other.id)])
     return { nodes: graph.nodes.filter((n) => ids.has(n.id)), edges: graph.edges.filter((e) => ids.has(e.source) && ids.has(e.target)) }
-  }, [id])
-  return <GraphView nodes={nodes} edges={edges} height={height} focus={id} labels="all" />
+  }, [id, formal])
+  return <GraphView nodes={nodes} edges={edges} height={height} focus={id} labels="all" displayWidth={displayWidth} />
 }
 
 function Relations({ id }: { id: string }) {
@@ -26,7 +29,7 @@ function Relations({ id }: { id: string }) {
   for (const n of neighbours(id)) {
     if (n.other.kind === 'equation' || n.other.kind === 'problem') continue
     if (n.edge.type === 'prerequisite-for') continue
-    const label = n.outgoing ? EDGE_LABEL[n.edge.type] : `← ${EDGE_LABEL[n.edge.type]}`
+    const label = n.outgoing ? EDGE_LABEL[n.edge.type] : EDGE_INVERSE[n.edge.type]
     groups.set(label, [...(groups.get(label) ?? []), { edge: n.edge, other: n.other.id, outgoing: n.outgoing }])
   }
   if (!groups.size) return null
@@ -96,11 +99,14 @@ function BlockView({ b, depth }: { b: Block; depth: Depth }) {
   if (b.kind === 'equation') return <EquationCard id={b.id} />
   if (b.kind === 'problem') return <ProblemCard id={b.id} />
   if (b.kind === 'lab') return <Lab id={b.id} />
+  if (b.kind === 'figure') return <Figure id={b.id} />
   if (depth === 'story') return null
   return (
     <details className="proof" open={depth === 'full'}>
       <summary>{b.title}</summary>
-      <Md text={b.text} />
+      {parseBlocks(b.text).map((inner, i) => (
+        <BlockView key={i} b={inner} depth={depth} />
+      ))}
     </details>
   )
 }
@@ -116,7 +122,7 @@ function Planned({ id }: { id: string }) {
         <h1>{p.title}</h1>
         <p className="summary">This page is planned but not written yet. Its place in the graph is already known:</p>
       </header>
-      <LocalGraph id={id} height={360} />
+      <LocalGraph id={id} height={360} displayWidth={700} />
       <Relations id={id} />
     </div>
   )
@@ -132,7 +138,8 @@ export function Article() {
   return (
     <div className="article-layout">
       <article className="article">
-        <header className="article-head">
+        <header className={`article-head ${page.portrait ? 'with-portrait' : ''}`}>
+          {page.portrait && <Portrait id={page.portrait} />}
           <div className="kicker">
             {TYPE_LABEL[page.type]} · <PartBadge part={page.part} /> {page.years ? `· ${page.years}` : page.year ? `· ${page.year}` : ''}
           </div>
