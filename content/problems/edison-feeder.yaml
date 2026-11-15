@@ -1,0 +1,58 @@
+id: edison-feeder
+title: Why DC could not travel far
+kind: real-case
+difficulty: 2
+minutes: 8
+part: electrification
+statement: >-
+  A street of houses {{len}} from the station needs {{P}}. The feeder is a pair of copper conductors
+  (out and back), each of cross-section {{A}}, conductivity {{sigma}}. Compare the losses in the feeder
+  when the power is delivered at {{u1}}, as in 1882, and at {{u2}}.
+given:
+  - { name: P, symbol: power, value: 10000, random: [2000, 30000, 1000] }
+  - { name: len, symbol: length, value: 1000, show: km, random: [300, 3000, 100] }
+  - { name: A, symbol: area, value: 1.0e-4, show: mm2 }
+  - { name: sigma, symbol: conductivity, value: 5.96e7 }
+  - { name: u1, symbol: voltage, sub: '1', value: 110 }
+  - { name: u2, symbol: voltage, sub: '2', value: 2200 }
+questions:
+  - label: (a)
+    ask: the resistance of the feeder (both conductors)
+    answer: R
+    mistakes:
+      - { expr: 'R / 2', message: 'The current goes out and comes back: count both conductors.' }
+  - label: (b)
+    ask: the losses at the lower voltage
+    answer: L1
+  - label: (c)
+    ask: the losses at the higher voltage
+    answer: L2
+    mistakes:
+      - { expr: 'L1 * u1 / u2', message: 'Losses fall as the square of the voltage, not in proportion to it.' }
+steps:
+  - kind: define
+    text: The current travels to the houses and back.
+    expr: '2 * len'
+    latex: '2\ell'
+    as: { name: lw, symbol: length, sub: 'w' }
+  - kind: use
+    text: Resistance of a uniform conductor.
+    eq: resistance-conductor
+    solveFor: resistance
+    bind: { length: lw, conductivity: sigma, area: A }
+    as: { name: R, symbol: resistance }
+  - kind: use
+    text: Line losses for the power delivered at the lower voltage.
+    eq: line-loss
+    solveFor: power_loss
+    bind: { resistance: R, power: P, voltage: u1 }
+    as: { name: L1, symbol: power, sub: '\mathrm{loss},1' }
+  - kind: use
+    text: The same at the higher voltage.
+    eq: line-loss
+    solveFor: power_loss
+    bind: { resistance: R, power: P, voltage: u2 }
+    as: { name: L2, symbol: power, sub: '\mathrm{loss},2' }
+checks:
+  - 'At 110 V more than a quarter of the power heats the feeder, and the voltage at the houses sags by some 30 V: lamps dim at the end of the street. Edison''s stations served about a mile around.'
+  - 'Twenty times the voltage, four hundred times less loss. In the 1880s only AC could be stepped up and down, with transformers.'

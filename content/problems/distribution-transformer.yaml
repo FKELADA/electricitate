@@ -1,0 +1,54 @@
+id: distribution-transformer
+figure: transformer-core
+title: Designing a distribution transformer
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: electrification
+statement: >-
+  A single-phase transformer steps {{u1}} down to {{u2}} (RMS values) at {{f}}. Its low-voltage winding has
+  {{N2}} turns around a core of section {{A}}. The houses draw {{i2}}. Treat the transformer as ideal.
+given:
+  - { name: u1, symbol: voltageRms, sub: '1', value: 20000, show: kV, random: [10000, 33000, 1000] }
+  - { name: u2, symbol: voltageRms, sub: '2', value: 230 }
+  - { name: f, symbol: frequency, value: 50 }
+  - { name: N2, symbol: turns, sub: '2', value: 50, random: [30, 80, 2] }
+  - { name: A, symbol: area, value: 0.02, show: cm2, random: [0.012, 0.03, 0.002] }
+  - { name: i2, symbol: current, sub: '2', value: 200, random: [50, 400, 10] }
+questions:
+  - label: (a)
+    ask: the number of turns of the high-voltage winding
+    answer: N1
+  - label: (b)
+    ask: the current in the high-voltage winding
+    answer: i1
+    mistakes:
+      - { expr: 'i2 * N1 / N2', message: 'Upside down: the winding with more turns carries less current.' }
+  - label: (c)
+    ask: the peak flux density in the core
+    answer: Bh
+    hints: [Use the EMF equation of a winding, the "4.44 formula".]
+    mistakes:
+      - { expr: 'Bh / sqrt(2)', message: 'The 230 V is an RMS value; the formula gives the peak flux density from it.' }
+steps:
+  - kind: use
+    text: Voltage ratio of an ideal transformer.
+    eq: transformer-voltage-ratio
+    solveFor: turns_1
+    bind: { voltage_1: u1, voltage_2: u2, turns_2: N2 }
+    as: { name: N1, symbol: turns, sub: '1' }
+  - kind: use
+    text: Current ratio of an ideal transformer.
+    eq: transformer-current-ratio
+    solveFor: current_1
+    bind: { current_2: i2, turns_1: N1, turns_2: N2 }
+    as: { name: i1, symbol: current, sub: '1' }
+  - kind: use
+    text: EMF equation of the low-voltage winding.
+    eq: transformer-emf
+    solveFor: Bpeak
+    bind: { voltageRms: u2, frequency: f, turns: N2, area: A }
+    as: { name: Bh, symbol: Bpeak }
+checks:
+  - 'About 1 T: well below the saturation of silicon steel (about 1.5 to 1.7 T). Fewer turns or a thinner core would push it into saturation.'
+  - 'Power check: u₁ i₁ equals u₂ i₂, about 46 kVA with the default values.'

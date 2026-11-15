@@ -1,0 +1,32 @@
+id: long-cable-signalling
+title: Why the first ocean cables were so slow
+kind: estimation
+difficulty: 2
+minutes: 6
+part: genesis
+statement: >-
+  A submarine telegraph cable of the 1850s type runs {{len}} across an ocean. Its copper core has a
+  resistance of {{Rp}} and, with the sea water around its insulation, a capacitance of {{Cp}}. Its
+  inductance and leakage can be neglected. Estimate how long a sharp pulse sent at one end takes to build
+  up at the other.
+given:
+  - { name: Rp, symbol: resistancePerLength, value: 3.0e-3, show: ohm/km, random: [1.0e-3, 6.0e-3, 0.5e-3] }
+  - { name: Cp, symbol: capacitancePerLength, value: 1.5e-10, show: nF/km, random: [1.0e-10, 3.0e-10, 0.1e-10] }
+  - { name: len, symbol: length, value: 3.0e6, show: km, random: [1.0e6, 4.0e6, 0.5e6] }
+questions:
+  - label: (a)
+    ask: the order of magnitude of the signalling time
+    answer: dt
+    hints: [Without inductance the telegrapher's equations become a diffusion equation, like heat creeping along a bar.]
+    tolerance: 0.05
+steps:
+  - kind: use
+    text: "Thomson's law of squares: the time grows as the square of the length."
+    eq: cable-diffusion-time
+    solveFor: duration
+    bind: { resistancePerLength: Rp, capacitancePerLength: Cp, length: len }
+    as: { name: dt, symbol: duration }
+checks:
+  - 'Seconds per pulse: a few words per minute at best. Halving the length would make the cable four times faster.'
+  - 'A wave on an overhead line would cross the same distance in about 10 ms. The cable is slow because it behaves like a long chain of resistors charging capacitors, not like a line carrying waves.'
+  - 'Heaviside showed that adding inductance (loading coils) would turn the diffusion back into waves.'

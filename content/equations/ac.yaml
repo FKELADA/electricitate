@@ -1,0 +1,229 @@
+# Alternating current: RMS values, impedance, power, resonance, three-phase.
+# All developed from the circuit laws (circuits.yaml), themselves developed from the field laws.
+
+- id: rms-def
+  title: RMS value
+  form: definition
+  latex: 'U = \sqrt{\frac{1}{T}\int_0^T u^2\,\mathrm{d}t}'
+  symbols: [voltageRms, voltage]
+  note: The constant voltage that would heat a resistor at the same average rate (the average of u²/R over a period T). The RMS current I is defined the same way from i.
+  page: phasors
+
+- id: rms-sine
+  title: RMS value of a sine wave
+  form: derived
+  latex: 'U = \frac{\hat{u}}{\sqrt{2}}'
+  symbols: [voltageRms, voltagePeak]
+  derivedFrom: [rms-def]
+  assumptions: [sinusoidal voltage u = û cos ωt (the same holds for a current)]
+  derivation:
+    - latex: 'U^2 = \frac{1}{T}\int_0^T \hat{u}^2\cos^2(\omega t)\,\mathrm{d}t = \frac{\hat{u}^2}{2}'
+      why: The average of cos² over a period is one half.
+      uses: [rms-def]
+  note: 230 V mains has a peak of about 325 V.
+  page: phasors
+  relation: { lhs: voltageRms, rhs: 'voltagePeak / sqrt(2)' }
+  solve:
+    voltageRms: 'voltagePeak / sqrt(2)'
+    voltagePeak: 'voltageRms * sqrt(2)'
+
+- id: inductive-reactance
+  title: Reactance of an inductor
+  form: derived
+  latex: 'X_L = \omega L'
+  symbols: [inductiveReactance, angularSpeed, inductance]
+  derivedFrom: [inductor-voltage]
+  assumptions: [sinusoidal steady state at angular frequency ω]
+  derivation:
+    - latex: 'i = \hat{\imath}\sin\omega t \;\Rightarrow\; u = L\frac{\mathrm{d}i}{\mathrm{d}t} = \omega L\,\hat{\imath}\cos\omega t'
+      why: Differentiate a sinusoidal current; the voltage has amplitude ωL î and leads the current by a quarter period.
+      uses: [inductor-voltage]
+    - latex: '\underline{U} = \mathrm{j}\,\omega L\,\underline{I}'
+      why: In phasor form the quarter-period lead is a factor j; the ratio of the amplitudes (or RMS values) is ωL.
+  page: phasors
+  relation: { lhs: inductiveReactance, rhs: 'angularSpeed * inductance' }
+  solve:
+    inductiveReactance: 'angularSpeed * inductance'
+    angularSpeed: 'inductiveReactance / inductance'
+    inductance: 'inductiveReactance / angularSpeed'
+
+- id: capacitive-reactance
+  title: Reactance of a capacitor
+  form: derived
+  latex: 'X_C = \frac{1}{\omega C}'
+  symbols: [capacitiveReactance, angularSpeed, capacitance]
+  derivedFrom: [capacitor-current]
+  assumptions: [sinusoidal steady state at angular frequency ω]
+  derivation:
+    - latex: 'u = \hat{u}\sin\omega t \;\Rightarrow\; i = C\frac{\mathrm{d}u}{\mathrm{d}t} = \omega C\,\hat{u}\cos\omega t'
+      why: The current through a capacitor leads its voltage by a quarter period, with amplitude ωC û.
+      uses: [capacitor-current]
+    - latex: '\underline{U} = \frac{1}{\mathrm{j}\,\omega C}\,\underline{I} = -\mathrm{j}\,X_C\,\underline{I}'
+      why: The ratio of the amplitudes is 1/(ωC); the lag of the voltage is a factor −j.
+  page: phasors
+  relation: { lhs: capacitiveReactance, rhs: '1 / (angularSpeed * capacitance)' }
+  solve:
+    capacitiveReactance: '1 / (angularSpeed * capacitance)'
+    angularSpeed: '1 / (capacitiveReactance * capacitance)'
+    capacitance: '1 / (capacitiveReactance * angularSpeed)'
+
+- id: series-impedance
+  title: Impedance of a series RLC circuit
+  form: derived
+  latex: 'Z = \sqrt{R^2 + (X_L - X_C)^2}'
+  symbols: [impedance, resistance, inductiveReactance, capacitiveReactance]
+  derivedFrom: [kvl, ohm-law, inductive-reactance, capacitive-reactance]
+  assumptions: [sinusoidal steady state, components in series]
+  derivation:
+    - latex: '\underline{U} = R\,\underline{I} + \mathrm{j}X_L\,\underline{I} - \mathrm{j}X_C\,\underline{I}'
+      why: KVL around the loop, with each component's phasor relation.
+      uses: [kvl, ohm-law, inductive-reactance, capacitive-reactance]
+    - latex: '\underline{Z} = \frac{\underline{U}}{\underline{I}} = R + \mathrm{j}(X_L - X_C),\qquad Z = |\underline{Z}|'
+      why: The complex impedance; its modulus is the ratio of the RMS voltage to the RMS current.
+  note: Drop X_C for an RL load, X_L for an RC load. The reactance is X = X_L − X_C.
+  page: phasors
+  relation: { lhs: impedance, rhs: 'sqrt(resistance^2 + (inductiveReactance - capacitiveReactance)^2)' }
+  solve:
+    impedance: 'sqrt(resistance^2 + (inductiveReactance - capacitiveReactance)^2)'
+    resistance: 'sqrt(impedance^2 - (inductiveReactance - capacitiveReactance)^2)'
+
+- id: phasor-ohm
+  title: Ohm's law for AC (impedance)
+  form: definition
+  latex: 'U = Z\,I'
+  symbols: [voltageRms, impedance, currentRms]
+  note: Defines the impedance magnitude as the ratio of RMS voltage to RMS current. The complex form U = Z I also carries the phase.
+  page: phasors
+  relation: { lhs: voltageRms, rhs: 'impedance * currentRms' }
+  solve:
+    voltageRms: 'impedance * currentRms'
+    impedance: 'voltageRms / currentRms'
+    currentRms: 'voltageRms / impedance'
+
+- id: phase-angle
+  title: Phase angle of a series circuit
+  form: derived
+  latex: '\tan\varphi = \frac{X_L - X_C}{R}'
+  symbols: [phaseAngle, inductiveReactance, capacitiveReactance, resistance]
+  derivedFrom: [series-impedance]
+  derivation:
+    - latex: '\underline{Z} = R + \mathrm{j}(X_L - X_C) = Z\,\mathrm{e}^{\mathrm{j}\varphi}'
+      why: The argument of the complex impedance is the angle by which the current lags the voltage.
+      uses: [series-impedance]
+  page: phasors
+  relation: { lhs: 'tan(phaseAngle)', rhs: '(inductiveReactance - capacitiveReactance) / resistance' }
+  solve:
+    phaseAngle: 'atan((inductiveReactance - capacitiveReactance) / resistance)'
+    resistance: '(inductiveReactance - capacitiveReactance) / tan(phaseAngle)'
+
+- id: apparent-power
+  title: Apparent power
+  form: definition
+  latex: 'S = U\,I'
+  symbols: [apparentPower, voltageRms, currentRms]
+  note: Measured in volt-amperes (VA). It sizes the cables, transformers and generators, whatever the phase.
+  page: phasors
+  relation: { lhs: apparentPower, rhs: 'voltageRms * currentRms' }
+  solve:
+    apparentPower: 'voltageRms * currentRms'
+    voltageRms: 'apparentPower / currentRms'
+    currentRms: 'apparentPower / voltageRms'
+
+- id: active-power
+  title: Active power
+  form: derived
+  latex: 'P = U\,I\cos\varphi'
+  symbols: [activePower, voltageRms, currentRms, phaseAngle]
+  derivedFrom: [electric-power, rms-sine]
+  assumptions: [sinusoidal voltage and current at the same frequency]
+  derivation:
+    - latex: 'p = u\,i = \hat{u}\cos(\omega t)\,\hat{\imath}\cos(\omega t - \varphi) = \frac{\hat{u}\hat{\imath}}{2}\left[\cos\varphi + \cos(2\omega t - \varphi)\right]'
+      why: Instantaneous power of a component, then a product-to-sum identity.
+      uses: [electric-power]
+    - latex: 'P = \overline{p} = \frac{\hat{u}}{\sqrt{2}}\,\frac{\hat{\imath}}{\sqrt{2}}\cos\varphi = U\,I\cos\varphi'
+      why: The term at 2ω averages to zero; the rest is the product of the RMS values times cos φ, the power factor.
+      uses: [rms-sine]
+  page: phasors
+  relation: { lhs: activePower, rhs: 'voltageRms * currentRms * cos(phaseAngle)' }
+  solve:
+    activePower: 'voltageRms * currentRms * cos(phaseAngle)'
+    voltageRms: 'activePower / (currentRms * cos(phaseAngle))'
+    currentRms: 'activePower / (voltageRms * cos(phaseAngle))'
+    phaseAngle: 'acos(activePower / (voltageRms * currentRms))'
+
+- id: reactive-power
+  title: Reactive power
+  form: definition
+  latex: 'Q = U\,I\sin\varphi'
+  symbols: [reactivePower, voltageRms, currentRms, phaseAngle]
+  note: Measured in var (volt-ampere reactive). Positive for an inductive load. Together, S² = P² + Q².
+  page: phasors
+  relation: { lhs: reactivePower, rhs: 'voltageRms * currentRms * sin(phaseAngle)' }
+  solve:
+    reactivePower: 'voltageRms * currentRms * sin(phaseAngle)'
+    currentRms: 'reactivePower / (voltageRms * sin(phaseAngle))'
+    voltageRms: 'reactivePower / (currentRms * sin(phaseAngle))'
+
+- id: series-quality-factor
+  title: Quality factor of a series RLC circuit
+  form: derived
+  latex: 'Q_\mathrm{f} = \frac{1}{R}\sqrt{\frac{L}{C}}'
+  symbols: [qualityFactor, resistance, inductance, capacitance]
+  derivedFrom: [rlc-damping-ratio, rlc-natural-frequency]
+  derivation:
+    - latex: 'Q_\mathrm{f} = \frac{1}{2\zeta}'
+      why: The quality factor of any second-order system; 2π times the energy stored over the energy lost per cycle at resonance.
+      uses: [rlc-damping-ratio]
+    - latex: 'Q_\mathrm{f} = \frac{1}{R}\sqrt{\frac{L}{C}} = \frac{\omega_0 L}{R}'
+      why: Insert ζ = (R/2)√(C/L), then ω0 = 1/√(LC).
+      uses: [rlc-natural-frequency]
+  note: At resonance the voltage across L (and across C) is Q_f times the source voltage.
+  page: resonance
+  relation: { lhs: qualityFactor, rhs: 'sqrt(inductance / capacitance) / resistance' }
+  solve:
+    qualityFactor: 'sqrt(inductance / capacitance) / resistance'
+    resistance: 'sqrt(inductance / capacitance) / qualityFactor'
+    capacitance: 'inductance / (qualityFactor * resistance)^2'
+    inductance: 'capacitance * (qualityFactor * resistance)^2'
+
+- id: line-voltage-star
+  title: Line and phase voltages of a balanced three-phase system
+  form: derived
+  latex: 'U_\mathrm{L} = \sqrt{3}\,U'
+  symbols: [lineVoltage, voltageRms]
+  derivedFrom: [kvl]
+  assumptions: [balanced three-phase voltages, 120° apart, U measured from phase to neutral]
+  derivation:
+    - latex: '\underline{U}_{ab} = \underline{U}_a - \underline{U}_b = U\left(1 - \mathrm{e}^{-\mathrm{j}2\pi/3}\right)'
+      why: KVL through the neutral point gives the voltage between two phase conductors.
+      uses: [kvl]
+    - latex: '\left|1 - \mathrm{e}^{-\mathrm{j}2\pi/3}\right| = \left|\tfrac{3}{2} + \mathrm{j}\tfrac{\sqrt{3}}{2}\right| = \sqrt{3}'
+      why: The modulus of the difference of two unit phasors 120° apart.
+  note: 230 V × √3 ≈ 400 V in Europe, 120 V × √3 ≈ 208 V in North America.
+  page: three-phase-systems
+  relation: { lhs: lineVoltage, rhs: 'sqrt(3) * voltageRms' }
+  solve:
+    lineVoltage: 'sqrt(3) * voltageRms'
+    voltageRms: 'lineVoltage / sqrt(3)'
+
+- id: three-phase-power
+  title: Power of a balanced three-phase load
+  form: derived
+  latex: 'P = \sqrt{3}\,U_\mathrm{L}\,I\cos\varphi'
+  symbols: [activePower, lineVoltage, currentRms, phaseAngle]
+  derivedFrom: [active-power, line-voltage-star]
+  assumptions: [balanced load, I is the line current, φ the phase angle of each phase]
+  derivation:
+    - latex: 'P = 3\,U\,I\cos\varphi'
+      why: Three identical phases, each with the active power of one phase (star connection).
+      uses: [active-power]
+    - latex: 'P = 3\,\frac{U_\mathrm{L}}{\sqrt{3}}\,I\cos\varphi = \sqrt{3}\,U_\mathrm{L}\,I\cos\varphi'
+      why: Express the phase voltage with the line voltage. The same result holds for a delta connection.
+      uses: [line-voltage-star]
+  page: three-phase-systems
+  relation: { lhs: activePower, rhs: 'sqrt(3) * lineVoltage * currentRms * cos(phaseAngle)' }
+  solve:
+    activePower: 'sqrt(3) * lineVoltage * currentRms * cos(phaseAngle)'
+    currentRms: 'activePower / (sqrt(3) * lineVoltage * cos(phaseAngle))'
+    lineVoltage: 'activePower / (sqrt(3) * currentRms * cos(phaseAngle))'
+    phaseAngle: 'acos(activePower / (sqrt(3) * lineVoltage * currentRms))'

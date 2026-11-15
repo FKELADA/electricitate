@@ -1,0 +1,145 @@
+# Generators, transformers and motors, all developed from Faraday's and Ampère's laws.
+
+- id: rotating-coil-emf
+  title: EMF of a coil turning in a uniform field
+  form: derived
+  latex: '\mathcal{E} = N B A\,\omega\sin(\omega t)'
+  symbols: [emf, turns, B, area, angularSpeed, time]
+  derivedFrom: [faraday-coil, flux-uniform]
+  assumptions: [uniform field, flat coil turning at constant speed about an axis perpendicular to the field, coil normal along the field at t = 0]
+  derivation:
+    - latex: '\Phi = B A\cos\theta = B A\cos(\omega t)'
+      why: Flux of a uniform field through a flat turn whose normal makes the angle θ = ωt with the field.
+      uses: [flux-uniform]
+    - latex: '\mathcal{E} = -N\frac{\mathrm{d}\Phi}{\mathrm{d}t} = N B A\,\omega\sin(\omega t)'
+      why: Faraday's law for N turns.
+      uses: [faraday-coil]
+  note: The EMF alternates at the rotation frequency. A commutator flips the connections every half turn to make it unidirectional (DC).
+  page: dynamo
+  relation: { lhs: emf, rhs: 'turns * B * area * angularSpeed * sin(angularSpeed * time)' }
+  solve:
+    emf: 'turns * B * area * angularSpeed * sin(angularSpeed * time)'
+    turns: 'emf / (B * area * angularSpeed * sin(angularSpeed * time))'
+    B: 'emf / (turns * area * angularSpeed * sin(angularSpeed * time))'
+    area: 'emf / (turns * B * angularSpeed * sin(angularSpeed * time))'
+
+- id: rotating-coil-peak-emf
+  title: Peak EMF of a rotating coil
+  form: derived
+  latex: '\hat{\mathcal{E}} = N B A\,\omega'
+  symbols: [emfPeak, turns, B, area, angularSpeed]
+  derivedFrom: [rotating-coil-emf]
+  derivation:
+    - latex: '\hat{\mathcal{E}} = \max_t N B A\,\omega\sin(\omega t) = N B A\,\omega'
+      why: The sine reaches 1 when the coil plane is parallel to the field, where the flux changes fastest.
+      uses: [rotating-coil-emf]
+  page: dynamo
+  relation: { lhs: emfPeak, rhs: 'turns * B * area * angularSpeed' }
+  solve:
+    emfPeak: 'turns * B * area * angularSpeed'
+    turns: 'emfPeak / (B * area * angularSpeed)'
+    B: 'emfPeak / (turns * area * angularSpeed)'
+    area: 'emfPeak / (turns * B * angularSpeed)'
+    angularSpeed: 'emfPeak / (turns * B * area)'
+
+- id: transformer-voltage-ratio
+  title: Voltage ratio of an ideal transformer
+  form: derived
+  latex: '\frac{u_1}{u_2} = \frac{N_1}{N_2}'
+  symbols: [voltage_1, voltage_2, turns_1, turns_2]
+  derivedFrom: [faraday-coil]
+  assumptions: [the same flux Φ links every turn of both windings (no leakage), winding resistances neglected]
+  derivation:
+    - latex: 'u_1 = N_1\frac{\mathrm{d}\Phi}{\mathrm{d}t},\qquad u_2 = N_2\frac{\mathrm{d}\Phi}{\mathrm{d}t}'
+      why: Faraday's law for each winding, with one shared core flux.
+      uses: [faraday-coil]
+    - latex: '\frac{u_1}{u_2} = \frac{N_1}{N_2}'
+      why: Divide; the flux rate cancels. It holds at every instant, so also for RMS values.
+  page: transformer
+  relation: { lhs: 'voltage_1 / voltage_2', rhs: 'turns_1 / turns_2' }
+  solve:
+    voltage_2: 'voltage_1 * turns_2 / turns_1'
+    voltage_1: 'voltage_2 * turns_1 / turns_2'
+    turns_1: 'turns_2 * voltage_1 / voltage_2'
+    turns_2: 'turns_1 * voltage_2 / voltage_1'
+
+- id: transformer-current-ratio
+  title: Current ratio of an ideal transformer
+  form: derived
+  latex: '\frac{i_1}{i_2} = \frac{N_2}{N_1}'
+  symbols: [current_1, current_2, turns_1, turns_2]
+  derivedFrom: [ampere-integral]
+  assumptions: [core of very high permeability (magnetising current neglected), i₂ counted leaving the secondary]
+  derivation:
+    - latex: '\oint_C \mathbf{H}\cdot\mathrm{d}\boldsymbol{\ell} = N_1 i_1 - N_2 i_2'
+      why: Ampère's law around the core, with H = B/μ in a linear core material; the loop threads both windings.
+      uses: [ampere-integral]
+    - latex: 'H \approx 0 \;\Rightarrow\; N_1 i_1 = N_2 i_2'
+      why: In a core of very high permeability a finite flux needs almost no H, so the ampere-turns balance.
+  note: With the voltage ratio, u₁ i₁ = u₂ i₂ — the ideal transformer passes power through unchanged.
+  page: transformer
+  relation: { lhs: 'current_1 / current_2', rhs: 'turns_2 / turns_1' }
+  solve:
+    current_2: 'current_1 * turns_1 / turns_2'
+    current_1: 'current_2 * turns_2 / turns_1'
+    turns_1: 'turns_2 * current_2 / current_1'
+    turns_2: 'turns_1 * current_1 / current_2'
+
+- id: transformer-emf
+  title: EMF equation of a transformer winding
+  form: derived
+  latex: 'U = \frac{2\pi}{\sqrt{2}}\,f\,N\,\hat{B}\,A'
+  symbols: [voltageRms, frequency, turns, Bpeak, area]
+  derivedFrom: [faraday-coil, flux-uniform, angular-frequency, rms-sine]
+  assumptions: [sinusoidal flux, uniform flux density B̂ cos ωt over the core section A]
+  derivation:
+    - latex: 'u = N\frac{\mathrm{d}\Phi}{\mathrm{d}t} = -N\,\omega\,\hat{B} A\sin\omega t'
+      why: Faraday's law for the winding, with Φ = B̂ A cos ωt.
+      uses: [faraday-coil, flux-uniform]
+    - latex: 'U = \frac{\omega N \hat{B} A}{\sqrt{2}} = \frac{2\pi}{\sqrt{2}}\,f N \hat{B} A \approx 4.44\,f N \hat{B} A'
+      why: RMS value of a sine, with ω = 2πf.
+      uses: [rms-sine, angular-frequency]
+  note: The designer's equation. For a given voltage and frequency it fixes the product N·A, so that the core stays below saturation.
+  page: transformer
+  relation: { lhs: voltageRms, rhs: '2 * pi / sqrt(2) * frequency * turns * Bpeak * area' }
+  solve:
+    voltageRms: '2 * pi / sqrt(2) * frequency * turns * Bpeak * area'
+    turns: 'voltageRms * sqrt(2) / (2 * pi * frequency * Bpeak * area)'
+    Bpeak: 'voltageRms * sqrt(2) / (2 * pi * frequency * turns * area)'
+    area: 'voltageRms * sqrt(2) / (2 * pi * frequency * turns * Bpeak)'
+    frequency: 'voltageRms * sqrt(2) / (2 * pi * turns * Bpeak * area)'
+
+- id: synchronous-speed
+  title: Synchronous speed of a rotating field
+  form: model
+  latex: 'n_\mathrm{s} = \frac{f}{N_\mathrm{p}}'
+  symbols: [synchronousSpeed, frequency, polePairs]
+  derivedFrom: [ampere-integral, angular-frequency]
+  assumptions: [balanced three-phase currents in windings spaced 120° apart (electrical), N_p pole pairs]
+  derivation:
+    - latex: '\mathbf{B} = \tfrac{3}{2}\hat{B}\left(\cos\omega t\;\mathbf{e}_x + \sin\omega t\;\mathbf{e}_y\right)'
+      why: Each winding gives a pulsating field along its axis (Ampère's law, field proportional to current); the three sum to a field of constant size turning at ω.
+      uses: [ampere-integral]
+    - latex: 'n_\mathrm{s} = \frac{\omega}{2\pi N_\mathrm{p}} = \frac{f}{N_\mathrm{p}}'
+      why: With N_p pole pairs, the pattern advances by one pole pair per electrical period.
+      uses: [angular-frequency]
+  note: In revolutions per second; times 60 for rpm. At 50 Hz, 3000 rpm for one pole pair, 1500 rpm for two.
+  page: rotating-field
+  relation: { lhs: synchronousSpeed, rhs: 'frequency / polePairs' }
+  solve:
+    synchronousSpeed: 'frequency / polePairs'
+    frequency: 'synchronousSpeed * polePairs'
+    polePairs: 'frequency / synchronousSpeed'
+
+- id: slip
+  title: Slip of an induction machine
+  form: definition
+  latex: 's = \frac{n_\mathrm{s} - n_\mathrm{r}}{n_\mathrm{s}}'
+  symbols: [slip, synchronousSpeed, rotorSpeed]
+  note: Zero at synchronous speed (no induced current, no torque), one at standstill, a few per cent at full load; negative when the machine is driven above synchronous speed and works as a generator.
+  page: induction-motor
+  relation: { lhs: slip, rhs: '(synchronousSpeed - rotorSpeed) / synchronousSpeed' }
+  solve:
+    slip: '(synchronousSpeed - rotorSpeed) / synchronousSpeed'
+    rotorSpeed: 'synchronousSpeed * (1 - slip)'
+    synchronousSpeed: 'rotorSpeed / (1 - slip)'

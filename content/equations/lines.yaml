@@ -1,0 +1,105 @@
+# Lines and cables: the telegrapher's equations and what follows from them.
+
+- id: telegrapher-pde
+  title: Telegrapher's equations
+  form: model
+  latex: '\frac{\partial u}{\partial x} = -R''\,i - L''\frac{\partial i}{\partial t},\qquad \frac{\partial i}{\partial x} = -G''\,u - C''\frac{\partial u}{\partial t}'
+  symbols: [voltage, current, resistancePerLength, inductancePerLength, conductancePerLength, capacitancePerLength]
+  derivedFrom: [kvl, kcl, ohm-law, inductor-voltage, capacitor-current]
+  assumptions: [a line is a chain of identical elements of length dx, each with series R′dx and L′dx and shunt G′dx and C′dx, the line is long compared with its spacing]
+  derivation:
+    - latex: 'u(x) - R''\mathrm{d}x\,i - L''\mathrm{d}x\,\frac{\partial i}{\partial t} - u(x+\mathrm{d}x) = 0'
+      why: KVL around one element, with the series resistance and inductance.
+      uses: [kvl, ohm-law, inductor-voltage]
+    - latex: 'i(x) - G''\mathrm{d}x\,u - C''\mathrm{d}x\,\frac{\partial u}{\partial t} - i(x+\mathrm{d}x) = 0'
+      why: KCL at the node, where some current leaks through the insulation and some charges the capacitance.
+      uses: [kcl, capacitor-current]
+    - latex: '\frac{\partial u}{\partial x} = -R''i - L''\frac{\partial i}{\partial t},\qquad \frac{\partial i}{\partial x} = -G''u - C''\frac{\partial u}{\partial t}'
+      why: Divide by dx and let dx tend to zero.
+  note: x is the position along the line. Kirchhoff (1857) and Thomson (1855, without inductance) had special cases; Heaviside gave the full form in the 1870s and 1880s.
+  page: telegrapher-equations
+  history: Oliver Heaviside, 1876 and later; earlier forms by William Thomson (1855) and Gustav Kirchhoff (1857).
+
+- id: line-wave-speed
+  title: Wave speed on a lossless line
+  form: derived
+  latex: 'v = \frac{1}{\sqrt{L''C''}}'
+  symbols: [velocity, inductancePerLength, capacitancePerLength]
+  derivedFrom: [telegrapher-pde]
+  assumptions: [lossless line, R′ = G′ = 0]
+  derivation:
+    - latex: '\frac{\partial^2 u}{\partial x^2} = L''C''\,\frac{\partial^2 u}{\partial t^2}'
+      why: Differentiate the first equation with respect to x and insert the second.
+      uses: [telegrapher-pde]
+    - latex: 'v = \frac{1}{\sqrt{L''C''}}'
+      why: A wave equation; any shape u = f(x − vt) travels at this speed.
+  note: For an overhead line L′C′ ≈ μ0ε0, so the waves travel at nearly the speed of light; in a cable the insulation slows them to about two thirds of it.
+  page: telegrapher-equations
+  relation: { lhs: velocity, rhs: '1 / sqrt(inductancePerLength * capacitancePerLength)' }
+  solve:
+    velocity: '1 / sqrt(inductancePerLength * capacitancePerLength)'
+    inductancePerLength: '1 / (velocity^2 * capacitancePerLength)'
+    capacitancePerLength: '1 / (velocity^2 * inductancePerLength)'
+
+- id: characteristic-impedance
+  title: Characteristic impedance of a lossless line
+  form: derived
+  latex: 'Z_\mathrm{c} = \sqrt{\frac{L''}{C''}}'
+  symbols: [characteristicImpedance, inductancePerLength, capacitancePerLength]
+  derivedFrom: [telegrapher-pde]
+  assumptions: [lossless line, a single wave travelling in the +x direction]
+  derivation:
+    - latex: 'u = f(x - vt),\; i = g(x - vt) \;\Rightarrow\; f'' = L''v\,g'''
+      why: Put a travelling wave in the first telegrapher's equation (with R′ = 0).
+      uses: [telegrapher-pde]
+    - latex: '\frac{u}{i} = L''v = \sqrt{\frac{L''}{C''}}'
+      why: Integrate, and use v = 1/√(L′C′).
+  note: A line ended on Z_c absorbs the wave without reflection, as if it went on for ever.
+  page: telegrapher-equations
+  relation: { lhs: characteristicImpedance, rhs: 'sqrt(inductancePerLength / capacitancePerLength)' }
+  solve:
+    characteristicImpedance: 'sqrt(inductancePerLength / capacitancePerLength)'
+    inductancePerLength: 'characteristicImpedance^2 * capacitancePerLength'
+    capacitancePerLength: 'inductancePerLength / characteristicImpedance^2'
+
+- id: heaviside-condition
+  title: Heaviside's condition for a distortionless line
+  form: model
+  latex: '\frac{R''}{L''} = \frac{G''}{C''}'
+  symbols: [resistancePerLength, inductancePerLength, conductancePerLength, capacitancePerLength]
+  derivedFrom: [telegrapher-pde]
+  derivation:
+    - latex: 'u = \mathrm{e}^{-\alpha t}\,w \;\Rightarrow\; \frac{\partial^2 w}{\partial x^2} = L''C''\frac{\partial^2 w}{\partial t^2}\quad\text{when}\quad \frac{R''}{L''} = \frac{G''}{C''} = \alpha'
+      why: Eliminate i between the two equations; with this ratio the loss terms factor out as a common decay, and what is left is a pure wave equation.
+      uses: [telegrapher-pde]
+  note: Every frequency is then attenuated alike and travels at the same speed, so pulses keep their shape. Real cables have R′/L′ far above G′/C′; Heaviside proposed raising L′ — loading coils.
+  page: telegrapher-equations
+  relation: { lhs: 'resistancePerLength / inductancePerLength', rhs: 'conductancePerLength / capacitancePerLength' }
+  solve:
+    conductancePerLength: 'resistancePerLength * capacitancePerLength / inductancePerLength'
+    inductancePerLength: 'resistancePerLength * capacitancePerLength / conductancePerLength'
+    resistancePerLength: 'conductancePerLength * inductancePerLength / capacitancePerLength'
+    capacitancePerLength: 'conductancePerLength * inductancePerLength / resistancePerLength'
+
+- id: cable-diffusion-time
+  title: Signalling time of a long cable (law of squares)
+  form: model
+  latex: '\Delta t \approx R''C''\ell^2'
+  symbols: [duration, resistancePerLength, capacitancePerLength, length]
+  derivedFrom: [telegrapher-pde]
+  assumptions: [inductance and leakage negligible (L′ = G′ = 0), order of magnitude only]
+  derivation:
+    - latex: '\frac{\partial^2 u}{\partial x^2} = R''C''\,\frac{\partial u}{\partial t}'
+      why: With L′ = G′ = 0 the two equations combine into a diffusion equation, like heat in a bar.
+      uses: [telegrapher-pde]
+    - latex: '\Delta t \sim R''C''\ell^2'
+      why: A diffusion over a length ℓ takes a time that grows as ℓ².
+  note: Thomson's 1855 result. Doubling the length of a cable makes signals four times slower.
+  page: telegrapher-equations
+  history: William Thomson (Lord Kelvin), 1855.
+  relation: { lhs: duration, rhs: 'resistancePerLength * capacitancePerLength * length^2' }
+  solve:
+    duration: 'resistancePerLength * capacitancePerLength * length^2'
+    length: 'sqrt(duration / (resistancePerLength * capacitancePerLength))'
+    resistancePerLength: 'duration / (capacitancePerLength * length^2)'
+    capacitancePerLength: 'duration / (resistancePerLength * length^2)'

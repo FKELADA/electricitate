@@ -24,7 +24,7 @@ A page belongs to one part. Links freely cross parts; the graph shows those cros
   value: 1.2566e-6        # constants only
 ```
 
-Conventions already fixed: `u` voltage (v is speed), `i` current, lowercase = instantaneous and uppercase = DC or RMS, `Ψ` flux linkage, `a` radius and `r` distance, `𝔪` magnetic moment (m is mass), `τ` time constant, `ζ` damping ratio, upright `d` in derivatives.
+Conventions already fixed: `u` voltage (v is speed), `i` current, lowercase = instantaneous and uppercase = RMS or average (`U`, `I`, `P` are their own symbols: voltageRms, currentRms, activePower), `V` electric potential and `φ` phase angle, `Q` reactive power and `Q_f` quality factor, `N_p` pole pairs (p is power), `Z_c` characteristic impedance, `w_em` field energy density, `Ψ` flux linkage, `a` radius and `r` distance, `𝔪` magnetic moment (m is mass), `τ` time constant, `ζ` damping ratio, upright `d` in derivatives.
 
 ## Equations (`content/equations/*.yaml`)
 

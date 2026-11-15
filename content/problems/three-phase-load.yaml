@@ -1,0 +1,39 @@
+id: three-phase-load
+title: The current of a three-phase motor
+kind: real-case
+difficulty: 1
+minutes: 6
+part: electrification
+statement: >-
+  A three-phase motor takes {{P}} from a {{UL}} network (line-to-line), with a phase angle of {{phi}}
+  between voltage and current in each phase. Find the phase-to-neutral voltage and the line current.
+given:
+  - { name: UL, symbol: lineVoltage, value: 400 }
+  - { name: P, symbol: activePower, value: 15000, random: [2000, 90000, 1000] }
+  - { name: phi, symbol: phaseAngle, value: 0.5548, show: deg, random: [0.3, 0.8, 0.01] }
+questions:
+  - label: (a)
+    ask: the phase-to-neutral voltage
+    answer: U
+  - label: (b)
+    ask: the line current
+    answer: I
+    mistakes:
+      - { expr: 'I * sqrt(3)', message: 'Too big by √3: that is the single-phase formula. Three phases share the power.' }
+      - { expr: 'I * cos(phi)', message: 'Did you forget the power factor cos φ? Only part of the current carries active power.' }
+steps:
+  - kind: use
+    text: Line and phase voltages of a balanced system.
+    eq: line-voltage-star
+    solveFor: voltageRms
+    bind: { lineVoltage: UL }
+    as: { name: U, symbol: voltageRms }
+  - kind: use
+    text: Power of a balanced three-phase load, solved for the current.
+    eq: three-phase-power
+    solveFor: currentRms
+    bind: { activePower: P, lineVoltage: UL, phaseAngle: phi }
+    as: { name: I, symbol: currentRms }
+checks:
+  - 'cos φ = 0.85 is typical of an induction motor at full load.'
+  - 'A single-phase load of the same power on 230 V would draw about 77 A: three phases carry the same power with far less copper.'

@@ -1,0 +1,64 @@
+id: series-parallel-network
+figure: kirchhoff-node-loop
+title: A resistor network, by Kirchhoff's laws
+kind: multi-law
+difficulty: 1
+minutes: 8
+part: electrification
+statement: >-
+  A {{u}} battery feeds a resistor {{R1}} in series with two resistors in parallel, {{R2}} and {{R3}}.
+  Find the total resistance, the current from the battery, and the current through the third resistor.
+given:
+  - { name: u, symbol: voltage, value: 12, random: [3, 48, 1] }
+  - { name: R1, symbol: resistance, sub: '1', value: 4, random: [1, 20, 1] }
+  - { name: R2, symbol: resistance, sub: '2', value: 6, random: [1, 20, 1] }
+  - { name: R3, symbol: resistance, sub: '3', value: 3, random: [1, 20, 1] }
+questions:
+  - label: (a)
+    ask: the total resistance seen by the battery
+    answer: R
+    mistakes:
+      - { expr: 'R1 + R2 + R3', message: 'R₂ and R₃ are in parallel, not in series: combine them first.' }
+  - label: (b)
+    ask: the current from the battery
+    answer: i
+  - label: (c)
+    ask: the current through the third resistor
+    answer: i3
+    hints: [Find the voltage across the parallel pair first.]
+    mistakes:
+      - { expr: 'i', message: 'That is the total current; KCL splits it between R₂ and R₃.' }
+steps:
+  - kind: use
+    text: The parallel pair, from KCL and Ohm's law.
+    eq: parallel-resistance
+    solveFor: resistance
+    bind: { resistance_1: R2, resistance_2: R3 }
+    as: { name: R23, symbol: resistance, sub: '23' }
+  - kind: use
+    text: In series with the first resistor, from KVL.
+    eq: series-resistance
+    solveFor: resistance
+    bind: { resistance_1: R1, resistance_2: R23 }
+    as: { name: R, symbol: resistance }
+  - kind: use
+    text: "Ohm's law for the whole network."
+    eq: ohm-law
+    solveFor: current
+    bind: { voltage: u, resistance: R }
+    as: { name: i, symbol: current }
+  - kind: use
+    text: Voltage across the parallel pair.
+    eq: ohm-law
+    solveFor: voltage
+    bind: { resistance: R23, current: i }
+    as: { name: u23, symbol: voltage, sub: '23' }
+  - kind: use
+    text: Current through the third resistor.
+    eq: ohm-law
+    solveFor: current
+    bind: { voltage: u23, resistance: R3 }
+    as: { name: i3, symbol: current, sub: '3' }
+checks:
+  - 'KCL check: the current through R₂ is u₂₃/R₂, and i₂ + i₃ must equal i.'
+  - 'KVL check: the voltage across R₁ plus u₂₃ must equal the battery voltage.'

@@ -328,12 +328,14 @@ a.sym:hover, a.eqref:hover { color: var(--accent); text-decoration: none; }
 .graph-wrap { position: relative; width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .graph { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; user-select: none; }
 .graph:active { cursor: grabbing; }
-.gedge { stroke: var(--fam-formal); opacity: 0.55; }
+.gedge { stroke: var(--fam-formal); opacity: 0.7; }
 .gedge.fam-logic { stroke: var(--fam-logic); }
 .gedge.fam-learning { stroke: var(--fam-learning); }
 .gedge.fam-history { stroke: var(--fam-history); }
 .gedge.fam-application { stroke: var(--fam-application); }
-.gedge.fam-formal { stroke: var(--fam-formal); opacity: 0.45; }
+.gedge.fam-formal { stroke: var(--fam-formal); opacity: 0.55; }
+.constellation-zone polygon { fill: var(--c); stroke: var(--c); stroke-linejoin: round; opacity: 0.08; pointer-events: none; }
+.constellation-zone text { fill: var(--c); font-family: var(--sans); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.9; pointer-events: none; }
 .gedge.dim { opacity: 0.08; }
 .gedge.hot { opacity: 1; }
 .gnode-g { cursor: pointer; transition: opacity 0.15s; }
@@ -356,7 +358,9 @@ a.sym:hover, a.eqref:hover { color: var(--accent); text-decoration: none; }
 .glabel { fill: var(--ink); font-family: var(--sans); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
 .glabel.kind-planned { fill: var(--muted); }
 .glabel.kind-equation, .glabel.kind-problem { fill: var(--muted); font-style: italic; }
-.gnode-g.focus .glabel, .gnode-g.hl .glabel { font-weight: 700; }
+.glabel.strong { font-weight: 700; }
+.glabel.dim { opacity: 0.18; }
+.glabel { transition: opacity 0.15s; }
 .graph-zoom { position: absolute; right: 0.6rem; bottom: 0.6rem; display: flex; gap: 0.3rem; }
 .graph-zoom button { width: 2rem; height: 2rem; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
 .side-block .graph-wrap { border: none; background: var(--surface-2); }
@@ -520,6 +524,15 @@ a.sym:hover, a.eqref:hover { color: var(--accent); text-decoration: none; }
 .fig-brush { fill: var(--fig-ink); }
 .fig-ring { fill: none; stroke: var(--fig-copper); stroke-width: 4; }
 .fig-interactive { width: 100%; max-width: 640px; }
+.fig-energy line { stroke: var(--accent); stroke-width: 3; }
+.fig-energy polygon { fill: var(--accent); }
+.fig-glass { stroke: var(--fig-ink); stroke-width: 2; opacity: 0.7; }
+.ph-a { --ph: var(--part-genesis); } .ph-b { --ph: var(--fam-learning); } .ph-c { --ph: var(--part-electrification); }
+rect.ph-a, rect.ph-b, rect.ph-c { stroke: var(--ph); stroke-width: 2.5; }
+.fig-phase line { stroke: var(--ph); stroke-width: 2.5; }
+.fig-phase polygon { fill: var(--ph); }
+.fig-arrow.fig-field-sum line { stroke-width: 4; }
+.phase-traces path { fill: none; stroke: var(--ph); stroke-width: 2; }
 .fig-controls { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; align-items: center; font-size: 0.95rem; margin-top: 0.4rem; }
 .fig-controls label { display: flex; align-items: center; gap: 0.5rem; }
 .fig-controls input[type='range'] { accent-color: var(--accent); border: none; padding: 0; width: 160px; }
@@ -586,3 +599,6 @@ a.sym:hover, a.eqref:hover { color: var(--accent); text-decoration: none; }
 .draggable:active { cursor: grabbing; }
 .probe { fill: var(--muted); stroke: var(--fig-ink); stroke-width: 1.5; }
 .lab-controls-row.wrap { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0; }
+.lab-split { display: grid; grid-template-columns: 3fr 2fr; gap: 1rem; align-items: center; }
+@media (max-width: 640px) { .lab-split { grid-template-columns: 1fr; } }
+.lab-controls-row.wrap label { display: inline-flex; align-items: center; gap: 0.4rem; margin-right: 0.8rem; }

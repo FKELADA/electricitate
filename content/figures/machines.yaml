@@ -1,0 +1,96 @@
+# Drawings of the end of Part I and of Part II (src/figures/machines.tsx).
+
+- id: leyden-jar-drawing
+  title: The Leyden jar
+  kind: schematic
+  component: LeydenJarDrawing
+  symbols: [voltage]
+  equations: [capacitor-def]
+  alt: A glass jar coated inside and outside with metal foil; a brass rod ending in a ball passes through the lid and touches the inner coating through a chain.
+  caption: >-
+    Two conductors, the inner and outer coatings, separated by the glass: the first capacitor. Charging the rod
+    puts a charge on the inner coating and draws an equal and opposite charge onto the outer one, which is held
+    in the hand or connected to the ground; the {{sym:voltage}} between them grows with the stored charge.
+
+- id: kirchhoff-node-loop
+  title: A node and a loop
+  kind: schematic
+  component: KirchhoffNodeLoop
+  symbols: [voltage, resistance, current]
+  equations: [kcl, kvl]
+  alt: A battery feeds a resistor R1, then a node where the current splits between two resistors R2 and R3 in parallel.
+  caption: >-
+    At the node the current {{sym:current}} splits into two; KCL says the two branch currents add up to it.
+    Around any closed loop, KVL says the voltages add up to zero.
+
+- id: transformer-core
+  title: Two windings on one core
+  kind: schematic
+  component: TransformerCore
+  symbols: [flux, turns, voltage, current]
+  equations: [transformer-voltage-ratio, transformer-current-ratio]
+  alt: A rectangular iron core; the primary winding on the left leg has many turns, the secondary on the right leg fewer; one flux circulates around the core.
+  caption: >-
+    One {{sym:flux}} threads every turn of both windings, so each turn sees the same EMF: the voltages are in
+    the ratio of the numbers of turns. The core needs almost no magnetising current, so the ampere-turns of the
+    two windings balance and the currents are in the inverse ratio.
+
+- id: rotating-coil
+  title: A coil turning in a field
+  kind: schematic
+  component: RotatingCoil
+  symbols: [B, angle, angularSpeed]
+  equations: [rotating-coil-emf, flux-uniform]
+  alt: End view of a coil between a north pole and a south pole; the coil's normal makes an angle with the horizontal field, and the coil turns anticlockwise.
+  caption: >-
+    Seen end-on, the coil is a line through the axis; its two sides carry the induced current in opposite
+    directions (⊙ out of the page, ⊗ into it). The flux through it is largest when its normal lies along
+    {{sym:B}} ({{sym:angle}} = 0) and changes fastest when the coil plane lies along the field.
+
+- id: line-ladder
+  title: A line as a chain of small sections
+  kind: schematic
+  component: LineLadder
+  symbols: [resistancePerLength, inductancePerLength, conductancePerLength, capacitancePerLength, voltage, current]
+  equations: [telegrapher-pde]
+  alt: A transmission line drawn as identical sections in a chain, each with a series resistor and inductor and, across the line, a leakage resistor and a capacitor.
+  caption: >-
+    Each short length of line has series resistance and inductance and, between its conductors, leakage
+    conductance and capacitance. Applying KVL and KCL to one section and shrinking it gives the telegrapher's
+    equations.
+
+- id: poynting-wire
+  title: Energy entering a resistive wire
+  kind: schematic
+  component: PoyntingWire
+  symbols: [current, Evec, Bvec, poyntingVec]
+  equations: [poynting-def, wire-field]
+  alt: A wire carrying a current to the right; the electric field points along the wire, the magnetic field circles around it, and the Poynting vector points into the wire from all sides.
+  caption: >-
+    Along a resistive wire the field {{sym:Evec}} points along the current, and {{sym:Bvec}} circles around it.
+    Their cross product, the Poynting vector {{sym:poyntingVec}}, points into the wire from every side: the
+    energy turned into heat arrives through the space around the wire, not along it.
+
+- id: phasor-diagram
+  title: Phasors of an inductive load
+  kind: computed
+  component: PhasorDiagram
+  symbols: [voltageRms, currentRms, phaseAngle]
+  equations: [inductive-reactance, series-impedance, phasor-ohm, phase-angle, active-power]
+  alt: The voltage phasor along the horizontal axis and the current phasor lagging below it by an angle that grows with the inductance; sliders set the resistance and the inductance.
+  caption: >-
+    The current {{sym:currentRms}} lags the voltage {{sym:voltageRms}} by {{sym:phaseAngle}}. The voltage splits
+    into a part in phase with the current (across the resistance) and a part a quarter period ahead (across the
+    inductance). Move the sliders: more inductance, more lag, less active power for the same current.
+
+- id: rotating-field-fig
+  title: Three pulsating fields make one rotating field
+  kind: computed
+  component: RotatingFieldFig
+  symbols: [Bvec]
+  equations: [synchronous-speed]
+  alt: Three coil axes at 120 degrees; the field of each coil pulses along its axis, and the thick arrow, their sum, keeps the same length while it turns.
+  caption: >-
+    Each coil's field only pulses back and forth along its own axis, a third of a period after the previous
+    one. Their sum {{sym:Bvec}} keeps the same length, one and a half times the peak of one coil, and turns once
+    per period. Press play, or drag the slider.

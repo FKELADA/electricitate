@@ -1,0 +1,62 @@
+id: kettle-joule
+title: Boiling water with Joule heating
+kind: direct
+difficulty: 1
+minutes: 7
+part: electrification
+statement: >-
+  An electric kettle rated {{P}} on a {{u}} supply (an RMS value, which heats a resistor exactly as a DC
+  voltage of the same value would) holds {{m}} of water with a specific heat capacity of {{cp}}. How much
+  energy and time does it take to raise the water by {{dT}}, ignoring losses? What current does the kettle
+  draw, and what is the resistance of its element?
+given:
+  - { name: P, symbol: power, value: 2000, random: [1000, 3000, 100] }
+  - { name: u, symbol: voltage, value: 230 }
+  - { name: m, symbol: mass, value: 1.0, random: [0.5, 1.7, 0.1] }
+  - { name: cp, symbol: specificHeat, value: 4186 }
+  - { name: dT, symbol: temperatureRise, value: 80, random: [40, 85, 5] }
+questions:
+  - label: (a)
+    ask: the energy needed
+    answer: W
+  - label: (b)
+    ask: the heating time
+    answer: t
+    mistakes:
+      - { expr: 't * 60', message: 'Check your units: the energy in joules divided by the power in watts gives seconds.' }
+  - label: (c)
+    ask: the current drawn
+    answer: i
+  - label: (d)
+    ask: the resistance of the heating element
+    answer: R
+    mistakes:
+      - { expr: 'P / i^2 * 2', message: 'Twice too big. From p = R i², R = p/i².' }
+steps:
+  - kind: use
+    text: Heat needed to warm the water.
+    eq: sensible-heat
+    solveFor: energy
+    bind: { mass: m, specificHeat: cp, temperatureRise: dT }
+    as: { name: W, symbol: energy }
+  - kind: use
+    text: At constant power, energy is power times time.
+    eq: energy-constant-power
+    solveFor: time
+    bind: { energy: W, power: P }
+    as: { name: t, symbol: time }
+  - kind: use
+    text: The power of a component is voltage times current.
+    eq: electric-power
+    solveFor: current
+    bind: { power: P, voltage: u }
+    as: { name: i, symbol: current }
+  - kind: use
+    text: "Ohm's law for the element."
+    eq: ohm-law
+    solveFor: resistance
+    bind: { voltage: u, current: i }
+    as: { name: R, symbol: resistance }
+checks:
+  - 'About three minutes for a litre: what kettles actually do. A real kettle also heats itself and loses a little heat, so it takes slightly longer.'
+  - 'The same heat could come from lifting 1 kg by 34 km and letting it fall: the mechanical equivalent of heat that Joule measured.'

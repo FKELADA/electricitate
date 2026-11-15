@@ -13,6 +13,7 @@ import {
   WireField,
 } from './fields'
 import { FluxThroughSurface } from './FluxThroughSurface'
+import { KirchhoffNodeLoop, LeydenJarDrawing, LineLadder, PhasorDiagram, PoyntingWire, RotatingCoil, RotatingFieldFig, TransformerCore } from './machines'
 import {
   BarMagnetField,
   CoilFluxLinkage,
@@ -28,6 +29,14 @@ import {
 
 /** Drawn figures, by component id (referenced from content/figures/*.yaml). */
 export const FIGURE_COMPONENTS: Record<string, ComponentType> = {
+  KirchhoffNodeLoop,
+  LeydenJarDrawing,
+  LineLadder,
+  PhasorDiagram,
+  PoyntingWire,
+  RotatingCoil,
+  RotatingFieldFig,
+  TransformerCore,
   BarMagnetField,
   FluxThroughSurface,
   FaradayRing,

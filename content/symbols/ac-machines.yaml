@@ -1,0 +1,241 @@
+# Alternating current, lines, machines and heat (Parts I and II).
+# Convention: lowercase u, i, p are instantaneous values; uppercase U, I, P are RMS or average values.
+
+# ---------- RMS and peak values ----------
+
+- id: voltageRms
+  latex: 'U'
+  name: RMS voltage
+  unit: V
+  description: The DC voltage that would heat a resistor at the same average rate. For a sine, the peak divided by √2. Mains voltages (230 V, 120 V) are RMS values.
+  aliases: [{ latex: 'V', where: 'most US textbooks' }, { latex: 'V_\mathrm{rms}', where: 'electronics texts' }]
+  sample: [1, 1000]
+  page: phasors
+
+- id: currentRms
+  latex: 'I'
+  name: RMS current
+  unit: A
+  description: Also used for a DC current. For a sine, the peak divided by √2.
+  sample: [0.1, 100]
+  page: phasors
+
+- id: voltagePeak
+  latex: '\hat{u}'
+  name: peak voltage (amplitude)
+  unit: V
+  aliases: [{ latex: 'V_m', where: 'US textbooks' }, { latex: 'U_0', where: 'physics texts' }]
+  sample: [1, 1000]
+  page: phasors
+
+- id: emfPeak
+  latex: '\hat{\mathcal{E}}'
+  name: peak EMF (amplitude)
+  unit: V
+  sample: [1, 1000]
+  page: dynamo
+
+- id: Bpeak
+  latex: '\hat{B}'
+  name: peak flux density
+  unit: T
+  description: Amplitude of a sinusoidal flux density, in a transformer core typically 1.5 to 1.7 T.
+  sample: [0.5, 1.8]
+  page: transformer
+
+# ---------- impedance and power ----------
+
+- id: impedance
+  latex: 'Z'
+  name: impedance (magnitude)
+  unit: ohm
+  description: Ratio of the RMS voltage to the RMS current of a component or a circuit in sinusoidal steady state.
+  sample: [1, 1000]
+  page: phasors
+
+- id: reactance
+  latex: 'X'
+  name: reactance
+  unit: ohm
+  description: Imaginary part of the impedance; positive for an inductive circuit, negative for a capacitive one.
+  sample: [1, 1000]
+  page: phasors
+
+- id: inductiveReactance
+  latex: 'X_L'
+  name: inductive reactance
+  unit: ohm
+  sample: [1, 1000]
+  page: phasors
+
+- id: capacitiveReactance
+  latex: 'X_C'
+  name: capacitive reactance
+  unit: ohm
+  sample: [1, 1000]
+  page: phasors
+
+- id: phaseAngle
+  latex: '\varphi'
+  name: phase angle (current behind voltage)
+  unit: rad
+  description: Angle by which the current lags the voltage. cos φ is the power factor.
+  sample: [0.05, 1.4]
+  page: phasors
+
+- id: activePower
+  latex: 'P'
+  name: active power
+  unit: W
+  description: Average power, the part that does work or makes heat.
+  sample: [1, 100000]
+  page: phasors
+
+- id: reactivePower
+  latex: 'Q'
+  name: reactive power
+  unit: VA
+  displayUnit: var
+  description: Amplitude of the power that flows back and forth between the source and the fields of inductors and capacitors, with zero average.
+  sample: [1, 100000]
+  page: phasors
+
+- id: apparentPower
+  latex: 'S'
+  name: apparent power
+  unit: VA
+  description: Product of the RMS voltage and current; the rating of transformers and generators.
+  sample: [1, 100000]
+  page: phasors
+
+- id: qualityFactor
+  latex: 'Q_\mathrm{f}'
+  name: quality factor
+  unit: ''
+  description: Sharpness of a resonance. Written Q in most texts; here Q is reactive power.
+  aliases: [{ latex: 'Q', where: 'most textbooks' }]
+  sample: [0.6, 200]
+  page: resonance
+
+- id: lineVoltage
+  latex: 'U_\mathrm{L}'
+  name: line-to-line voltage (RMS)
+  unit: V
+  description: Voltage between two phase conductors of a three-phase system (400 V in European low-voltage networks). U alone is a phase-to-neutral voltage.
+  aliases: [{ latex: 'U', where: 'IEC rating plates, where U is always line-to-line' }, { latex: 'V_\mathrm{LL}', where: 'US textbooks' }]
+  sample: [100, 400000]
+  page: three-phase-systems
+
+# ---------- lines ----------
+
+- id: resistancePerLength
+  latex: "R'"
+  name: resistance per unit length
+  unit: ohm/m
+  description: Of a line or a cable (both conductors). Overhead transmission lines are around 0.03 to 0.1 Ω/km.
+  sample: [1e-5, 1e-2]
+  page: telegrapher-equations
+
+- id: capacitancePerLength
+  latex: "C'"
+  name: capacitance per unit length
+  unit: F/m
+  description: Overhead lines are around 10 nF/km, cables ten to thirty times more.
+  sample: [5e-12, 3e-10]
+  page: telegrapher-equations
+
+- id: conductancePerLength
+  latex: "G'"
+  name: leakage conductance per unit length
+  unit: S/m
+  description: Leakage through the insulation. Usually negligible on modern lines.
+  sample: [1e-13, 1e-9]
+  page: telegrapher-equations
+
+- id: characteristicImpedance
+  latex: 'Z_\mathrm{c}'
+  name: characteristic impedance
+  unit: ohm
+  aliases: [{ latex: 'Z_0', where: 'most textbooks' }]
+  description: Ratio of voltage to current of a wave travelling along a line. Around 300 to 400 Ω for overhead lines, 50 Ω for many coaxial cables.
+  sample: [20, 600]
+  page: telegrapher-equations
+
+# ---------- energy flow ----------
+
+- id: poyntingVec
+  latex: '\mathbf{S}'
+  name: Poynting vector
+  unit: W/m^2
+  kind: field
+  description: Power per unit area carried by the electromagnetic field, pointing in the direction the energy flows.
+  page: poynting-vector
+
+- id: powerFluxDensity
+  latex: '\langle S\rangle'
+  name: intensity (average power per unit area)
+  unit: W/m^2
+  description: Time average of the magnitude of the Poynting vector.
+  aliases: [{ latex: 'I', where: 'optics (here I is RMS current)' }, { latex: 'S', where: 'many electromagnetism texts (here S is apparent power)' }]
+  sample: [1, 2000]
+  page: poynting-vector
+
+- id: energyDensity
+  latex: 'w_\mathrm{em}'
+  name: electromagnetic energy density
+  unit: J/m^3
+  aliases: [{ latex: 'u', where: 'most electromagnetism texts (here u is voltage)' }]
+  sample: [1e-9, 1]
+  page: poynting-vector
+
+# ---------- machines ----------
+
+- id: polePairs
+  latex: 'N_\mathrm{p}'
+  name: number of pole pairs
+  unit: ''
+  aliases: [{ latex: 'p', where: 'most machine textbooks (here p is power)' }]
+  sample: [1, 6]
+  page: rotating-field
+
+- id: synchronousSpeed
+  latex: 'n_\mathrm{s}'
+  name: synchronous speed
+  unit: 1/s
+  displayUnit: r/s
+  description: Speed of the rotating field, in revolutions per second; times 60 for revolutions per minute (rpm).
+  sample: [5, 50]
+  page: rotating-field
+
+- id: rotorSpeed
+  latex: 'n_\mathrm{r}'
+  name: rotor speed
+  unit: 1/s
+  displayUnit: r/s
+  sample: [5, 50]
+  page: induction-motor
+
+- id: slip
+  latex: 's'
+  name: slip
+  unit: ''
+  description: How far the rotor lags the field, as a fraction of the synchronous speed. A few per cent at full load.
+  sample: [0.005, 0.1]
+  page: induction-motor
+
+# ---------- heat ----------
+
+- id: specificHeat
+  latex: 'c_p'
+  name: specific heat capacity
+  unit: J/(kg K)
+  description: Energy to warm one kilogram by one kelvin. Water 4186 J/(kg·K), copper 385 J/(kg·K).
+  sample: [100, 5000]
+  page: joule-effect
+
+- id: temperatureRise
+  latex: '\Delta T'
+  name: temperature rise
+  unit: K
+  sample: [1, 100]
+  page: joule-effect

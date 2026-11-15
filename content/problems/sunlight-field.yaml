@@ -1,0 +1,37 @@
+id: sunlight-field
+title: The electric field of sunlight
+kind: estimation
+difficulty: 1
+minutes: 5
+part: genesis
+statement: >-
+  Above the atmosphere, sunlight brings an average power of {{S}} per square metre. Treat it as a plane
+  electromagnetic wave travelling at {{c}}. How strong are its electric and magnetic fields (RMS values)?
+given:
+  - { name: S, symbol: powerFluxDensity, value: 1361, random: [100, 1400, 10] }
+  - { name: c, symbol: speedOfLight, value: 299792458 }
+questions:
+  - label: (a)
+    ask: the RMS electric field
+    answer: E
+    mistakes:
+      - { expr: 'E * sqrt(2)', message: 'That is the peak field. The average intensity is set by the RMS field.' }
+  - label: (b)
+    ask: the RMS magnetic flux density
+    answer: B
+steps:
+  - kind: use
+    text: Intensity of a plane wave, solved for the field.
+    eq: plane-wave-intensity
+    solveFor: electricField
+    bind: { powerFluxDensity: S, speedOfLight: c }
+    as: { name: E, symbol: electricField }
+  - kind: use
+    text: In a plane wave, the electric and magnetic fields are in the ratio c.
+    eq: plane-wave-ratio
+    solveFor: B
+    bind: { electricField: E, speedOfLight: c }
+    as: { name: B, symbol: B }
+checks:
+  - 'About 0.7 kV/m: the same order as the field under a high-voltage line, but oscillating some 10¹⁴ times faster.'
+  - 'A few microtesla: a tenth of the Earth''s steady magnetic field.'

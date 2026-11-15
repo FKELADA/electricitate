@@ -286,3 +286,114 @@
     resistance: '2 * dampingRatio * sqrt(inductance / capacitance)'
     capacitance: 'inductance * (2 * dampingRatio / resistance)^2'
     inductance: 'capacitance * (resistance / (2 * dampingRatio))^2'
+
+# ---------- Part II: Kirchhoff, Joule ----------
+
+- id: kcl
+  title: Kirchhoff's current law
+  form: derived
+  latex: '\sum_k i_k = 0'
+  symbols: [current]
+  derivedFrom: [continuity]
+  assumptions: [lumped circuit, no charge accumulates at the node, currents counted positive when leaving the node]
+  derivation:
+    - latex: '\oint_S \mathbf{J}\cdot\mathrm{d}\mathbf{A} = -\frac{\mathrm{d}q}{\mathrm{d}t}'
+      why: Integrate the continuity equation over a small volume around the node (divergence theorem).
+      uses: [continuity]
+    - latex: '\sum_k i_k = 0'
+      why: Nothing piles up at a node, so the charge inside is constant; the flux of J through the surface is the sum of the wire currents.
+  note: KCL is conservation of charge at a point where wires meet. Capacitors keep their charge on their plates, and appear through i = C du/dt.
+  page: kirchhoff-laws
+  history: Gustav Kirchhoff, 1845.
+
+- id: series-resistance
+  title: Resistors in series
+  form: derived
+  latex: 'R = R_1 + R_2'
+  symbols: [resistance, resistance_1, resistance_2]
+  derivedFrom: [kvl, ohm-law]
+  derivation:
+    - latex: 'u = u_1 + u_2 = R_1 i + R_2 i = (R_1 + R_2)\,i'
+      why: The same current flows through both; KVL adds their voltages, each given by Ohm's law.
+      uses: [kvl, ohm-law]
+  note: For more resistors, keep adding.
+  page: kirchhoff-laws
+  relation: { lhs: resistance, rhs: 'resistance_1 + resistance_2' }
+  solve:
+    resistance: 'resistance_1 + resistance_2'
+    resistance_1: 'resistance - resistance_2'
+    resistance_2: 'resistance - resistance_1'
+
+- id: parallel-resistance
+  title: Resistors in parallel
+  form: derived
+  latex: '\frac{1}{R} = \frac{1}{R_1} + \frac{1}{R_2}'
+  symbols: [resistance, resistance_1, resistance_2]
+  derivedFrom: [kcl, ohm-law]
+  derivation:
+    - latex: 'i = i_1 + i_2 = \frac{u}{R_1} + \frac{u}{R_2}'
+      why: The same voltage is across both; KCL adds their currents, each given by Ohm's law.
+      uses: [kcl, ohm-law]
+  note: Two in parallel give R₁R₂/(R₁ + R₂), always less than the smaller one.
+  page: kirchhoff-laws
+  relation: { lhs: resistance, rhs: 'resistance_1 * resistance_2 / (resistance_1 + resistance_2)' }
+  solve:
+    resistance: 'resistance_1 * resistance_2 / (resistance_1 + resistance_2)'
+    resistance_1: 'resistance * resistance_2 / (resistance_2 - resistance)'
+    resistance_2: 'resistance * resistance_1 / (resistance_1 - resistance)'
+
+- id: voltage-divider
+  title: Voltage divider
+  form: derived
+  latex: 'u_2 = u\,\frac{R_2}{R_1 + R_2}'
+  symbols: [voltage_2, voltage, resistance_1, resistance_2]
+  derivedFrom: [series-resistance, ohm-law]
+  assumptions: [nothing draws current from the middle point]
+  derivation:
+    - latex: 'i = \frac{u}{R_1 + R_2},\qquad u_2 = R_2\,i'
+      why: The current through the series pair, then Ohm's law for the second resistor.
+      uses: [series-resistance, ohm-law]
+  page: kirchhoff-laws
+  relation: { lhs: voltage_2, rhs: 'voltage * resistance_2 / (resistance_1 + resistance_2)' }
+  solve:
+    voltage_2: 'voltage * resistance_2 / (resistance_1 + resistance_2)'
+    voltage: 'voltage_2 * (resistance_1 + resistance_2) / resistance_2'
+    resistance_1: 'resistance_2 * (voltage - voltage_2) / voltage_2'
+    resistance_2: 'resistance_1 * voltage_2 / (voltage - voltage_2)'
+
+- id: line-loss
+  title: Losses in a line for a given transmitted power
+  form: derived
+  latex: 'p_\mathrm{loss} = \frac{R\,p^2}{u^2}'
+  symbols: [power_loss, resistance, power, voltage]
+  derivedFrom: [electric-power, joule-power]
+  assumptions: [R is the resistance of the line conductors, p the power delivered at voltage u, losses small compared with p]
+  derivation:
+    - latex: 'i = \frac{p}{u}'
+      why: The current needed to deliver the power p at the voltage u.
+      uses: [electric-power]
+    - latex: 'p_\mathrm{loss} = R\,i^2 = \frac{R\,p^2}{u^2}'
+      why: Joule heating in the line conductors.
+      uses: [joule-power]
+  note: Ten times the voltage, a hundred times less loss — or the same loss with a hundred times less copper. The reason every grid transmits at high voltage.
+  page: joule-effect
+  relation: { lhs: power_loss, rhs: 'resistance * power^2 / voltage^2' }
+  solve:
+    power_loss: 'resistance * power^2 / voltage^2'
+    resistance: 'power_loss * voltage^2 / power^2'
+    power: 'voltage * sqrt(power_loss / resistance)'
+    voltage: 'power * sqrt(resistance / power_loss)'
+
+- id: sensible-heat
+  title: Heat needed to warm a body
+  form: definition
+  latex: 'W = m\,c_p\,\Delta T'
+  symbols: [energy, mass, specificHeat, temperatureRise]
+  note: Defines the specific heat capacity c_p (at constant pressure). Joule's experiments showed that the same heat is obtained from mechanical work or from an electric current.
+  page: joule-effect
+  relation: { lhs: energy, rhs: 'mass * specificHeat * temperatureRise' }
+  solve:
+    energy: 'mass * specificHeat * temperatureRise'
+    mass: 'energy / (specificHeat * temperatureRise)'
+    specificHeat: 'energy / (mass * temperatureRise)'
+    temperatureRise: 'energy / (mass * specificHeat)'

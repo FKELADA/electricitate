@@ -1,0 +1,47 @@
+id: radio-tuning
+title: Tuning a radio to one station
+kind: direct
+difficulty: 2
+minutes: 7
+part: electrification
+statement: >-
+  The tuned circuit of a medium-wave receiver has a coil of {{L}} with a resistance of {{R}}. What
+  capacitance tunes it to a station at {{f}}, and how sharp is the resonance?
+given:
+  - { name: f, symbol: frequency, value: 1.0e6, show: MHz, random: [0.55e6, 1.6e6, 0.01e6] }
+  - { name: L, symbol: inductance, value: 2.5e-4, show: uH, random: [1.0e-4, 5.0e-4, 0.1e-4] }
+  - { name: R, symbol: resistance, value: 10, random: [2, 30, 1] }
+questions:
+  - label: (a)
+    ask: the angular frequency of the station
+    answer: w
+  - label: (b)
+    ask: the tuning capacitance
+    answer: C
+    mistakes:
+      - { expr: 'C * (2 * pi)^2', message: 'Use the angular frequency ω = 2πf, not f, in ω0 = 1/√(LC).' }
+  - label: (c)
+    ask: the quality factor
+    answer: Q
+steps:
+  - kind: use
+    text: Angular frequency of the station.
+    eq: angular-frequency
+    solveFor: angularSpeed
+    bind: { frequency: f }
+    as: { name: w, symbol: angularSpeed }
+  - kind: use
+    text: The circuit resonates when its natural frequency equals the station's.
+    eq: rlc-natural-frequency
+    solveFor: capacitance
+    bind: { naturalFrequency: w, inductance: L }
+    as: { name: C, symbol: capacitance }
+  - kind: use
+    text: Quality factor of the series circuit.
+    eq: series-quality-factor
+    solveFor: qualityFactor
+    bind: { resistance: R, inductance: L, capacitance: C }
+    as: { name: Q, symbol: qualityFactor }
+checks:
+  - 'About 100 pF: the range of the variable air capacitors of old radios.'
+  - 'The bandwidth is about f/Q_f, here some 6 kHz: wide enough for one AM station (about 9 or 10 kHz apart), narrow enough to reject the next ones.'

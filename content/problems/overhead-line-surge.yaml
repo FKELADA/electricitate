@@ -1,0 +1,50 @@
+id: overhead-line-surge
+title: How fast does a surge travel along a line?
+kind: real-case
+difficulty: 1
+minutes: 6
+part: genesis
+statement: >-
+  A lightning stroke hits a high-voltage overhead line. The line has an inductance of {{Lp}} and a
+  capacitance of {{Cp}}. Treat it as lossless. How fast does the surge travel, what is the ratio of its
+  voltage to its current, and how long does it take to reach a substation {{len}} away?
+given:
+  - { name: Lp, symbol: inductancePerLength, value: 1.0e-6, show: mH/km, random: [0.8e-6, 1.3e-6, 0.05e-6] }
+  - { name: Cp, symbol: capacitancePerLength, value: 1.1e-11, show: nF/km, random: [0.9e-11, 1.4e-11, 0.1e-11] }
+  - { name: len, symbol: length, value: 100000, show: km, random: [20000, 200000, 10000] }
+questions:
+  - label: (a)
+    ask: the speed of the surge
+    answer: v
+    hints: [A lossless line obeys a wave equation; its speed comes from L′ and C′ only.]
+    mistakes:
+      - { expr: 'v^2', message: 'Did you forget the square root? The speed is 1/√(L′C′).' }
+  - label: (b)
+    ask: the characteristic impedance (voltage over current of the travelling wave)
+    answer: Zc
+    mistakes:
+      - { expr: 'Zc^2', message: 'Did you forget the square root? Z_c = √(L′/C′).' }
+  - label: (c)
+    ask: the time the surge takes to reach the substation
+    answer: t
+steps:
+  - kind: use
+    text: Speed of a wave on a lossless line, from the telegrapher's equations.
+    eq: line-wave-speed
+    solveFor: velocity
+    bind: { inductancePerLength: Lp, capacitancePerLength: Cp }
+    as: { name: v, symbol: velocity }
+  - kind: use
+    text: Ratio of voltage to current of a single travelling wave.
+    eq: characteristic-impedance
+    solveFor: characteristicImpedance
+    bind: { inductancePerLength: Lp, capacitancePerLength: Cp }
+    as: { name: Zc, symbol: characteristicImpedance }
+  - kind: define
+    text: Distance over speed.
+    expr: 'len / v'
+    latex: '\frac{\ell}{v}'
+    as: { name: t, symbol: duration }
+checks:
+  - 'The speed is within a few per cent of the speed of light: on an overhead line the wave travels mostly through air, and L′C′ is close to μ0ε0.'
+  - 'A surge current of 10 kA on a 300 Ω line means a voltage of 3 MV: this is why lines carry earth wires and substations have surge arresters.'

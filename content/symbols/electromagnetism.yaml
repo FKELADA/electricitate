@@ -116,10 +116,11 @@
   page: electric-field
 
 - id: potential
-  latex: '\varphi'
+  latex: 'V'
   name: electric potential
   unit: V
-  aliases: [{ latex: 'V', where: 'most textbooks (V is also the volt)' }]
+  description: Written V as in most textbooks; the unit volt is written upright (V).
+  aliases: [{ latex: '\varphi', where: 'IEC 80000-6 and many physics texts (here φ is a phase angle)' }]
   sample: [0.1, 1e4]
   page: electric-field
 

@@ -1,0 +1,75 @@
+id: rl-load-phasor
+figure: phasor-diagram
+title: An inductive load on the mains
+kind: multi-law
+difficulty: 2
+minutes: 10
+part: electrification
+statement: >-
+  A load made of a resistance {{R}} in series with an inductance {{L}} is connected to a {{U}} (RMS),
+  {{f}} supply. Find its reactance and impedance, the current, the phase angle and the active power.
+given:
+  - { name: U, symbol: voltageRms, value: 230 }
+  - { name: f, symbol: frequency, value: 50, random: [50, 60, 10] }
+  - { name: R, symbol: resistance, value: 10, random: [2, 50, 1] }
+  - { name: L, symbol: inductance, value: 0.05, show: mH, random: [0.005, 0.2, 0.005] }
+questions:
+  - label: (a)
+    ask: the reactance of the inductance
+    answer: XL
+  - label: (b)
+    ask: the impedance of the load
+    answer: Z
+    mistakes:
+      - { expr: 'R + XL', message: 'Resistance and reactance add like the sides of a right-angled triangle, not like numbers.' }
+  - label: (c)
+    ask: the RMS current
+    answer: I
+  - label: (d)
+    ask: the phase angle between voltage and current
+    answer: phi
+  - label: (e)
+    ask: the active power
+    answer: P
+    mistakes:
+      - { expr: 'U * I', message: 'That is the apparent power S. Only the part in phase with the voltage, cos φ, does work.' }
+steps:
+  - kind: use
+    text: Angular frequency of the supply.
+    eq: angular-frequency
+    solveFor: angularSpeed
+    bind: { frequency: f }
+    as: { name: w, symbol: angularSpeed }
+  - kind: use
+    text: Reactance of the inductance.
+    eq: inductive-reactance
+    solveFor: inductiveReactance
+    bind: { angularSpeed: w, inductance: L }
+    as: { name: XL, symbol: inductiveReactance }
+  - kind: use
+    text: Impedance of the series circuit (no capacitor).
+    eq: series-impedance
+    solveFor: impedance
+    bind: { resistance: R, inductiveReactance: XL, capacitiveReactance: '0' }
+    as: { name: Z, symbol: impedance }
+  - kind: use
+    text: "Ohm's law for AC."
+    eq: phasor-ohm
+    solveFor: currentRms
+    bind: { voltageRms: U, impedance: Z }
+    as: { name: I, symbol: currentRms }
+  - kind: use
+    text: Phase angle, the argument of the impedance.
+    eq: phase-angle
+    solveFor: phaseAngle
+    bind: { inductiveReactance: XL, capacitiveReactance: '0', resistance: R }
+    as: { name: phi, symbol: phaseAngle }
+  - kind: use
+    text: Active power.
+    eq: active-power
+    solveFor: activePower
+    bind: { voltageRms: U, currentRms: I, phaseAngle: phi }
+    as: { name: P, symbol: activePower }
+checks:
+  - 'φ ≈ 1.0 rad is about 57°: the current lags well behind the voltage, and the power factor is only about 0.54.'
+  - 'Check: P must also equal R I², the heat in the resistance alone. The inductance takes no average power.'

@@ -37,6 +37,13 @@ export const LABS: LabMeta[] = [
     summary: 'Solve the RL equation numerically in your browser and compare with the exact solution.',
     uses: ['rl-ode', 'rl-time-constant', 'rl-step-response'],
   },
+  {
+    id: 'three-phase-field',
+    title: 'The rotating field of three phases',
+    tier: 'instant',
+    summary: 'Three coils, three currents a third of a period apart: watch the field turn, reverse it, and unbalance it.',
+    uses: ['synchronous-speed'],
+  },
 ]
 
 export const LAB = new Map(LABS.map((l) => [l.id, l]))

@@ -114,7 +114,7 @@
 - id: potential-gradient
   title: Electric potential
   form: derived
-  latex: '\mathbf{E} = -\nabla\varphi'
+  latex: '\mathbf{E} = -\nabla V'
   symbols: [Evec, potential]
   derivedFrom: [maxwell-faraday]
   assumptions: [static fields]
@@ -122,7 +122,7 @@
     - latex: '\nabla\times\mathbf{E} = 0'
       why: When nothing changes in time, the Maxwell–Faraday equation leaves a field without circulation.
       uses: [maxwell-faraday]
-    - latex: '\mathbf{E} = -\nabla\varphi'
+    - latex: '\mathbf{E} = -\nabla V'
       why: A field with zero curl is the gradient of a scalar function; the minus sign makes the field point from high to low potential.
   note: In changing fields this is no longer true, which is the point of Faraday's law.
   page: electric-field
@@ -130,12 +130,12 @@
 - id: point-charge-potential
   title: Potential of a point charge
   form: derived
-  latex: '\varphi = \frac{q}{4\pi\varepsilon_0 r}'
+  latex: 'V = \frac{q}{4\pi\varepsilon_0 r}'
   symbols: [potential, charge, eps0, distance]
   derivedFrom: [potential-gradient, point-charge-field]
   assumptions: [potential taken as zero far from the charge]
   derivation:
-    - latex: '\varphi(r) = -\int_\infty^r E\,\mathrm{d}r'' = \int_r^\infty \frac{q\,\mathrm{d}r''}{4\pi\varepsilon_0 r''^2}'
+    - latex: 'V(r) = -\int_\infty^r E\,\mathrm{d}r'' = \int_r^\infty \frac{q\,\mathrm{d}r''}{4\pi\varepsilon_0 r''^2}'
       why: Integrate the radial field from infinity, where the potential is zero.
       uses: [potential-gradient, point-charge-field]
   page: electric-field
@@ -153,7 +153,7 @@
   derivedFrom: [potential-gradient]
   assumptions: [uniform field between two parallel equipotential surfaces a distance d apart]
   derivation:
-    - latex: 'u = \varphi_+ - \varphi_- = \int_0^d E\,\mathrm{d}x = E\,d'
+    - latex: 'u = V_+ - V_- = \int_0^d E\,\mathrm{d}x = E\,d'
       why: The potential falls linearly across a uniform field.
       uses: [potential-gradient]
   page: capacitance
@@ -447,3 +447,69 @@
   solve:
     electricField: 'speedOfLight * B'
     B: 'electricField / speedOfLight'
+
+# ---------- Energy flow (Poynting) ----------
+
+- id: poynting-def
+  title: Poynting vector
+  form: definition
+  latex: '\mathbf{S} = \frac{1}{\mu_0}\,\mathbf{E}\times\mathbf{B}'
+  symbols: [poyntingVec, mu0, Evec, Bvec]
+  note: Power per unit area carried by the field. Its meaning comes from Poynting's theorem.
+  page: poynting-vector
+  history: John Henry Poynting, 1884; Oliver Heaviside independently, 1884–85.
+
+- id: poynting-theorem
+  title: Poynting's theorem (energy balance of the field)
+  form: derived
+  latex: '-\frac{\partial w_\mathrm{em}}{\partial t} = \nabla\cdot\mathbf{S} + \mathbf{J}\cdot\mathbf{E}'
+  symbols: [energyDensity, poyntingVec, currentDensity, Evec]
+  derivedFrom: [maxwell-faraday, ampere-maxwell, poynting-def]
+  derivation:
+    - latex: '\nabla\cdot(\mathbf{E}\times\mathbf{B}) = \mathbf{B}\cdot(\nabla\times\mathbf{E}) - \mathbf{E}\cdot(\nabla\times\mathbf{B})'
+      why: A vector identity.
+    - latex: '\nabla\cdot\frac{\mathbf{E}\times\mathbf{B}}{\mu_0} = -\frac{\partial}{\partial t}\left(\frac{\varepsilon_0 E^2}{2} + \frac{B^2}{2\mu_0}\right) - \mathbf{J}\cdot\mathbf{E}'
+      why: Replace the two curls with the Maxwell–Faraday and Ampère–Maxwell equations, and divide by μ0.
+      uses: [maxwell-faraday, ampere-maxwell]
+    - latex: '-\frac{\partial w_\mathrm{em}}{\partial t} = \nabla\cdot\mathbf{S} + \mathbf{J}\cdot\mathbf{E}'
+      why: Name the energy density and the Poynting vector.
+      uses: [poynting-def]
+  note: The field energy in a small volume decreases by what flows out through its surface (S) plus the work done on the charges (J·E, Joule heating in a conductor).
+  page: poynting-vector
+
+- id: em-energy-density
+  title: Energy density of the electromagnetic field
+  form: derived
+  latex: 'w_\mathrm{em} = \frac{\varepsilon_0 E^2}{2} + \frac{B^2}{2\mu_0}'
+  symbols: [energyDensity, eps0, electricField, B, mu0]
+  derivedFrom: [poynting-theorem]
+  derivation:
+    - latex: 'w_\mathrm{em} = \frac{\varepsilon_0 E^2}{2} + \frac{B^2}{2\mu_0}'
+      why: The quantity under the time derivative in Poynting's theorem.
+      uses: [poynting-theorem]
+  note: In empty space. The electric term matches the energy of a charged capacitor, the magnetic term that of an inductor.
+  page: poynting-vector
+  relation: { lhs: energyDensity, rhs: 'eps0 * electricField^2 / 2 + B^2 / (2 * mu0)' }
+  solve:
+    energyDensity: 'eps0 * electricField^2 / 2 + B^2 / (2 * mu0)'
+    electricField: 'sqrt(2 * (energyDensity - B^2 / (2 * mu0)) / eps0)'
+    B: 'sqrt(2 * mu0 * (energyDensity - eps0 * electricField^2 / 2))'
+
+- id: plane-wave-intensity
+  title: Intensity of a plane wave
+  form: derived
+  latex: '\langle S\rangle = \frac{E^2}{\mu_0 c}'
+  symbols: [powerFluxDensity, electricField, mu0, speedOfLight]
+  derivedFrom: [poynting-def, plane-wave-ratio]
+  assumptions: [plane wave in empty space, E is the RMS value of the electric field]
+  derivation:
+    - latex: '|\mathbf{S}| = \frac{E B}{\mu_0} = \frac{E^2}{\mu_0 c}'
+      why: E and B are perpendicular in a plane wave, and B = E/c.
+      uses: [poynting-def, plane-wave-ratio]
+    - latex: '\langle S\rangle = \frac{\langle E^2\rangle}{\mu_0 c}'
+      why: Average over time; the mean of E² is the square of the RMS field.
+  page: poynting-vector
+  relation: { lhs: powerFluxDensity, rhs: 'electricField^2 / (mu0 * speedOfLight)' }
+  solve:
+    powerFluxDensity: 'electricField^2 / (mu0 * speedOfLight)'
+    electricField: 'sqrt(powerFluxDensity * mu0 * speedOfLight)'

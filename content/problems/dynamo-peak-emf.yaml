@@ -1,0 +1,49 @@
+id: dynamo-peak-emf
+figure: rotating-coil
+title: The EMF of a turning coil
+kind: direct
+difficulty: 1
+minutes: 6
+part: electrification
+statement: >-
+  A coil of {{N}} turns, each of area {{A}}, turns {{n}} times per second in a uniform field of {{B}}.
+  Find its angular speed, the peak EMF, and the RMS value of that EMF.
+given:
+  - { name: N, symbol: turns, value: 200, random: [50, 500, 10] }
+  - { name: A, symbol: area, value: 0.05, show: cm2, random: [0.01, 0.1, 0.005] }
+  - { name: n, symbol: frequency, value: 25, random: [5, 50, 1] }
+  - { name: B, symbol: B, value: 0.4, random: [0.1, 1.2, 0.05] }
+questions:
+  - label: (a)
+    ask: the angular speed
+    answer: w
+  - label: (b)
+    ask: the peak EMF
+    answer: E
+    mistakes:
+      - { expr: 'E / (2 * pi)', message: 'Use the angular speed in rad/s, not the number of turns per second.' }
+  - label: (c)
+    ask: the RMS value of the EMF
+    answer: U
+steps:
+  - kind: use
+    text: One turn is 2π radians.
+    eq: angular-frequency
+    solveFor: angularSpeed
+    bind: { frequency: n }
+    as: { name: w, symbol: angularSpeed }
+  - kind: use
+    text: Peak EMF of a coil turning in a uniform field.
+    eq: rotating-coil-peak-emf
+    solveFor: emfPeak
+    bind: { turns: N, B: B, area: A, angularSpeed: w }
+    as: { name: E, symbol: emfPeak }
+  - kind: use
+    text: RMS value of a sine wave.
+    eq: rms-sine
+    solveFor: voltageRms
+    bind: { voltagePeak: E }
+    as: { name: U, symbol: voltageRms }
+checks:
+  - '25 turns per second is 1500 rpm, and the EMF alternates at 25 Hz: a two-pole machine would need 3000 rpm to make 50 Hz.'
+  - 'Doubling the speed doubles both the EMF and its frequency.'

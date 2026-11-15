@@ -1,0 +1,39 @@
+id: induction-motor-slip
+title: The slip of an induction motor
+kind: real-case
+difficulty: 1
+minutes: 5
+part: electrification
+statement: >-
+  The rating plate of a four-pole induction motor ({{Np}} pole pairs) on a {{f}} network gives a full-load
+  speed of {{nr}}. Find the speed of the rotating field and the slip at full load.
+given:
+  - { name: f, symbol: frequency, value: 50, random: [50, 60, 10] }
+  - { name: Np, symbol: polePairs, value: 2 }
+  - { name: nr, symbol: rotorSpeed, value: 24.25, show: rpm, random: [23.5, 24.9, 0.05] }
+questions:
+  - label: (a)
+    ask: the synchronous speed
+    answer: ns
+    mistakes:
+      - { expr: 'ns * 2', message: 'Four poles are two pole pairs: the field turns at f divided by 2.' }
+  - label: (b)
+    ask: the slip
+    answer: s
+steps:
+  - kind: use
+    text: Speed of the rotating field.
+    eq: synchronous-speed
+    solveFor: synchronousSpeed
+    bind: { frequency: f, polePairs: Np }
+    as: { name: ns, symbol: synchronousSpeed }
+  - kind: use
+    text: Slip, by definition.
+    eq: slip
+    solveFor: slip
+    bind: { synchronousSpeed: ns, rotorSpeed: nr }
+    as: { name: s, symbol: slip }
+checks:
+  - '25 r/s is 1500 rpm; a slip of about 3 % is typical at full load.'
+  - 'The rotor currents alternate at s·f, here about 1.5 Hz: slow enough to be followed with a compass needle near the rotor.'
+  - 'If f is set to 60 Hz the rated speed above is no longer meaningful: a 60 Hz four-pole motor runs near 1750 rpm.'
