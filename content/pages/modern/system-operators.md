@@ -27,7 +27,7 @@ equations: []
 - **cross-border exchanges**, in coordination with its neighbours ([[interconnection]]);
 - **grid development**, by building and renewing lines and substations, according to a regulated ten-year plan.
 
-Their association, ENTSO-E, has 39 members from 35 countries and coordinates network codes, the ten-year network development plan and the operation of the synchronous areas <!-- verify: number of ENTSO-E members and countries -->. A TSO does not usually own the power plants, and it does not sell energy to households.
+Their association, ENTSO-E, has 40 members from 36 countries (since 2024) and coordinates network codes, the ten-year network development plan and the operation of the synchronous areas. A TSO does not usually own the power plants, and it does not sell energy to households.
 
 **The distribution system operator (DSO).** The DSO runs the medium- and low-voltage networks ([[distribution-network]]): Enedis in most of France, with some local companies, and several hundred in Germany and thousands in the US <!-- verify: Enedis covers about 95 % of mainland France; number of German DSOs, around 800–900 --> . It connects customers and generators, installs and reads the meters (such as Linky in France), repairs outages and maintains the lines. Its newer role is **active management**: with rooftop solar, heat pumps and electric vehicles, the DSO sees local congestion and voltage problems that did not exist when flows were one way, and it increasingly uses flexibility offered by customers to solve them.
 
