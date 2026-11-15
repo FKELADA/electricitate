@@ -1,0 +1,50 @@
+# Part III drawings (src/figures/grid.tsx).
+
+- id: appliance-powers
+  title: How much power appliances draw
+  kind: schematic
+  component: AppliancePowers
+  symbols: [power]
+  equations: [energy-constant-power]
+  alt: Bar chart of the typical power of household appliances on a logarithmic scale, from about one watt in standby to about ten kilowatts for an electric shower.
+  caption: >-
+    Typical {{sym:power}} of household appliances while they run, on a logarithmic scale. Anything that heats
+    water, air or food quickly draws kilowatts; electronics draw watts to tens of watts. Energy is power times
+    time, so a fridge that runs all day can use more than a kettle. Values vary from model to model.
+
+- id: voltage-levels
+  title: The voltage levels of a power system
+  kind: schematic
+  component: VoltageLevels
+  symbols: [lineVoltage]
+  equations: [transformer-voltage-ratio, line-loss]
+  alt: A generator, then step-up and step-down transformers between extra-high-voltage transmission, high-voltage sub-transmission, medium-voltage distribution and low voltage to the homes.
+  caption: >-
+    From the generator to the socket. The line voltage {{sym:lineVoltage}} is raised for the long journey and
+    lowered in steps near the consumers. The values are typical European ones, with North American practice
+    below; each country has its own set.
+
+- id: transmission-mesh
+  title: A meshed transmission grid
+  kind: schematic
+  component: TransmissionMesh
+  symbols: []
+  equations: [three-phase-power]
+  alt: Six substations connected by lines that form loops, two power plants, a link to a neighbouring country and transformers to the distribution networks.
+  caption: >-
+    Transmission networks are meshed: substations are joined by several paths, so that the loss of any single
+    line or transformer (the N−1 rule) does not interrupt supply. Plants inject at the top, distribution
+    networks draw at the bottom, and interconnectors join national grids into one synchronous system.
+
+- id: distribution-feeder
+  title: A medium-voltage distribution network
+  kind: schematic
+  component: DistributionFeeder
+  symbols: [current]
+  equations: [three-phase-power, kcl]
+  alt: A primary substation feeds three medium-voltage feeders; two of them meet at a normally open switch; secondary substations step down to low voltage for houses, one with rooftop solar panels.
+  caption: >-
+    Distribution networks are built with loops but operated radially: each feeder carries {{sym:current}} out
+    from the primary substation, and a normally open switch between two feeders is closed only to restore
+    supply after a fault. Rooftop solar makes the current flow backwards at times, which the network was not
+    designed for.

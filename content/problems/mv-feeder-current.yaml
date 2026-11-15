@@ -1,0 +1,43 @@
+id: mv-feeder-current
+figure: distribution-feeder
+title: Currents in a distribution network
+kind: real-case
+difficulty: 1
+minutes: 6
+part: modern
+statement: >-
+  A medium-voltage feeder at {{U1}} supplies {{P1}} with a phase angle of {{phi}}. Further down, a secondary
+  substation steps down to {{U2}} and delivers {{P2}} at unity power factor (phase angle {{phi0}}). Find the
+  current in the feeder and on the low-voltage side of the substation.
+given:
+  - { name: U1, symbol: lineVoltage, sub: '1', value: 20000, show: kV, random: [10000, 33000, 1000] }
+  - { name: P1, symbol: activePower, sub: '1', value: 5.0e6, show: MW, random: [1.0e6, 9.0e6, 0.5e6] }
+  - { name: phi, symbol: phaseAngle, value: 0.451, show: deg, random: [0.2, 0.6, 0.01] }
+  - { name: U2, symbol: lineVoltage, sub: '2', value: 400 }
+  - { name: P2, symbol: activePower, sub: '2', value: 6.3e5, show: kW, random: [1.0e5, 1.0e6, 5.0e4] }
+  - { name: phi0, symbol: phaseAngle, sub: '0', value: 0, show: deg }
+questions:
+  - label: (a)
+    ask: the current in the medium-voltage feeder
+    answer: I1
+    mistakes:
+      - { expr: 'I1 * sqrt(3)', message: 'Too big by √3: use the three-phase formula with the line voltage.' }
+  - label: (b)
+    ask: the current on the low-voltage side of the substation
+    answer: I2
+steps:
+  - kind: use
+    text: Three-phase power of the feeder, solved for the current.
+    eq: three-phase-power
+    solveFor: currentRms
+    bind: { activePower: P1, lineVoltage: U1, phaseAngle: phi }
+    as: { name: I1, symbol: currentRms, sub: '1' }
+  - kind: use
+    text: The same at low voltage.
+    eq: three-phase-power
+    solveFor: currentRms
+    bind: { activePower: P2, lineVoltage: U2, phaseAngle: phi0 }
+    as: { name: I2, symbol: currentRms, sub: '2' }
+checks:
+  - 'About 160 A in the feeder: a few hundred amperes is typical of a 20 kV feeder. On the 400 V side a 630 kVA transformer delivers about 900 A, which is why low-voltage cables are thick and short.'
+  - 'Fifty times less voltage means fifty times more current for the same power.'

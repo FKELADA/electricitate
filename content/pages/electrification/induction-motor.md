@@ -24,6 +24,8 @@ In 1888 Nikola Tesla patented motors of this type, working on the [[rotating-fie
 
 **The industrial form.** The motor that conquered industry was a three-phase machine with a "squirrel-cage" rotor: a cylinder of iron laminations holding bars of copper or aluminium, joined at both ends by rings. It was developed by Mikhail Dolivo-Dobrovolsky, an engineer at AEG in Berlin, between 1889 and 1891 <!-- verify: dates of Dolivo-Dobrovolsky's first three-phase squirrel-cage motor (1889) and the 1891 Lauffen-Frankfurt demonstration; his role relative to Tesla's patents -->. The same man appears in the story of [[lauffen-frankfurt-1891]]. A rotor with no winding, no brushes and no connection is about as simple and sturdy as a motor can be, which is why this design is still the default industrial choice.
 
+:::figure squirrel-cage
+
 ## Formalisation
 
 **Three steps.** The stator creates a field that turns at the synchronous speed {{sym:synchronousSpeed}}:

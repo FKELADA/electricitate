@@ -1,6 +1,7 @@
 ---
 title: William Gilbert
 type: person
+portrait: portrait-william-gilbert
 part: genesis
 year: 1544
 years: 1544–1603

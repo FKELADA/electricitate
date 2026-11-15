@@ -21,6 +21,8 @@ The [[voltaic-pile|pile of 1800]] changed this. For the first time, electricity 
 
 A convention from this era still catches students out. [[benjamin-franklin|Franklin]] had labelled one kind of electricity positive and the other negative, with no way of knowing which one actually moves in a metal. Current was defined as the flow of positive charge, from the positive terminal to the negative one outside the source. In a metal, it is in fact the electrons that move, and they travel the other way. The convention stayed, since all the physics comes out the same: a flow of negative charge to the left is the same current as a flow of positive charge to the right.
 
+:::figure current-section
+
 ## Formalisation
 
 The current through a section of a conductor is the charge {{sym:charge}} that crosses it per unit time {{sym:time}}:

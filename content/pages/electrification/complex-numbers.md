@@ -34,6 +34,8 @@ The last step was an engineering one. In 1893, Charles Proteus Steinmetz showed 
 
 :::equation euler-formula
 
+:::figure complex-plane
+
 The right side is the point of the unit circle at that angle, so the left side is a unit-length number that rotates as the angle grows. Its real part is the cosine and its imaginary part the sine.
 
 **A rotating arrow.** Let the angle grow with time, {{sym:angle}} $= \omega t$, with {{sym:angularSpeed}} the angular speed and {{sym:time}} the time. Then $\mathrm{e}^{\mathrm{j}\omega t}$ is an arrow of length one turning at a steady rate, once per period. Its projection on the real axis is $\cos\omega t$: a point going round a circle casts a shadow that oscillates as a cosine. That is the picture of an alternating quantity.

@@ -26,6 +26,8 @@ problems: [edison-feeder]
 
 **The turning point.** Two events settled it. The 1893 World's Columbian Exposition in Chicago was lit by Westinghouse AC. <!-- verify: Westinghouse won the Chicago 1893 lighting contract --> And in 1893 the Niagara Falls Power Company chose polyphase AC for its first station, after an international commission: the power started to flow in 1895 and reached Buffalo, some 20 to 25 miles away, in November 1896. <!-- verify: Niagara Adams station: choice of AC in 1893, first generation 1895, Buffalo transmission 16 November 1896, distance about 20 miles --> Edison's own company, merged in 1892 into General Electric, was by then building AC equipment too. <!-- verify: Edison General Electric / Thomson-Houston merger into General Electric, 1892 -->
 
+:::figure dc-vs-ac
+
 ## Formalisation
 
 The physics under the quarrel fits in one line. A line of resistance R carrying a power p at a voltage u has a current i = p/u, so the Joule loss {{eq:joule-power}} is

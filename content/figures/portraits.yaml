@@ -106,3 +106,27 @@
     date: '1890'
     license: Public domain
     source: https://commons.wikimedia.org/wiki/File:James_Clerk_Maxwell,_G.J._Stodart,_1890.jpg
+
+- id: portrait-william-gilbert
+  title: William Gilbert
+  kind: portrait
+  file: figures/portraits/william-gilbert.jpg
+  alt: Painted portrait of William Gilbert in a dark gown and ruff.
+  caption: William Gilbert, anonymous oil portrait on wood (Wellcome Collection).
+  credit:
+    artist: Unknown artist
+    date: 16th century
+    license: Public domain
+    source: https://commons.wikimedia.org/wiki/File:William_Gilbert_45626i.jpg
+
+- id: portrait-benjamin-franklin
+  title: Benjamin Franklin
+  kind: portrait
+  file: figures/portraits/benjamin-franklin.jpg
+  alt: Painted portrait of Benjamin Franklin in later life, with grey hair and a brown coat.
+  caption: Benjamin Franklin, after Joseph-Siffred Duplessis (National Portrait Gallery, London).
+  credit:
+    artist: Unknown artist, after Joseph-Siffred Duplessis
+    date: c. 1778–1783
+    license: Public domain
+    source: https://commons.wikimedia.org/wiki/File:Benjamin_Franklin_after_Joseph_Siffred_Duplessis.jpg

@@ -12,7 +12,9 @@ import {
   VoltaicPile,
   WireField,
 } from './fields'
+import { ComplexPlane, CurrentSection, DcVsAc, ResonanceCurve, SquirrelCage, ThreePhaseWaves } from './concepts'
 import { FluxThroughSurface } from './FluxThroughSurface'
+import { AppliancePowers, DistributionFeeder, TransmissionMesh, VoltageLevels } from './grid'
 import { KirchhoffNodeLoop, LeydenJarDrawing, LineLadder, PhasorDiagram, PoyntingWire, RotatingCoil, RotatingFieldFig, TransformerCore } from './machines'
 import {
   BarMagnetField,
@@ -29,6 +31,16 @@ import {
 
 /** Drawn figures, by component id (referenced from content/figures/*.yaml). */
 export const FIGURE_COMPONENTS: Record<string, ComponentType> = {
+  AppliancePowers,
+  DistributionFeeder,
+  TransmissionMesh,
+  VoltageLevels,
+  ComplexPlane,
+  CurrentSection,
+  DcVsAc,
+  ResonanceCurve,
+  SquirrelCage,
+  ThreePhaseWaves,
   KirchhoffNodeLoop,
   LeydenJarDrawing,
   LineLadder,

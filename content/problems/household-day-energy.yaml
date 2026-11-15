@@ -1,0 +1,60 @@
+id: household-day-energy
+figure: appliance-powers
+title: A day of electricity at home
+kind: estimation
+difficulty: 1
+minutes: 6
+part: modern
+statement: >-
+  In one day, a kettle of {{Pk}} runs for {{tk}} in total, a fridge whose compressor averages {{Pf}} over the
+  day runs all day long ({{tf}}), and a television of {{Ptv}} is on for {{ttv}}. How much energy does each use,
+  and how much in total? (1 kWh = 3.6 MJ.)
+given:
+  - { name: Pk, symbol: power, sub: '\mathrm{k}', value: 2000, show: kW, random: [1500, 3000, 100] }
+  - { name: tk, symbol: time, sub: '\mathrm{k}', value: 600, show: min, random: [180, 1200, 60] }
+  - { name: Pf, symbol: power, sub: '\mathrm{f}', value: 40, random: [20, 80, 5] }
+  - { name: tf, symbol: time, sub: '\mathrm{f}', value: 86400, show: h }
+  - { name: Ptv, symbol: power, sub: '\mathrm{tv}', value: 80, random: [40, 200, 10] }
+  - { name: ttv, symbol: time, sub: '\mathrm{tv}', value: 14400, show: h, random: [3600, 28800, 1800] }
+questions:
+  - label: (a)
+    ask: the energy used by the kettle
+    answer: Wk
+  - label: (b)
+    ask: the energy used by the fridge
+    answer: Wf
+    mistakes:
+      - { expr: 'Wf / 24', message: 'Use the time in seconds (or the power in kW and the time in hours): a whole day is 86 400 s.' }
+  - label: (c)
+    ask: the energy used by the television
+    answer: Wtv
+  - label: (d)
+    ask: the total for the day
+    answer: Wd
+steps:
+  - kind: use
+    text: The kettle, at constant power.
+    eq: energy-constant-power
+    solveFor: energy
+    bind: { power: Pk, time: tk }
+    as: { name: Wk, symbol: energy, sub: '\mathrm{k}' }
+  - kind: use
+    text: The fridge, at its average power.
+    eq: energy-constant-power
+    solveFor: energy
+    bind: { power: Pf, time: tf }
+    as: { name: Wf, symbol: energy, sub: '\mathrm{f}' }
+  - kind: use
+    text: The television.
+    eq: energy-constant-power
+    solveFor: energy
+    bind: { power: Ptv, time: ttv }
+    as: { name: Wtv, symbol: energy, sub: '\mathrm{tv}' }
+  - kind: define
+    text: Add the three.
+    expr: 'Wk + Wf + Wtv'
+    latex: 'W_\mathrm{k} + W_\mathrm{f} + W_\mathrm{tv}'
+    as: { name: Wd, symbol: energy, sub: '\mathrm{day}' }
+checks:
+  - 'The kettle draws fifty times the power of the fridge, yet the fridge uses about three times more energy per day: power is a rate, energy is the rate times the time.'
+  - 'About 1.6 kWh for these three; a whole European household uses roughly 8 to 12 kWh a day without electric heating.'

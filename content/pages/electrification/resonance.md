@@ -46,6 +46,8 @@ It is linked to the damping ratio of the free oscillation:
 
 so a high quality factor means light damping, and also a narrow resonance peak: the width of the peak, between the frequencies where the response falls by a factor of $\sqrt{2}$ in power, is $\omega_0/Q_f$. A radio receiver needs a high {{sym:qualityFactor}} to separate neighbouring stations; a circuit that needs to respond to everything equally wants a low one. Many texts write the quality factor as Q; here {{sym:reactivePower}} is the reactive power, so the quality factor carries a subscript.
 
+:::figure resonance-curve
+
 ## Toward the grid
 
 In a power system resonance is usually unwanted.

@@ -29,6 +29,8 @@ Four reasons explain why three phases won.
 - **The neutral carries nothing.** In a balanced load the three currents sum to zero at every instant, so the return conductor carries no current and can be dropped or made small.
 - **Less copper.** For the same power delivered at the same voltage between conductors and with the same losses, a three-wire three-phase line needs about three quarters of the copper of a two-wire single-phase one <!-- verify: the 75 % copper ratio and the assumptions (same power, same voltage between conductors, same line loss) -->.
 
+:::figure three-phase-waves
+
 ## Formalisation
 
 **Three voltages.** Three phase voltages of the same RMS value {{sym:voltageRms}}, each lagging the previous one by 120°, form a symmetrical set. As [[phasors]] they are three arrows of equal length at 120° from each other. They sum to zero, which is the source of the "no neutral current" property when the load is balanced.

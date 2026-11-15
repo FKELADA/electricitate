@@ -1,0 +1,40 @@
+id: transmission-line-current
+figure: transmission-mesh
+title: The current of a large power plant
+kind: real-case
+difficulty: 1
+minutes: 6
+part: modern
+statement: >-
+  A power plant sends {{P}} into the transmission network with a phase angle of {{phi}}. What current flows in
+  each phase if it is connected at {{U1}}, and what current would it be at {{U2}}?
+given:
+  - { name: P, symbol: activePower, value: 1.0e9, show: MW, random: [3.0e8, 1.6e9, 1.0e8] }
+  - { name: phi, symbol: phaseAngle, value: 0.3176, show: deg, random: [0.1, 0.45, 0.01] }
+  - { name: U1, symbol: lineVoltage, sub: '1', value: 400000, show: kV }
+  - { name: U2, symbol: lineVoltage, sub: '2', value: 225000, show: kV }
+questions:
+  - label: (a)
+    ask: the line current at the higher voltage
+    answer: I1
+    mistakes:
+      - { expr: 'I1 * sqrt(3)', message: 'Too big by √3: a three-phase circuit shares the power between three conductors.' }
+  - label: (b)
+    ask: the line current at the lower voltage
+    answer: I2
+steps:
+  - kind: use
+    text: Power of a balanced three-phase circuit, solved for the current.
+    eq: three-phase-power
+    solveFor: currentRms
+    bind: { activePower: P, lineVoltage: U1, phaseAngle: phi }
+    as: { name: I1, symbol: currentRms, sub: '1' }
+  - kind: use
+    text: The same power at the lower voltage.
+    eq: three-phase-power
+    solveFor: currentRms
+    bind: { activePower: P, lineVoltage: U2, phaseAngle: phi }
+    as: { name: I2, symbol: currentRms, sub: '2' }
+checks:
+  - 'About 1.5 kA at 400 kV, within the rating of one circuit with a bundle of conductors. At 225 kV the same power needs about 2.7 kA, close to the limit of a circuit, so a large plant is usually connected to the highest voltage level.'
+  - 'For a given line resistance the losses go as the square of the current: about 3.2 times more at 225 kV than at 400 kV.'

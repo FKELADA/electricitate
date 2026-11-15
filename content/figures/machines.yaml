@@ -94,3 +94,77 @@
     Each coil's field only pulses back and forth along its own axis, a third of a period after the previous
     one. Their sum {{sym:Bvec}} keeps the same length, one and a half times the peak of one coil, and turns once
     per period. Press play, or drag the slider.
+
+# ---------- figure sweep (src/figures/concepts.tsx) ----------
+
+- id: current-section
+  title: Charge crossing a section of a wire
+  kind: schematic
+  component: CurrentSection
+  symbols: [area, current, charge]
+  equations: [current-def]
+  alt: A wire seen from the side, with charges drifting along it and an oval cross-section through which they pass.
+  caption: >-
+    The current {{sym:current}} is the charge that crosses a section {{sym:area}} of the conductor per unit time.
+    In a metal the moving charges are electrons drifting against the conventional direction of the current,
+    slowly: a fraction of a millimetre per second.
+
+- id: complex-plane
+  title: The complex plane and Euler's formula
+  kind: computed
+  component: ComplexPlane
+  symbols: [angle]
+  equations: [euler-formula]
+  alt: The unit circle in the complex plane; a point on it at an angle chosen with a slider, with its projections on the real and imaginary axes.
+  caption: >-
+    The number $\mathrm{e}^{\mathrm{j}\theta}$ is the point of the unit circle at the angle {{sym:angle}}. Its real part is cos θ and
+    its imaginary part sin θ. Move the slider: as θ grows the point turns round the circle, and its shadow on
+    the real axis swings like an alternating voltage.
+
+- id: three-phase-waves
+  title: Three phases, in time and as phasors
+  kind: computed
+  component: ThreePhaseWaves
+  symbols: [voltageRms, lineVoltage]
+  equations: [line-voltage-star]
+  alt: Left, three sine waves a third of a period apart. Right, three equal phasors at 120 degrees and the line voltage between two of them.
+  caption: >-
+    Three voltages of the same size, each a third of a period behind the previous one. As phasors they are three
+    arrows at 120°; at every instant their sum is zero. The voltage between two phase conductors, the line
+    voltage {{sym:lineVoltage}}, is √3 times the phase voltage.
+
+- id: resonance-curve
+  title: The resonance peak of a series RLC circuit
+  kind: computed
+  component: ResonanceCurve
+  symbols: [currentRms, frequency]
+  equations: [series-impedance, inductive-reactance, capacitive-reactance, phasor-ohm, series-quality-factor]
+  alt: Current against frequency for a series RLC circuit, peaking at the resonant frequency; a slider changes the resistance and the sharpness of the peak.
+  caption: >-
+    The current {{sym:currentRms}} driven by 1 V through the tuning circuit of the radio problem, against
+    {{sym:frequency}}. At resonance the reactances cancel and only the resistance limits the current; the curve is scaled to that peak. Lower the
+    resistance and the peak narrows, which is how a receiver picks one station among many.
+
+- id: squirrel-cage
+  title: Inside an induction motor
+  kind: schematic
+  component: SquirrelCage
+  symbols: [Bvec, synchronousSpeed, rotorSpeed]
+  equations: [synchronous-speed, slip]
+  alt: End view of an induction motor; a stator ring carries windings of three phases, the rotor carries copper bars, the field arrow turns faster than the rotor.
+  caption: >-
+    The stator windings, fed with three phases, make a field {{sym:Bvec}} that turns at the synchronous speed
+    {{sym:synchronousSpeed}}. It sweeps past the rotor bars, induces currents in them (⊙, ⊗) and drags the
+    rotor along at {{sym:rotorSpeed}}, a little slower: without that slip there would be no induced current.
+
+- id: dc-vs-ac
+  title: Low-voltage DC against high-voltage AC
+  kind: schematic
+  component: DcVsAc
+  symbols: [voltage, current]
+  equations: [line-loss]
+  alt: Top, a DC station feeding nearby houses at 110 volts through thick hot cables. Bottom, an AC generator, a step-up transformer, a long thin high-voltage line and a step-down transformer near the houses.
+  caption: >-
+    For a given power, the line losses fall as the square of the voltage. Edison's DC could not be changed in
+    voltage, so it was generated at the voltage of the lamps and could only travel about a mile. AC could be
+    stepped up for the journey and down again at the houses.

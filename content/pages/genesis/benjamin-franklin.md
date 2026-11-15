@@ -1,6 +1,7 @@
 ---
 title: Benjamin Franklin
 type: person
+portrait: portrait-benjamin-franklin
 part: genesis
 year: 1747
 years: 1706–1790
