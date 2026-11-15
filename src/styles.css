@@ -337,6 +337,11 @@ a.sym:hover, a.eqref:hover { color: var(--accent); text-decoration: none; }
 .constellation-zone polygon { fill: var(--c); stroke: var(--c); stroke-linejoin: round; opacity: 0.08; pointer-events: none; }
 .constellation-zone text { fill: var(--c); font-family: var(--sans); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.9; pointer-events: none; }
 .gedge.dim { opacity: 0.08; }
+.gedge-head { stroke: none; fill: var(--fam-formal); }
+.gedge-head.fam-logic { fill: var(--fam-logic); }
+.gedge-head.fam-learning { fill: var(--fam-learning); }
+.gedge-head.fam-history { fill: var(--fam-history); }
+.gedge-head.fam-application { fill: var(--fam-application); }
 .gedge.hot { opacity: 1; }
 .gnode-g { cursor: pointer; transition: opacity 0.15s; }
 .gnode-g.dim { opacity: 0.18; }
