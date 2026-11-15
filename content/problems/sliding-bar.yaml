@@ -1,0 +1,68 @@
+id: sliding-bar
+title: The sliding bar on rails
+kind: direct
+difficulty: 2
+minutes: 10
+part: genesis
+statement: >-
+  A copper bar of length {{l}} slides without friction at a constant speed {{v}} on two parallel rails,
+  joined at one end by a resistor {{R}}. A uniform field {{B}} is perpendicular to the plane of the rails.
+  The bar and the rails have negligible resistance.
+given:
+  - { name: l, symbol: length, value: 0.5, random: [0.2, 1.0, 0.1] }
+  - { name: v, symbol: velocity, value: 2, random: [0.5, 5, 0.5] }
+  - { name: R, symbol: resistance, value: 0.5, random: [0.1, 2, 0.1] }
+  - { name: B, symbol: B, value: 0.8, random: [0.1, 1.2, 0.1] }
+questions:
+  - label: (a)
+    ask: the EMF induced in the bar
+    answer: emf
+    hints: [The bar is a conductor moving through a field; B, the bar and its velocity are perpendicular.]
+  - label: (b)
+    ask: the current in the circuit
+    answer: i
+  - label: (c)
+    ask: the braking force on the bar
+    answer: F
+    hints: [The bar now carries a current in a field.]
+  - label: (d)
+    ask: the power the operator must supply to keep the speed constant
+    answer: Pm
+    mistakes:
+      - { expr: 'Pm / 2', message: 'Half the right value. Keep F and v as they are: p = F v.' }
+steps:
+  - kind: use
+    text: EMF of a conductor moving through a field.
+    eq: motional-emf
+    solveFor: emf
+    bind: { length: l, velocity: v }
+    as: { name: emf, symbol: emf }
+  - kind: use
+    text: The EMF drives the current through the resistor.
+    eq: ohm-law
+    solveFor: current
+    bind: { voltage: emf, resistance: R }
+    as: { name: i, symbol: current }
+  - kind: use
+    text: Force on the bar carrying this current. By Lenz it opposes the motion.
+    eq: laplace-force
+    solveFor: force
+    bind: { current: i, length: l }
+    as: { name: F, symbol: force }
+  - kind: use
+    text: To keep the speed constant, the operator pushes with an equal and opposite force.
+    eq: mechanical-power
+    solveFor: power
+    bind: { force: F, velocity: v }
+    as: { name: Pm, symbol: power, sub: '\mathrm{mech}' }
+  - kind: use
+    text: Power dissipated in the resistor, for comparison.
+    eq: joule-power
+    solveFor: power
+    bind: { resistance: R, current: i }
+    as: { name: Pj, symbol: power, sub: 'R' }
+checks:
+  - 'Energy balance: the mechanical power equals the Joule power, B²ℓ²v²/R in both cases. This equality is Lenz''s rule; a force helping the motion would create energy from nothing.'
+  - 'Units: T·m·m/s = V; A·m·T = N.'
+whatIf: Release the bar instead of pushing it. The braking force is proportional to the speed, so the bar slows down exponentially, like a magnet falling in a copper tube.
+lab: falling-magnet

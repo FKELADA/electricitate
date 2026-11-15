@@ -1,0 +1,15 @@
+import type { ComponentType } from 'react'
+import { FallingMagnet } from './FallingMagnet'
+import { RlcExplorer } from './RlcExplorer'
+import { RlNotebook } from './RlNotebook'
+
+export const LAB_COMPONENTS: Record<string, ComponentType> = {
+  'falling-magnet': FallingMagnet,
+  'rlc-explorer': RlcExplorer,
+  'rl-notebook': RlNotebook,
+}
+
+export function Lab({ id }: { id: string }) {
+  const C = LAB_COMPONENTS[id]
+  return C ? <C /> : <div className="broken">Unknown lab {id}</div>
+}

@@ -1,0 +1,82 @@
+# Planned pages. Each one appears faded in the graph until its Markdown page exists
+# (a written page with the same id replaces it automatically).
+
+# ---------- Part I · Genesis ----------
+- { id: amber-and-lodestone, title: Amber and lodestone, type: phenomenon, part: genesis, year: -600 }
+- { id: william-gilbert, title: William Gilbert, type: person, part: genesis, year: 1600, links: [{ to: amber-and-lodestone, type: explains }] }
+- { id: electric-charge, title: Electric charge, type: concept, part: genesis, links: [{ to: amber-and-lodestone, type: explains }] }
+- { id: leyden-jar, title: The Leyden jar, type: device, part: genesis, year: 1745, links: [{ to: electric-charge, type: related }] }
+- { id: benjamin-franklin, title: Benjamin Franklin, type: person, part: genesis, year: 1747, links: [{ to: electric-charge, type: led-to }, { to: leyden-jar, type: related }] }
+- { id: coulombs-law, title: "Coulomb's law", type: law, part: genesis, year: 1785, links: [{ to: electric-charge, type: derives-from }] }
+- { id: electric-field, title: Electric field and potential, type: concept, part: genesis, links: [{ to: coulombs-law, type: derives-from }] }
+- { id: gauss-law, title: "Gauss's law", type: law, part: genesis, year: 1813, links: [{ to: electric-field, type: generalises }] }
+- { id: capacitance, title: Capacitance, type: concept, part: genesis, links: [{ to: electric-field, type: derives-from }, { to: leyden-jar, type: explains }] }
+- { id: voltaic-pile, title: The voltaic pile, type: device, part: genesis, year: 1800 }
+- { id: alessandro-volta, title: Alessandro Volta, type: person, part: genesis, year: 1800, links: [{ to: voltaic-pile, type: led-to }] }
+- { id: electric-current, title: Electric current and charge conservation, type: concept, part: genesis, links: [{ to: voltaic-pile, type: derives-from }, { to: electric-charge, type: derives-from }] }
+- { id: oersted-1820, title: "Ørsted's needle, 1820", type: event, part: genesis, year: 1820, links: [{ to: electric-current, type: derives-from }] }
+- { id: andre-marie-ampere, title: André-Marie Ampère, type: person, part: genesis, year: 1820, links: [{ to: oersted-1820, type: related }] }
+- { id: biot-savart-law, title: Biot–Savart law, type: law, part: genesis, year: 1820, links: [{ to: oersted-1820, type: derives-from }] }
+- { id: amperes-law, title: "Ampère's circuital law", type: law, part: genesis, year: 1826, links: [{ to: biot-savart-law, type: generalises }, { to: andre-marie-ampere, type: discovered-by }] }
+- { id: lorentz-force-law, title: Lorentz force, type: law, part: genesis, year: 1895, links: [{ to: biot-savart-law, type: related }] }
+- { id: james-clerk-maxwell, title: James Clerk Maxwell, type: person, part: genesis, year: 1865 }
+- { id: displacement-current, title: Displacement current, type: concept, part: genesis, year: 1861, links: [{ to: amperes-law, type: generalises }, { to: james-clerk-maxwell, type: discovered-by }] }
+- { id: maxwell-equations, title: "Maxwell's equations", type: law, part: genesis, year: 1865, links: [{ to: gauss-law, type: generalises }, { to: faraday-lenz-law, type: generalises }, { to: displacement-current, type: derives-from }, { to: james-clerk-maxwell, type: discovered-by }] }
+- { id: electromagnetic-waves, title: Electromagnetic waves, type: phenomenon, part: genesis, year: 1887, links: [{ to: maxwell-equations, type: derives-from }] }
+- { id: oliver-heaviside, title: Oliver Heaviside, type: person, part: genesis, year: 1885, links: [{ to: maxwell-equations, type: related }] }
+- { id: telegrapher-equations, title: "Telegrapher's equations", type: law, part: genesis, year: 1876, links: [{ to: oliver-heaviside, type: discovered-by }, { to: maxwell-equations, type: derives-from }, { to: inductance, type: derives-from }] }
+- { id: poynting-vector, title: Poynting vector and the flow of energy, type: concept, part: genesis, year: 1884, links: [{ to: maxwell-equations, type: derives-from }] }
+
+# ---------- Part II · Electrification ----------
+- { id: kirchhoff-laws, title: "Kirchhoff's laws", type: law, part: electrification, year: 1845, links: [{ to: ohms-law, type: generalises }, { to: electric-current, type: derives-from }, { to: faraday-lenz-law, type: derives-from }] }
+- { id: joule-effect, title: The Joule effect, type: phenomenon, part: electrification, year: 1841, links: [{ to: ohms-law, type: related }] }
+- { id: network-graph, title: The network as a graph, type: method, part: electrification, links: [{ to: kirchhoff-laws, type: derives-from }] }
+- { id: dynamo, title: The dynamo, type: device, part: electrification, year: 1866, links: [{ to: faraday-lenz-law, type: derives-from }, { to: faraday-1831, type: derives-from }] }
+- { id: dc-machine, title: The DC machine, type: device, part: electrification, year: 1873, links: [{ to: dynamo, type: generalises }] }
+- { id: transformer, title: The transformer, type: device, part: electrification, year: 1885, links: [{ to: inductance, type: derives-from }, { to: faraday-1831, type: derives-from }] }
+- { id: war-of-the-currents, title: The war of the currents, type: event, part: electrification, year: 1888, links: [{ to: transformer, type: related }, { to: pearl-street-1882, type: related }] }
+- { id: pearl-street-1882, title: Pearl Street station, 1882, type: event, part: electrification, year: 1882, links: [{ to: dc-machine, type: used-in }] }
+- { id: rotating-field, title: The rotating magnetic field, type: concept, part: electrification, year: 1888, links: [{ to: faraday-lenz-law, type: derives-from }] }
+- { id: induction-motor, title: The induction motor, type: device, part: electrification, year: 1888, links: [{ to: rotating-field, type: derives-from }] }
+- { id: three-phase-systems, title: Three-phase systems, type: method, part: electrification, year: 1891, links: [{ to: rotating-field, type: related }, { to: lauffen-frankfurt-1891, type: related }] }
+- { id: lauffen-frankfurt-1891, title: Lauffen–Frankfurt, 1891, type: event, part: electrification, year: 1891, links: [{ to: transformer, type: used-in }] }
+- { id: phasors, title: Phasors and impedance, type: method, part: electrification, year: 1893, links: [{ to: rlc-circuit, type: generalises }] }
+- { id: resonance, title: Resonance, type: phenomenon, part: electrification, links: [{ to: rlc-circuit, type: derives-from }, { to: phasors, type: derives-from }] }
+- { id: transmission-lines, title: Transmission lines, type: device, part: electrification, links: [{ to: telegrapher-equations, type: derives-from }, { to: phasors, type: derives-from }] }
+- { id: synchronous-machine, title: The synchronous machine, type: device, part: electrification, links: [{ to: rotating-field, type: derives-from }, { to: three-phase-systems, type: related }] }
+- { id: symmetrical-components, title: Symmetrical components, type: method, part: electrification, year: 1918, links: [{ to: three-phase-systems, type: derives-from }] }
+- { id: park-transform, title: The Park transform, type: method, part: electrification, year: 1929, links: [{ to: synchronous-machine, type: explains }] }
+- { id: interconnection, title: Interconnected grids, type: phenomenon, part: electrification, year: 1930, links: [{ to: transmission-lines, type: derives-from }] }
+- { id: power-flow, title: Power flow, type: method, part: electrification, year: 1956, links: [{ to: network-graph, type: derives-from }, { to: phasors, type: derives-from }] }
+- { id: swing-equation, title: The swing equation, type: law, part: electrification, links: [{ to: synchronous-machine, type: derives-from }, { to: rl-circuit, type: related, note: 'inertia is to frequency what inductance is to current' }] }
+- { id: transient-stability, title: Transient stability and the equal-area criterion, type: concept, part: electrification, links: [{ to: swing-equation, type: derives-from }] }
+- { id: lyapunov-stability, title: "Lyapunov's stability theory", type: method, part: electrification, year: 1892, links: [{ to: transient-stability, type: generalises }] }
+- { id: small-signal-stability, title: Small-signal stability and modes, type: concept, part: electrification, links: [{ to: rlc-circuit, type: generalises }, { to: swing-equation, type: derives-from }] }
+
+# ---------- Part III · Our time ----------
+- { id: power-semiconductors, title: From mercury arc to silicon, type: device, part: modern, year: 1957 }
+- { id: converters, title: Rectifiers, inverters and PWM, type: device, part: modern, links: [{ to: power-semiconductors, type: derives-from }, { to: inductance, type: derives-from }] }
+- { id: hvdc, title: HVDC transmission, type: device, part: modern, year: 1954, links: [{ to: converters, type: derives-from }] }
+- { id: wind-power, title: Wind power, type: device, part: modern, links: [{ to: converters, type: derives-from }, { to: induction-motor, type: related }] }
+- { id: photovoltaics, title: Photovoltaics, type: device, part: modern, links: [{ to: converters, type: derives-from }] }
+- { id: battery-storage, title: Battery energy storage, type: device, part: modern, links: [{ to: converters, type: derives-from }, { to: voltaic-pile, type: related }] }
+- { id: grid-following-forming, title: Grid-following and grid-forming inverters, type: concept, part: modern, links: [{ to: converters, type: derives-from }, { to: synchronous-machine, type: related }] }
+- { id: low-inertia-grids, title: Grids without inertia, type: phenomenon, part: modern, links: [{ to: swing-equation, type: derives-from }, { to: grid-following-forming, type: related }] }
+- { id: frequency-control, title: Frequency control and reserves, type: method, part: modern, links: [{ to: swing-equation, type: derives-from }] }
+- { id: voltage-control, title: Voltage and reactive power control, type: method, part: modern, links: [{ to: power-flow, type: derives-from }] }
+- { id: protection, title: Protection and circuit breakers, type: device, part: modern, links: [{ to: inductance, type: derives-from }] }
+- { id: pmu-wams, title: Synchrophasors and wide-area monitoring, type: method, part: modern, links: [{ to: phasors, type: derives-from }] }
+- { id: digital-substation, title: The digital substation (IEC 61850), type: device, part: modern, links: [{ to: protection, type: related }] }
+- { id: major-blackouts, title: Major blackouts, type: event, part: modern, links: [{ to: transient-stability, type: explains }] }
+- { id: iberian-blackout-2025, title: The Iberian blackout, 28 April 2025, type: event, part: modern, year: 2025, links: [{ to: major-blackouts, type: special-case-of }, { to: voltage-control, type: related }, { to: low-inertia-grids, type: related }] }
+
+# ---------- Part IV · The future ----------
+- { id: ai-for-power-systems, title: AI for power systems, type: method, part: future, links: [{ to: power-flow, type: generalises }, { to: pmu-wams, type: derives-from }] }
+- { id: ai-electricity-demand, title: The electricity demand of AI, type: phenomenon, part: future, links: [{ to: frequency-control, type: related }] }
+- { id: grid-cybersecurity, title: Cyber-security of the grid, type: concept, part: future, links: [{ to: digital-substation, type: derives-from }, { to: grid-following-forming, type: related }] }
+- { id: wireless-power, title: Can electricity be wireless?, type: concept, part: future, links: [{ to: faraday-lenz-law, type: derives-from }, { to: inductance, type: derives-from }, { to: electromagnetic-waves, type: derives-from }, { to: resonance, type: derives-from }] }
+- { id: space-solar-power, title: Space-based solar power, type: device, part: future, links: [{ to: wireless-power, type: derives-from }] }
+- { id: quantum-computing-grids, title: Quantum computing and the grid, type: method, part: future, links: [{ to: power-flow, type: related }] }
+- { id: superconducting-grids, title: Superconducting cables and fault-current limiters, type: device, part: future, links: [{ to: ohms-law, type: related }, { to: protection, type: related }] }
+- { id: digital-twins, title: Digital twins of the grid, type: method, part: future, links: [{ to: ai-for-power-systems, type: related }, { to: small-signal-stability, type: derives-from }] }
+- { id: all-electric-world, title: An all-electric world, type: phenomenon, part: future, links: [{ to: battery-storage, type: derives-from }, { to: hvdc, type: related }] }

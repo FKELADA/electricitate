@@ -1,0 +1,43 @@
+id: faraday-disc-1831
+title: How much voltage did Faraday's disc give?
+kind: historical
+difficulty: 1
+minutes: 5
+part: genesis
+statement: >-
+  On 28 October 1831 Faraday spun a copper disc between the poles of a large magnet and collected a steady
+  current through two sliding contacts, one on the axle and one on the rim. Take illustrative values of
+  the order of his apparatus: a disc of radius {{a}}, turned by hand at {{f}} revolutions per second, in a
+  field of {{B}} parallel to the axle.
+given:
+  - { name: a, symbol: radius, value: 0.15, show: cm, random: [0.05, 0.3, 0.01] }
+  - { name: f, symbol: frequency, value: 5, random: [1, 10, 1] }
+  - { name: B, symbol: B, value: 0.1, random: [0.05, 0.5, 0.05] }
+questions:
+  - label: (a)
+    ask: the EMF between the two contacts
+    answer: emf
+    hints:
+      - The disc does not change shape and the field is constant. Think about the force on the charges carried around by the disc.
+    mistakes:
+      - { expr: 'emf * 2', message: 'Twice too big: the speed grows from 0 at the axle to ωa at the rim, so the average is half of ωa.' }
+      - { expr: 'emf / (2 * pi)', message: 'Did you use f instead of ω? One revolution is 2π radians.' }
+steps:
+  - kind: use
+    text: Convert revolutions per second into an angular speed.
+    eq: angular-frequency
+    solveFor: angularSpeed
+    bind: { frequency: f }
+    as: { name: w, symbol: angularSpeed }
+  - kind: use
+    text: EMF of a disc spinning in a field parallel to its axle.
+    eq: faraday-disc
+    solveFor: emf
+    bind: { angularSpeed: w, B: B, radius: a }
+    as: { name: emf, symbol: emf }
+checks:
+  - 'Order of magnitude: a few hundredths of a volt, around a fiftieth of a torch battery. Enough for Faraday''s galvanometer, far too little to light anything.'
+  - 'The disc gives a steady (DC) voltage as long as it turns at constant speed: it is the first DC generator.'
+whatIf: >-
+  A large turbo-generator gives about 20 kV with the same principle. Coils of many turns, iron to guide the
+  flux and speeds of 3000 rev/min make up a factor of a million in voltage.

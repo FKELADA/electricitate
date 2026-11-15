@@ -1,0 +1,39 @@
+id: rlc-critical-damping
+title: Choosing the resistor for critical damping
+kind: inverse
+difficulty: 2
+minutes: 8
+part: electrification
+statement: >-
+  A series circuit has an inductance {{L}} and a capacitance {{C}}. You want it to return to rest as fast
+  as possible after a disturbance, without oscillating.
+given:
+  - { name: L, symbol: inductance, value: 0.01, show: mH, random: [0.001, 0.1, 0.001] }
+  - { name: C, symbol: capacitance, value: 1.0e-6, show: uF, random: [1.0e-7, 1.0e-5, 1.0e-7] }
+questions:
+  - label: (a)
+    ask: the natural angular frequency
+    answer: w0
+  - label: (b)
+    ask: the series resistance that gives critical damping
+    answer: Rc
+    hints: [The fastest return without overshoot is critical damping, ζ = 1.]
+    mistakes:
+      - { expr: 'Rc / 2', message: 'That is √(L/C). Look at the factor ½ in the damping ratio.' }
+steps:
+  - kind: use
+    text: Natural angular frequency of the LC pair.
+    eq: rlc-natural-frequency
+    solveFor: naturalFrequency
+    bind: { inductance: L, capacitance: C }
+    as: { name: w0, symbol: naturalFrequency }
+  - kind: use
+    text: Critical damping means ζ = 1. Solve the damping ratio for R.
+    eq: rlc-damping-ratio
+    solveFor: resistance
+    bind: { dampingRatio: '1', inductance: L, capacitance: C }
+    as: { name: Rc, symbol: resistance, sub: '\mathrm{c}' }
+checks:
+  - 'With R below this value the circuit rings at about ω₀; above it, the return is slower.'
+  - '√(L/C) has the dimension of a resistance: it is the characteristic impedance of the LC pair.'
+lab: rlc-explorer

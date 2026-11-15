@@ -1,0 +1,94 @@
+# Circuit quantities. Convention: lowercase = instantaneous value (i, u, p),
+# uppercase = constant value of a DC source or, in AC pages, RMS value (U, I).
+
+- id: current
+  latex: 'i'
+  name: current
+  unit: A
+  aliases: [{ latex: 'I', where: 'DC or RMS value' }]
+  sample: [0.01, 10]
+
+- id: currentRate
+  latex: '\frac{\mathrm{d}i}{\mathrm{d}t}'
+  name: rate of change of current
+  unit: A/s
+  sample: [0.1, 100]
+
+- id: voltage
+  latex: 'u'
+  name: voltage
+  unit: V
+  description: Potential difference across a component (passive sign convention).
+  aliases: [{ latex: 'v', where: 'most US textbooks (here v is speed)' }]
+  sample: [0.1, 400]
+
+- id: sourceVoltage
+  latex: 'U_\mathrm{s}'
+  name: DC source voltage
+  unit: V
+  aliases: [{ latex: 'E', where: 'older texts, for a battery' }, { latex: 'V_s', where: 'US textbooks' }]
+  sample: [1, 100]
+
+- id: resistance
+  latex: 'R'
+  name: resistance
+  unit: ohm
+  sample: [0.1, 1000]
+  page: ohms-law
+
+- id: inductance
+  latex: 'L'
+  name: inductance
+  unit: H
+  sample: [1e-4, 10]
+  page: inductance
+
+- id: capacitance
+  latex: 'C'
+  name: capacitance
+  unit: F
+  sample: [1e-9, 1e-3]
+
+- id: power
+  latex: 'p'
+  name: power
+  unit: W
+  aliases: [{ latex: 'P', where: 'average or active power' }]
+  sample: [0.01, 1000]
+
+- id: energy
+  latex: 'W'
+  name: energy
+  unit: J
+  aliases: [{ latex: 'E', where: 'physics texts (here E is the electric field)' }]
+  sample: [0.001, 1000]
+
+- id: timeConstant
+  latex: '\tau'
+  name: time constant
+  unit: s
+  sample: [0.1, 2]
+  page: rl-circuit
+
+- id: naturalFrequency
+  latex: '\omega_0'
+  name: natural angular frequency
+  unit: 1/s
+  displayUnit: rad/s
+  sample: [10, 1e5]
+  page: rlc-circuit
+
+- id: dampingRatio
+  latex: '\zeta'
+  name: damping ratio
+  unit: ''
+  aliases: [{ latex: '\xi', where: 'some control texts' }]
+  sample: [0.05, 3]
+  page: rlc-circuit
+
+- id: inductancePerLength
+  latex: "L'"
+  name: inductance per unit length
+  unit: H/m
+  description: Of a line or a cable. Overhead lines are around 1 mH/km.
+  sample: [2e-7, 2e-6]

@@ -1,0 +1,35 @@
+- id: genesis
+  number: 1
+  title: Genesis
+  subtitle: The beginnings of electricity
+  era: Antiquity – 1890
+  summary: >-
+    From the rubbed amber of Thales to Maxwell's equations: charge, force, current and field,
+    discovered one experiment at a time, and the laws that still describe everything that follows.
+
+- id: electrification
+  number: 2
+  title: Electrification
+  subtitle: The first electrical networks
+  era: 1820 – 1960
+  summary: >-
+    Circuits, machines and networks: Ohm and Kirchhoff, the dynamo, the transformer, the war of the
+    currents, phasors and three-phase systems, up to the large interconnected grids and their stability.
+
+- id: modern
+  number: 3
+  title: Our time
+  subtitle: Modern power systems
+  era: 1960 – today
+  summary: >-
+    Power electronics, HVDC, wind and solar, batteries, grids with less and less inertia, digital
+    substations, and the blackouts that show where the limits are.
+
+- id: future
+  number: 4
+  title: The future of electricity
+  subtitle: What comes next
+  era: Tomorrow
+  summary: >-
+    Electricity in the age of AI, cyber-security of the grid, power without wires, quantum computing,
+    superconductors: what is already real, what is plausible, and what the equations allow.

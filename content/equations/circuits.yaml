@@ -1,0 +1,285 @@
+# Circuit laws, all developed from the field laws in electromagnetism.yaml.
+
+- id: resistance-conductor
+  title: Resistance of a uniform conductor
+  form: derived
+  latex: 'R = \frac{\ell}{\sigma A}'
+  symbols: [resistance, length, conductivity, area]
+  derivedFrom: [ohm-local]
+  assumptions: [uniform conductor of length ℓ and cross-section A, current spread evenly over the section]
+  derivation:
+    - latex: 'i = J A = \sigma E A'
+      why: With uniform current density, the current is J times the cross-section.
+      uses: [ohm-local]
+    - latex: 'u = E\ell \;\Rightarrow\; u = \frac{\ell}{\sigma A}\, i'
+      why: The voltage across the conductor is the field times its length.
+  page: ohms-law
+  relation: { lhs: resistance, rhs: 'length / (conductivity * area)' }
+  solve:
+    resistance: 'length / (conductivity * area)'
+    length: 'resistance * conductivity * area'
+    conductivity: 'length / (resistance * area)'
+    area: 'length / (resistance * conductivity)'
+
+- id: ohm-law
+  title: Ohm's law
+  form: derived
+  latex: 'u = R\,i'
+  symbols: [voltage, resistance, current]
+  derivedFrom: [ohm-local, resistance-conductor]
+  note: The circuit form, the one used in every circuit calculation.
+  derivation:
+    - latex: 'u = \frac{\ell}{\sigma A}\,i = R\,i'
+      why: Second step of the resistance derivation, with R named.
+      uses: [resistance-conductor]
+  page: ohms-law
+  relation: { lhs: voltage, rhs: 'resistance * current' }
+  solve:
+    voltage: 'resistance * current'
+    resistance: 'voltage / current'
+    current: 'voltage / resistance'
+  history: Georg Simon Ohm, Die galvanische Kette, mathematisch bearbeitet (1827).
+
+- id: electric-power
+  title: Electric power of a component
+  form: definition
+  latex: 'p = u\,i'
+  symbols: [power, voltage, current]
+  note: The voltage is the energy per unit charge, the current the charge per unit time; their product is the energy per unit time delivered to the component.
+  page: ohms-law
+  relation: { lhs: power, rhs: 'voltage * current' }
+  solve:
+    power: 'voltage * current'
+    voltage: 'power / current'
+    current: 'power / voltage'
+
+- id: joule-power
+  title: Joule heating
+  form: derived
+  latex: 'p = R\,i^2'
+  symbols: [power, resistance, current]
+  derivedFrom: [electric-power, ohm-law]
+  derivation:
+    - latex: 'p = u\,i = (R\,i)\,i = R\,i^2'
+      why: Replace u by R i in the power of a component.
+      uses: [electric-power, ohm-law]
+  page: ohms-law
+  relation: { lhs: power, rhs: 'resistance * current^2' }
+  solve:
+    power: 'resistance * current^2'
+    resistance: 'power / current^2'
+    current: 'sqrt(power / resistance)'
+  history: James Prescott Joule, 1841.
+
+- id: energy-power
+  title: Energy delivered by a power
+  form: definition
+  latex: 'W = \int p\,\mathrm{d}t'
+  symbols: [energy, power, time]
+
+- id: energy-constant-power
+  title: Energy at constant power
+  form: derived
+  latex: 'W = p\,t'
+  symbols: [energy, power, time]
+  derivedFrom: [energy-power]
+  assumptions: [p constant during the time t]
+  relation: { lhs: energy, rhs: 'power * time' }
+  solve:
+    energy: 'power * time'
+    power: 'energy / time'
+    time: 'energy / power'
+
+- id: inductance-def
+  title: Inductance
+  form: definition
+  latex: '\Psi = L\,i'
+  symbols: [fluxLinkage, inductance, current]
+  assumptions: [linear magnetic materials (no saturation)]
+  note: The flux linked by a winding is proportional to its own current, because the field of a current is (Biot–Savart). L only depends on geometry and materials.
+  page: inductance
+  relation: { lhs: fluxLinkage, rhs: 'inductance * current' }
+  solve:
+    fluxLinkage: 'inductance * current'
+    inductance: 'fluxLinkage / current'
+    current: 'fluxLinkage / inductance'
+
+- id: inductor-voltage
+  title: Voltage across an inductor
+  form: derived
+  latex: 'u = L\frac{\mathrm{d}i}{\mathrm{d}t}'
+  symbols: [voltage, inductance, currentRate]
+  derivedFrom: [faraday-coil, inductance-def]
+  assumptions: [constant L, winding resistance counted separately, passive sign convention]
+  derivation:
+    - latex: '\mathcal{E} = -\frac{\mathrm{d}\Psi}{\mathrm{d}t} = -L\frac{\mathrm{d}i}{\mathrm{d}t}'
+      why: Faraday's law for the winding, with its own flux linkage Ψ = L i.
+      uses: [faraday-coil, inductance-def]
+    - latex: 'u = -\mathcal{E} = L\frac{\mathrm{d}i}{\mathrm{d}t}'
+      why: With the passive sign convention, the voltage drop across the inductor is minus its EMF.
+  page: inductance
+  relation: { lhs: voltage, rhs: 'inductance * currentRate' }
+  solve:
+    voltage: 'inductance * currentRate'
+    inductance: 'voltage / currentRate'
+    currentRate: 'voltage / inductance'
+
+- id: inductor-energy
+  title: Energy stored in an inductor
+  form: derived
+  latex: 'W = \tfrac{1}{2}L\,i^2'
+  symbols: [energy, inductance, current]
+  derivedFrom: [electric-power, inductor-voltage, energy-power]
+  derivation:
+    - latex: 'p = u\,i = L\,i\,\frac{\mathrm{d}i}{\mathrm{d}t} = \frac{\mathrm{d}}{\mathrm{d}t}\left(\tfrac{1}{2}L i^2\right)'
+      why: Power delivered to the inductor.
+      uses: [electric-power, inductor-voltage]
+    - latex: 'W = \int_0^t p\,\mathrm{d}t = \tfrac{1}{2}L\,i^2'
+      why: Integrate from zero current.
+      uses: [energy-power]
+  page: inductance
+  relation: { lhs: energy, rhs: '1/2 * inductance * current^2' }
+  solve:
+    energy: '1/2 * inductance * current^2'
+    inductance: '2 * energy / current^2'
+    current: 'sqrt(2 * energy / inductance)'
+
+- id: kvl
+  title: Kirchhoff's voltage law
+  form: derived
+  latex: '\sum_k u_k = 0'
+  symbols: [voltage]
+  derivedFrom: [faraday-integral]
+  assumptions: [lumped circuit, no changing flux links the loop outside the components]
+  derivation:
+    - latex: '\oint_C \mathbf{E}\cdot\mathrm{d}\boldsymbol{\ell} = 0'
+      why: If no changing flux threads the loop between the components, Faraday's integral law gives zero circulation.
+      uses: [faraday-integral]
+    - latex: '\sum_k u_k = 0'
+      why: Split the loop at the terminals of each component; each piece of the circulation is that component's voltage. Inductors keep their flux inside, and appear through u = L di/dt.
+  note: KVL is Faraday's law with the flux tidied away inside the inductors. When changing flux crosses the loop itself, KVL fails, and that is induction.
+  page: rl-circuit
+  history: Gustav Kirchhoff, 1845.
+
+- id: capacitor-def
+  title: Capacitance
+  form: definition
+  latex: 'q = C\,u'
+  symbols: [charge, capacitance, voltage]
+  page: rlc-circuit
+  relation: { lhs: charge, rhs: 'capacitance * voltage' }
+  solve:
+    charge: 'capacitance * voltage'
+    capacitance: 'charge / voltage'
+    voltage: 'charge / capacitance'
+
+- id: rl-ode
+  title: Series RL circuit equation
+  form: derived
+  latex: 'L\frac{\mathrm{d}i}{\mathrm{d}t} + R\,i = U_\mathrm{s}'
+  symbols: [inductance, currentRate, resistance, current, sourceVoltage]
+  derivedFrom: [kvl, ohm-law, inductor-voltage]
+  assumptions: [DC source switched on at t = 0]
+  derivation:
+    - latex: 'U_\mathrm{s} - R\,i - L\frac{\mathrm{d}i}{\mathrm{d}t} = 0'
+      why: Go around the loop, adding the source voltage and the two voltage drops.
+      uses: [kvl, ohm-law, inductor-voltage]
+  page: rl-circuit
+  relation: { lhs: 'inductance * currentRate + resistance * current', rhs: sourceVoltage }
+  solve:
+    sourceVoltage: 'inductance * currentRate + resistance * current'
+    currentRate: '(sourceVoltage - resistance * current) / inductance'
+    current: '(sourceVoltage - inductance * currentRate) / resistance'
+    inductance: '(sourceVoltage - resistance * current) / currentRate'
+    resistance: '(sourceVoltage - inductance * currentRate) / current'
+
+- id: rl-time-constant
+  title: Time constant of an RL circuit
+  form: derived
+  latex: '\tau = \frac{L}{R}'
+  symbols: [timeConstant, inductance, resistance]
+  derivedFrom: [rl-ode]
+  derivation:
+    - latex: '\frac{L}{R}\frac{\mathrm{d}i}{\mathrm{d}t} + i = \frac{U_\mathrm{s}}{R}'
+      why: Divide the circuit equation by R; the coefficient of di/dt has the dimension of a time.
+      uses: [rl-ode]
+  page: rl-circuit
+  relation: { lhs: timeConstant, rhs: 'inductance / resistance' }
+  solve:
+    timeConstant: 'inductance / resistance'
+    inductance: 'timeConstant * resistance'
+    resistance: 'inductance / timeConstant'
+
+- id: rl-step-response
+  title: Current after switching on an RL circuit
+  form: solution
+  latex: 'i = \frac{U_\mathrm{s}}{R}\left(1 - \mathrm{e}^{-t/\tau}\right)'
+  symbols: [current, sourceVoltage, resistance, time, timeConstant]
+  derivedFrom: [rl-ode, rl-time-constant]
+  assumptions: ['i = 0 at t = 0']
+  derivation:
+    - latex: 'i = \frac{U_\mathrm{s}}{R} + K\,\mathrm{e}^{-t/\tau}'
+      why: Steady-state current plus the free response of the homogeneous equation τ di/dt + i = 0.
+      uses: [rl-ode, rl-time-constant]
+    - latex: 'i(0) = 0 \;\Rightarrow\; K = -\frac{U_\mathrm{s}}{R}'
+      why: The current in an inductor cannot jump.
+  page: rl-circuit
+  relation: { lhs: current, rhs: 'sourceVoltage / resistance * (1 - exp(-time / timeConstant))' }
+  solve:
+    current: 'sourceVoltage / resistance * (1 - exp(-time / timeConstant))'
+    sourceVoltage: 'current * resistance / (1 - exp(-time / timeConstant))'
+    time: '-timeConstant * log(1 - current * resistance / sourceVoltage)'
+    timeConstant: '-time / log(1 - current * resistance / sourceVoltage)'
+
+- id: rlc-ode
+  title: Series RLC circuit equation
+  form: derived
+  latex: 'L\frac{\mathrm{d}^2q}{\mathrm{d}t^2} + R\frac{\mathrm{d}q}{\mathrm{d}t} + \frac{q}{C} = \mathcal{E}(t)'
+  symbols: [inductance, charge, time, resistance, capacitance, emf]
+  derivedFrom: [kvl, ohm-law, inductor-voltage, capacitor-def]
+  derivation:
+    - latex: 'L\frac{\mathrm{d}i}{\mathrm{d}t} + R\,i + \frac{q}{C} = \mathcal{E}(t)'
+      why: Go around the loop; the capacitor's voltage is q/C.
+      uses: [kvl, ohm-law, inductor-voltage, capacitor-def]
+    - latex: 'i = \frac{\mathrm{d}q}{\mathrm{d}t}'
+      why: The current is the rate at which charge arrives on the capacitor plate.
+  note: The damped harmonic oscillator. L plays the mass, 1/C the spring stiffness, R the friction.
+  page: rlc-circuit
+
+- id: rlc-natural-frequency
+  title: Natural angular frequency of an RLC circuit
+  form: derived
+  latex: '\omega_0 = \frac{1}{\sqrt{L C}}'
+  symbols: [naturalFrequency, inductance, capacitance]
+  derivedFrom: [rlc-ode]
+  derivation:
+    - latex: 'L s^2 + R s + \frac{1}{C} = 0'
+      why: Free response (no source), try q = e^{st}.
+      uses: [rlc-ode]
+    - latex: 's^2 + 2\zeta\omega_0 s + \omega_0^2 = 0, \quad \omega_0^2 = \frac{1}{LC}'
+      why: Divide by L and write the equation in standard form.
+  page: rlc-circuit
+  relation: { lhs: naturalFrequency, rhs: '1 / sqrt(inductance * capacitance)' }
+  solve:
+    naturalFrequency: '1 / sqrt(inductance * capacitance)'
+    inductance: '1 / (naturalFrequency^2 * capacitance)'
+    capacitance: '1 / (naturalFrequency^2 * inductance)'
+
+- id: rlc-damping-ratio
+  title: Damping ratio of a series RLC circuit
+  form: derived
+  latex: '\zeta = \frac{R}{2}\sqrt{\frac{C}{L}}'
+  symbols: [dampingRatio, resistance, capacitance, inductance]
+  derivedFrom: [rlc-ode, rlc-natural-frequency]
+  derivation:
+    - latex: '2\zeta\omega_0 = \frac{R}{L} \;\Rightarrow\; \zeta = \frac{R}{2L}\sqrt{LC} = \frac{R}{2}\sqrt{\frac{C}{L}}'
+      why: Match the coefficient of s in the standard form.
+      uses: [rlc-ode, rlc-natural-frequency]
+  note: Below 1 the circuit rings, above 1 it creeps back to rest; exactly 1 is critical damping.
+  page: rlc-circuit
+  relation: { lhs: dampingRatio, rhs: 'resistance / 2 * sqrt(capacitance / inductance)' }
+  solve:
+    dampingRatio: 'resistance / 2 * sqrt(capacitance / inductance)'
+    resistance: '2 * dampingRatio * sqrt(inductance / capacitance)'
+    capacitance: 'inductance * (2 * dampingRatio / resistance)^2'
+    inductance: 'capacitance * (resistance / (2 * dampingRatio))^2'

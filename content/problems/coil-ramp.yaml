@@ -1,0 +1,91 @@
+id: coil-ramp
+title: A coil in a rising field
+kind: multi-law
+difficulty: 2
+minutes: 10
+part: genesis
+statement: >-
+  A flat circular coil of {{N}} turns and radius {{a}} lies perpendicular to a uniform magnetic field.
+  The field rises steadily from {{B0}} to {{B1}} in {{dt}}. The coil's ends are joined, and its total
+  resistance is {{R}}.
+given:
+  - { name: N, symbol: turns, value: 200, random: [50, 500, 50] }
+  - { name: a, symbol: radius, value: 0.03, show: cm, random: [0.01, 0.05, 0.005] }
+  - { name: B0, symbol: B, sub: '0', value: 0 }
+  - { name: B1, symbol: B, sub: '1', value: 0.5, random: [0.1, 1.0, 0.1] }
+  - { name: dt, symbol: duration, value: 0.1, random: [0.05, 0.5, 0.05] }
+  - { name: R, symbol: resistance, value: 4, random: [1, 20, 1] }
+questions:
+  - label: (a)
+    ask: the size of the EMF induced in the coil
+    answer: emf
+    magnitude: true
+    hints:
+      - Which quantity changes? Not the coil, not the angle, only B, so the flux.
+      - Find the flux through one turn before and after, then its rate of change; the N turns are in series.
+    mistakes:
+      - { expr: 'emf / N', message: 'That is the EMF of one turn. The N turns are in series, so their EMFs add.' }
+      - { expr: 'emf * 4', message: 'Four times too big: did you use the diameter as the radius?' }
+  - label: (b)
+    ask: the size of the current
+    answer: i
+    magnitude: true
+    hints: [The EMF is the only thing driving the loop, through its own resistance.]
+  - label: (c)
+    ask: the energy turned into heat during the ramp
+    answer: W
+    hints: [The current is constant during the ramp, so the Joule power is constant too.]
+steps:
+  - kind: define
+    text: The coil is a circle, and every turn has the same area.
+    expr: 'pi * a^2'
+    latex: '\pi a^2'
+    as: { name: A, symbol: area }
+  - kind: use
+    text: Flux through one turn before the ramp. The field is perpendicular to the coil, so θ = 0.
+    eq: flux-uniform
+    solveFor: flux
+    bind: { B: B0, area: A, angle: '0' }
+    as: { name: Phi0, symbol: flux, sub: '0' }
+  - kind: use
+    text: Flux through one turn after the ramp.
+    eq: flux-uniform
+    solveFor: flux
+    bind: { B: B1, area: A, angle: '0' }
+    as: { name: Phi1, symbol: flux, sub: '1' }
+  - kind: define
+    text: The field rises steadily, so the flux changes at a constant rate.
+    expr: '(Phi1 - Phi0) / dt'
+    latex: '\frac{\Phi_1 - \Phi_0}{\Delta t}'
+    as: { name: dPhi, symbol: fluxRate }
+  - kind: use
+    text: Faraday's law for the N turns in series.
+    eq: faraday-coil
+    solveFor: emf
+    bind: { turns: N, fluxRate: dPhi }
+    as: { name: emf, symbol: emf }
+  - kind: use
+    text: The EMF drives the current around the coil through its own resistance.
+    eq: ohm-law
+    solveFor: current
+    bind: { voltage: emf, resistance: R }
+    as: { name: i, symbol: current }
+  - kind: use
+    text: Power turned into heat in the coil.
+    eq: joule-power
+    solveFor: power
+    bind: { resistance: R, current: i }
+    as: { name: P, symbol: power }
+  - kind: use
+    text: The power is constant during the ramp.
+    eq: energy-constant-power
+    solveFor: energy
+    bind: { power: P, time: dt }
+    as: { name: W, symbol: energy }
+checks:
+  - 'Sign: the EMF and the current come out negative. By Lenz, the current flows so that its own field opposes the rise of B.'
+  - 'Units: T·m²/s = Wb/s = V, and V/Ω = A.'
+  - 'Order of magnitude: a few volts from a hand-sized coil and a field of the order of a strong magnet, which is plausible.'
+whatIf: >-
+  Tilt the coil by an angle θ: the flux becomes BA cos θ, so the EMF scales with cos θ and vanishes
+  when the field lies in the plane of the coil.

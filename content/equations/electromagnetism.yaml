@@ -1,0 +1,265 @@
+# Electromagnetism. Canonical forms are the local (differential) laws; every other
+# formulation names the equations it is developed from, and how.
+
+- id: maxwell-faraday
+  title: Maxwell–Faraday equation
+  form: canonical
+  latex: '\nabla\times\mathbf{E} = -\frac{\partial\mathbf{B}}{\partial t}'
+  symbols: [Evec, Bvec, time]
+  page: faraday-lenz-law
+  note: The local form of Faraday's law. A changing magnetic field creates a circulating electric field everywhere, conductor or not.
+  history: Faraday found the effect in 1831 and stated it in words; Neumann wrote the circuit form in 1845; Maxwell (1861–1865) gave the field form; Heaviside wrote it in today's vector notation in the 1880s.
+
+- id: magnetic-flux-def
+  title: Magnetic flux
+  form: definition
+  latex: '\Phi = \iint_S \mathbf{B}\cdot\mathrm{d}\mathbf{A}'
+  symbols: [flux, Bvec, area]
+  page: magnetic-flux
+  note: Because the divergence of B is zero, the flux does not depend on which surface S is drawn on a given contour.
+
+- id: flux-uniform
+  title: Flux of a uniform field through a flat surface
+  form: derived
+  latex: '\Phi = B A \cos\theta'
+  symbols: [flux, B, area, angle]
+  derivedFrom: [magnetic-flux-def]
+  assumptions: [B is uniform over the surface, the surface is flat, θ is the angle between B and the normal]
+  derivation:
+    - latex: '\mathbf{B}\cdot\mathrm{d}\mathbf{A} = B\cos\theta\,\mathrm{d}A'
+      why: The dot product keeps only the component of B along the normal.
+    - latex: '\Phi = B\cos\theta\iint_S \mathrm{d}A = B A\cos\theta'
+      why: B and θ are the same everywhere on the surface, so they leave the integral.
+      uses: [magnetic-flux-def]
+  page: magnetic-flux
+  relation: { lhs: flux, rhs: 'B * area * cos(angle)' }
+  solve:
+    flux: 'B * area * cos(angle)'
+    B: 'flux / (area * cos(angle))'
+    area: 'flux / (B * cos(angle))'
+    angle: 'acos(flux / (B * area))'
+
+- id: faraday-integral
+  title: Faraday's law, integral form
+  form: derived
+  latex: '\oint_C \mathbf{E}\cdot\mathrm{d}\boldsymbol{\ell} = -\frac{\mathrm{d}}{\mathrm{d}t}\iint_S \mathbf{B}\cdot\mathrm{d}\mathbf{A}'
+  symbols: [Evec, length, Bvec, area, time]
+  derivedFrom: [maxwell-faraday, magnetic-flux-def]
+  assumptions: [the contour C is fixed in space]
+  derivation:
+    - latex: '\iint_S (\nabla\times\mathbf{E})\cdot\mathrm{d}\mathbf{A} = -\iint_S \frac{\partial\mathbf{B}}{\partial t}\cdot\mathrm{d}\mathbf{A}'
+      why: Take the flux of both sides of the Maxwell–Faraday equation through a surface S bounded by C.
+      uses: [maxwell-faraday]
+    - latex: '\oint_C \mathbf{E}\cdot\mathrm{d}\boldsymbol{\ell} = -\iint_S \frac{\partial\mathbf{B}}{\partial t}\cdot\mathrm{d}\mathbf{A}'
+      why: Stokes' theorem turns the flux of a curl into a circulation around the boundary.
+    - latex: '\oint_C \mathbf{E}\cdot\mathrm{d}\boldsymbol{\ell} = -\frac{\mathrm{d}}{\mathrm{d}t}\iint_S \mathbf{B}\cdot\mathrm{d}\mathbf{A}'
+      why: For a fixed surface the time derivative can leave the integral. The right side is minus the rate of change of the flux.
+      uses: [magnetic-flux-def]
+  page: faraday-lenz-law
+
+- id: lorentz-force
+  title: Lorentz force
+  form: canonical
+  latex: '\mathbf{F} = q\left(\mathbf{E} + \mathbf{v}\times\mathbf{B}\right)'
+  symbols: [forceVec, charge, Evec, velocityVec, Bvec]
+  page: lorentz-force-law
+  history: Written in this form by Heaviside (1889) and Lorentz (1895).
+
+- id: emf-definition
+  title: Electromotive force of a circuit
+  form: definition
+  latex: '\mathcal{E} = \oint_C \left(\mathbf{E} + \mathbf{v}\times\mathbf{B}\right)\cdot\mathrm{d}\boldsymbol{\ell}'
+  symbols: [emf, Evec, velocityVec, Bvec, length]
+  derivedFrom: [lorentz-force]
+  note: The work done per unit charge, around the circuit, by the Lorentz force on charges carried along with the conductor (v is the conductor's velocity).
+  page: faraday-lenz-law
+
+- id: faraday-emf
+  title: Faraday's law (flux rule)
+  form: derived
+  latex: '\mathcal{E} = -\frac{\mathrm{d}\Phi}{\mathrm{d}t}'
+  symbols: [emf, fluxRate]
+  derivedFrom: [faraday-integral, emf-definition, magnetic-flux-def]
+  note: The form most textbooks call "Faraday's law". It covers both a changing field (through faraday-integral) and a moving circuit (through the v×B term of the EMF), for any thin wire circuit.
+  assumptions: [thin wire circuit, the material of the circuit moves with the circuit]
+  derivation:
+    - latex: '\mathcal{E} = \oint_C \mathbf{E}\cdot\mathrm{d}\boldsymbol{\ell} = -\frac{\mathrm{d}\Phi}{\mathrm{d}t}'
+      why: Fixed circuit, v = 0. The EMF is the circulation of E, which the integral form of Faraday's law gives.
+      uses: [emf-definition, faraday-integral, magnetic-flux-def]
+    - latex: '\oint_C (\mathbf{v}\times\mathbf{B})\cdot\mathrm{d}\boldsymbol{\ell} = -\left.\frac{\mathrm{d}\Phi}{\mathrm{d}t}\right|_{\text{motion}}'
+      why: Moving circuit, static field. An element dℓ moving at v sweeps the area (v dt)×dℓ, so the v×B term is minus the rate at which the circuit cuts flux.
+      uses: [emf-definition]
+    - latex: '\mathcal{E} = -\frac{\mathrm{d}\Phi}{\mathrm{d}t}'
+      why: In general both contributions add, and their sum is the total rate of change of the flux through the moving circuit.
+  page: faraday-lenz-law
+  relation: { lhs: emf, rhs: '-fluxRate' }
+  solve:
+    emf: '-fluxRate'
+    fluxRate: '-emf'
+  history: Stated in words by Faraday (1831); the minus sign is Lenz's rule (1834); written as an equation by Neumann (1845).
+
+- id: flux-linkage
+  title: Flux linkage of a winding
+  form: definition
+  latex: '\Psi = N\Phi'
+  symbols: [fluxLinkage, turns, flux]
+  assumptions: [every turn links the same flux Φ]
+  note: In general Ψ is the sum of the fluxes through each turn; the product NΦ is the common case where they are equal.
+  page: inductance
+  relation: { lhs: fluxLinkage, rhs: 'turns * flux' }
+  solve:
+    fluxLinkage: 'turns * flux'
+    turns: 'fluxLinkage / flux'
+    flux: 'fluxLinkage / turns'
+
+- id: faraday-coil
+  title: Faraday's law for a coil of N turns
+  form: derived
+  latex: '\mathcal{E} = -N\frac{\mathrm{d}\Phi}{\mathrm{d}t}'
+  symbols: [emf, turns, fluxRate]
+  derivedFrom: [faraday-emf, flux-linkage]
+  assumptions: [the N turns are in series, every turn links the same flux Φ]
+  derivation:
+    - latex: '\mathcal{E}_k = -\frac{\mathrm{d}\Phi}{\mathrm{d}t}'
+      why: Each turn is a closed circuit of its own, to which the flux rule applies.
+      uses: [faraday-emf]
+    - latex: '\mathcal{E} = \sum_{k=1}^{N}\mathcal{E}_k = -N\frac{\mathrm{d}\Phi}{\mathrm{d}t} = -\frac{\mathrm{d}\Psi}{\mathrm{d}t}'
+      why: The turns are in series, so their EMFs add; NΦ is the flux linkage Ψ.
+      uses: [flux-linkage]
+  page: faraday-lenz-law
+  relation: { lhs: emf, rhs: '-turns * fluxRate' }
+  solve:
+    emf: '-turns * fluxRate'
+    turns: '-emf / fluxRate'
+    fluxRate: '-emf / turns'
+
+- id: motional-emf
+  title: EMF of a conductor moving in a field
+  form: derived
+  latex: '\mathcal{E} = B\ell v'
+  symbols: [emf, B, length, velocity]
+  derivedFrom: [emf-definition]
+  assumptions: [straight conductor of length ℓ, uniform B, B, the conductor and its velocity mutually perpendicular]
+  derivation:
+    - latex: '(\mathbf{v}\times\mathbf{B})\cdot\mathrm{d}\boldsymbol{\ell} = vB\,\mathrm{d}\ell'
+      why: With the three directions perpendicular, v×B lies along the conductor and has magnitude vB.
+      uses: [emf-definition]
+    - latex: '\mathcal{E} = \int_0^{\ell} vB\,\mathrm{d}\ell = B\ell v'
+      why: Integrate along the moving conductor; the fixed parts of the circuit contribute nothing.
+  page: faraday-lenz-law
+  relation: { lhs: emf, rhs: 'B * length * velocity' }
+  solve:
+    emf: 'B * length * velocity'
+    B: 'emf / (length * velocity)'
+    length: 'emf / (B * velocity)'
+    velocity: 'emf / (B * length)'
+
+- id: faraday-disc
+  title: EMF of the Faraday disc
+  form: derived
+  latex: '\mathcal{E} = \tfrac{1}{2}\,\omega B a^2'
+  symbols: [emf, angularSpeed, B, radius]
+  derivedFrom: [emf-definition]
+  assumptions: [uniform B parallel to the axis, brushes on the axis and on the rim]
+  derivation:
+    - latex: '\mathbf{v}\times\mathbf{B} = \omega r B\,\mathbf{e}_r'
+      why: A point at distance r from the axis moves at speed ωr; the magnetic force per unit charge is radial.
+      uses: [emf-definition]
+    - latex: '\mathcal{E} = \int_0^{a}\omega B\,r\,\mathrm{d}r = \tfrac{1}{2}\,\omega B a^2'
+      why: Integrate along a radius, from the axle brush to the rim brush.
+  note: A classic case where the naive flux rule seems to fail (the circuit does not change shape), and the EMF definition gives the answer.
+  page: faraday-1831
+  relation: { lhs: emf, rhs: '1/2 * angularSpeed * B * radius^2' }
+  solve:
+    emf: '1/2 * angularSpeed * B * radius^2'
+    angularSpeed: '2 * emf / (B * radius^2)'
+    B: '2 * emf / (angularSpeed * radius^2)'
+    radius: 'sqrt(2 * emf / (angularSpeed * B))'
+
+- id: laplace-force
+  title: Force on a straight current-carrying wire
+  form: derived
+  latex: 'F = i\ell B'
+  symbols: [force, current, length, B]
+  derivedFrom: [lorentz-force]
+  assumptions: [straight wire of length ℓ, uniform B perpendicular to the wire]
+  derivation:
+    - latex: '\mathrm{d}\mathbf{F} = i\,\mathrm{d}\boldsymbol{\ell}\times\mathbf{B}'
+      why: Sum the magnetic Lorentz force qv×B over the moving charges of a wire element; their total q·v is i dℓ.
+      uses: [lorentz-force]
+    - latex: 'F = i\ell B'
+      why: Wire perpendicular to a uniform B; integrate along the length.
+  page: faraday-lenz-law
+  relation: { lhs: force, rhs: 'current * length * B' }
+  solve:
+    force: 'current * length * B'
+    current: 'force / (length * B)'
+    length: 'force / (current * B)'
+    B: 'force / (current * length)'
+
+- id: ohm-local
+  title: Ohm's law, local form
+  form: canonical
+  latex: '\mathbf{J} = \sigma\mathbf{E}'
+  symbols: [currentDensity, conductivity, Evec]
+  page: ohms-law
+  assumptions: [linear isotropic conductor]
+  history: Ohm published the circuit form in 1827; the local form came with Kirchhoff (1849) and Maxwell.
+
+- id: biot-savart
+  title: Biot–Savart law
+  form: canonical
+  latex: '\mathrm{d}\mathbf{B} = \frac{\mu_0}{4\pi}\,\frac{i\,\mathrm{d}\boldsymbol{\ell}\times\hat{\mathbf{r}}}{r^2}'
+  symbols: [Bvec, mu0, current, length, distance]
+  page: biot-savart-law
+  history: Biot and Savart, 1820, weeks after Ørsted's discovery.
+
+- id: dipole-axial-flux
+  title: Flux of a magnetic dipole through a coaxial ring
+  form: model
+  latex: '\Phi = \frac{\mu_0\,\mathfrak{m}\,a^2}{2\left(a^2+z^2\right)^{3/2}}'
+  symbols: [flux, mu0, magneticMoment, radius, axialPosition]
+  derivedFrom: [biot-savart, magnetic-flux-def]
+  assumptions: [point dipole on the ring's axis, at distance z from the ring's plane]
+  derivation:
+    - latex: 'M_{12} = M_{21}'
+      why: The flux of the dipole through the ring equals the flux the ring would send through a tiny loop placed at the dipole (reciprocity of mutual inductance), so only the ring's on-axis field is needed.
+    - latex: 'B_\text{axis}(z) = \frac{\mu_0 i a^2}{2(a^2+z^2)^{3/2}}'
+      why: On-axis field of a ring carrying current i, by integrating Biot–Savart around the ring.
+      uses: [biot-savart]
+    - latex: '\Phi = \frac{\mathfrak{m}}{i}\,B_\text{axis}(z) = \frac{\mu_0\,\mathfrak{m}\,a^2}{2(a^2+z^2)^{3/2}}'
+      why: A small loop of moment 𝔪 = i·A_loop links the flux B_axis·A_loop.
+      uses: [magnetic-flux-def]
+  page: faraday-lenz-law
+  relation: { lhs: flux, rhs: 'mu0 * magneticMoment * radius^2 / (2 * (radius^2 + axialPosition^2)^(3/2))' }
+  solve:
+    flux: 'mu0 * magneticMoment * radius^2 / (2 * (radius^2 + axialPosition^2)^(3/2))'
+    magneticMoment: '2 * flux * (radius^2 + axialPosition^2)^(3/2) / (mu0 * radius^2)'
+
+- id: eddy-drag-coefficient
+  title: Eddy-current braking of a magnet falling in a thin tube
+  form: model
+  latex: 'k_\mathrm{d} = \frac{45\,\mu_0^2\,\mathfrak{m}^2\,\sigma\,w}{1024\,a^4}'
+  symbols: [dragCoefficient, mu0, magneticMoment, conductivity, thickness, radius]
+  derivedFrom: [dipole-axial-flux, faraday-emf, resistance-conductor, joule-power, linear-drag]
+  assumptions: [point dipole on the axis, thin wall w ≪ a, slow fall (the eddy currents' own field is neglected)]
+  derivation:
+    - latex: '\mathcal{E}(z) = -\frac{\mathrm{d}\Phi}{\mathrm{d}z}\,v'
+      why: Slice the tube into rings of height dz. A ring at distance z from the magnet sees its flux change because the magnet moves at speed v.
+      uses: [faraday-emf, dipole-axial-flux]
+    - latex: 'R_\text{ring} = \frac{2\pi a}{\sigma\,w\,\mathrm{d}z}'
+      why: Each ring is a conductor of length 2πa and cross-section w dz.
+      uses: [resistance-conductor]
+    - latex: 'p = \int_{-\infty}^{\infty}\frac{\mathcal{E}^2\,\sigma w}{2\pi a}\,\mathrm{d}z = \frac{45\,\mu_0^2\mathfrak{m}^2\sigma w}{1024\,a^4}\,v^2'
+      why: Add the Joule power p = 𝓔²/R of every ring. The integral of z²/(a²+z²)⁵ over all z is 5π/(128a⁷).
+      uses: [joule-power]
+    - latex: 'F v = p \;\Rightarrow\; F = \frac{45\,\mu_0^2\mathfrak{m}^2\sigma w}{1024\,a^4}\,v = k_\mathrm{d} v'
+      why: The braking force does the work dissipated in the tube.
+      uses: [linear-drag]
+  note: Result of MacLatchy, Backman and Bogan, American Journal of Physics 61, 1096 (1993), re-derived here from the registry.
+  page: faraday-lenz-law
+  relation: { lhs: dragCoefficient, rhs: '45 * mu0^2 * magneticMoment^2 * conductivity * thickness / (1024 * radius^4)' }
+  solve:
+    dragCoefficient: '45 * mu0^2 * magneticMoment^2 * conductivity * thickness / (1024 * radius^4)'
+    magneticMoment: 'sqrt(1024 * radius^4 * dragCoefficient / (45 * mu0^2 * conductivity * thickness))'
+    thickness: '1024 * radius^4 * dragCoefficient / (45 * mu0^2 * magneticMoment^2 * conductivity)'

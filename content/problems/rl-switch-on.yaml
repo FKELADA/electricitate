@@ -1,0 +1,51 @@
+id: rl-switch-on
+title: Switching on a coil
+kind: inverse
+difficulty: 2
+minutes: 8
+part: electrification
+statement: >-
+  A relay coil has an inductance {{L}} and a resistance {{R}}. At t = 0 it is connected to a DC supply of
+  {{Us}}. The relay closes when the current reaches 90 % of its final value.
+given:
+  - { name: L, symbol: inductance, value: 0.5, random: [0.1, 2, 0.1] }
+  - { name: R, symbol: resistance, value: 10, random: [2, 50, 1] }
+  - { name: Us, symbol: sourceVoltage, value: 12, random: [5, 48, 1] }
+questions:
+  - label: (a)
+    ask: the time constant of the circuit
+    answer: tau
+  - label: (b)
+    ask: the final current
+    answer: iInf
+    hints: [Once the current stops changing, what is the voltage across the inductance?]
+  - label: (c)
+    ask: the time at which the relay closes
+    answer: t90
+    hints: [Solve the step response for the time, with i equal to 90 % of the final current.]
+    mistakes:
+      - { expr: 'tau', message: 'That is one time constant. After τ the current is only at 1 − 1/e ≈ 63 % of its final value.' }
+      - { expr: '0.9 * tau', message: 'The rise is exponential, not linear: 90 % of the current takes more than 90 % of τ.' }
+steps:
+  - kind: use
+    text: Time constant of the series RL circuit.
+    eq: rl-time-constant
+    solveFor: timeConstant
+    bind: { inductance: L, resistance: R }
+    as: { name: tau, symbol: timeConstant }
+  - kind: use
+    text: In steady state the current no longer changes (di/dt = 0) and the inductance behaves like a plain wire.
+    eq: rl-ode
+    solveFor: current
+    bind: { inductance: L, currentRate: '0', resistance: R, sourceVoltage: Us }
+    as: { name: iInf, symbol: current, sub: '\infty' }
+  - kind: use
+    text: Solve the step response for the time at which i = 0.9 i∞.
+    eq: rl-step-response
+    solveFor: time
+    bind: { current: '0.9 * iInf', sourceVoltage: Us, resistance: R, timeConstant: tau }
+    as: { name: t90, symbol: time, sub: '90' }
+checks:
+  - 't₉₀ = τ ln 10 ≈ 2.3 τ, whatever the values: a rule of thumb worth remembering.'
+  - 'Units: H/Ω = (V·s/A)/(V/A) = s.'
+lab: rl-notebook

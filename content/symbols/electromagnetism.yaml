@@ -1,0 +1,94 @@
+# Fields, charges and induction.
+
+- id: charge
+  latex: 'q'
+  name: electric charge
+  unit: C
+  aliases: [{ latex: 'Q', where: 'common for a fixed or total charge' }]
+  sample: [1e-6, 1e-2]
+
+- id: Evec
+  latex: '\mathbf{E}'
+  name: electric field
+  unit: V/m
+  kind: field
+
+- id: Bvec
+  latex: '\mathbf{B}'
+  name: magnetic flux density
+  unit: T
+  kind: field
+  aliases: [{ latex: '\vec{B}', where: 'handwritten and French texts' }]
+
+- id: B
+  latex: 'B'
+  name: magnetic flux density (magnitude)
+  unit: T
+  description: Often just called "the magnetic field".
+  sample: [0.01, 1.5]
+  page: magnetic-flux
+
+- id: flux
+  latex: '\Phi'
+  name: magnetic flux
+  unit: Wb
+  description: Flux of B through one turn or one surface.
+  aliases: [{ latex: '\Phi_B', where: 'US textbooks (Griffiths, Halliday)' }]
+  sample: [1e-5, 1e-2]
+  page: magnetic-flux
+
+- id: fluxRate
+  latex: '\frac{\mathrm{d}\Phi}{\mathrm{d}t}'
+  name: rate of change of flux
+  unit: Wb/s
+  sample: [0.001, 1]
+  page: magnetic-flux
+
+- id: fluxLinkage
+  latex: '\Psi'
+  name: flux linkage
+  unit: Wb
+  description: Total flux linked by a winding, summed over its turns (in weber-turns).
+  aliases: [{ latex: '\lambda', where: 'North American power-engineering texts' }]
+  sample: [1e-4, 1]
+  page: inductance
+
+- id: turns
+  latex: 'N'
+  name: number of turns
+  unit: ''
+  sample: [1, 1000]
+
+- id: emf
+  latex: '\mathcal{E}'
+  name: electromotive force (EMF)
+  unit: V
+  description: Work per unit charge done around a circuit by everything except the electrostatic field.
+  aliases:
+    - { latex: 'e', where: 'IEC 60027 and power-engineering texts' }
+    - { latex: '\varepsilon', where: 'some textbooks (clashes with permittivity)' }
+  sample: [0.01, 100]
+  page: faraday-lenz-law
+
+- id: conductivity
+  latex: '\sigma'
+  name: electrical conductivity
+  unit: S/m
+  sample: [1e6, 6e7]
+
+- id: currentDensity
+  latex: '\mathbf{J}'
+  name: current density
+  unit: A/m^2
+  kind: field
+  aliases: [{ latex: '\vec{\jmath}', where: 'French texts' }]
+
+- id: magneticMoment
+  latex: '\mathfrak{m}'
+  name: magnetic dipole moment
+  unit: A*m^2
+  description: Strength of a small magnet or current loop.
+  aliases:
+    - { latex: 'm', where: 'ISO 80000-6 (here m is mass)' }
+    - { latex: '\mu', where: 'many physics texts (here μ is permeability)' }
+  sample: [0.1, 5]

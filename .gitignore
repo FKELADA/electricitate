@@ -1,0 +1,21 @@
+# Dependencies and builds
+node_modules
+dist
+*.tsbuildinfo
+
+# Logs
+*.log
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+
+# Local Claude settings
+.claude/settings.local.json
+
+# Secrets (none needed today)
+.env
+.env.*
+!.env.example

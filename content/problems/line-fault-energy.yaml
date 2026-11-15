@@ -1,0 +1,38 @@
+id: line-fault-energy
+title: The energy in a faulted line
+kind: real-case
+difficulty: 1
+minutes: 5
+part: electrification
+statement: >-
+  An overhead transmission line has an inductance of about {{Lp}}. A short circuit occurs {{len}} from the
+  substation, and the fault current reaches {{i}}. How much energy is stored in the magnetic field of the
+  faulted section when the breaker starts to open?
+given:
+  - { name: Lp, symbol: inductancePerLength, value: 1.0e-6, show: mH/km }
+  - { name: len, symbol: length, value: 50000, show: km, random: [10000, 150000, 10000] }
+  - { name: i, symbol: current, value: 20000, show: kA, random: [5000, 40000, 5000] }
+questions:
+  - label: (a)
+    ask: the inductance of the faulted section
+    answer: L
+  - label: (b)
+    ask: the stored magnetic energy
+    answer: W
+    mistakes:
+      - { expr: '2 * W', message: 'Twice too big: the energy is ½ L i², not L i².' }
+steps:
+  - kind: define
+    text: The inductance of a line grows with its length.
+    expr: 'Lp * len'
+    latex: "L'\\,\\ell"
+    as: { name: L, symbol: inductance }
+  - kind: use
+    text: Energy stored in the magnetic field of an inductance.
+    eq: inductor-energy
+    solveFor: energy
+    bind: { inductance: L, current: i }
+    as: { name: W, symbol: energy }
+checks:
+  - '10 MJ is the heat needed to bring about 30 litres of water from 20 °C to the boil, released in milliseconds if the current were cut abruptly.'
+  - 'In AC, a breaker waits for a natural zero of the current to extinguish its arc. That is one reason why AC is much easier to interrupt than DC, and why DC breakers for HVDC grids are a hard problem.'

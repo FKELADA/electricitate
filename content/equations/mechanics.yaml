@@ -1,0 +1,61 @@
+# Mechanics used by the electrical pages.
+
+- id: newton-second-law
+  title: Newton's second law
+  form: canonical
+  latex: '\mathbf{F} = m\mathbf{a}'
+  symbols: [forceVec, mass, accelerationVec]
+
+- id: linear-drag
+  title: Linear (viscous) drag
+  form: definition
+  latex: 'F = k_\mathrm{d}\, v'
+  symbols: [force, dragCoefficient, velocity]
+  note: Defines the drag coefficient of a braking force proportional to speed, such as eddy-current braking.
+  relation: { lhs: force, rhs: 'dragCoefficient * velocity' }
+  solve:
+    force: 'dragCoefficient * velocity'
+    dragCoefficient: 'force / velocity'
+    velocity: 'force / dragCoefficient'
+
+- id: terminal-velocity-linear
+  title: Terminal speed under linear drag
+  form: derived
+  latex: 'v_\mathrm{t} = \frac{m g}{k_\mathrm{d}}'
+  symbols: [terminalVelocity, mass, g, dragCoefficient]
+  derivedFrom: [newton-second-law, linear-drag]
+  assumptions: [vertical fall, gravity and the drag are the only forces]
+  derivation:
+    - latex: 'm\frac{\mathrm{d}v}{\mathrm{d}t} = m g - k_\mathrm{d} v'
+      why: Newton's second law along the vertical, with weight down and drag up.
+      uses: [newton-second-law, linear-drag]
+    - latex: '0 = m g - k_\mathrm{d} v_\mathrm{t}'
+      why: The speed stops changing when the drag balances the weight.
+  relation: { lhs: terminalVelocity, rhs: 'mass * g / dragCoefficient' }
+  solve:
+    terminalVelocity: 'mass * g / dragCoefficient'
+    mass: 'terminalVelocity * dragCoefficient / g'
+    dragCoefficient: 'mass * g / terminalVelocity'
+
+- id: mechanical-power
+  title: Mechanical power of a force
+  form: definition
+  latex: 'p = F v'
+  symbols: [power, force, velocity]
+  assumptions: [force along the velocity]
+  relation: { lhs: power, rhs: 'force * velocity' }
+  solve:
+    power: 'force * velocity'
+    force: 'power / velocity'
+    velocity: 'power / force'
+
+- id: angular-frequency
+  title: Angular frequency
+  form: definition
+  latex: '\omega = 2\pi f'
+  symbols: [angularSpeed, frequency]
+  note: One turn (or one period) is 2π radians.
+  relation: { lhs: angularSpeed, rhs: '2 * pi * frequency' }
+  solve:
+    angularSpeed: '2 * pi * frequency'
+    frequency: 'angularSpeed / (2 * pi)'
