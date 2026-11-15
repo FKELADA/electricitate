@@ -1,0 +1,43 @@
+# Historical images (engravings, woodcuts). Public domain only; credit, licence and source are required.
+
+- id: joule-apparatus
+  title: "Joule's paddle-wheel apparatus"
+  kind: photo
+  file: figures/historical/joule-apparatus.png
+  alt: Engraving of Joule's apparatus; a falling weight, hanging from a cord over a pulley, turns a paddle wheel inside a closed vessel of water fitted with a thermometer; a crank winds the weight back up.
+  caption: >-
+    Joule's apparatus for the mechanical equivalent of heat: a falling weight turns paddles in a vessel of water,
+    and a thermometer measures the warming. The same heat could be produced by a current in a resistor. Engraving
+    from Harper's New Monthly Magazine, 1869.
+  credit:
+    artist: "Harper's New Monthly Magazine"
+    date: '1869'
+    license: Public domain
+    source: https://commons.wikimedia.org/wiki/File:Joule%27s_Apparatus_(Harper%27s_Scan).png
+
+- id: lauffen-dynamo-1891
+  title: The Lauffen three-phase generator, 1891
+  kind: photo
+  file: figures/historical/lauffen-dynamo-1891.jpg
+  alt: Wood engraving of a machine hall; a large generator marked "Dynamo Oerlikon", two men beside it, and a switchboard with round meters.
+  caption: The Oerlikon three-phase generator at Lauffen am Neckar that fed the 175 km line to Frankfurt in 1891, with its switchboard. Contemporary wood engraving.
+  credit:
+    artist: Unknown engraver
+    date: '1891'
+    license: Public domain
+    source: https://commons.wikimedia.org/wiki/File:Lauffen-Frankfurt_1891e.jpg
+
+- id: gilbert-terrella
+  title: "Gilbert's terrella"
+  kind: photo
+  file: figures/historical/gilbert-terrella.jpg
+  alt: Woodcut from De Magnete showing a sphere of lodestone cut into two halves, with lettered edges, and a smaller piece cut from one of them.
+  caption: >-
+    A woodcut from William Gilbert's De Magnete (1600). Gilbert shaped lodestones into spheres, his terrellae or "little
+    Earths", and cut them up to study how the magnetic poles behave when a magnet is divided: every piece is again a
+    complete magnet with two poles.
+  credit:
+    artist: William Gilbert, De Magnete
+    date: '1600'
+    license: Public domain
+    source: https://commons.wikimedia.org/wiki/File:Gilbert_De_Magnete_Illo040.jpg

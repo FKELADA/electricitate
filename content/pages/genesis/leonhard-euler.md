@@ -1,6 +1,7 @@
 ---
 title: Leonhard Euler
 type: person
+portrait: portrait-leonhard-euler
 part: genesis
 year: 1707
 years: 1707–1783

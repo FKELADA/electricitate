@@ -26,6 +26,8 @@ The equipment came from two firms. Mikhail Dolivo-Dobrovolsky of AEG designed mu
 
 **What it settled.** Many engineers had doubted that alternating current could be used for long distances and for motors. The test answered both questions with a working installation, and showed a three-phase motor and lamps fed from the same line. It is generally seen as the moment when long-distance AC transmission became credible, in the middle of the [[war-of-the-currents]].
 
+:::figure lauffen-dynamo-1891
+
 ## Formalisation
 
 **Why the high voltage mattered.** A line of resistance {{sym:resistance}} that carries the power {{sym:power}} at the voltage {{sym:voltage}} wastes

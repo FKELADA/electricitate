@@ -25,6 +25,8 @@ Joule did not stop at wires. Through the 1840s he measured how much mechanical w
 
 The unit of energy carries his name.
 
+:::figure joule-apparatus
+
 ## Formalisation
 
 The power that a component receives is the product of the voltage across it and the current through it:

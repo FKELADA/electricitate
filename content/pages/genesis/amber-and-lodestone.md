@@ -28,6 +28,8 @@ What Peregrinus did not do is link the magnet to amber. For the next three centu
 
 The modern link between them came much later and has a nice irony. Amber's property is what we now call [[electric-charge|electric charge]], written {{sym:charge}}, and the magnet's is the field of moving charges in its atoms, measured through [[magnetic-flux|magnetic flux]]. Ørsted, Ampère and Faraday would need the nineteenth century to show it, and Maxwell to unify it.
 
+:::figure gilbert-terrella
+
 ## Sources
 
 - Aristotle, *De anima*, I.2 (405a19), and Diogenes Laertius, *Lives of the Eminent Philosophers*, I.24 (on Thales).

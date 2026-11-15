@@ -30,6 +30,8 @@ Gilbert was wrong about some things. He thought that electric bodies give off an
 
 The unity of electricity and magnetism would return in 1820, with [[oersted-1820|Ørsted's needle]]. By then, Gilbert's separation had been so thoroughly absorbed that the discovery was a surprise.
 
+:::figure gilbert-terrella
+
 ## Sources
 
 - W. Gilbert, *De magnete, magneticisque corporibus, et de magno magnete tellure*, London, 1600; English translation by P. F. Mottelay, 1893.

@@ -130,3 +130,27 @@
     date: c. 1778–1783
     license: Public domain
     source: https://commons.wikimedia.org/wiki/File:Benjamin_Franklin_after_Joseph_Siffred_Duplessis.jpg
+
+- id: portrait-oliver-heaviside
+  title: Oliver Heaviside
+  kind: portrait
+  file: figures/portraits/oliver-heaviside.jpg
+  alt: Black and white photograph of Oliver Heaviside, bearded, in a three-piece suit, standing in front of an ivy-covered wall.
+  caption: Oliver Heaviside, photograph of about 1900 (IET Archives).
+  credit:
+    artist: Unknown photographer
+    date: c. 1900
+    license: Public domain
+    source: https://commons.wikimedia.org/wiki/File:Oheaviside.jpg
+
+- id: portrait-leonhard-euler
+  title: Leonhard Euler
+  kind: portrait
+  file: figures/portraits/leonhard-euler.jpg
+  alt: Pastel portrait of Leonhard Euler in a white cloth cap and a blue striped coat, looking to the side.
+  caption: Leonhard Euler in 1753, pastel by Jakob Emanuel Handmann (Kunstmuseum Basel).
+  credit:
+    artist: Jakob Emanuel Handmann
+    date: '1753'
+    license: Public domain
+    source: https://commons.wikimedia.org/wiki/File:Leonhard_Euler.jpg

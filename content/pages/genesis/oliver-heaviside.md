@@ -1,6 +1,7 @@
 ---
 title: Oliver Heaviside
 type: person
+portrait: portrait-oliver-heaviside
 part: genesis
 year: 1850
 years: 1850–1925
