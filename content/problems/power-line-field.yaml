@@ -1,0 +1,30 @@
+id: power-line-field
+figure: fig-wire-field
+title: The magnetic field under a power line
+kind: real-case
+difficulty: 1
+minutes: 5
+part: genesis
+statement: >-
+  A conductor of an overhead line carries {{i}}. You stand {{r}} away from it. Treat the conductor as a
+  long straight wire and ignore the other phases.
+given:
+  - { name: i, symbol: current, value: 1000, random: [200, 3000, 100] }
+  - { name: r, symbol: distance, value: 20, random: [8, 50, 1] }
+questions:
+  - label: (a)
+    ask: the magnetic flux density where you stand
+    answer: B
+    mistakes:
+      - { expr: 'B * 2 * pi', message: 'Did you forget the 2π? The field is spread over a circle of circumference 2πr.' }
+      - { expr: 'B / r', message: 'The field of a wire falls as 1/r, not 1/r².' }
+steps:
+  - kind: use
+    text: Field of a long straight wire, by Ampère's law on a circle around it.
+    eq: wire-field
+    solveFor: B
+    bind: { current: i, distance: r }
+    as: { name: B, symbol: B }
+checks:
+  - "The Earth's own magnetic field is about 50 µT in Europe, steady rather than at 50 Hz."
+  - 'A real line has three phases whose currents add up to almost zero, so their fields partly cancel and the field on the ground is usually lower than this single-wire estimate.'

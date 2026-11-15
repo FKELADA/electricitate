@@ -1,0 +1,30 @@
+id: ampere-definition
+figure: fig-parallel-wires
+title: The old definition of the ampere
+kind: historical
+difficulty: 1
+minutes: 4
+part: genesis
+statement: >-
+  From 1948 to 2019 the ampere was defined by the force between two currents: two long, thin, parallel
+  wires {{r}} apart, each carrying {{i1}} in the same direction. Check the number in that definition.
+given:
+  - { name: i1, symbol: current, sub: '1', value: 1 }
+  - { name: i2, symbol: current, sub: '2', value: 1 }
+  - { name: r, symbol: distance, value: 1, random: [0.1, 2, 0.1] }
+questions:
+  - label: (a)
+    ask: the force per metre of wire
+    answer: Fp
+    mistakes:
+      - { expr: 'Fp * 2', message: 'Twice too big: the field of a wire is μ₀ i / (2π r), check the factor 2π.' }
+steps:
+  - kind: use
+    text: Force between two parallel currents, per unit length.
+    eq: parallel-wires-force
+    solveFor: forcePerLength
+    bind: { current_1: i1, current_2: i2, distance: r }
+    as: { name: Fp, symbol: forcePerLength }
+checks:
+  - 'The definition fixed this force at exactly 2×10⁻⁷ N/m, which made μ₀ exactly 4π×10⁻⁷ H/m. Since 2019 the ampere is defined through the charge of the electron, and μ₀ is measured: the force is still 2×10⁻⁷ N/m to about ten digits.'
+  - 'Currents in the same direction attract, opposite currents repel: the reverse of electric charges.'

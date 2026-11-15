@@ -1,0 +1,50 @@
+id: displacement-capacitor
+figure: fig-displacement-current
+title: The current that crosses the gap
+kind: multi-law
+difficulty: 3
+minutes: 12
+part: genesis
+statement: >-
+  A capacitor with plates of area {{A}}, an air gap of {{d}}, is being charged: the voltage across it rises
+  steadily at {{dudt}}. Compare the current in the wires with Maxwell's displacement current in the gap.
+given:
+  - { name: A, symbol: area, value: 0.01, show: cm2, random: [0.0025, 0.04, 0.0005] }
+  - { name: d, symbol: gap, value: 0.001, show: mm, random: [0.0002, 0.005, 0.0001] }
+  - { name: dudt, symbol: voltageRate, value: 1.0e6, random: [1.0e4, 1.0e7, 1.0e4] }
+questions:
+  - label: (a)
+    ask: the current in the wires
+    answer: i
+  - label: (b)
+    ask: the displacement current between the plates
+    answer: id
+    hints:
+      - The field between the plates is u/d, so it changes at a rate (du/dt)/d.
+      - The electric flux through the gap is the field times the plate area.
+steps:
+  - kind: use
+    text: Capacitance of the plates.
+    eq: parallel-plate-capacitance
+    solveFor: capacitance
+    bind: { area: A, gap: d }
+    as: { name: C, symbol: capacitance }
+  - kind: use
+    text: Current needed to raise the voltage at this rate.
+    eq: capacitor-current
+    solveFor: current
+    bind: { capacitance: C, voltageRate: dudt }
+    as: { name: i, symbol: current }
+  - kind: define
+    text: 'The field between the plates is E = u/d, so the flux through the gap, E A, changes at this rate.'
+    expr: 'A * dudt / d'
+    latex: 'A\,\frac{1}{d}\frac{\mathrm{d}u}{\mathrm{d}t}'
+    as: { name: dPhiE, symbol: electricFluxRate }
+  - kind: use
+    text: Maxwell's displacement current through a surface between the plates.
+    eq: displacement-current-def
+    solveFor: displacementCurrent
+    bind: { electricFluxRate: dPhiE }
+    as: { name: id, symbol: displacementCurrent }
+checks:
+  - 'The two are equal, whatever the values: ε₀ A (du/dt)/d = C du/dt. The displacement current carries the current across the gap, so Ampère–Maxwell gives the same magnetic field whichever surface you draw on the loop.'

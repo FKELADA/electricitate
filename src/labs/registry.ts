@@ -10,6 +10,13 @@ export interface LabMeta {
 
 export const LABS: LabMeta[] = [
   {
+    id: 'charges-field',
+    title: 'Charges and their field',
+    tier: 'instant',
+    summary: 'Drag point charges, watch their field lines, and measure the field with a probe.',
+    uses: ['point-charge-field', 'force-on-charge', 'gauss-integral'],
+  },
+  {
     id: 'falling-magnet',
     title: 'A magnet falling through a copper tube',
     tier: 'instant',

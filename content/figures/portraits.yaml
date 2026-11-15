@@ -46,3 +46,63 @@
     date: c. 1900 (print)
     license: Public domain
     source: https://commons.wikimedia.org/wiki/File:Georg_Simon_Ohm3.jpg
+
+- id: portrait-charles-augustin-coulomb
+  title: Charles-Augustin de Coulomb
+  kind: portrait
+  file: figures/portraits/charles-augustin-coulomb.jpg
+  alt: Engraved portrait of Charles-Augustin de Coulomb in a high collar.
+  caption: Charles-Augustin de Coulomb, engraving by Louis Hierle (1894) after an earlier portrait.
+  credit:
+    artist: Louis Hierle
+    date: '1894'
+    license: Public domain
+    source: https://commons.wikimedia.org/wiki/File:Charles_de_Coulomb.png
+
+- id: portrait-alessandro-volta
+  title: Alessandro Volta
+  kind: portrait
+  file: figures/portraits/alessandro-volta.jpg
+  alt: Engraved portrait of Alessandro Volta.
+  caption: Alessandro Volta, engraving by Gaetano Bonatti (1837).
+  credit:
+    artist: Gaetano Bonatti
+    date: '1837'
+    license: CC0
+    source: https://commons.wikimedia.org/wiki/File:Alessandro_Volta._Gaetano_Bonatti_inc.jpg
+
+- id: portrait-andre-marie-ampere
+  title: André-Marie Ampère
+  kind: portrait
+  file: figures/portraits/andre-marie-ampere.jpg
+  alt: Engraved portrait of André-Marie Ampère.
+  caption: André-Marie Ampère, engraving by Ambroise Tardieu (1825).
+  credit:
+    artist: Ambroise Tardieu
+    date: '1825'
+    license: Public domain
+    source: https://commons.wikimedia.org/wiki/File:Ampere_Andre_1825.jpg
+
+- id: portrait-hans-christian-orsted
+  title: Hans Christian Ørsted
+  kind: portrait
+  file: figures/portraits/hans-christian-orsted.jpg
+  alt: Oil portrait of Hans Christian Ørsted, seated, in a dark coat.
+  caption: Hans Christian Ørsted, oil portrait by Christian Albrecht Jensen (1832–1833), Statens Museum for Kunst, Copenhagen.
+  credit:
+    artist: Christian Albrecht Jensen
+    date: 1832–1833
+    license: Public domain
+    source: https://commons.wikimedia.org/wiki/File:C.A._Jensen_-_Portrait_of_the_Physicist_Hans_Christian_%C3%98rsted_-_KMS8176_-_Statens_Museum_for_Kunst.jpg
+
+- id: portrait-james-clerk-maxwell
+  title: James Clerk Maxwell
+  kind: portrait
+  file: figures/portraits/james-clerk-maxwell.jpg
+  alt: Engraved portrait of James Clerk Maxwell with a full beard.
+  caption: James Clerk Maxwell, engraving by G. J. Stodart (1890) after a photograph.
+  credit:
+    artist: G. J. Stodart
+    date: '1890'
+    license: Public domain
+    source: https://commons.wikimedia.org/wiki/File:James_Clerk_Maxwell,_G.J._Stodart,_1890.jpg

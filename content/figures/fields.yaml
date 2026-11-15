@@ -1,0 +1,127 @@
+# Part I drawings (src/figures/fields.tsx).
+
+- id: fig-charge-field-lines
+  title: Field lines of two charges
+  kind: computed
+  component: ChargeFieldLines
+  symbols: [charge, Evec]
+  equations: [point-charge-field, gauss-integral]
+  alt: Field lines between two point charges; a switch shows opposite charges (lines run from one to the other) or like charges (lines push apart).
+  caption: >-
+    Lines traced from the field of two point charges, as many lines per charge as its size, which is Gauss's
+    law in pictures. Opposite charges are joined by the lines; like charges leave an empty region between them,
+    where the field is zero.
+
+- id: fig-torsion-balance
+  title: Coulomb's torsion balance
+  kind: schematic
+  component: TorsionBalance
+  symbols: [force, distance]
+  equations: [coulomb-force]
+  alt: A glass cylinder with a needle hanging from a thin wire; a charged ball on the needle is pushed away from a fixed charged ball; the twist of the wire is read on the head at the top.
+  caption: >-
+    The needle carries a small charged ball; a second ball is fixed. The repulsion {{sym:force}} turns the
+    needle until the twist of the thin wire balances it. Coulomb turned the head at the top to bring the
+    balls back to a chosen {{sym:distance}}, and the angle gave the force.
+
+- id: fig-gauss-sphere
+  title: A closed surface around a charge
+  kind: schematic
+  component: GaussSphere
+  symbols: [charge, Evec, distance]
+  equations: [gauss-integral, point-charge-field]
+  alt: A positive charge at the centre of a sphere, with the field pointing straight out through the sphere everywhere.
+  caption: >-
+    On a sphere of radius {{sym:distance}} around {{sym:charge}}, the field {{sym:Evec}} is radial and the same
+    everywhere. Its flux, field times area 4πr², must equal q/ε₀: the field falls as 1/r².
+
+- id: fig-parallel-plate
+  title: A parallel-plate capacitor
+  kind: schematic
+  component: ParallelPlate
+  symbols: [voltage, electricField, gap, area]
+  equations: [parallel-plate-capacitance, uniform-field-voltage]
+  alt: Two horizontal metal plates connected to a battery, the top one positive, with parallel field arrows pointing down between them and slightly curved lines at the edges.
+  caption: >-
+    Between plates of area {{sym:area}} a distance {{sym:gap}} apart, the field {{sym:electricField}} is
+    uniform and equal to {{sym:voltage}}/{{sym:gap}}. The lines bulge at the edges, which the simple formula
+    neglects.
+
+- id: fig-voltaic-pile
+  title: Volta's pile
+  kind: schematic
+  component: VoltaicPile
+  symbols: [emf, current]
+  equations: [electric-power]
+  alt: A column of alternating zinc and copper discs separated by cloth, with a wire joining the top to the bottom.
+  caption: >-
+    Zinc, copper and a cloth soaked in salt water, repeated. Each layer adds its electromotive force
+    {{sym:emf}}, and a wire joining the ends carries a steady current {{sym:current}} for the first time.
+
+- id: fig-oersted-needle
+  title: Ørsted's experiment, seen from above
+  kind: schematic
+  component: OerstedNeedle
+  symbols: [current]
+  equations: [biot-savart]
+  alt: Top view of a compass needle under a wire; the wire runs north and the needle has turned with its north pole towards the west.
+  caption: >-
+    A wire carries {{sym:current}} northwards just above a compass needle. The needle turns across the wire,
+    its north pole towards the west: below the wire, the magnetic field circles round it and points west.
+
+- id: fig-wire-field
+  title: The field around a straight current
+  kind: schematic
+  component: WireField
+  symbols: [current, B, distance]
+  equations: [wire-field, ampere-integral]
+  alt: Concentric circles around a wire seen end-on, with arrows circulating anticlockwise around a current coming out of the page.
+  caption: >-
+    Seen end-on, the field lines of a straight current {{sym:current}} are circles. Point your right thumb
+    along the current: your fingers curl the way {{sym:B}} goes. Its size falls as 1/{{sym:distance}}.
+
+- id: fig-parallel-wires
+  title: Two parallel currents
+  kind: schematic
+  component: ParallelWires
+  symbols: [current, B, forcePerLength, distance]
+  equations: [parallel-wires-force]
+  alt: Two vertical wires with currents flowing up in both; the field of each at the other is shown with dots and crosses, and force arrows point towards each other.
+  caption: >-
+    Each wire sits in the field of the other (⊗ into the page at the right wire, ⊙ out of it at the left one).
+    With currents in the same direction the forces pull the wires together: {{sym:forcePerLength}} newtons per metre.
+
+- id: fig-displacement-current
+  title: Ampère's law and a charging capacitor
+  kind: schematic
+  component: DisplacementCurrentFig
+  symbols: [current, displacementCurrent]
+  equations: [ampere-maxwell-integral, displacement-current-def]
+  alt: A wire charges a capacitor; a loop around the wire bounds a flat surface that the wire crosses, and a bulging surface that passes between the plates where no charge flows.
+  caption: >-
+    The same loop C bounds a flat surface S₁, crossed by the current {{sym:current}}, and a bulging surface S₂
+    that passes between the plates, where no charge flows. Without Maxwell's displacement current
+    {{sym:displacementCurrent}}, Ampère's law would give two different answers for the same loop.
+
+- id: fig-cyclotron
+  title: A charge circling in a magnetic field
+  kind: schematic
+  component: Cyclotron
+  symbols: [charge, velocity, force, radius, B]
+  equations: [cyclotron-radius, lorentz-force]
+  alt: A positive charge on a circle in a field pointing into the page; its velocity is tangent to the circle and the force points to the centre.
+  caption: >-
+    The magnetic force on {{sym:charge}} is perpendicular to {{sym:velocity}}: it bends the path without
+    changing the speed, and the charge goes round a circle of radius {{sym:radius}}.
+
+- id: fig-em-wave
+  title: An electromagnetic wave
+  kind: computed
+  component: EmWave
+  symbols: [speedOfLight, Evec, Bvec, wavelength]
+  equations: [wave-relation, speed-of-light, plane-wave-ratio]
+  alt: A sine wave of the electric field drawn vertically and a sine wave of the magnetic field drawn in depth, travelling to the right; a slider sets the frequency.
+  caption: >-
+    {{sym:Evec}} and {{sym:Bvec}} oscillate in step, perpendicular to each other and to the direction of travel,
+    and the wave moves at {{sym:speedOfLight}}. The slider runs from the grid's 50 Hz to ultraviolet light:
+    the same equations, wavelengths from thousands of kilometres to tens of nanometres.

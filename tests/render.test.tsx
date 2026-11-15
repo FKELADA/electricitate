@@ -55,6 +55,7 @@ describe('routes render', () => {
       expect(html.length).toBeGreaterThan(200)
       expect(html).not.toContain('Not found')
       expect(html).not.toContain('class="wl broken"')
+      expect(html, 'unprocessed wiki-link').not.toMatch(/\[\[[\w:-]+/)
       expect(html).not.toContain('katex-error')
       expect(html).not.toContain('fig-missing')
       expect(html).not.toContain('fig-label-missing')

@@ -1,9 +1,11 @@
 import type { ComponentType } from 'react'
+import { ChargesField } from './ChargesField'
 import { FallingMagnet } from './FallingMagnet'
 import { RlcExplorer } from './RlcExplorer'
 import { RlNotebook } from './RlNotebook'
 
 export const LAB_COMPONENTS: Record<string, ComponentType> = {
+  'charges-field': ChargesField,
   'falling-magnet': FallingMagnet,
   'rlc-explorer': RlcExplorer,
   'rl-notebook': RlNotebook,

@@ -1,4 +1,17 @@
 import type { ComponentType } from 'react'
+import {
+  ChargeFieldLines,
+  Cyclotron,
+  DisplacementCurrentFig,
+  EmWave,
+  GaussSphere,
+  OerstedNeedle,
+  ParallelPlate,
+  ParallelWires,
+  TorsionBalance,
+  VoltaicPile,
+  WireField,
+} from './fields'
 import { FluxThroughSurface } from './FluxThroughSurface'
 import {
   BarMagnetField,
@@ -26,4 +39,15 @@ export const FIGURE_COMPONENTS: Record<string, ComponentType> = {
   FallingMagnetEddy,
   CoilFluxLinkage,
   DipoleRing,
+  ChargeFieldLines,
+  TorsionBalance,
+  GaussSphere,
+  ParallelPlate,
+  VoltaicPile,
+  OerstedNeedle,
+  WireField,
+  ParallelWires,
+  DisplacementCurrentFig,
+  Cyclotron,
+  EmWave,
 }

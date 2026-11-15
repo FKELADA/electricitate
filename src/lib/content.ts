@@ -74,6 +74,21 @@ export const content = {
 
 export type Content = typeof content
 
+/**
+ * Equation variables are symbol ids, or indexed symbol ids for several instances of the
+ * same quantity: `charge_1`, `charge_2` are both the registered symbol `charge` (q₁, q₂).
+ */
+export function splitVar(name: string): { symbol: string; sub?: string } {
+  if (content.symbol.has(name)) return { symbol: name }
+  const m = /^(.+?)_(\w+)$/.exec(name)
+  if (m && content.symbol.has(m[1])) return { symbol: m[1], sub: m[2] }
+  return { symbol: name }
+}
+
+export function symbolFor(name: string): SymbolDef | undefined {
+  return content.symbol.get(splitVar(name).symbol)
+}
+
 /** Equations that an equation is developed from, transitively, down to canonical forms and definitions. */
 export function derivationAncestors(id: string, seen = new Set<string>()): string[] {
   const eq = content.equation.get(id)

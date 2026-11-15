@@ -6,7 +6,7 @@
 import katex from 'katex'
 import { evaluate, parse, unit, type MathNode, type Unit } from 'mathjs'
 import { describe, expect, it } from 'vitest'
-import { content, problemEquations } from '../src/lib/content'
+import { content, problemEquations, splitVar, symbolFor } from '../src/lib/content'
 import { constantsScope, equationNames, exprToTex, symbolLatex } from '../src/lib/math'
 import { defaultGivens, randomGivens, runProblem } from '../src/lib/problem'
 import { extractRefs } from '../src/lib/refs'
@@ -88,7 +88,7 @@ describe('equations', () => {
     describe(eq.id, () => {
       it('uses registered symbols, visible in its LaTeX', () => {
         for (const s of eq.symbols) {
-          const sym = content.symbol.get(s)
+          const sym = symbolFor(s)
           expect(sym, `unknown symbol ${s}`).toBeDefined()
           expect(eq.latex.replace(/\s+/g, ''), `${s} (${sym!.latex}) not in LaTeX`).toContain(sym!.latex.replace(/\s+/g, ''))
         }
@@ -126,7 +126,7 @@ describe('equations', () => {
       it('is dimensionally consistent', () => {
         const scope: Record<string, Unit | number> = {}
         for (const s of eq.symbols) {
-          const sym = content.symbol.get(s)!
+          const sym = symbolFor(s)!
           const v = sym.value ?? 0.7
           scope[s] = sym.unit ? unit(v, sym.unit) : v
         }
@@ -145,7 +145,7 @@ describe('equations', () => {
           const values: Record<string, number> = {}
           for (const s of eq.symbols) {
             if (consts[s] !== undefined || s === primary) continue
-            const [lo, hi] = content.symbol.get(s)!.sample ?? [0.5, 5]
+            const [lo, hi] = symbolFor(s)!.sample ?? [0.5, 5]
             values[s] = lo + rand() * (hi - lo)
           }
           values[primary] = evaluate(solve[primary], { ...consts, ...values })
@@ -249,7 +249,7 @@ describe('problems', () => {
           const eq = content.equation.get(s.eq)
           expect(eq, s.eq).toBeDefined()
           expect(eq!.solve?.[s.solveFor], `${s.eq} solved for ${s.solveFor}`).toBeDefined()
-          expect(s.as.symbol, `step solving ${s.eq} for ${s.solveFor}`).toBe(s.solveFor)
+          expect(s.as.symbol, `step solving ${s.eq} for ${s.solveFor}`).toBe(splitVar(s.solveFor).symbol)
           for (const k of Object.keys(s.bind ?? {})) expect(eq!.symbols, `bind ${k}`).toContain(k)
         }
         for (const m of p.statement.matchAll(/\{\{(\w+)\}\}/g)) expect(p.given.map((g) => g.name)).toContain(m[1])

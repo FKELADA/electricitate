@@ -1,0 +1,40 @@
+id: electron-circle
+figure: fig-cyclotron
+title: An electron turning in a magnetic field
+kind: direct
+difficulty: 2
+minutes: 8
+part: genesis
+statement: >-
+  An electron (charge of size {{q}}, mass {{m}}) moves at {{v}} perpendicular to a uniform magnetic field
+  of {{B}}. Then you want it to turn on a circle of radius {{a2}} at the same speed.
+given:
+  - { name: q, symbol: charge, value: 1.602176634e-19 }
+  - { name: m, symbol: mass, value: 9.1093837e-31 }
+  - { name: v, symbol: velocity, value: 1.0e6, random: [1.0e5, 1.0e7, 1.0e5] }
+  - { name: B, symbol: B, value: 0.001, show: mT, random: [0.0002, 0.01, 0.0001] }
+  - { name: a2, symbol: radius, sub: '2', value: 0.01, show: cm, random: [0.002, 0.05, 0.001] }
+questions:
+  - label: (a)
+    ask: the radius of the electron's circle
+    answer: a
+  - label: (b)
+    ask: the field needed for the radius a₂
+    answer: B2
+    hints: [Same equation, solved for the field.]
+steps:
+  - kind: use
+    text: The magnetic force supplies the centripetal force.
+    eq: cyclotron-radius
+    solveFor: radius
+    bind: { mass: m, velocity: v, charge: q, B: B }
+    as: { name: a, symbol: radius }
+  - kind: use
+    text: Solve the same relation for the field.
+    eq: cyclotron-radius
+    solveFor: B
+    bind: { mass: m, velocity: v, charge: q, radius: a2 }
+    as: { name: B2, symbol: B, sub: '2' }
+checks:
+  - 'The radius grows with speed and mass and falls with the field: this is how mass spectrometers sort ions and how old television tubes steered their beam.'
+  - 'Units: kg·(m/s)/(C·T) = m, since 1 T = 1 kg/(C·s).'

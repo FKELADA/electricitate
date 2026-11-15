@@ -1,6 +1,6 @@
 // Evaluating, rearranging and typesetting registered equations.
 import { evaluate, parse, type MathNode } from 'mathjs'
-import { content } from './content'
+import { content, splitVar, symbolFor } from './content'
 import type { EquationDef, Quantity } from './types'
 
 export type Scope = Record<string, number>
@@ -25,6 +25,9 @@ export function solveEquation(eq: EquationDef, unknown: string, values: Scope): 
 }
 
 export function symbolLatex(id: string, sub?: string): string {
+  // Indexed variables (charge_1) are the registered symbol with a subscript (q₁).
+  const v = splitVar(id)
+  if (v.sub !== undefined) return symbolLatex(v.symbol, sub ? `${v.sub},${sub}` : v.sub)
   const base = content.symbol.get(id)?.latex ?? `\\text{${id}}`
   if (!sub) return base
   // Merge with an existing subscript (U_\mathrm{s} + 0 -> U_{\mathrm{s},0}).
@@ -51,8 +54,7 @@ export function exprToTex(expr: string, names: Record<string, string>): string {
         const name = (n as unknown as { name: string }).name
         // Braces keep "\cdot" from merging with the symbol ("\cdotA").
         if (names[name]) return `{${names[name]}}`
-        const sym = content.symbol.get(name)
-        if (sym) return `{${sym.latex}}`
+        if (symbolFor(name)) return `{${symbolLatex(name)}}`
       }
       return undefined
     },
@@ -152,12 +154,12 @@ export function canPrefix(unit: string) {
 }
 
 export function displayUnit(symbolId: string): string {
-  const s = content.symbol.get(symbolId)
+  const s = symbolFor(symbolId)
   return s?.displayUnit ?? s?.unit ?? ''
 }
 
 /** Value expressed in a display unit (cm, deg, ...) from SI, and back. */
-const SHOW: Record<string, number> = { cm: 1e-2, mm: 1e-3, km: 1e3, deg: Math.PI / 180, ms: 1e-3, mH: 1e-3, uF: 1e-6, kA: 1e3, kV: 1e3, mT: 1e-3, 'mH/km': 1e-6 }
+const SHOW: Record<string, number> = { cm2: 1e-4, MHz: 1e6, uT: 1e-6, nC: 1e-9, cm: 1e-2, mm: 1e-3, km: 1e3, deg: Math.PI / 180, ms: 1e-3, mH: 1e-3, uF: 1e-6, kA: 1e3, kV: 1e3, mT: 1e-3, 'mH/km': 1e-6 }
 export function toShown(si: number, show?: string) {
   return show && SHOW[show] ? si / SHOW[show] : si
 }
@@ -167,5 +169,7 @@ export function fromShown(v: number, show?: string) {
 export function showTex(show: string) {
   if (show === 'uF') return '\\mu\\mathrm{F}'
   if (show === 'deg') return '^\\circ'
+  if (show === 'uT') return '\\mu\\mathrm{T}'
+  if (show === 'cm2') return '\\mathrm{cm}^2'
   return unitTex(show)
 }

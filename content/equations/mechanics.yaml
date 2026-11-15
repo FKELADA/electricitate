@@ -59,3 +59,19 @@
   solve:
     angularSpeed: '2 * pi * frequency'
     frequency: 'angularSpeed / (2 * pi)'
+
+- id: weight
+  title: Weight
+  form: derived
+  latex: 'F = m g'
+  symbols: [force, mass, g]
+  derivedFrom: [newton-second-law]
+  assumptions: [near the Earth's surface]
+  derivation:
+    - latex: 'F = m g'
+      why: Newton's second law for a body in free fall, whose acceleration is g.
+      uses: [newton-second-law]
+  relation: { lhs: force, rhs: 'mass * g' }
+  solve:
+    force: 'mass * g'
+    mass: 'force / g'

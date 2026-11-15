@@ -74,7 +74,7 @@ export interface Refs {
 
 export function extractRefs(body: string): Refs {
   const refs: Refs = { pages: [], equations: [], symbols: [], problems: [], labs: [], figures: [] }
-  for (const m of body.matchAll(/\[\[(eq:)?([\w-]+)(\|[^\]]*)?\]\]/g)) (m[1] ? refs.equations : refs.pages).push(m[2])
+  for (const m of body.matchAll(/\[\[(eq:)?([\w-]+)(\\?\|[^\]]*)?\]\]/g)) (m[1] ? refs.equations : refs.pages).push(m[2])
   for (const m of body.matchAll(/\{\{(sym|eq):([\w-]+)\}\}/g)) (m[1] === 'sym' ? refs.symbols : refs.equations).push(m[2])
   for (const b of parseBlocks(body)) {
     if (b.kind === 'equation') refs.equations.push(b.id)

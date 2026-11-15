@@ -13,7 +13,7 @@ function linkTo(id: string, label?: string): string {
   const planned = content.plannedById.get(id)
   if (planned) return `<a class="wl planned" title="Planned page" href="#/page/${id}">${label ?? planned.title}</a>`
   const problem = content.problem.get(id)
-  if (problem) return `<a class="wl problem" href="#/problem/${id}">${label ?? problem.title}</a>`
+  if (problem) return `<a class="wl wl-problem" href="#/problem/${id}">${label ?? problem.title}</a>`
   return `<span class="wl broken">${label ?? id}</span>`
 }
 
@@ -32,10 +32,11 @@ export function renderMarkdown(text: string, inline = false): string {
       const e = content.equation.get(id)
       return hold(e ? `<a class="eqref" href="#/eq/${id}" title="${e.title}">${tex(e.latex)}</a>` : id)
     })
-    .replace(/\[\[eq:([\w-]+)(?:\|([^\]]+))?\]\]/g, (_, id: string, label?: string) =>
+    // `\|` is accepted as the separator, as Markdown tables require.
+    .replace(/\[\[eq:([\w-]+)(?:\\?\|([^\]]+))?\]\]/g, (_, id: string, label?: string) =>
       hold(`<a class="wl eq" href="#/eq/${id}">${label ?? content.equation.get(id)?.title ?? id}</a>`),
     )
-    .replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g, (_, id: string, label?: string) => hold(linkTo(id, label)))
+    .replace(/\[\[([\w-]+)(?:\\?\|([^\]]+))?\]\]/g, (_, id: string, label?: string) => hold(linkTo(id, label)))
   const html = inline ? (marked.parseInline(src, { async: false }) as string) : (marked.parse(src, { async: false }) as string)
   return html.replace(/(\d+)/g, (_, i: string) => slots[Number(i)])
 }

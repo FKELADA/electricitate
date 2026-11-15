@@ -92,3 +92,86 @@
     - { latex: 'm', where: 'ISO 80000-6 (here m is mass)' }
     - { latex: '\mu', where: 'many physics texts (here μ is permeability)' }
   sample: [0.1, 5]
+
+# ---------- Part I: fields and charges ----------
+
+- id: eps0
+  latex: '\varepsilon_0'
+  name: vacuum permittivity
+  unit: F/m
+  value: 8.8541878188e-12
+  description: Electric constant (CODATA 2022). Fixes the strength of electric forces in SI units.
+
+- id: chargeDensity
+  latex: '\rho'
+  name: charge density
+  unit: C/m^3
+  sample: [1e-9, 1e-3]
+
+- id: electricField
+  latex: 'E'
+  name: electric field (magnitude)
+  unit: V/m
+  sample: [1, 1e6]
+  page: electric-field
+
+- id: potential
+  latex: '\varphi'
+  name: electric potential
+  unit: V
+  aliases: [{ latex: 'V', where: 'most textbooks (V is also the volt)' }]
+  sample: [0.1, 1e4]
+  page: electric-field
+
+- id: gap
+  latex: 'd'
+  name: gap (distance between plates)
+  unit: m
+  sample: [1e-4, 0.01]
+
+- id: turnsPerLength
+  latex: 'n'
+  name: turns per unit length
+  unit: 1/m
+  sample: [100, 1e4]
+
+- id: forcePerLength
+  latex: "F'"
+  name: force per unit length
+  unit: N/m
+  sample: [1e-7, 1]
+
+- id: displacementCurrent
+  latex: 'i_\mathrm{d}'
+  name: displacement current
+  unit: A
+  sample: [1e-6, 1]
+  page: displacement-current
+
+- id: electricFluxRate
+  latex: '\frac{\mathrm{d}\Phi_E}{\mathrm{d}t}'
+  name: rate of change of electric flux
+  unit: V*m/s
+  sample: [1, 1e9]
+  page: displacement-current
+
+- id: voltageRate
+  latex: '\frac{\mathrm{d}u}{\mathrm{d}t}'
+  name: rate of change of voltage
+  unit: V/s
+  sample: [1, 1e6]
+
+- id: speedOfLight
+  latex: 'c'
+  name: speed of light in vacuum
+  unit: m/s
+  description: Exactly 299 792 458 m/s since 1983, by definition of the metre. Here it is derived from μ₀ and ε₀.
+  sample: [2.99e8, 3.0e8]
+  page: electromagnetic-waves
+
+- id: wavelength
+  latex: '\lambda'
+  name: wavelength
+  unit: m
+  sample: [1e-3, 1e3]
+  page: electromagnetic-waves

@@ -1,0 +1,41 @@
+id: hydrogen-coulomb
+title: The electric force inside a hydrogen atom
+kind: estimation
+difficulty: 1
+minutes: 6
+part: genesis
+statement: >-
+  In the simplest picture of a hydrogen atom, an electron (charge of size {{qe}}, mass {{me}}) is held at a
+  distance {{r}} from a proton (charge {{qp}}). Compare the electric attraction between them with the
+  electron's weight on Earth.
+given:
+  - { name: qp, symbol: charge, sub: '\mathrm{p}', value: 1.602176634e-19 }
+  - { name: qe, symbol: charge, sub: '\mathrm{e}', value: 1.602176634e-19 }
+  - { name: me, symbol: mass, sub: '\mathrm{e}', value: 9.1093837e-31 }
+  - { name: r, symbol: distance, value: 5.29177e-11, random: [2.0e-11, 2.0e-10, 1.0e-12] }
+questions:
+  - label: (a)
+    ask: the size of the electric force between the proton and the electron
+    answer: Fe
+    hints: [Two point charges at rest: Coulomb's law. Sizes only; the force is attractive.]
+    mistakes:
+      - { expr: 'Fe * r', message: 'The force falls as 1/r², not 1/r.' }
+  - label: (b)
+    ask: the weight of the electron
+    answer: Fg
+steps:
+  - kind: use
+    text: Coulomb's law with the sizes of the two charges.
+    eq: coulomb-force
+    solveFor: force
+    bind: { charge_1: qp, charge_2: qe, distance: r }
+    as: { name: Fe, symbol: force, sub: '\mathrm{e}' }
+  - kind: use
+    text: The electron's weight, for comparison.
+    eq: weight
+    solveFor: force
+    bind: { mass: me }
+    as: { name: Fg, symbol: force, sub: '\mathrm{g}' }
+checks:
+  - 'The ratio is about 10²²: gravity plays no part in the structure of atoms. Electric forces hold atoms, molecules and solids together.'
+  - 'Units: C²/(F/m · m²) = C·V/m = N.'

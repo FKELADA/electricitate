@@ -171,7 +171,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 1.5rem 1.2rem 4rem; }
 .wl { border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
 .wl:hover { text-decoration: none; border-bottom-color: var(--accent); }
 .wl.planned, a.planned { color: var(--muted); border-bottom: 1px dashed var(--line); }
-.wl.problem::before { content: '✎ '; }
+.wl.wl-problem::before { content: "✎ "; }
 .wl.broken { color: var(--ko); }
 a.sym, a.eqref { color: inherit; }
 a.sym:hover, a.eqref:hover { color: var(--accent); text-decoration: none; }
@@ -546,3 +546,43 @@ a.sym:hover, a.eqref:hover { color: var(--accent); text-decoration: none; }
 .theme-switch button { border: none; background: transparent; color: var(--muted); padding: 0.25rem 0.55rem; cursor: pointer; font-size: 0.95rem; line-height: 1; }
 .theme-switch button + button { border-left: 1px solid var(--line); }
 .theme-switch button.on { background: var(--surface-2); color: var(--ink); }
+
+/* Part I figures and the charges lab */
+.fig-charge circle { stroke: var(--fig-ink); stroke-width: 1.2; }
+.fig-charge.pos circle { fill: var(--fig-north); }
+.fig-charge.neg circle { fill: var(--fig-south); }
+.fig-charge-sign { fill: #fff; font-weight: 700; font-size: 16px; font-family: var(--sans); }
+.fig-glass { fill: color-mix(in srgb, var(--fig-field) 6%, transparent); stroke: var(--muted); stroke-width: 1.5; }
+.fig-glass-line { stroke: var(--muted); stroke-width: 1.5; }
+.fig-thin-wire { stroke: var(--fig-ink); stroke-width: 0.8; }
+.fig-ball { fill: var(--fig-copper-fill); stroke: var(--fig-copper); stroke-width: 1.5; }
+.fig-surface-dash { fill: color-mix(in srgb, var(--fig-field) 5%, transparent); stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.fig-field-arrow line { stroke: var(--fig-field); stroke-width: 1.6; }
+.fig-field-arrow polygon { fill: var(--fig-field); }
+.fig-field-path { stroke: var(--fig-field); stroke-width: 1.4; fill: none; opacity: 0.6; }
+.fig-field-circle { stroke: var(--fig-field); stroke-width: 1.4; fill: none; }
+.fig-plate { fill: var(--fig-iron); stroke: var(--fig-ink); stroke-width: 1; }
+.sign-pos { fill: var(--fig-north); font-size: 15px; }
+.sign-neg { fill: var(--fig-south); font-size: 15px; }
+.fig-zinc { fill: var(--fig-iron); stroke: var(--fig-ink); stroke-width: 0.8; }
+.fig-copper-disc { fill: var(--fig-copper); stroke: var(--fig-ink); stroke-width: 0.8; }
+.fig-cloth { fill: color-mix(in srgb, var(--fig-field) 25%, var(--surface)); stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 2 2; }
+.fig-compass { fill: var(--surface-2); stroke: var(--fig-ink); stroke-width: 1.5; }
+.pole-n-fill { fill: var(--fig-north); }
+.pole-s-fill { fill: var(--fig-south); }
+.fig-wire-thick { stroke: var(--fig-copper); stroke-width: 6; stroke-linecap: round; }
+.fig-surface-fill { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; }
+.fig-surface-fill.s1 { fill: color-mix(in srgb, var(--fig-motion) 18%, transparent); }
+.fig-surface-fill.s2 { fill: color-mix(in srgb, var(--fig-force) 14%, transparent); }
+.fig-loop { fill: none; stroke: var(--fig-ink); stroke-width: 2; }
+.fig-path { fill: none; stroke: var(--fig-motion); stroke-width: 1.6; stroke-dasharray: 6 4; }
+.fig-wave-e { fill: none; stroke: var(--fig-north); stroke-width: 2.4; }
+.fig-wave-e-stem { stroke: var(--fig-north); stroke-width: 1; opacity: 0.35; }
+.fig-wave-b { fill: none; stroke: var(--fig-field); stroke-width: 2.4; }
+.charges-lab { touch-action: none; user-select: none; }
+.charges-lab .fig-svg { max-width: 100%; }
+.lab-canvas { fill: var(--surface-2); }
+.draggable { cursor: grab; }
+.draggable:active { cursor: grabbing; }
+.probe { fill: var(--muted); stroke: var(--fig-ink); stroke-width: 1.5; }
+.lab-controls-row.wrap { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0; }

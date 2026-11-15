@@ -1,0 +1,449 @@
+# Part I: Maxwell's equations and what follows from them.
+# The four local laws (gauss-law-local, gauss-magnetism, maxwell-faraday, ampere-maxwell),
+# the Lorentz force and Ohm's local law are the canonical roots of the registry. Historically
+# Coulomb (1785) came before Gauss (1813) and Maxwell (1865); logically, Coulomb's law is a
+# consequence of Gauss's law for a point charge. Pages tell the history; this file follows logic.
+
+# ---------- the four Maxwell equations (local form, vacuum with sources) ----------
+
+- id: gauss-law-local
+  title: Gauss's law
+  form: canonical
+  latex: '\nabla\cdot\mathbf{E} = \frac{\rho}{\varepsilon_0}'
+  symbols: [Evec, chargeDensity, eps0]
+  page: gauss-law
+  note: Electric field lines start on positive charges and end on negative ones; their density measures the field.
+  history: Gauss proved the integral theorem for gravitation and electrostatics around 1813–1835; Maxwell made it one of the field equations (1865); Heaviside wrote it in this vector form.
+
+- id: gauss-magnetism
+  title: Gauss's law for magnetism
+  form: canonical
+  latex: '\nabla\cdot\mathbf{B} = 0'
+  symbols: [Bvec]
+  page: maxwell-equations
+  note: There are no magnetic charges. Magnetic field lines have no beginning and no end, which is why the flux through a circuit does not depend on the surface chosen.
+
+- id: ampere-maxwell
+  title: Ampère–Maxwell law
+  form: canonical
+  latex: '\nabla\times\mathbf{B} = \mu_0\mathbf{J} + \mu_0\varepsilon_0\frac{\partial\mathbf{E}}{\partial t}'
+  symbols: [Bvec, mu0, currentDensity, eps0, Evec, time]
+  page: maxwell-equations
+  note: Currents and changing electric fields create circulating magnetic fields. The second term, Maxwell's displacement current, is what makes electromagnetic waves possible.
+  history: Ampère's circuital law (1826) had only the current term; Maxwell added the displacement current in 1861–1865.
+
+# ---------- electrostatics ----------
+
+- id: gauss-integral
+  title: Gauss's law, integral form
+  form: derived
+  latex: '\oint_S \mathbf{E}\cdot\mathrm{d}\mathbf{A} = \frac{q_\mathrm{enc}}{\varepsilon_0}'
+  symbols: [Evec, area, charge, eps0]
+  derivedFrom: [gauss-law-local]
+  assumptions: [S is a closed surface, q_enc is the total charge inside it]
+  derivation:
+    - latex: '\iiint_V \nabla\cdot\mathbf{E}\,\mathrm{d}V = \frac{1}{\varepsilon_0}\iiint_V \rho\,\mathrm{d}V'
+      why: Integrate the local law over the volume V enclosed by S.
+      uses: [gauss-law-local]
+    - latex: '\oint_S \mathbf{E}\cdot\mathrm{d}\mathbf{A} = \frac{q_\mathrm{enc}}{\varepsilon_0}'
+      why: The divergence theorem turns the left side into the outward flux through S; the right side is the enclosed charge.
+  page: gauss-law
+
+- id: point-charge-field
+  title: Field of a point charge
+  form: derived
+  latex: 'E = \frac{q}{4\pi\varepsilon_0 r^2}'
+  symbols: [electricField, charge, eps0, distance]
+  derivedFrom: [gauss-integral]
+  assumptions: [point charge (or spherically symmetric charge) at rest, field point at distance r]
+  derivation:
+    - latex: '\mathbf{E} = E(r)\,\hat{\mathbf{r}}'
+      why: By symmetry the field of a point charge is radial and depends only on the distance.
+    - latex: 'E(r)\,4\pi r^2 = \frac{q}{\varepsilon_0}'
+      why: Gauss's law on a sphere of radius r centred on the charge; the field is the same all over the sphere.
+      uses: [gauss-integral]
+  page: electric-field
+  relation: { lhs: electricField, rhs: 'charge / (4 * pi * eps0 * distance^2)' }
+  solve:
+    electricField: 'charge / (4 * pi * eps0 * distance^2)'
+    charge: 'electricField * 4 * pi * eps0 * distance^2'
+    distance: 'sqrt(charge / (4 * pi * eps0 * electricField))'
+
+- id: force-on-charge
+  title: Electric force on a charge
+  form: derived
+  latex: 'F = q E'
+  symbols: [force, charge, electricField]
+  derivedFrom: [lorentz-force]
+  assumptions: [charge at rest, or no magnetic field]
+  derivation:
+    - latex: '\mathbf{F} = q\mathbf{E}'
+      why: The Lorentz force with v = 0 (or B = 0) keeps only its electric part.
+      uses: [lorentz-force]
+  page: electric-field
+  relation: { lhs: force, rhs: 'charge * electricField' }
+  solve:
+    force: 'charge * electricField'
+    charge: 'force / electricField'
+    electricField: 'force / charge'
+
+- id: coulomb-force
+  title: Coulomb's law
+  form: derived
+  latex: 'F = \frac{q_1 q_2}{4\pi\varepsilon_0 r^2}'
+  symbols: [force, charge_1, charge_2, eps0, distance]
+  derivedFrom: [point-charge-field, force-on-charge]
+  assumptions: [two point charges at rest, F > 0 means repulsion]
+  derivation:
+    - latex: 'E_1 = \frac{q_1}{4\pi\varepsilon_0 r^2}'
+      why: Field created by the first charge at the position of the second.
+      uses: [point-charge-field]
+    - latex: 'F = q_2 E_1 = \frac{q_1 q_2}{4\pi\varepsilon_0 r^2}'
+      why: Force of that field on the second charge.
+      uses: [force-on-charge]
+  note: Historically the starting point (Coulomb, 1785); here a consequence of Gauss's law, so that the whole of electrostatics hangs on Maxwell's equations.
+  page: coulombs-law
+  relation: { lhs: force, rhs: 'charge_1 * charge_2 / (4 * pi * eps0 * distance^2)' }
+  solve:
+    force: 'charge_1 * charge_2 / (4 * pi * eps0 * distance^2)'
+    charge_1: 'force * 4 * pi * eps0 * distance^2 / charge_2'
+    charge_2: 'force * 4 * pi * eps0 * distance^2 / charge_1'
+    distance: 'sqrt(charge_1 * charge_2 / (4 * pi * eps0 * force))'
+  history: Charles-Augustin de Coulomb, torsion-balance memoirs to the Académie royale des sciences, 1785.
+
+- id: potential-gradient
+  title: Electric potential
+  form: derived
+  latex: '\mathbf{E} = -\nabla\varphi'
+  symbols: [Evec, potential]
+  derivedFrom: [maxwell-faraday]
+  assumptions: [static fields]
+  derivation:
+    - latex: '\nabla\times\mathbf{E} = 0'
+      why: When nothing changes in time, the Maxwell–Faraday equation leaves a field without circulation.
+      uses: [maxwell-faraday]
+    - latex: '\mathbf{E} = -\nabla\varphi'
+      why: A field with zero curl is the gradient of a scalar function; the minus sign makes the field point from high to low potential.
+  note: In changing fields this is no longer true, which is the point of Faraday's law.
+  page: electric-field
+
+- id: point-charge-potential
+  title: Potential of a point charge
+  form: derived
+  latex: '\varphi = \frac{q}{4\pi\varepsilon_0 r}'
+  symbols: [potential, charge, eps0, distance]
+  derivedFrom: [potential-gradient, point-charge-field]
+  assumptions: [potential taken as zero far from the charge]
+  derivation:
+    - latex: '\varphi(r) = -\int_\infty^r E\,\mathrm{d}r'' = \int_r^\infty \frac{q\,\mathrm{d}r''}{4\pi\varepsilon_0 r''^2}'
+      why: Integrate the radial field from infinity, where the potential is zero.
+      uses: [potential-gradient, point-charge-field]
+  page: electric-field
+  relation: { lhs: potential, rhs: 'charge / (4 * pi * eps0 * distance)' }
+  solve:
+    potential: 'charge / (4 * pi * eps0 * distance)'
+    charge: 'potential * 4 * pi * eps0 * distance'
+    distance: 'charge / (4 * pi * eps0 * potential)'
+
+- id: uniform-field-voltage
+  title: Voltage across a uniform field
+  form: derived
+  latex: 'E = \frac{u}{d}'
+  symbols: [electricField, voltage, gap]
+  derivedFrom: [potential-gradient]
+  assumptions: [uniform field between two parallel equipotential surfaces a distance d apart]
+  derivation:
+    - latex: 'u = \varphi_+ - \varphi_- = \int_0^d E\,\mathrm{d}x = E\,d'
+      why: The potential falls linearly across a uniform field.
+      uses: [potential-gradient]
+  page: capacitance
+  relation: { lhs: electricField, rhs: 'voltage / gap' }
+  solve:
+    electricField: 'voltage / gap'
+    voltage: 'electricField * gap'
+    gap: 'voltage / electricField'
+
+- id: parallel-plate-capacitance
+  title: Capacitance of a parallel-plate capacitor
+  form: derived
+  latex: 'C = \frac{\varepsilon_0 A}{d}'
+  symbols: [capacitance, eps0, area, gap]
+  derivedFrom: [gauss-integral, uniform-field-voltage, capacitor-def]
+  assumptions: [plates of area A much larger than the gap d (edge effects neglected), vacuum or air between them]
+  derivation:
+    - latex: 'E = \frac{q}{\varepsilon_0 A}'
+      why: Gauss's law on a box enclosing one plate; the field is uniform between the plates and zero outside.
+      uses: [gauss-integral]
+    - latex: 'u = E\,d = \frac{q\,d}{\varepsilon_0 A}'
+      why: Voltage across the uniform field.
+      uses: [uniform-field-voltage]
+    - latex: 'C = \frac{q}{u} = \frac{\varepsilon_0 A}{d}'
+      why: Capacitance is the charge per volt.
+      uses: [capacitor-def]
+  page: capacitance
+  relation: { lhs: capacitance, rhs: 'eps0 * area / gap' }
+  solve:
+    capacitance: 'eps0 * area / gap'
+    area: 'capacitance * gap / eps0'
+    gap: 'eps0 * area / capacitance'
+
+- id: current-def
+  title: Electric current
+  form: definition
+  latex: 'i = \frac{\mathrm{d}q}{\mathrm{d}t}'
+  symbols: [current, charge, time]
+  note: The current through a wire is the charge that crosses its section per unit time.
+  page: electric-current
+
+- id: capacitor-current
+  title: Current into a capacitor
+  form: derived
+  latex: 'i = C\frac{\mathrm{d}u}{\mathrm{d}t}'
+  symbols: [current, capacitance, voltageRate]
+  derivedFrom: [capacitor-def, current-def]
+  assumptions: [constant C]
+  derivation:
+    - latex: 'i = \frac{\mathrm{d}q}{\mathrm{d}t} = \frac{\mathrm{d}(C u)}{\mathrm{d}t} = C\frac{\mathrm{d}u}{\mathrm{d}t}'
+      why: The current brings charge to the plate; the charge is C u.
+      uses: [capacitor-def, current-def]
+  page: capacitance
+  relation: { lhs: current, rhs: 'capacitance * voltageRate' }
+  solve:
+    current: 'capacitance * voltageRate'
+    capacitance: 'current / voltageRate'
+    voltageRate: 'current / capacitance'
+
+- id: capacitor-energy
+  title: Energy stored in a capacitor
+  form: derived
+  latex: 'W = \tfrac{1}{2}C u^2'
+  symbols: [energy, capacitance, voltage]
+  derivedFrom: [electric-power, capacitor-current, energy-power]
+  derivation:
+    - latex: 'p = u\,i = C\,u\frac{\mathrm{d}u}{\mathrm{d}t} = \frac{\mathrm{d}}{\mathrm{d}t}\left(\tfrac{1}{2}C u^2\right)'
+      why: Power delivered to the capacitor.
+      uses: [electric-power, capacitor-current]
+    - latex: 'W = \int_0^t p\,\mathrm{d}t = \tfrac{1}{2}C u^2'
+      why: Integrate from an uncharged capacitor.
+      uses: [energy-power]
+  note: The twin of the inductor's ½ L i². Here the energy sits in the electric field between the plates.
+  page: capacitance
+  relation: { lhs: energy, rhs: '1/2 * capacitance * voltage^2' }
+  solve:
+    energy: '1/2 * capacitance * voltage^2'
+    capacitance: '2 * energy / voltage^2'
+    voltage: 'sqrt(2 * energy / capacitance)'
+
+- id: continuity
+  title: Conservation of charge (continuity equation)
+  form: derived
+  latex: '\nabla\cdot\mathbf{J} + \frac{\partial\rho}{\partial t} = 0'
+  symbols: [currentDensity, chargeDensity, time]
+  derivedFrom: [ampere-maxwell, gauss-law-local]
+  derivation:
+    - latex: '0 = \nabla\cdot(\nabla\times\mathbf{B}) = \mu_0\nabla\cdot\mathbf{J} + \mu_0\varepsilon_0\frac{\partial}{\partial t}\nabla\cdot\mathbf{E}'
+      why: Take the divergence of the Ampère–Maxwell law; the divergence of a curl is always zero.
+      uses: [ampere-maxwell]
+    - latex: '\nabla\cdot\mathbf{J} + \frac{\partial\rho}{\partial t} = 0'
+      why: Replace the divergence of E by ρ/ε₀ (Gauss).
+      uses: [gauss-law-local]
+  note: Charge can move but is never created or destroyed. Maxwell's equations contain this law; without the displacement current they would contradict it.
+  page: electric-current
+
+# ---------- magnetostatics ----------
+
+- id: ampere-integral
+  title: Ampère's circuital law
+  form: derived
+  latex: '\oint_C \mathbf{B}\cdot\mathrm{d}\boldsymbol{\ell} = \mu_0\, i_\mathrm{enc}'
+  symbols: [Bvec, length, mu0, current]
+  derivedFrom: [ampere-maxwell]
+  assumptions: [steady currents (no changing electric field)]
+  derivation:
+    - latex: '\nabla\times\mathbf{B} = \mu_0\mathbf{J}'
+      why: With steady currents the displacement-current term vanishes.
+      uses: [ampere-maxwell]
+    - latex: '\oint_C \mathbf{B}\cdot\mathrm{d}\boldsymbol{\ell} = \mu_0\iint_S \mathbf{J}\cdot\mathrm{d}\mathbf{A} = \mu_0\, i_\mathrm{enc}'
+      why: Stokes' theorem on a surface S bounded by C; the flux of J is the current through the loop.
+  page: amperes-law
+
+- id: wire-field
+  title: Field of a long straight wire
+  form: derived
+  latex: 'B = \frac{\mu_0 i}{2\pi r}'
+  symbols: [B, mu0, current, distance]
+  derivedFrom: [ampere-integral]
+  assumptions: [infinitely long straight wire, r measured from its axis]
+  derivation:
+    - latex: 'B\,2\pi r = \mu_0 i'
+      why: By symmetry B circles the wire with the same magnitude at distance r; apply Ampère's law on that circle.
+      uses: [ampere-integral]
+  page: amperes-law
+  relation: { lhs: B, rhs: 'mu0 * current / (2 * pi * distance)' }
+  solve:
+    B: 'mu0 * current / (2 * pi * distance)'
+    current: 'B * 2 * pi * distance / mu0'
+    distance: 'mu0 * current / (2 * pi * B)'
+
+- id: solenoid-field
+  title: Field inside a long solenoid
+  form: derived
+  latex: 'B = \mu_0 n i'
+  symbols: [B, mu0, turnsPerLength, current]
+  derivedFrom: [ampere-integral]
+  assumptions: [long solenoid, uniform field inside, negligible field outside]
+  derivation:
+    - latex: 'B\,\ell = \mu_0 (n\ell)\, i'
+      why: Ampère's law on a rectangle of length ℓ, half inside and half outside; it encloses nℓ turns.
+      uses: [ampere-integral]
+  page: amperes-law
+  relation: { lhs: B, rhs: 'mu0 * turnsPerLength * current' }
+  solve:
+    B: 'mu0 * turnsPerLength * current'
+    turnsPerLength: 'B / (mu0 * current)'
+    current: 'B / (mu0 * turnsPerLength)'
+
+- id: parallel-wires-force
+  title: Force between two parallel currents
+  form: derived
+  latex: "F' = \\frac{\\mu_0 i_1 i_2}{2\\pi r}"
+  symbols: [forcePerLength, mu0, current_1, current_2, distance]
+  derivedFrom: [wire-field, laplace-force]
+  assumptions: [long parallel wires a distance r apart, F' > 0 means attraction (currents in the same direction)]
+  derivation:
+    - latex: 'B_1 = \frac{\mu_0 i_1}{2\pi r}'
+      why: Field of the first wire at the second.
+      uses: [wire-field]
+    - latex: "F' = \\frac{F}{\\ell} = i_2 B_1 = \\frac{\\mu_0 i_1 i_2}{2\\pi r}"
+      why: Force on a length ℓ of the second wire, per unit length.
+      uses: [laplace-force]
+  note: Until 2019 this law defined the ampere, 2×10⁻⁷ N per metre for 1 A in wires 1 m apart.
+  page: andre-marie-ampere
+  relation: { lhs: forcePerLength, rhs: 'mu0 * current_1 * current_2 / (2 * pi * distance)' }
+  solve:
+    forcePerLength: 'mu0 * current_1 * current_2 / (2 * pi * distance)'
+    current_1: 'forcePerLength * 2 * pi * distance / (mu0 * current_2)'
+    current_2: 'forcePerLength * 2 * pi * distance / (mu0 * current_1)'
+    distance: 'mu0 * current_1 * current_2 / (2 * pi * forcePerLength)'
+
+- id: cyclotron-radius
+  title: Radius of a charge circling in a magnetic field
+  form: derived
+  latex: 'a = \frac{m v}{q B}'
+  symbols: [radius, mass, velocity, charge, B]
+  derivedFrom: [lorentz-force, newton-second-law]
+  assumptions: [uniform B, velocity perpendicular to B, no electric field]
+  derivation:
+    - latex: 'F = q v B'
+      why: The magnetic Lorentz force is perpendicular to the velocity, so it bends the path without changing the speed.
+      uses: [lorentz-force]
+    - latex: 'q v B = m\frac{v^2}{a}'
+      why: That force is the centripetal force of a circle of radius a.
+      uses: [newton-second-law]
+  page: lorentz-force-law
+  relation: { lhs: radius, rhs: 'mass * velocity / (charge * B)' }
+  solve:
+    radius: 'mass * velocity / (charge * B)'
+    velocity: 'radius * charge * B / mass'
+    B: 'mass * velocity / (charge * radius)'
+    mass: 'radius * charge * B / velocity'
+
+# ---------- Maxwell ----------
+
+- id: ampere-maxwell-integral
+  title: Ampère–Maxwell law, integral form
+  form: derived
+  latex: '\oint_C \mathbf{B}\cdot\mathrm{d}\boldsymbol{\ell} = \mu_0\left(i_\mathrm{enc} + \varepsilon_0\frac{\mathrm{d}\Phi_E}{\mathrm{d}t}\right)'
+  symbols: [Bvec, length, mu0, current, eps0, electricFluxRate]
+  derivedFrom: [ampere-maxwell]
+  assumptions: [the contour C is fixed]
+  derivation:
+    - latex: '\oint_C \mathbf{B}\cdot\mathrm{d}\boldsymbol{\ell} = \mu_0\iint_S \mathbf{J}\cdot\mathrm{d}\mathbf{A} + \mu_0\varepsilon_0\frac{\mathrm{d}}{\mathrm{d}t}\iint_S \mathbf{E}\cdot\mathrm{d}\mathbf{A}'
+      why: Take the flux of the local law through a surface S bounded by C and apply Stokes' theorem.
+      uses: [ampere-maxwell]
+  page: displacement-current
+
+- id: displacement-current-def
+  title: Displacement current
+  form: derived
+  latex: 'i_\mathrm{d} = \varepsilon_0\frac{\mathrm{d}\Phi_E}{\mathrm{d}t}'
+  symbols: [displacementCurrent, eps0, electricFluxRate]
+  derivedFrom: [ampere-maxwell-integral]
+  note: Not a flow of charge, but it creates a magnetic field exactly as a current does. In a charging capacitor it carries the current across the gap.
+  page: displacement-current
+  relation: { lhs: displacementCurrent, rhs: 'eps0 * electricFluxRate' }
+  solve:
+    displacementCurrent: 'eps0 * electricFluxRate'
+    electricFluxRate: 'displacementCurrent / eps0'
+
+- id: wave-equation
+  title: Wave equation for the electric field
+  form: derived
+  latex: '\nabla^2\mathbf{E} = \mu_0\varepsilon_0\frac{\partial^2\mathbf{E}}{\partial t^2}'
+  symbols: [Evec, mu0, eps0, time]
+  derivedFrom: [maxwell-faraday, ampere-maxwell, gauss-law-local]
+  assumptions: [empty space, ρ = 0 and J = 0]
+  derivation:
+    - latex: '\nabla\times(\nabla\times\mathbf{E}) = -\frac{\partial}{\partial t}\nabla\times\mathbf{B} = -\mu_0\varepsilon_0\frac{\partial^2\mathbf{E}}{\partial t^2}'
+      why: Take the curl of the Maxwell–Faraday equation and substitute the Ampère–Maxwell law without currents.
+      uses: [maxwell-faraday, ampere-maxwell]
+    - latex: '\nabla\times(\nabla\times\mathbf{E}) = \nabla(\nabla\cdot\mathbf{E}) - \nabla^2\mathbf{E} = -\nabla^2\mathbf{E}'
+      why: Vector identity; the divergence of E is zero without charges.
+      uses: [gauss-law-local]
+  page: electromagnetic-waves
+
+- id: speed-of-light
+  title: Speed of electromagnetic waves
+  form: derived
+  latex: 'c = \frac{1}{\sqrt{\mu_0\varepsilon_0}}'
+  symbols: [speedOfLight, mu0, eps0]
+  derivedFrom: [wave-equation]
+  derivation:
+    - latex: '\nabla^2\mathbf{E} = \frac{1}{c^2}\frac{\partial^2\mathbf{E}}{\partial t^2}'
+      why: The standard wave equation for a wave travelling at speed c; compare the coefficients.
+      uses: [wave-equation]
+  note: Two constants measured with charges, currents and magnets give the speed of light. Maxwell concluded that light is an electromagnetic wave.
+  page: electromagnetic-waves
+  relation: { lhs: speedOfLight, rhs: '1 / sqrt(mu0 * eps0)' }
+  solve:
+    speedOfLight: '1 / sqrt(mu0 * eps0)'
+
+- id: wave-relation
+  title: Wavelength, frequency and speed
+  form: derived
+  latex: 'c = \lambda f'
+  symbols: [speedOfLight, wavelength, frequency]
+  derivedFrom: [wave-equation, angular-frequency]
+  derivation:
+    - latex: '\mathbf{E} = \mathbf{E}_0\cos(kx - \omega t), \quad \frac{\omega}{k} = c'
+      why: A sinusoidal plane wave solves the wave equation only if its phase moves at c.
+      uses: [wave-equation]
+    - latex: 'k = \frac{2\pi}{\lambda}, \;\; \omega = 2\pi f \;\Rightarrow\; c = \lambda f'
+      why: One wavelength per period.
+      uses: [angular-frequency]
+  page: electromagnetic-waves
+  relation: { lhs: speedOfLight, rhs: 'wavelength * frequency' }
+  solve:
+    speedOfLight: 'wavelength * frequency'
+    wavelength: 'speedOfLight / frequency'
+    frequency: 'speedOfLight / wavelength'
+
+- id: plane-wave-ratio
+  title: Electric and magnetic fields of a plane wave
+  form: derived
+  latex: 'E = c B'
+  symbols: [electricField, speedOfLight, B]
+  derivedFrom: [maxwell-faraday, wave-relation]
+  assumptions: [plane wave in empty space]
+  derivation:
+    - latex: 'k E_0 = \omega B_0'
+      why: Put the plane wave in the Maxwell–Faraday equation; E, B and the direction of travel are mutually perpendicular.
+      uses: [maxwell-faraday]
+    - latex: 'E_0 = \frac{\omega}{k} B_0 = c B_0'
+      why: The phase speed ω/k is c.
+      uses: [wave-relation]
+  page: electromagnetic-waves
+  relation: { lhs: electricField, rhs: 'speedOfLight * B' }
+  solve:
+    electricField: 'speedOfLight * B'
+    B: 'electricField / speedOfLight'

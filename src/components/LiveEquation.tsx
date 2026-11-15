@@ -1,12 +1,12 @@
 // Solve a registered equation for any of its symbols, with units and prefixes.
 import { useMemo, useState } from 'react'
-import { content } from '../lib/content'
+import { symbolFor } from '../lib/content'
 import { canPrefix, displayUnit, equationNames, exprToTex, formatTex, INPUT_PREFIXES, solveEquation, symbolLatex, unitLabel } from '../lib/math'
 import type { EquationDef } from '../lib/types'
 import { Tex } from './Tex'
 
 function defaultValue(id: string): number {
-  const [lo, hi] = content.symbol.get(id)?.sample ?? [1, 10]
+  const [lo, hi] = symbolFor(id)?.sample ?? [1, 10]
   const v = lo > 0 ? Math.sqrt(lo * hi) : (lo + hi) / 2
   return Number(v.toPrecision(2))
 }
@@ -70,7 +70,7 @@ export function QuantityInput({
 export function LiveEquation({ eq }: { eq: EquationDef }) {
   const solvable = Object.keys(eq.solve ?? {})
   const [unknown, setUnknown] = useState(solvable[0])
-  const inputs = eq.symbols.filter((s) => s !== unknown && content.symbol.get(s)?.value === undefined)
+  const inputs = eq.symbols.filter((s) => s !== unknown && symbolFor(s)?.value === undefined)
   const [values, setValues] = useState<Record<string, number>>(() => Object.fromEntries(eq.symbols.map((s) => [s, defaultValue(s)])))
 
   const result = useMemo(() => {
@@ -88,7 +88,7 @@ export function LiveEquation({ eq }: { eq: EquationDef }) {
       <div className="live-unknown">
         <span>Solve for</span>
         {solvable.map((s) => (
-          <button key={s} className={`chip ${s === unknown ? 'on' : ''}`} onClick={() => setUnknown(s)} title={content.symbol.get(s)?.name}>
+          <button key={s} className={`chip ${s === unknown ? 'on' : ''}`} onClick={() => setUnknown(s)} title={symbolFor(s)?.name}>
             <Tex>{symbolLatex(s)}</Tex>
           </button>
         ))}
@@ -107,7 +107,7 @@ export function LiveEquation({ eq }: { eq: EquationDef }) {
         ) : (
           <span>No real solution for these values{eq.assumptions?.length ? ' (check the assumptions)' : ''}.</span>
         )}
-        <small>{content.symbol.get(unknown)?.name}</small>
+        <small>{symbolFor(unknown)?.name}</small>
       </div>
     </div>
   )

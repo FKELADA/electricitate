@@ -1,8 +1,8 @@
 // Runs a worked problem: every physics step solves a registered equation, so a problem
 // can only use the notation and the formulations of the registry.
 import { parse, type MathNode } from 'mathjs'
-import { content } from './content'
-import { constantsScope, displayUnit, evalExpr, formatTex, quantityLatex } from './math'
+import { content, symbolFor } from './content'
+import { constantsScope, displayUnit, evalExpr, formatTex, quantityLatex, symbolLatex } from './math'
 import type { GivenQuantity, ProblemDef, Quantity } from './types'
 
 export interface StepResult {
@@ -46,7 +46,7 @@ function numericTex(node: MathNode, values: Record<string, number>, quantities: 
         const tex = formatTex(values[n.name], quantityUnit(quantities[n.name]))
         return values[n.name] < 0 ? `\\left(${tex}\\right)` : `{${tex}}`
       }
-      const c = content.symbol.get(n.name)
+      const c = symbolFor(n.name)
       if (c?.value !== undefined) return `{${formatTex(c.value, c.unit)}}`
       return undefined
     },
@@ -72,7 +72,7 @@ function draw(g: GivenQuantity, rand: () => number) {
   const [min, max, step] = g.random!
   const v = min + rand() * (max - min)
   if (!step) return Number(v.toPrecision(2))
-  return Number((Math.round(v / step) * step).toFixed(10))
+  return Number((Math.round(v / step) * step).toPrecision(12))
 }
 
 export function runProblem(p: ProblemDef, givens: Record<string, number>): RunResult {
@@ -119,7 +119,7 @@ export function runProblem(p: ProblemDef, givens: Record<string, number>): RunRe
       implicit: 'hide',
       handler: (n: MathNode) => {
         if (!isSymbol(n)) return undefined
-        const l = local[n.name] ?? content.symbol.get(n.name)?.latex
+        const l = local[n.name] ?? (symbolFor(n.name) ? symbolLatex(n.name) : undefined)
         return l === undefined ? undefined : `{${l}}`
       },
     })

@@ -1,0 +1,60 @@
+id: capacitor-plates
+figure: fig-parallel-plate
+title: A parallel-plate capacitor
+kind: direct
+difficulty: 2
+minutes: 10
+part: genesis
+statement: >-
+  Two metal plates of area {{A}} face each other across an air gap of {{d}}. They are connected to a DC
+  supply of {{U}}.
+given:
+  - { name: A, symbol: area, value: 0.01, show: cm2, random: [0.0025, 0.04, 0.0005] }
+  - { name: d, symbol: gap, value: 0.001, show: mm, random: [0.0002, 0.005, 0.0001] }
+  - { name: U, symbol: voltage, value: 100, random: [10, 500, 10] }
+questions:
+  - label: (a)
+    ask: the capacitance
+    answer: C
+    mistakes:
+      - { expr: 'C / 1000', message: 'A thousand times too small: did you put d in millimetres? Use metres.' }
+      - { expr: 'C * 10000', message: 'Ten thousand times too big: did you put A in cm²? Use m².' }
+  - label: (b)
+    ask: the charge on the positive plate
+    answer: q
+  - label: (c)
+    ask: the electric field between the plates
+    answer: E
+  - label: (d)
+    ask: the energy stored
+    answer: W
+    mistakes:
+      - { expr: '2 * W', message: 'Twice too big: the energy is ½ C u², not C u².' }
+steps:
+  - kind: use
+    text: Capacitance of two parallel plates, edges neglected.
+    eq: parallel-plate-capacitance
+    solveFor: capacitance
+    bind: { area: A, gap: d }
+    as: { name: C, symbol: capacitance }
+  - kind: use
+    text: Charge on the plates.
+    eq: capacitor-def
+    solveFor: charge
+    bind: { capacitance: C, voltage: U }
+    as: { name: q, symbol: charge }
+  - kind: use
+    text: The field is uniform between the plates.
+    eq: uniform-field-voltage
+    solveFor: electricField
+    bind: { voltage: U, gap: d }
+    as: { name: E, symbol: electricField }
+  - kind: use
+    text: Energy stored in the field.
+    eq: capacitor-energy
+    solveFor: energy
+    bind: { capacitance: C, voltage: U }
+    as: { name: W, symbol: energy }
+checks:
+  - 'A capacitor the size of a hand with a millimetre gap holds less than a tenth of a nanofarad: a farad is enormous.'
+  - 'Dry air breaks down at about 3 MV/m. Here the field is 0.1 MV/m, well below.'

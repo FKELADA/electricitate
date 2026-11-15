@@ -5,8 +5,8 @@
   latex: '\mu_0'
   name: vacuum permeability
   unit: H/m
-  value: 1.25663706212e-6
-  description: Magnetic constant. Exactly 4π×10⁻⁷ H/m before the 2019 SI redefinition, now measured.
+  value: 1.25663706127e-6
+  description: Magnetic constant (CODATA 2022). Exactly 4π×10⁻⁷ H/m before the 2019 SI redefinition, now measured.
 
 - id: g
   latex: 'g'
@@ -32,7 +32,7 @@
   latex: 'a'
   name: radius
   unit: m
-  description: Radius of a loop, coil, disc or tube.
+  description: Radius of a loop, coil, disc, tube or circular orbit.
   aliases: [{ latex: 'r', where: 'often used for radii; here r is reserved for distance' }]
   sample: [0.005, 0.3]
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { content } from '../lib/content'
+import { content, splitVar } from '../lib/content'
 import { unitLabel } from '../lib/math'
 import type { EquationDef } from '../lib/types'
 import { LiveEquation } from './LiveEquation'
@@ -16,7 +16,7 @@ export const FORM_LABEL: Record<EquationDef['form'], string> = {
 export function SymbolChips({ ids }: { ids: string[] }) {
   return (
     <div className="sym-chips">
-      {ids.map((id) => {
+      {[...new Set(ids.map((id) => splitVar(id).symbol))].map((id) => {
         const s = content.symbol.get(id)
         if (!s) return null
         return (

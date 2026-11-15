@@ -216,11 +216,25 @@
 
 - id: biot-savart
   title: Biot–Savart law
-  form: canonical
+  form: derived
   latex: '\mathrm{d}\mathbf{B} = \frac{\mu_0}{4\pi}\,\frac{i\,\mathrm{d}\boldsymbol{\ell}\times\hat{\mathbf{r}}}{r^2}'
   symbols: [Bvec, mu0, current, length, distance]
+  derivedFrom: [gauss-magnetism, ampere-maxwell]
+  assumptions: [steady currents, thin wire]
+  derivation:
+    - latex: '\nabla\cdot\mathbf{B} = 0 \;\Rightarrow\; \mathbf{B} = \nabla\times\mathbf{A}'
+      why: A field without divergence is the curl of a vector potential A.
+      uses: [gauss-magnetism]
+    - latex: '\nabla\times(\nabla\times\mathbf{A}) = \mu_0\mathbf{J} \;\Rightarrow\; \nabla^2\mathbf{A} = -\mu_0\mathbf{J}'
+      why: Ampère–Maxwell with steady currents, choosing A without divergence (Coulomb gauge).
+      uses: [ampere-maxwell]
+    - latex: '\mathbf{A}(\mathbf{r}) = \frac{\mu_0}{4\pi}\iiint \frac{\mathbf{J}\,\mathrm{d}V''}{\lVert\mathbf{r}-\mathbf{r}''\rVert}'
+      why: The same equation as Poisson's for the potential of a charge distribution, so the same solution.
+    - latex: '\mathrm{d}\mathbf{B} = \frac{\mu_0}{4\pi}\,\frac{i\,\mathrm{d}\boldsymbol{\ell}\times\hat{\mathbf{r}}}{r^2}'
+      why: Take the curl and, for a thin wire, replace J dV' by i dℓ.
+  note: Historically one of the first laws of electromagnetism (1820); here it follows from the magnetostatic part of Maxwell's equations.
   page: biot-savart-law
-  history: Biot and Savart, 1820, weeks after Ørsted's discovery.
+  history: Biot and Savart, 1820, weeks after Ørsted's discovery; Laplace gave the differential form.
 
 - id: dipole-axial-flux
   figure: fig-dipole-ring

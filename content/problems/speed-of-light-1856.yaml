@@ -1,0 +1,44 @@
+id: speed-of-light-1856
+figure: fig-em-wave
+title: Light from two electrical constants
+kind: historical
+difficulty: 1
+minutes: 5
+part: genesis
+statement: >-
+  In 1856 Weber and Kohlrausch measured, with charges and currents only, a constant that turned out to be the
+  speed of light. Today it follows from the two electrical constants μ₀ and ε₀. Use it to find the wavelength
+  of an FM radio station at {{f}}, then of the {{f2}} grid.
+given:
+  - { name: f, symbol: frequency, value: 1.0e8, show: MHz, random: [8.8e7, 1.08e8, 1.0e5] }
+  - { name: f2, symbol: frequency, sub: '2', value: 50 }
+questions:
+  - label: (a)
+    ask: the speed of electromagnetic waves
+    answer: c
+  - label: (b)
+    ask: the wavelength of the radio station
+    answer: lam
+  - label: (c)
+    ask: the wavelength at the grid frequency
+    answer: lam2
+steps:
+  - kind: use
+    text: Speed of the waves predicted by Maxwell's equations.
+    eq: speed-of-light
+    solveFor: speedOfLight
+    as: { name: c, symbol: speedOfLight }
+  - kind: use
+    text: One wavelength per period.
+    eq: wave-relation
+    solveFor: wavelength
+    bind: { speedOfLight: c, frequency: f }
+    as: { name: lam, symbol: wavelength }
+  - kind: use
+    text: The same at 50 Hz.
+    eq: wave-relation
+    solveFor: wavelength
+    bind: { speedOfLight: c, frequency: f2 }
+    as: { name: lam2, symbol: wavelength, sub: '2' }
+checks:
+  - 'About 3 m for FM radio, about 6000 km at 50 Hz. Even a 500 km line is less than a tenth of a wavelength, which is why circuit theory (lumped elements) works for power grids.'

@@ -283,3 +283,59 @@ export function barMagnetField(cx: number, cy: number, half: number): Field {
     return [fx, fy]
   }
 }
+
+/** Field of point charges in the plane (3D Coulomb fall-off), charges in arbitrary units. */
+export function pointChargesField(charges: { x: number; y: number; q: number }[]): Field {
+  return (x, y) => {
+    let fx = 0
+    let fy = 0
+    for (const c of charges) {
+      const dx = x - c.x
+      const dy = y - c.y
+      const r3 = Math.max(Math.hypot(dx, dy), 1) ** 3
+      fx += (c.q * dx) / r3
+      fy += (c.q * dy) / r3
+    }
+    return [fx, fy]
+  }
+}
+
+/**
+ * Field lines leaving the positive charges (or entering the negative ones when there are none),
+ * with a number of lines proportional to the charge: the picture of Gauss's law.
+ */
+export function chargeFieldLines(charges: { x: number; y: number; q: number }[], box: [number, number, number, number], perUnit = 12): [number, number][][] {
+  const field = pointChargesField(charges)
+  const hasPositive = charges.some((c) => c.q > 0)
+  const sources = charges.filter((c) => (hasPositive ? c.q > 0 : c.q < 0))
+  const sinks = charges.filter((c) => (hasPositive ? c.q < 0 : c.q > 0))
+  const out: [number, number][][] = []
+  for (const s of sources) {
+    const n = Math.max(4, Math.round(Math.abs(s.q) * perUnit))
+    for (let k = 0; k < n; k++) {
+      const a = (2 * Math.PI * (k + 0.5)) / n
+      out.push(
+        trace(field, s.x + 8 * Math.cos(a), s.y + 8 * Math.sin(a), {
+          box,
+          dir: hasPositive ? 1 : -1,
+          step: 2.5,
+          max: 1200,
+          stop: (x, y) => sinks.some((c) => Math.hypot(x - c.x, y - c.y) < 8),
+        }),
+      )
+    }
+  }
+  return out
+}
+
+/** A point charge: red disc with + or blue disc with −. */
+export function ChargeDot({ x, y, q, r = 11 }: { x: number; y: number; q: number; r?: number }) {
+  return (
+    <g className={`fig-charge ${q >= 0 ? 'pos' : 'neg'}`}>
+      <circle cx={x} cy={y} r={r} />
+      <text x={x} y={y + 1} textAnchor="middle" dominantBaseline="central" className="fig-charge-sign">
+        {q >= 0 ? '+' : '−'}
+      </text>
+    </g>
+  )
+}
