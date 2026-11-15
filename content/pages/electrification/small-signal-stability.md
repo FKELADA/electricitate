@@ -57,7 +57,7 @@ Damping is provided by power system stabilisers (PSS): a supplementary control s
 
 ### Famous events
 
-On 10 August 1996 the western North American grid (WSCC) broke into islands and about 7.5 million customers lost power. Records show growing oscillations of about 0.25 Hz in the minutes before the break-up, after a series of line outages had weakened the system and a mode lost damping. <!-- verify: WSCC 10 Aug 1996 breakup: ~0.25 Hz oscillation on the California-Oregon Intertie before separation; customers affected; Kosterev, Taylor, Mittelstadt, IEEE TPWRS 14(3), 1999 -->
+On 10 August 1996 the western North American grid (WSCC) broke into islands and about 7.5 million customers lost power. Records show growing oscillations of about 0.25 Hz in the minutes before the break-up, after a series of line outages had weakened the system and a mode lost damping. <!-- checked (fact-check):  WSCC 10 Aug 1996 breakup: ~0.25 Hz oscillation on the California-Oregon Intertie before separation; customers affected; Kosterev, Taylor, Mittelstadt, IEEE TPWRS 14(3), 1999 -->
 
 Sensors on the grid now measure modes continuously: see [[pmu-wams]].
 

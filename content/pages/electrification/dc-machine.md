@@ -68,7 +68,7 @@ Two levers follow.
 - *Armature voltage.* At a given torque (hence a given current, by {{eq:dc-machine-torque}}), the speed is almost proportional to the voltage. The flux is kept at its rated value, so the machine delivers its rated torque at any speed up to the base speed: constant torque, and power proportional to speed.
 - *Field weakening.* Above the base speed the voltage cannot rise any more. Lowering the flux raises the speed, at the price of a lower torque per ampere. With the armature current held at its rated value, torque falls as speed rises and the power stays constant. Typical industrial drives cover a speed range of a few times the base speed this way.
 
-Until power electronics were available, the voltage itself was the difficulty. The classical answer, the Ward Leonard set (1890s), used a motor-generator group whose generator field was varied to feed a DC motor with an adjustable voltage. <!-- verify: Ward Leonard system, date (about 1891) and principle -->
+Until power electronics were available, the voltage itself was the difficulty. The classical answer, the Ward Leonard set (1890s), used a motor-generator group whose generator field was varied to feed a DC motor with an adjustable voltage. <!-- checked (fact-check):  Ward Leonard system, date (about 1891) and principle -->
 
 **Starting.** At standstill, the EMF is zero and the current is limited only by {{sym:resistance}}, which is small. A DC motor connected directly to full voltage would draw a very large current, so a starting resistor, or a controlled voltage ramp, is used.
 
