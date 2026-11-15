@@ -2,12 +2,13 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { Figure } from '../components/Figure'
 import { GraphView } from '../components/GraphView'
+import { KindFilter, RelationFilter, toggled, useGraphFilters } from '../components/GraphFilters'
 import { ProblemCard } from '../components/ProblemCard'
 import { Tex } from '../components/Tex'
 import { Lab } from '../labs'
 import { LAB, LABS } from '../labs/registry'
 import { content, problemEquations, titleOf } from '../lib/content'
-import { EDGE_FAMILY, FAMILY_LABEL, graph, nodeById, nodeHref, shortestPath, type NodeKind } from '../lib/graph'
+import { graph, nodeById, nodeHref, shortestPath } from '../lib/graph'
 import { unitLabel } from '../lib/math'
 import type { PartId } from '../lib/types'
 import { NotFound, PartBadge, TYPE_LABEL } from './common'
@@ -194,33 +195,23 @@ export function Notation() {
   )
 }
 
-const KIND_LABEL: Record<NodeKind, string> = { page: 'Written pages', planned: 'Planned pages', equation: 'Equations', problem: 'Problems' }
-
 export function Constellation() {
   const [params, setParams] = useSearchParams()
   const focus = params.get('focus') ?? undefined
   const [parts, setParts] = useState<Set<PartId>>(new Set(content.parts.map((p) => p.id)))
-  const [kinds, setKinds] = useState<Set<NodeKind>>(new Set(['page', 'planned', 'equation']))
-  const [families, setFamilies] = useState<Set<string>>(new Set(Object.keys(FAMILY_LABEL)))
+  const inParts = useMemo(() => {
+    const nodes = graph.nodes.filter((n) => parts.has(n.part))
+    const ids = new Set(nodes.map((n) => n.id))
+    return { nodes, edges: graph.edges.filter((e) => ids.has(e.source) && ids.has(e.target)) }
+  }, [parts])
+  const { kinds, setKinds, families, setFamilies, nodes, edges } = useGraphFilters(inParts.nodes, inParts.edges)
   const [from, setFrom] = useState(focus ?? 'coulombs-law')
   const [to, setTo] = useState('wireless-power')
   const [byPart, setByPart] = useState(true)
 
-  const { nodes, edges } = useMemo(() => {
-    const nodes = graph.nodes.filter((n) => parts.has(n.part) && kinds.has(n.kind))
-    const ids = new Set(nodes.map((n) => n.id))
-    const edges = graph.edges.filter((e) => ids.has(e.source) && ids.has(e.target) && families.has(EDGE_FAMILY[e.type]))
-    return { nodes, edges }
-  }, [parts, kinds, families])
 
   const path = useMemo(() => (from && to ? shortestPath(from, to) : null), [from, to])
   const highlight = useMemo(() => new Set(path ?? (focus ? [focus] : [])), [path, focus])
-  const toggle = <T,>(set: Set<T>, v: T, setter: (s: Set<T>) => void) => {
-    const n = new Set(set)
-    if (n.has(v)) n.delete(v)
-    else n.add(v)
-    setter(n)
-  }
   const pageOptions = graph.nodes.filter((n) => n.kind === 'page' || n.kind === 'planned').sort((a, b) => a.title.localeCompare(b.title))
 
   return (
@@ -236,29 +227,16 @@ export function Constellation() {
           <legend>Parts</legend>
           {content.parts.map((p) => (
             <label key={p.id} className={`check part-${p.id}`}>
-              <input type="checkbox" checked={parts.has(p.id)} onChange={() => toggle(parts, p.id, setParts)} /> {p.title}
+              <input type="checkbox" checked={parts.has(p.id)} onChange={() => setParts(toggled(parts, p.id))} /> {p.title}
             </label>
           ))}
         </fieldset>
-        <fieldset>
-          <legend>Show</legend>
-          {(Object.keys(KIND_LABEL) as NodeKind[]).map((k) => (
-            <label key={k} className="check">
-              <input type="checkbox" checked={kinds.has(k)} onChange={() => toggle(kinds, k, setKinds)} /> <i className={`legend-shape kind-${k}`} /> {KIND_LABEL[k]}
-            </label>
-          ))}
+        <KindFilter kinds={kinds} setKinds={setKinds}>
           <label className="check">
             <input type="checkbox" checked={byPart} onChange={() => setByPart(!byPart)} /> Order by part
           </label>
-        </fieldset>
-        <fieldset>
-          <legend>Relations</legend>
-          {Object.entries(FAMILY_LABEL).map(([f, label]) => (
-            <label key={f} className="check">
-              <input type="checkbox" checked={families.has(f)} onChange={() => toggle(families, f, setFamilies)} /> <i className={`legend-line fam-${f}`} /> {label}
-            </label>
-          ))}
-        </fieldset>
+        </KindFilter>
+        <RelationFilter families={families} setFamilies={setFamilies} />
       </div>
       <GraphView nodes={nodes} edges={edges} height={1000} byPart={byPart} highlight={highlight} labels="pages" />
       <section className="pathfinder">

@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useParams } from 'react-router-dom'
 import { GraphView } from '../components/GraphView'
+import { KindFilter, RelationFilter, useGraphFilters } from '../components/GraphFilters'
 import { Tex } from '../components/Tex'
 import { content } from '../lib/content'
 import { graph } from '../lib/graph'
@@ -94,10 +95,11 @@ export function PartView() {
   const { id = '' } = useParams()
   const part = content.part.get(id as PartId)
   const sub = useMemo(() => {
-    const nodes = graph.nodes.filter((n) => n.part === id && n.kind !== 'problem')
+    const nodes = graph.nodes.filter((n) => n.part === id)
     const ids = new Set(nodes.map((n) => n.id))
     return { nodes, edges: graph.edges.filter((e) => ids.has(e.source) && ids.has(e.target)) }
   }, [id])
+  const view = useGraphFilters(sub.nodes, sub.edges)
   if (!part) return <NotFound what={`part "${id}"`} />
   const items = [...content.pages.filter((p) => p.part === id).map((p) => ({ ...p, written: true })), ...content.planned.filter((p) => p.part === id).map((p) => ({ ...p, written: false }))].sort(
     (a, b) => (a.year ?? 9999) - (b.year ?? 9999) || a.title.localeCompare(b.title),
@@ -112,7 +114,11 @@ export function PartView() {
         <p className="part-sub">{part.subtitle}</p>
         <p className="summary">{part.summary}</p>
       </header>
-      <GraphView nodes={sub.nodes} edges={sub.edges} height={720} labels="pages" />
+      <div className="filters">
+        <KindFilter kinds={view.kinds} setKinds={view.setKinds} />
+        <RelationFilter families={view.families} setFamilies={view.setFamilies} />
+      </div>
+      <GraphView nodes={view.nodes} edges={view.edges} height={720} labels="pages" />
       <h2>Contents</h2>
       <ol className="timeline">
         {items.map((p) => (
