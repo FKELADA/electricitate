@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Component, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { HashRouter, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { ThemeSwitch } from './components/ThemeSwitch'
 import { content } from './lib/content'
@@ -59,6 +59,37 @@ function Search() {
   )
 }
 
+/** A page that fails shows its error instead of blanking the whole site; the next navigation starts afresh. */
+class PageBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state = { error: null as Error | null }
+  static getDerivedStateFromError(error: Error) {
+    return { error }
+  }
+  render() {
+    if (!this.state.error) return this.props.children
+    return (
+      <div className="article">
+        <h1>This page failed to load</h1>
+        <p className="summary">Something went wrong while drawing it. Other pages still work.</p>
+        <pre className="page-error">{this.state.error.message}</pre>
+      </div>
+    )
+  }
+}
+
+/**
+ * Pages are rebuilt from scratch on every navigation (keyed by path), so no state of one page
+ * (a problem's numbers, a lab's settings) can leak into the next one drawn in the same place.
+ */
+function PageRoutes({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation()
+  return (
+    <PageBoundary key={pathname}>
+      <Routes>{children}</Routes>
+    </PageBoundary>
+  )
+}
+
 export default function App() {
   return (
     <HashRouter>
@@ -85,7 +116,7 @@ export default function App() {
         <ThemeSwitch />
       </header>
       <main>
-        <Routes>
+        <PageRoutes>
           <Route path="/" element={<Home />} />
           <Route path="/part/:id" element={<PartView />} />
           <Route path="/page/:id" element={<Article />} />
@@ -99,7 +130,7 @@ export default function App() {
           <Route path="/notation" element={<Notation />} />
           <Route path="/figures" element={<FiguresIndex />} />
           <Route path="*" element={<Home />} />
-        </Routes>
+        </PageRoutes>
       </main>
       <footer className="footer">
         Encyclopedia Electricitate · written by Fadi Kelada · {content.pages.length} pages written, {content.planned.length} planned, {content.equations.length} equations, {content.problems.length} problems

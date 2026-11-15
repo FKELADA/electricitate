@@ -274,7 +274,7 @@ export function GraphView({
   displayWidth?: number
 }) {
   // The whole constellation is laid out on a wide canvas, matching the shape of the screen.
-  const width = byPart ? Math.round(height * 1.35) : 1000
+  const width = byPart ? Math.round(height * 2) : 1000
   const navigate = useNavigate()
   const data = useMemo(() => layout(nodes, edges, { width, height, byPart, focus }), [nodes, edges, height, byPart, focus])
   const [hover, setHover] = useState<string | null>(null)

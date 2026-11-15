@@ -238,7 +238,7 @@ export function Constellation() {
         </KindFilter>
         <RelationFilter families={families} setFamilies={setFamilies} />
       </div>
-      <GraphView nodes={nodes} edges={edges} height={1000} byPart={byPart} highlight={highlight} labels="pages" />
+      <GraphView nodes={nodes} edges={edges} height={700} byPart={byPart} highlight={highlight} labels="pages" />
       <section className="pathfinder">
         <h2>Find a path</h2>
         <p>How do you get from one idea to another? The shortest chain of relations, in either direction.</p>
