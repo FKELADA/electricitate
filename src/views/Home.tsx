@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom'
 import { GraphView } from '../components/GraphView'
 import { KindFilter, RelationFilter, useGraphFilters } from '../components/GraphFilters'
 import { Tex } from '../components/Tex'
-import { content } from '../lib/content'
+import { byYear, content } from '../lib/content'
 import { graph } from '../lib/graph'
 import type { PartId } from '../lib/types'
 import { NotFound, TYPE_LABEL } from './common'
@@ -101,9 +101,7 @@ export function PartView() {
   }, [id])
   const view = useGraphFilters(sub.nodes, sub.edges)
   if (!part) return <NotFound what={`part "${id}"`} />
-  const items = [...content.pages.filter((p) => p.part === id).map((p) => ({ ...p, written: true })), ...content.planned.filter((p) => p.part === id).map((p) => ({ ...p, written: false }))].sort(
-    (a, b) => (a.year ?? 9999) - (b.year ?? 9999) || a.title.localeCompare(b.title),
-  )
+  const items = [...content.pages.filter((p) => p.part === id).map((p) => ({ ...p, written: true })), ...content.planned.filter((p) => p.part === id).map((p) => ({ ...p, written: false }))].sort(byYear)
   return (
     <div className="article wide">
       <header className={`article-head part-head part-${part.id}`}>

@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { EquationCard } from '../components/EquationCard'
 import { Figure, Portrait } from '../components/Figure'
 import { GraphView } from '../components/GraphView'
+import { PageNav } from '../components/PageNav'
 import { ProblemCard } from '../components/ProblemCard'
 import { Md } from '../components/Tex'
 import { Lab } from '../labs'
@@ -138,6 +139,7 @@ export function Article() {
   return (
     <div className="article-layout">
       <article className="article">
+        <PageNav id={id} where="top" />
         <header className={`article-head ${page.portrait ? 'with-portrait' : ''}`}>
           {page.portrait && <Portrait id={page.portrait} />}
           <div className="kicker">
@@ -169,6 +171,7 @@ export function Article() {
               ))}
             </section>
           ))}
+        <PageNav id={id} where="bottom" />
       </article>
       <aside className="sidebar">
         <div className="side-block">

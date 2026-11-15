@@ -126,3 +126,33 @@ export function titleOf(id: string): string {
     id
   )
 }
+
+/**
+ * Year used to order a page. An undated page (a concept, a circuit) comes just after the latest page it
+ * derives from or requires, so it sits where a reader needs it; dates are never invented for display.
+ */
+const sortYears = new Map<string, number>()
+export function sortYear(id: string, seen = new Set<string>()): number {
+  if (sortYears.has(id)) return sortYears.get(id)!
+  const meta = content.page.get(id) ?? content.plannedById.get(id)
+  if (!meta) return 9999
+  if (meta.year !== undefined) return meta.year
+  if (seen.has(id)) return 9999
+  seen.add(id)
+  const before = [
+    ...(meta.links ?? []).filter((l) => l.type === 'derives-from' || l.type === 'special-case-of').map((l) => l.to),
+    ...((meta as { prerequisites?: string[] }).prerequisites ?? []),
+  ]
+  const years = before.map((b) => sortYear(b, seen)).filter((y) => y < 9999)
+  const y = years.length ? Math.max(...years) + 0.5 : 9999
+  sortYears.set(id, y)
+  return y
+}
+
+/** Contents order of a part: by year (see sortYear), then by title. */
+export function byYear<T extends { id: string; title: string }>(a: T, b: T): number {
+  return sortYear(a.id) - sortYear(b.id) || a.title.localeCompare(b.title)
+}
+
+/** Reading order of the written pages: Part I to Part IV, each in its contents order. */
+export const readingOrder: Page[] = content.parts.flatMap((p) => content.pages.filter((pg) => pg.part === p.id).sort(byYear))
