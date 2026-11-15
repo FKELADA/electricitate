@@ -1,0 +1,41 @@
+id: line-voltage-drop
+figure: pi-line-model
+title: The voltage drop along a line
+kind: real-case
+difficulty: 1
+minutes: 6
+part: electrification
+statement: >-
+  A {{U}} sub-transmission line has a resistance of {{R}} and a reactance of {{X}} per phase. It carries {{P}}
+  and {{Q}} to a substation. Estimate the voltage drop, then the drop if the reactive power is compensated
+  locally (Q = {{Q0}}).
+given:
+  - { name: U, symbol: lineVoltage, value: 63000, show: kV }
+  - { name: R, symbol: resistance, value: 4, random: [1, 8, 0.5] }
+  - { name: X, symbol: reactance, value: 12, random: [4, 20, 1] }
+  - { name: P, symbol: activePower, value: 2.0e7, show: MW, random: [5.0e6, 4.0e7, 1.0e6] }
+  - { name: Q, symbol: reactivePower, value: 8.0e6, show: Mvar, random: [2.0e6, 1.5e7, 1.0e6] }
+  - { name: Q0, symbol: reactivePower, sub: '0', value: 0, show: Mvar }
+questions:
+  - label: (a)
+    ask: the voltage drop along the line
+    answer: dU
+  - label: (b)
+    ask: the voltage drop with the reactive power compensated
+    answer: dU0
+steps:
+  - kind: use
+    text: Approximate voltage drop of a short line.
+    eq: voltage-drop-approx
+    solveFor: voltageDrop
+    bind: { resistance: R, activePower: P, reactance: X, reactivePower: Q, lineVoltage: U }
+    as: { name: dU, symbol: voltageDrop }
+  - kind: use
+    text: The same without reactive power.
+    eq: voltage-drop-approx
+    solveFor: voltageDrop
+    bind: { resistance: R, activePower: P, reactance: X, reactivePower: Q0, lineVoltage: U }
+    as: { name: dU0, symbol: voltageDrop, sub: '0' }
+checks:
+  - 'About 2.8 kV, 4.4 % of 63 kV; compensating the reactive power removes more than half of the drop, because X is three times R here.'
+  - 'This is why capacitor banks are installed near loads: they supply reactive power locally instead of through the line.'

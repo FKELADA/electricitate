@@ -628,3 +628,5 @@ rect.ph-a, rect.ph-b, rect.ph-c { stroke: var(--ph); stroke-width: 2.5; }
 .page-nav > *, .page-nav a > span:not(.page-nav-arrow) { min-width: 0; }
 .page-nav a { max-width: 100%; }
 .page-error { white-space: pre-wrap; color: var(--ko); background: var(--surface-2); padding: 0.8rem; border-radius: 8px; }
+.readout.good { border-left: 4px solid var(--ok); }
+.readout.bad { border-left: 4px solid var(--ko); }

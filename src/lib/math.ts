@@ -1,5 +1,5 @@
 // Evaluating, rearranging and typesetting registered equations.
-import { evaluate, parse, type MathNode } from 'mathjs'
+import { compile, parse, type EvalFunction, type MathNode } from 'mathjs'
 import { content, splitVar, symbolFor } from './content'
 import type { EquationDef, Quantity } from './types'
 
@@ -12,8 +12,18 @@ export function constantsScope(): Scope {
   return s
 }
 
+// Expressions are compiled once and reused: labs evaluate the same formula thousands of times.
+const compiled = new Map<string, EvalFunction>()
+let constants: Scope | null = null
+
 export function evalExpr(expr: string, scope: Scope): number {
-  const v = evaluate(expr, { ...constantsScope(), ...scope })
+  let f = compiled.get(expr)
+  if (!f) {
+    f = compile(expr)
+    compiled.set(expr, f)
+  }
+  constants ??= constantsScope()
+  const v = f.evaluate({ ...constants, ...scope })
   return typeof v === 'number' ? v : Number(v)
 }
 
@@ -159,7 +169,7 @@ export function displayUnit(symbolId: string): string {
 }
 
 /** Value expressed in a display unit (cm, deg, ...) from SI, and back. */
-const SHOW: Record<string, number> = { cm2: 1e-4, MHz: 1e6, uT: 1e-6, nC: 1e-9, cm: 1e-2, mm: 1e-3, km: 1e3, deg: Math.PI / 180, ms: 1e-3, mH: 1e-3, uF: 1e-6, kA: 1e3, kV: 1e3, mT: 1e-3, 'mH/km': 1e-6, 'nF/km': 1e-12, 'ohm/km': 1e-3, rpm: 1 / 60, uH: 1e-6, pF: 1e-12, mm2: 1e-6, h: 3600, min: 60, MW: 1e6, kW: 1e3, kWh: 3.6e6 }
+const SHOW: Record<string, number> = { cm2: 1e-4, MHz: 1e6, uT: 1e-6, nC: 1e-9, cm: 1e-2, mm: 1e-3, km: 1e3, deg: Math.PI / 180, ms: 1e-3, mH: 1e-3, uF: 1e-6, kA: 1e3, kV: 1e3, mT: 1e-3, 'mH/km': 1e-6, 'nF/km': 1e-12, 'ohm/km': 1e-3, rpm: 1 / 60, uH: 1e-6, pF: 1e-12, mm2: 1e-6, h: 3600, min: 60, MW: 1e6, kW: 1e3, kWh: 3.6e6, GW: 1e9, MVA: 1e6, Mvar: 1e6 }
 export function toShown(si: number, show?: string) {
   return show && SHOW[show] ? si / SHOW[show] : si
 }

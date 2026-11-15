@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import { ChargesField } from './ChargesField'
 import { FallingMagnet } from './FallingMagnet'
+import { FaultClearing } from './FaultClearing'
 import { RlcExplorer } from './RlcExplorer'
 import { RlNotebook } from './RlNotebook'
 import { ThreePhaseField } from './ThreePhaseField'
@@ -11,6 +12,7 @@ export const LAB_COMPONENTS: Record<string, ComponentType> = {
   'rlc-explorer': RlcExplorer,
   'rl-notebook': RlNotebook,
   'three-phase-field': ThreePhaseField,
+  'fault-clearing': FaultClearing,
 }
 
 export function Lab({ id }: { id: string }) {

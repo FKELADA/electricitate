@@ -1,0 +1,70 @@
+# End of Part II drawings (src/figures/stability.tsx).
+
+- id: network-graph-fig
+  title: A network as a graph
+  kind: schematic
+  component: NetworkGraphFig
+  symbols: [nodeCurrents]
+  equations: [nodal-equations, kcl]
+  alt: Five buses joined by seven branches; generators inject current at some buses and loads draw it at others.
+  caption: >-
+    Buses are the nodes of the graph, lines and transformers its edges. KCL at every bus, with Ohm's law on every branch, gives one complex
+    equation per bus: the nodal equations, with the injected currents {{sym:nodeCurrents}} on one side.
+
+- id: pi-line-model
+  title: The π model of a line
+  kind: schematic
+  component: PiLineModel
+  symbols: [resistance, inductance, capacitance]
+  equations: [telegrapher-pde, voltage-drop-approx]
+  alt: A series resistance and inductance between the two ends of a line, and half of the line's capacitance from each end to neutral.
+  caption: >-
+    For lines up to a few hundred kilometres, the distributed parameters of the telegrapher's equations can be lumped: the series
+    {{sym:resistance}} and {{sym:inductance}} in the middle, half of the {{sym:capacitance}} at each end. Longer lines need corrected values.
+
+- id: power-angle-curve
+  title: The power–angle curve
+  kind: computed
+  component: PowerAngleCurve
+  symbols: [activePower, loadAngle]
+  equations: [power-transfer]
+  alt: The power transferred rises as the sine of the angle between the two voltages, up to a maximum at 90 degrees; a slider moves the operating point.
+  caption: >-
+    The {{sym:activePower}} through a link grows as the sine of the angle {{sym:loadAngle}} between the voltages at its ends. Each power
+    below the maximum can be carried at two angles: the smaller one is stable, the larger one is not. Move the slider towards the maximum
+    and watch the margin vanish.
+
+- id: sequence-phasors
+  title: Positive, negative and zero sequences
+  kind: schematic
+  component: SequencePhasors
+  symbols: [voltageRms]
+  equations: [fortescue, rotation-operator]
+  alt: Three sets of three phasors; the positive sequence in the order a, b, c; the negative sequence in the order a, c, b; the zero sequence with three equal phasors.
+  caption: >-
+    Any unbalanced set of three phasors is the sum of three balanced sets: a positive sequence (the normal rotation), a negative sequence
+    (reversed rotation) and a zero sequence (three equal phasors, which only flow if there is a return path through the neutral or the earth).
+
+- id: dq-frame
+  title: The d and q axes
+  kind: computed
+  component: DqFrame
+  symbols: [angle]
+  equations: [park-space-vector]
+  alt: Three fixed axes a, b, c at 120 degrees and two perpendicular axes d and q turned by an angle chosen with a slider, with a space vector.
+  caption: >-
+    The Park transform looks at the three phase quantities from axes d and q that turn with the rotor, at the {{sym:angle}} θ. Quantities
+    that alternate in the a, b, c frame become constant in the d, q frame, which is why every modern machine and inverter controller works
+    in it.
+
+- id: energy-well
+  title: The energy well of a generator
+  kind: computed
+  component: EnergyWell
+  symbols: [loadAngle]
+  equations: [power-transfer, equal-area-criterion]
+  alt: The energy of the rotor against its angle, a well around the stable point with a rim at the unstable point; a slider changes the loading.
+  caption: >-
+    The potential energy of a generator on an infinite bus against its {{sym:loadAngle}}: a well around the stable operating point. A
+    disturbance gives the rotor kinetic energy; if it stays below the rim, at the unstable point, the rotor swings back. Lyapunov's direct
+    method turns this picture into a test.

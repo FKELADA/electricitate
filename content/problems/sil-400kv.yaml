@@ -1,0 +1,37 @@
+id: sil-400kv
+title: The natural load of a 400 kV line
+kind: real-case
+difficulty: 1
+minutes: 5
+part: electrification
+statement: >-
+  A 400 kV overhead line ({{U}} between phases) has an inductance of {{Lp}} and a capacitance of {{Cp}}. Find
+  its characteristic impedance and its surge impedance loading.
+given:
+  - { name: U, symbol: lineVoltage, value: 400000, show: kV }
+  - { name: Lp, symbol: inductancePerLength, value: 1.0e-6, show: mH/km, random: [0.8e-6, 1.3e-6, 0.05e-6] }
+  - { name: Cp, symbol: capacitancePerLength, value: 1.1e-11, show: nF/km, random: [0.9e-11, 1.4e-11, 0.1e-11] }
+questions:
+  - label: (a)
+    ask: the characteristic impedance
+    answer: Zc
+  - label: (b)
+    ask: the surge impedance loading
+    answer: Psil
+    mistakes:
+      - { expr: 'Psil * 3', message: 'With the line-to-line voltage, P = U_L²/Z_c already counts the three phases.' }
+steps:
+  - kind: use
+    text: Characteristic impedance of a lossless line.
+    eq: characteristic-impedance
+    solveFor: characteristicImpedance
+    bind: { inductancePerLength: Lp, capacitancePerLength: Cp }
+    as: { name: Zc, symbol: characteristicImpedance }
+  - kind: use
+    text: Natural load, at which the line neither produces nor absorbs reactive power.
+    eq: surge-impedance-loading
+    solveFor: activePower
+    bind: { lineVoltage: U, characteristicImpedance: Zc }
+    as: { name: Psil, symbol: activePower, sub: '\mathrm{SIL}' }
+checks:
+  - 'About 530 MW. A 400 kV line can carry well above its SIL on short distances (thermal limit), but much less on very long ones (voltage and stability limits).'

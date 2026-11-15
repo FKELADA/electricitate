@@ -1,0 +1,38 @@
+id: inertia-turbine
+title: The inertia of a large turbo-generator
+kind: real-case
+difficulty: 1
+minutes: 5
+part: electrification
+statement: >-
+  A {{S}} turbo-generator with two pole pairs turns at {{n}} on a 50 Hz grid. The moment of inertia of its
+  rotor and turbine together is {{J}}. Find its angular speed and its inertia constant.
+given:
+  - { name: S, symbol: apparentPower, value: 1.5e9, show: MVA, random: [5.0e8, 1.8e9, 1.0e8] }
+  - { name: n, symbol: frequency, value: 25, show: rpm }
+  - { name: J, symbol: momentOfInertia, value: 6.0e5, random: [2.0e5, 9.0e5, 5.0e4] }
+questions:
+  - label: (a)
+    ask: the angular speed of the shaft
+    answer: w
+  - label: (b)
+    ask: the inertia constant
+    answer: H
+    mistakes:
+      - { expr: '2 * H', message: 'The kinetic energy is ½ J ω²: do not forget the one half.' }
+steps:
+  - kind: use
+    text: Turns per second to radians per second.
+    eq: angular-frequency
+    solveFor: angularSpeed
+    bind: { frequency: n }
+    as: { name: w, symbol: angularSpeed }
+  - kind: use
+    text: Kinetic energy in seconds of rated power.
+    eq: inertia-constant
+    solveFor: inertiaConstant
+    bind: { momentOfInertia: J, angularSpeed: w, apparentPower: S }
+    as: { name: H, symbol: inertiaConstant }
+checks:
+  - 'About 5 s: the stored kinetic energy, some 7 GJ, could supply the full rated power for five seconds.'
+  - '1500 rpm with two pole pairs gives 50 Hz, as in the large nuclear units of Europe.'

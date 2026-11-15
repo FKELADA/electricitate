@@ -1,0 +1,59 @@
+id: dc-motor-speed
+title: Speed and torque of a DC motor
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: electrification
+statement: >-
+  A separately excited DC motor is supplied with {{u}}. Its armature resistance is {{R}}, its machine constant
+  {{K}} and its flux per pole {{Phi}}. At the present load it draws {{i}}. Find the EMF, the speed, the torque
+  and the mechanical power.
+given:
+  - { name: u, symbol: voltage, value: 220, random: [110, 440, 10] }
+  - { name: R, symbol: resistance, value: 0.5, random: [0.1, 1.0, 0.05] }
+  - { name: K, symbol: machineConstant, value: 120 }
+  - { name: Phi, symbol: flux, value: 0.01, random: [0.006, 0.015, 0.001] }
+  - { name: i, symbol: current, value: 40, random: [10, 80, 5] }
+questions:
+  - label: (a)
+    ask: the EMF of the armature
+    answer: E
+    mistakes:
+      - { expr: 'u + R * i', message: 'In a motor the resistance drop is subtracted: the supply voltage covers the EMF and the drop.' }
+  - label: (b)
+    ask: the angular speed
+    answer: w
+  - label: (c)
+    ask: the torque
+    answer: T
+  - label: (d)
+    ask: the mechanical power
+    answer: P
+steps:
+  - kind: use
+    text: Armature circuit (KVL).
+    eq: dc-armature
+    solveFor: emf
+    bind: { voltage: u, resistance: R, current: i }
+    as: { name: E, symbol: emf }
+  - kind: use
+    text: The EMF sets the speed.
+    eq: dc-machine-emf
+    solveFor: angularSpeed
+    bind: { emf: E, machineConstant: K, flux: Phi }
+    as: { name: w, symbol: angularSpeed }
+  - kind: use
+    text: The current sets the torque.
+    eq: dc-machine-torque
+    solveFor: torque
+    bind: { machineConstant: K, flux: Phi, current: i }
+    as: { name: T, symbol: torque }
+  - kind: use
+    text: Mechanical power of the shaft.
+    eq: rotational-power
+    solveFor: power
+    bind: { torque: T, angularSpeed: w }
+    as: { name: P, symbol: power }
+checks:
+  - 'About 167 rad/s, some 1600 rpm. Power check: E i = 200 V × 40 A = 8 kW, the same as T ω.'
+  - 'Weaken the field (smaller Φ) and the motor speeds up for the same supply voltage: field weakening.'

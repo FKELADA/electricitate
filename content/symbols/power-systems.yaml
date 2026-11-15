@@ -1,0 +1,105 @@
+# Machines, networks and stability (end of Part II).
+
+- id: torque
+  latex: 'T'
+  name: torque
+  unit: N m
+  aliases: [{ latex: '\tau', where: 'physics texts (here τ is a time constant)' }, { latex: 'M', where: 'German and some French texts' }]
+  sample: [1, 1e5]
+  page: dc-machine
+
+- id: machineConstant
+  latex: 'K'
+  name: machine constant (DC machine)
+  unit: ''
+  description: Gathers the number of armature conductors, of pole pairs and of parallel paths of a DC machine.
+  sample: [10, 500]
+  page: dc-machine
+
+- id: momentOfInertia
+  latex: 'J'
+  name: moment of inertia
+  unit: kg m^2
+  description: Sum of mass times squared distance to the axis. Not to be confused with the current density J (bold).
+  sample: [1, 1e5]
+  page: synchronous-machine
+
+- id: speedRate
+  latex: '\frac{\mathrm{d}\omega}{\mathrm{d}t}'
+  name: angular acceleration
+  unit: 1/s^2
+  displayUnit: rad/s²
+  sample: [0.01, 10]
+  page: swing-equation
+
+- id: inertiaConstant
+  latex: 'H'
+  name: inertia constant
+  unit: s
+  description: Kinetic energy of the rotating masses at synchronous speed, divided by the rated power. About 2 to 9 s for large generators.
+  sample: [1, 10]
+  page: synchronous-machine
+
+- id: loadAngle
+  latex: '\delta'
+  name: load angle (power angle)
+  unit: ''
+  displayUnit: rad
+  description: Phase angle between the voltages at the two ends of a link, or between a generator's internal EMF and the grid voltage, in radians.
+  sample: [0.1, 1.2]
+  page: power-flow
+
+- id: powerImbalance
+  latex: '\Delta P'
+  name: power imbalance
+  unit: W
+  description: Generation minus consumption (negative after the loss of a power plant).
+  sample: [1e6, 3e9]
+  page: swing-equation
+
+- id: frequencyRate
+  latex: '\frac{\mathrm{d}f}{\mathrm{d}t}'
+  name: rate of change of frequency (RoCoF)
+  unit: Hz/s
+  sample: [0.01, 2]
+  page: swing-equation
+
+- id: synchronizingCoefficient
+  latex: 'K_\mathrm{s}'
+  name: synchronizing power coefficient (per unit)
+  unit: ''
+  description: Slope of the power–angle curve at the operating point, divided by the rated power.
+  sample: [0.3, 2]
+  page: small-signal-stability
+
+- id: voltageDrop
+  latex: '\Delta U'
+  name: voltage drop along a line
+  unit: V
+  sample: [10, 20000]
+  page: transmission-lines
+
+- id: rotationOperator
+  latex: '\underline{a}'
+  name: rotation operator (120°)
+  unit: ''
+  description: The complex number e^{j2π/3}; multiplying by it turns a phasor by a third of a turn.
+  page: symmetrical-components
+
+- id: admittanceMatrix
+  latex: '\mathbf{Y}'
+  name: bus admittance matrix
+  unit: S
+  page: network-graph
+
+- id: nodeVoltages
+  latex: '\underline{\mathbf{U}}'
+  name: vector of bus voltage phasors
+  unit: V
+  page: network-graph
+
+- id: nodeCurrents
+  latex: '\underline{\mathbf{I}}'
+  name: vector of currents injected at the buses
+  unit: A
+  page: network-graph

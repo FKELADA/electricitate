@@ -1,0 +1,50 @@
+id: electromechanical-mode-frequency
+title: How fast does a generator swing?
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: electrification
+statement: >-
+  A generator of rating {{S}} and inertia constant {{H}} can transfer at most {{Pmax}} to the grid, and runs at
+  a load angle of {{d0}}. The synchronous angular speed is {{ws}}. Find the synchronizing coefficient and the
+  frequency of the rotor's oscillation after a small disturbance.
+given:
+  - { name: S, symbol: apparentPower, value: 1.5e9, show: MVA }
+  - { name: H, symbol: inertiaConstant, value: 5, random: [2, 8, 0.5] }
+  - { name: Pmax, symbol: activePower, sub: '\mathrm{max}', value: 2.0e9, show: MW, random: [1.0e9, 3.0e9, 1.0e8] }
+  - { name: d0, symbol: loadAngle, sub: '0', value: 0.5235987755982988, show: deg, random: [0.2, 1.0, 0.02] }
+  - { name: ws, symbol: angularSpeed, sub: '\mathrm{s}', value: 314.1592653589793 }
+questions:
+  - label: (a)
+    ask: the synchronizing coefficient (per unit)
+    answer: Ks
+  - label: (b)
+    ask: the angular frequency of the oscillation
+    answer: w0
+  - label: (c)
+    ask: its frequency
+    answer: f0
+    mistakes:
+      - { expr: 'f0 * 2 * pi', message: 'That is the angular frequency; divide by 2π to get hertz.' }
+steps:
+  - kind: use
+    text: Slope of the power–angle curve, per unit.
+    eq: synchronizing-coefficient
+    solveFor: synchronizingCoefficient
+    bind: { activePower_max: Pmax, apparentPower: S, loadAngle_0: d0 }
+    as: { name: Ks, symbol: synchronizingCoefficient }
+  - kind: use
+    text: The rotor swings like a mass on a spring.
+    eq: electromechanical-mode
+    solveFor: naturalFrequency
+    bind: { angularSpeed: ws, synchronizingCoefficient: Ks, inertiaConstant: H }
+    as: { name: w0, symbol: naturalFrequency }
+  - kind: use
+    text: In hertz.
+    eq: angular-frequency
+    solveFor: frequency
+    bind: { angularSpeed: w0 }
+    as: { name: f0, symbol: frequency }
+checks:
+  - 'About 1 Hz: a typical local mode. Groups of machines swinging against each other across a continent oscillate much more slowly, 0.1 to 0.8 Hz.'
+  - 'A heavier rotor (larger H) or a weaker link (smaller K_s) gives a slower swing.'

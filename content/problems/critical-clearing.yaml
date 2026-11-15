@@ -1,0 +1,43 @@
+id: critical-clearing
+lab: fault-clearing
+title: How long can a fault last?
+kind: multi-law
+difficulty: 3
+minutes: 10
+part: electrification
+statement: >-
+  A generator sends {{Pm}} to a strong grid at a load angle of {{d0}}. Its rating is {{S}}, its inertia
+  constant {{H}}, and the synchronous angular speed {{ws}}. A three-phase fault near the generator stops all
+  power transfer until it is cleared, after which the line is back. Find the critical clearing angle and the
+  critical clearing time.
+given:
+  - { name: Pm, symbol: activePower, sub: '\mathrm{m}', value: 5.0e8, show: MW, random: [2.0e8, 9.0e8, 5.0e7] }
+  - { name: d0, symbol: loadAngle, sub: '0', value: 0.5235987755982988, show: deg, random: [0.2, 0.9, 0.02] }
+  - { name: S, symbol: apparentPower, value: 1.0e9, show: MVA }
+  - { name: H, symbol: inertiaConstant, value: 5, random: [2, 8, 0.5] }
+  - { name: ws, symbol: angularSpeed, sub: '\mathrm{s}', value: 314.1592653589793 }
+questions:
+  - label: (a)
+    ask: the critical clearing angle
+    answer: dc
+  - label: (b)
+    ask: the critical clearing time
+    answer: tc
+    mistakes:
+      - { expr: 'tc * sqrt(2)', message: 'Check the factor: with constant acceleration, δ − δ0 = (ω_s P_m / 4HS) t².' }
+steps:
+  - kind: use
+    text: Equal areas for a fault with no power transfer.
+    eq: critical-clearing-angle
+    solveFor: loadAngle_c
+    bind: { loadAngle_0: d0 }
+    as: { name: dc, symbol: loadAngle, sub: '\mathrm{c}' }
+  - kind: use
+    text: Time for the rotor to accelerate to that angle.
+    eq: critical-clearing-time
+    solveFor: time_c
+    bind: { inertiaConstant: H, apparentPower: S, loadAngle_c: dc, loadAngle_0: d0, angularSpeed: ws, activePower_m: Pm }
+    as: { name: tc, symbol: time, sub: '\mathrm{c}' }
+checks:
+  - 'About 80° and 0.33 s. Transmission protection clears faults in about 0.1 s, a comfortable margin here; heavily loaded machines (larger δ0) have much less.'
+  - 'Try δ0 = 50° in the lab: the critical time falls quickly.'

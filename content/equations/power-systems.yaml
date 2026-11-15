@@ -1,0 +1,440 @@
+# Machines, networks and stability: the end of Part II.
+# Developed from Newton's law (mechanics.yaml), the circuit laws (circuits.yaml) and the phasor relations (ac.yaml).
+
+# ---------- rotating masses ----------
+
+- id: rotational-power
+  title: Power of a torque
+  form: derived
+  latex: 'p = T\,\omega'
+  symbols: [power, torque, angularSpeed]
+  derivedFrom: [mechanical-power]
+  derivation:
+    - latex: 'p = F\,v = F\,(\omega r) = (F r)\,\omega = T\,\omega'
+      why: A force F at radius r on a shaft turning at ω moves its point of application at v = ωr; the torque is T = F r.
+      uses: [mechanical-power]
+  page: dc-machine
+  relation: { lhs: power, rhs: 'torque * angularSpeed' }
+  solve:
+    power: 'torque * angularSpeed'
+    torque: 'power / angularSpeed'
+    angularSpeed: 'power / torque'
+
+- id: newton-rotation
+  title: Newton's law for a rotating body
+  form: derived
+  latex: 'J\,\frac{\mathrm{d}\omega}{\mathrm{d}t} = T_\mathrm{m} - T_\mathrm{e}'
+  symbols: [momentOfInertia, speedRate, torque_m, torque_e]
+  derivedFrom: [newton-second-law]
+  assumptions: [rigid body turning about a fixed axis, T_m the driving (mechanical) torque, T_e the opposing (electromagnetic) torque]
+  derivation:
+    - latex: '\mathrm{d}F = \mathrm{d}m\; r\,\frac{\mathrm{d}\omega}{\mathrm{d}t},\qquad \mathrm{d}T = r\,\mathrm{d}F'
+      why: Newton's law for each small mass at radius r, whose tangential acceleration is r dω/dt; its torque about the axis is r dF.
+      uses: [newton-second-law]
+    - latex: 'T = \left(\int r^2\,\mathrm{d}m\right)\frac{\mathrm{d}\omega}{\mathrm{d}t} = J\,\frac{\mathrm{d}\omega}{\mathrm{d}t}'
+      why: Add up over the whole body; the moment of inertia J collects the masses weighted by the square of their distance.
+  page: synchronous-machine
+  relation: { lhs: 'momentOfInertia * speedRate', rhs: 'torque_m - torque_e' }
+  solve:
+    speedRate: '(torque_m - torque_e) / momentOfInertia'
+    torque_m: 'momentOfInertia * speedRate + torque_e'
+    torque_e: 'torque_m - momentOfInertia * speedRate'
+
+# ---------- DC machine ----------
+
+- id: dc-machine-emf
+  title: EMF of a DC machine
+  form: derived
+  latex: '\mathcal{E} = K\,\Phi\,\omega'
+  symbols: [emf, machineConstant, flux, angularSpeed]
+  derivedFrom: [faraday-coil]
+  assumptions: [flux per pole Φ constant, commutator ideal]
+  derivation:
+    - latex: '\mathcal{E} = \sum_k N_k \frac{\mathrm{d}\Phi_k}{\mathrm{d}t} \;\propto\; \Phi\,\omega'
+      why: Each armature coil sees its flux change at a rate proportional to the flux per pole and to the speed; the commutator connects them so that their EMFs always add in the same direction.
+      uses: [faraday-coil]
+  note: K depends only on the winding (number of conductors, pole pairs, parallel paths). At constant field, the EMF is proportional to the speed.
+  page: dc-machine
+  relation: { lhs: emf, rhs: 'machineConstant * flux * angularSpeed' }
+  solve:
+    emf: 'machineConstant * flux * angularSpeed'
+    angularSpeed: 'emf / (machineConstant * flux)'
+    flux: 'emf / (machineConstant * angularSpeed)'
+    machineConstant: 'emf / (flux * angularSpeed)'
+
+- id: dc-machine-torque
+  title: Torque of a DC machine
+  form: derived
+  latex: 'T = K\,\Phi\,i'
+  symbols: [torque, machineConstant, flux, current]
+  derivedFrom: [laplace-force]
+  derivation:
+    - latex: 'T = \sum_k r\,F_k = \sum_k r\,i_k \ell B_k \;\propto\; \Phi\,i'
+      why: Each armature conductor carries part of the current across the field and feels a Laplace force at the armature radius; summed by the commutator, the torque is proportional to the flux and to the armature current.
+      uses: [laplace-force]
+  note: The same constant K as in the EMF, which is no coincidence; see the power balance.
+  page: dc-machine
+  relation: { lhs: torque, rhs: 'machineConstant * flux * current' }
+  solve:
+    torque: 'machineConstant * flux * current'
+    current: 'torque / (machineConstant * flux)'
+    flux: 'torque / (machineConstant * current)'
+
+- id: dc-machine-power
+  title: Power conversion in a DC machine
+  form: derived
+  latex: '\mathcal{E}\,i = T\,\omega'
+  symbols: [emf, current, torque, angularSpeed]
+  derivedFrom: [dc-machine-emf, dc-machine-torque, rotational-power]
+  derivation:
+    - latex: '\mathcal{E}\,i = K\Phi\omega\,i = (K\Phi i)\,\omega = T\,\omega'
+      why: Multiply the EMF by the armature current and regroup; the result is the mechanical power of the torque.
+      uses: [dc-machine-emf, dc-machine-torque, rotational-power]
+  note: The electrical power E i absorbed (motor) or produced (generator) equals the mechanical power T ω, apart from losses.
+  page: dc-machine
+  relation: { lhs: 'emf * current', rhs: 'torque * angularSpeed' }
+  solve:
+    torque: 'emf * current / angularSpeed'
+    current: 'torque * angularSpeed / emf'
+    emf: 'torque * angularSpeed / current'
+    angularSpeed: 'emf * current / torque'
+
+# ---------- inertia and the swing equation ----------
+
+- id: inertia-constant
+  title: Inertia constant of a machine
+  form: definition
+  latex: 'H = \frac{J\,\omega^2}{2\,S}'
+  symbols: [inertiaConstant, momentOfInertia, angularSpeed, apparentPower]
+  note: >-
+    The kinetic energy of the rotor at synchronous speed (½ J ω²) expressed in seconds of rated power S. Typical values 2 to 9 s
+    for large generators; it says for how long the stored energy alone could supply the rated power.
+  page: synchronous-machine
+  relation: { lhs: inertiaConstant, rhs: 'momentOfInertia * angularSpeed^2 / (2 * apparentPower)' }
+  solve:
+    inertiaConstant: 'momentOfInertia * angularSpeed^2 / (2 * apparentPower)'
+    momentOfInertia: '2 * apparentPower * inertiaConstant / angularSpeed^2'
+    apparentPower: 'momentOfInertia * angularSpeed^2 / (2 * inertiaConstant)'
+
+- id: swing-equation-si
+  title: Swing equation (in watts)
+  form: derived
+  latex: 'J\,\omega\,\frac{\mathrm{d}\omega}{\mathrm{d}t} = P_\mathrm{m} - P_\mathrm{e}'
+  symbols: [momentOfInertia, angularSpeed, speedRate, activePower_m, activePower_e]
+  derivedFrom: [newton-rotation, rotational-power]
+  assumptions: [losses and damping neglected, P_m mechanical power from the turbine, P_e electrical power delivered]
+  derivation:
+    - latex: 'J\,\omega\,\frac{\mathrm{d}\omega}{\mathrm{d}t} = T_\mathrm{m}\,\omega - T_\mathrm{e}\,\omega'
+      why: Multiply Newton's law for the rotor by its speed.
+      uses: [newton-rotation]
+    - latex: 'J\,\omega\,\frac{\mathrm{d}\omega}{\mathrm{d}t} = P_\mathrm{m} - P_\mathrm{e}'
+      why: Each torque times the speed is a power.
+      uses: [rotational-power]
+  note: The left side is the rate of change of the kinetic energy ½ J ω². Any mismatch between mechanical and electrical power is taken from, or stored in, the rotating masses.
+  page: swing-equation
+  relation: { lhs: 'momentOfInertia * angularSpeed * speedRate', rhs: 'activePower_m - activePower_e' }
+  solve:
+    speedRate: '(activePower_m - activePower_e) / (momentOfInertia * angularSpeed)'
+    activePower_m: 'momentOfInertia * angularSpeed * speedRate + activePower_e'
+    activePower_e: 'activePower_m - momentOfInertia * angularSpeed * speedRate'
+
+- id: swing-equation-pu
+  title: Swing equation
+  form: derived
+  latex: '\frac{2H}{\omega_\mathrm{s}}\,\frac{\mathrm{d}^2\delta}{\mathrm{d}t^2} = \frac{P_\mathrm{m} - P_\mathrm{e}}{S}'
+  symbols: [inertiaConstant, angularSpeed, loadAngle, activePower, apparentPower]
+  derivedFrom: [swing-equation-si, inertia-constant]
+  assumptions: [speed close to the synchronous speed ω_s, one pole pair (otherwise electrical angles), damping neglected]
+  derivation:
+    - latex: '\delta = \theta - \omega_\mathrm{s} t \;\Rightarrow\; \frac{\mathrm{d}\omega}{\mathrm{d}t} = \frac{\mathrm{d}^2\delta}{\mathrm{d}t^2}'
+      why: Measure the rotor angle θ against a reference turning at the synchronous speed; δ is the rotor's lead on that reference.
+    - latex: 'J\,\omega_\mathrm{s}\,\frac{\mathrm{d}^2\delta}{\mathrm{d}t^2} = P_\mathrm{m} - P_\mathrm{e}'
+      why: The swing equation in watts with ω ≈ ω_s.
+      uses: [swing-equation-si]
+    - latex: '\frac{2H}{\omega_\mathrm{s}}\,\frac{\mathrm{d}^2\delta}{\mathrm{d}t^2} = \frac{P_\mathrm{m} - P_\mathrm{e}}{S}'
+      why: Divide by the rated power S and write J ω_s = 2 H S / ω_s.
+      uses: [inertia-constant]
+  note: The form used in every stability textbook. With a damping term D dδ/dt it describes the rotor as a mass on a spring.
+  page: swing-equation
+
+- id: rocof
+  title: Rate of change of frequency after a power imbalance
+  form: derived
+  latex: '\frac{\mathrm{d}f}{\mathrm{d}t} = \frac{f\,\Delta P}{2\,H\,S}'
+  symbols: [frequencyRate, frequency, powerImbalance, inertiaConstant, apparentPower]
+  derivedFrom: [swing-equation-si, inertia-constant, angular-frequency]
+  assumptions: [all machines of a synchronous area swing together (H and S summed over the area), first instants after the event, before any control acts]
+  derivation:
+    - latex: 'J\,(2\pi)^2 f\,\frac{\mathrm{d}f}{\mathrm{d}t} = \Delta P'
+      why: The swing equation in watts with ω = 2πf.
+      uses: [swing-equation-si, angular-frequency]
+    - latex: '\frac{2 H S}{f}\,\frac{\mathrm{d}f}{\mathrm{d}t} = \Delta P'
+      why: Replace J (2π)² f by 2HS/f, from the definition of H.
+      uses: [inertia-constant]
+  note: The less inertia, the faster the frequency falls after the loss of a plant. Grids fed by converters have less of it.
+  page: swing-equation
+  relation: { lhs: frequencyRate, rhs: 'frequency * powerImbalance / (2 * inertiaConstant * apparentPower)' }
+  solve:
+    frequencyRate: 'frequency * powerImbalance / (2 * inertiaConstant * apparentPower)'
+    powerImbalance: '2 * inertiaConstant * apparentPower * frequencyRate / frequency'
+    inertiaConstant: 'frequency * powerImbalance / (2 * frequencyRate * apparentPower)'
+    apparentPower: 'frequency * powerImbalance / (2 * inertiaConstant * frequencyRate)'
+
+# ---------- power transfer and lines ----------
+
+- id: power-transfer
+  title: Power transfer through a reactance
+  form: derived
+  latex: 'P = \frac{3\,U_1\,U_2}{X}\,\sin\delta'
+  symbols: [activePower, voltageRms_1, voltageRms_2, reactance, loadAngle]
+  derivedFrom: [phasor-ohm, active-power]
+  assumptions: [balanced three-phase, U_1 and U_2 phase-to-neutral voltages δ apart, resistance neglected (X ≫ R)]
+  derivation:
+    - latex: '\underline{I} = \frac{U_1\,\mathrm{e}^{\mathrm{j}\delta} - U_2}{\mathrm{j}X}'
+      why: Ohm's law for AC across the reactance between the two ends.
+      uses: [phasor-ohm]
+    - latex: 'P_\text{phase} = \mathrm{Re}\left(U_2\,\underline{I}^*\right) = \frac{U_1 U_2}{X}\sin\delta'
+      why: The active power received at the second end; the term in cos δ is purely reactive.
+      uses: [active-power]
+    - latex: 'P = \frac{3\,U_1 U_2}{X}\sin\delta'
+      why: Three identical phases. With line voltages, P = U_L1 U_L2 sin δ / X.
+  note: Active power flows from the leading voltage to the lagging one; the maximum, at δ = 90°, is the static stability limit of the link.
+  page: power-flow
+  relation: { lhs: activePower, rhs: '3 * voltageRms_1 * voltageRms_2 * sin(loadAngle) / reactance' }
+  solve:
+    activePower: '3 * voltageRms_1 * voltageRms_2 * sin(loadAngle) / reactance'
+    loadAngle: 'asin(activePower * reactance / (3 * voltageRms_1 * voltageRms_2))'
+    reactance: '3 * voltageRms_1 * voltageRms_2 * sin(loadAngle) / activePower'
+    voltageRms_1: 'activePower * reactance / (3 * voltageRms_2 * sin(loadAngle))'
+
+- id: voltage-drop-approx
+  title: Voltage drop along a line (approximation)
+  form: model
+  latex: '\Delta U \approx \frac{R\,P + X\,Q}{U_\mathrm{L}}'
+  symbols: [voltageDrop, resistance, activePower, reactance, reactivePower, lineVoltage]
+  derivedFrom: [series-impedance, phasor-ohm, three-phase-power]
+  assumptions: [short line (series R and X only), small angle across the line, P and Q three-phase totals, ΔU in line voltage]
+  derivation:
+    - latex: '\Delta U_\text{phase} \approx R\,I\cos\varphi + X\,I\sin\varphi'
+      why: The part of the drop (R + jX) I that lies along the voltage phasor; the perpendicular part mostly turns the voltage.
+      uses: [series-impedance, phasor-ohm]
+    - latex: 'I\cos\varphi = \frac{P}{\sqrt{3}\,U_\mathrm{L}},\quad I\sin\varphi = \frac{Q}{\sqrt{3}\,U_\mathrm{L}} \;\Rightarrow\; \Delta U = \sqrt{3}\,\Delta U_\text{phase} \approx \frac{R P + X Q}{U_\mathrm{L}}'
+      why: Three-phase power, and the same for reactive power; a line drop is √3 times a phase drop.
+      uses: [three-phase-power]
+  note: On transmission lines X is about ten times R, so the voltage depends mostly on reactive power. On low-voltage cables R dominates and active power matters most.
+  page: transmission-lines
+  relation: { lhs: voltageDrop, rhs: '(resistance * activePower + reactance * reactivePower) / lineVoltage' }
+  solve:
+    voltageDrop: '(resistance * activePower + reactance * reactivePower) / lineVoltage'
+    activePower: '(voltageDrop * lineVoltage - reactance * reactivePower) / resistance'
+    reactivePower: '(voltageDrop * lineVoltage - resistance * activePower) / reactance'
+
+- id: surge-impedance-loading
+  title: Surge impedance loading (natural load) of a line
+  form: derived
+  latex: 'P_\mathrm{SIL} = \frac{U_\mathrm{L}^2}{Z_\mathrm{c}}'
+  symbols: [activePower, lineVoltage, characteristicImpedance]
+  derivedFrom: [characteristic-impedance, three-phase-power]
+  assumptions: [lossless line ended on its characteristic impedance]
+  derivation:
+    - latex: '\frac{U_\mathrm{L}/\sqrt{3}}{I} = Z_\mathrm{c},\quad \varphi = 0'
+      why: A line loaded by its characteristic impedance carries a single travelling wave, voltage and current in phase.
+      uses: [characteristic-impedance]
+    - latex: 'P = \sqrt{3}\,U_\mathrm{L}\,I = \frac{U_\mathrm{L}^2}{Z_\mathrm{c}}'
+      why: Three-phase power at unity power factor.
+      uses: [three-phase-power]
+  note: At this load the reactive power made by the line's capacitance equals the reactive power absorbed by its inductance. Below it a line raises the voltage, above it lowers it.
+  page: transmission-lines
+  relation: { lhs: activePower, rhs: 'lineVoltage^2 / characteristicImpedance' }
+  solve:
+    activePower: 'lineVoltage^2 / characteristicImpedance'
+    characteristicImpedance: 'lineVoltage^2 / activePower'
+    lineVoltage: 'sqrt(activePower * characteristicImpedance)'
+
+- id: nodal-equations
+  title: Nodal equations of a network
+  form: model
+  latex: '\underline{\mathbf{I}} = \mathbf{Y}\,\underline{\mathbf{U}}'
+  symbols: [nodeCurrents, admittanceMatrix, nodeVoltages]
+  derivedFrom: [kcl, phasor-ohm]
+  assumptions: [linear network in sinusoidal steady state, currents injected at the buses]
+  derivation:
+    - latex: '\underline{I}_k = \sum_{m} \underline{Y}_{km}\left(\underline{U}_k - \underline{U}_m\right) + \underline{Y}_{k0}\,\underline{U}_k'
+      why: KCL at bus k, each branch current given by Ohm's law (admittance Y = 1/Z) across the branch.
+      uses: [kcl, phasor-ohm]
+    - latex: '\underline{\mathbf{I}} = \mathbf{Y}\,\underline{\mathbf{U}}'
+      why: Collect the equations of all buses; the diagonal of Y sums the admittances at a bus, the off-diagonal terms are minus the branch admittances.
+  note: Y is sparse — a bus is connected to only a few others — which is what makes networks of tens of thousands of buses solvable.
+  page: network-graph
+
+# ---------- stability ----------
+
+- id: equal-area-criterion
+  title: Equal-area criterion
+  form: derived
+  latex: '\int_{\delta_0}^{\delta_\mathrm{max}} \left(P_\mathrm{m} - P_\mathrm{e}\right)\mathrm{d}\delta = 0'
+  symbols: [loadAngle, activePower]
+  derivedFrom: [swing-equation-pu]
+  assumptions: [single machine against an infinite bus, damping neglected, the rotor comes back at δ_max]
+  derivation:
+    - latex: '\frac{H}{\omega_\mathrm{s}}\,\frac{\mathrm{d}}{\mathrm{d}t}\left(\frac{\mathrm{d}\delta}{\mathrm{d}t}\right)^2 = \frac{P_\mathrm{m} - P_\mathrm{e}}{S}\,\frac{\mathrm{d}\delta}{\mathrm{d}t}'
+      why: Multiply the swing equation by dδ/dt.
+      uses: [swing-equation-pu]
+    - latex: '\frac{H}{\omega_\mathrm{s}}\left(\frac{\mathrm{d}\delta}{\mathrm{d}t}\right)^2 = \frac{1}{S}\int_{\delta_0}^{\delta}\left(P_\mathrm{m} - P_\mathrm{e}\right)\mathrm{d}\delta'
+      why: Integrate from the initial operating point, where the speed deviation is zero.
+    - latex: '\int_{\delta_0}^{\delta_\mathrm{max}}\left(P_\mathrm{m} - P_\mathrm{e}\right)\mathrm{d}\delta = 0'
+      why: At the furthest swing δ_max the speed deviation is zero again.
+  note: The area where mechanical power exceeds electrical power (the rotor accelerates) must be matched by an area where it is smaller (the rotor decelerates), before the angle passes the unstable point.
+  page: transient-stability
+
+- id: critical-clearing-angle
+  title: Critical clearing angle
+  form: derived
+  latex: '\cos\delta_\mathrm{c} = (\pi - 2\delta_0)\sin\delta_0 - \cos\delta_0'
+  symbols: [loadAngle_c, loadAngle_0]
+  derivedFrom: [equal-area-criterion, power-transfer]
+  assumptions: [three-phase fault with no power transfer during the fault, same power–angle curve P_max sin δ before and after, P_m = P_max sin δ_0]
+  derivation:
+    - latex: 'A_\mathrm{acc} = P_\mathrm{m}(\delta_\mathrm{c} - \delta_0)'
+      why: During the fault P_e = 0 and the whole mechanical power accelerates the rotor.
+      uses: [equal-area-criterion]
+    - latex: 'A_\mathrm{dec} = \int_{\delta_\mathrm{c}}^{\pi - \delta_0}\left(P_\mathrm{max}\sin\delta - P_\mathrm{m}\right)\mathrm{d}\delta = P_\mathrm{max}(\cos\delta_\mathrm{c} + \cos\delta_0) - P_\mathrm{m}(\pi - \delta_0 - \delta_\mathrm{c})'
+      why: After clearing, the power–angle curve is back and the rotor decelerates, at most up to the unstable point π − δ_0.
+      uses: [power-transfer]
+    - latex: '\cos\delta_\mathrm{c} = (\pi - 2\delta_0)\sin\delta_0 - \cos\delta_0'
+      why: Set the two areas equal and use P_m = P_max sin δ_0.
+  note: Clearing the fault before the angle reaches δ_c keeps the machine in step. The time to reach it, the critical clearing time, follows from the swing equation.
+  page: transient-stability
+  relation: { lhs: 'cos(loadAngle_c)', rhs: '(pi - 2 * loadAngle_0) * sin(loadAngle_0) - cos(loadAngle_0)' }
+  solve:
+    loadAngle_c: 'acos((pi - 2 * loadAngle_0) * sin(loadAngle_0) - cos(loadAngle_0))'
+
+- id: synchronizing-coefficient
+  title: Synchronizing power coefficient
+  form: derived
+  latex: 'K_\mathrm{s} = \frac{P_\mathrm{max}}{S}\,\cos\delta_0'
+  symbols: [synchronizingCoefficient, activePower_max, apparentPower, loadAngle_0]
+  derivedFrom: [power-transfer]
+  derivation:
+    - latex: 'K_\mathrm{s} = \frac{1}{S}\left.\frac{\mathrm{d}P}{\mathrm{d}\delta}\right|_{\delta_0} = \frac{P_\mathrm{max}}{S}\cos\delta_0'
+      why: The slope of the power–angle curve P_max sin δ at the operating point, in per unit of the rated power.
+      uses: [power-transfer]
+  note: Positive below 90°, where a small increase of the angle brings more electrical power and pulls the rotor back. Zero at the stability limit.
+  page: small-signal-stability
+  relation: { lhs: synchronizingCoefficient, rhs: 'activePower_max * cos(loadAngle_0) / apparentPower' }
+  solve:
+    synchronizingCoefficient: 'activePower_max * cos(loadAngle_0) / apparentPower'
+    activePower_max: 'synchronizingCoefficient * apparentPower / cos(loadAngle_0)'
+
+- id: electromechanical-mode
+  title: Frequency of an electromechanical mode
+  form: derived
+  latex: '\omega_0 = \sqrt{\frac{\omega_\mathrm{s}\,K_\mathrm{s}}{2H}}'
+  symbols: [naturalFrequency, angularSpeed, synchronizingCoefficient, inertiaConstant]
+  derivedFrom: [swing-equation-pu, synchronizing-coefficient]
+  assumptions: [small deviations around the operating point, damping neglected, ω_s the synchronous angular speed]
+  derivation:
+    - latex: '\frac{2H}{\omega_\mathrm{s}}\,\frac{\mathrm{d}^2\Delta\delta}{\mathrm{d}t^2} = -K_\mathrm{s}\,\Delta\delta'
+      why: Linearise the swing equation; a small extra angle Δδ raises P_e by K_s S Δδ.
+      uses: [swing-equation-pu, synchronizing-coefficient]
+    - latex: '\omega_0 = \sqrt{\frac{\omega_\mathrm{s}\,K_\mathrm{s}}{2H}}'
+      why: A harmonic oscillator, the rotor swinging on the "spring" of the grid.
+  note: About 1 to 2 Hz for a machine against the grid (local modes), 0.1 to 0.8 Hz for groups of machines against each other (inter-area modes).
+  page: small-signal-stability
+  relation: { lhs: naturalFrequency, rhs: 'sqrt(angularSpeed * synchronizingCoefficient / (2 * inertiaConstant))' }
+  solve:
+    naturalFrequency: 'sqrt(angularSpeed * synchronizingCoefficient / (2 * inertiaConstant))'
+    inertiaConstant: 'angularSpeed * synchronizingCoefficient / (2 * naturalFrequency^2)'
+    synchronizingCoefficient: '2 * inertiaConstant * naturalFrequency^2 / angularSpeed'
+
+# ---------- symmetrical components and the Park transform ----------
+
+- id: rotation-operator
+  title: The rotation operator
+  form: definition
+  latex: '\underline{a} = \mathrm{e}^{\mathrm{j}2\pi/3}'
+  symbols: [rotationOperator, imaginaryUnit]
+  note: A third of a turn on the unit circle (Euler's formula); a³ = 1 and 1 + a + a² = 0.
+  page: symmetrical-components
+
+- id: fortescue
+  title: Symmetrical components (Fortescue)
+  form: definition
+  latex: '\begin{pmatrix}\underline{U}_a\\ \underline{U}_b\\ \underline{U}_c\end{pmatrix} = \begin{pmatrix}1 & 1 & 1\\ 1 & \underline{a}^2 & \underline{a}\\ 1 & \underline{a} & \underline{a}^2\end{pmatrix}\begin{pmatrix}\underline{U}_0\\ \underline{U}_1\\ \underline{U}_2\end{pmatrix}'
+  symbols: [voltageRms, rotationOperator]
+  note: >-
+    Any three phasors are the sum of a zero-sequence set (three equal phasors), a positive-sequence set (a, b, c in the normal
+    order) and a negative-sequence set (reversed order). The same holds for currents. The inverse gives U_1 = (U_a + a U_b + a² U_c)/3.
+  page: symmetrical-components
+  history: Charles L. Fortescue, 1918.
+
+- id: slg-fault-current
+  title: Single-line-to-ground fault current
+  form: derived
+  latex: 'I_\mathrm{f} = \frac{3\,U}{X_1 + X_2 + X_0}'
+  symbols: [currentRms_f, voltageRms, reactance_1, reactance_2, reactance_0]
+  derivedFrom: [fortescue, phasor-ohm]
+  assumptions: [solid fault from phase a to earth, sequence impedances purely reactive, U the pre-fault phase-to-neutral voltage]
+  derivation:
+    - latex: '\underline{I}_b = \underline{I}_c = 0 \;\Rightarrow\; \underline{I}_0 = \underline{I}_1 = \underline{I}_2 = \frac{\underline{I}_a}{3}'
+      why: Only phase a carries fault current; the inverse Fortescue transform gives three equal sequence currents.
+      uses: [fortescue]
+    - latex: '\underline{U}_a = 0 \;\Rightarrow\; \underline{I}_1 = \frac{\underline{U}}{\mathrm{j}(X_1 + X_2 + X_0)},\quad I_\mathrm{f} = 3 I_1'
+      why: The faulted phase is at earth potential, so the three sequence networks are in series across the source.
+      uses: [phasor-ohm]
+  note: The zero-sequence reactance X_0 depends on the earth return path and on how the neutrals are earthed, which is why earth-fault currents differ so much from network to network.
+  page: symmetrical-components
+  relation: { lhs: currentRms_f, rhs: '3 * voltageRms / (reactance_1 + reactance_2 + reactance_0)' }
+  solve:
+    currentRms_f: '3 * voltageRms / (reactance_1 + reactance_2 + reactance_0)'
+    voltageRms: 'currentRms_f * (reactance_1 + reactance_2 + reactance_0) / 3'
+
+- id: park-space-vector
+  title: The Park transform (space vector in the rotating frame)
+  form: definition
+  latex: 'u_d + \mathrm{j}\,u_q = \frac{2}{3}\left(u_a + \underline{a}\,u_b + \underline{a}^2\,u_c\right)\mathrm{e}^{-\mathrm{j}\theta}'
+  symbols: [voltage, rotationOperator, imaginaryUnit, angle]
+  note: >-
+    The three phase quantities become one complex number (the space vector), seen from axes d and q turning with the rotor at the
+    angle θ. In steady state u_d and u_q are constants. The factor 2/3 keeps the amplitude; other texts use √(2/3) to keep the power.
+  page: park-transform
+  history: Robert H. Park, 1929; Edith Clarke for the stationary-frame version.
+
+- id: critical-clearing-time
+  title: Critical clearing time
+  form: derived
+  latex: 't_\mathrm{c} = \sqrt{\frac{4\,H\,S\,(\delta_\mathrm{c} - \delta_0)}{\omega_\mathrm{s}\,P_\mathrm{m}}}'
+  symbols: [time_c, inertiaConstant, apparentPower, loadAngle_c, loadAngle_0, angularSpeed, activePower_m]
+  derivedFrom: [swing-equation-pu, critical-clearing-angle]
+  assumptions: [no power transfer during the fault, the same assumptions as the critical clearing angle]
+  derivation:
+    - latex: '\frac{\mathrm{d}^2\delta}{\mathrm{d}t^2} = \frac{\omega_\mathrm{s}\,P_\mathrm{m}}{2HS} \;\Rightarrow\; \delta(t) = \delta_0 + \frac{\omega_\mathrm{s}\,P_\mathrm{m}}{4HS}\,t^2'
+      why: With P_e = 0 the swing equation has a constant acceleration; integrate twice from rest at δ_0.
+      uses: [swing-equation-pu]
+    - latex: 't_\mathrm{c} = \sqrt{\frac{4HS(\delta_\mathrm{c} - \delta_0)}{\omega_\mathrm{s} P_\mathrm{m}}}'
+      why: Solve for the time at which the angle reaches the critical clearing angle.
+      uses: [critical-clearing-angle]
+  page: transient-stability
+  relation: { lhs: time_c, rhs: 'sqrt(4 * inertiaConstant * apparentPower * (loadAngle_c - loadAngle_0) / (angularSpeed * activePower_m))' }
+  solve:
+    loadAngle_c: 'loadAngle_0 + angularSpeed * activePower_m * time_c^2 / (4 * inertiaConstant * apparentPower)'
+    time_c: 'sqrt(4 * inertiaConstant * apparentPower * (loadAngle_c - loadAngle_0) / (angularSpeed * activePower_m))'
+    inertiaConstant: 'time_c^2 * angularSpeed * activePower_m / (4 * apparentPower * (loadAngle_c - loadAngle_0))'
+
+- id: dc-armature
+  title: Armature circuit of a DC machine
+  form: derived
+  latex: 'u = \mathcal{E} + R\,i'
+  symbols: [voltage, emf, resistance, current]
+  derivedFrom: [kvl, ohm-law]
+  assumptions: [motor convention, steady current (armature inductance plays no part)]
+  derivation:
+    - latex: 'u - R\,i - \mathcal{E} = 0'
+      why: KVL around the armature, seen as the EMF of rotation in series with the winding resistance.
+      uses: [kvl, ohm-law]
+  page: dc-machine
+  relation: { lhs: voltage, rhs: 'emf + resistance * current' }
+  solve:
+    emf: 'voltage - resistance * current'
+    voltage: 'emf + resistance * current'
+    current: '(voltage - emf) / resistance'

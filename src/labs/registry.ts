@@ -44,6 +44,13 @@ export const LABS: LabMeta[] = [
     summary: 'Three coils, three currents a third of a period apart: watch the field turn, reverse it, and unbalance it.',
     uses: ['synchronous-speed'],
   },
+  {
+    id: 'fault-clearing',
+    title: 'Clear the fault in time',
+    tier: 'instant',
+    summary: 'A generator, a three-phase fault and a clearing time: watch the rotor swing back or fall out of step, and the two areas of the equal-area criterion.',
+    uses: ['swing-equation-si', 'power-transfer', 'inertia-constant', 'critical-clearing-angle', 'critical-clearing-time'],
+  },
 ]
 
 export const LAB = new Map(LABS.map((l) => [l.id, l]))

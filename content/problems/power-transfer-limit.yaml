@@ -1,0 +1,49 @@
+id: power-transfer-limit
+figure: power-angle-curve
+title: How much power can a line carry?
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: electrification
+statement: >-
+  Two strong 400 kV buses ({{UL}} line-to-line, the same at both ends) are linked by a line of reactance {{X}}
+  per phase. What is the maximum power the link can transfer, and at what angle does it carry {{P}}?
+given:
+  - { name: UL, symbol: lineVoltage, value: 400000, show: kV }
+  - { name: X, symbol: reactance, value: 60, random: [20, 120, 5] }
+  - { name: P, symbol: activePower, value: 1.0e9, show: MW, random: [3.0e8, 1.5e9, 1.0e8] }
+  - { name: d90, symbol: loadAngle, sub: '90', value: 1.5707963267948966, show: deg }
+questions:
+  - label: (a)
+    ask: the phase-to-neutral voltage
+    answer: U
+  - label: (b)
+    ask: the maximum transferable power
+    answer: Pmax
+  - label: (c)
+    ask: the angle between the two ends when the line carries the given power
+    answer: d
+    mistakes:
+      - { expr: 'd * 3', message: 'Three phases share the power: use 3 U² / X, or U_L² / X.' }
+steps:
+  - kind: use
+    text: Phase voltage from the line voltage.
+    eq: line-voltage-star
+    solveFor: voltageRms
+    bind: { lineVoltage: UL }
+    as: { name: U, symbol: voltageRms }
+  - kind: use
+    text: Power transfer at 90°, its maximum.
+    eq: power-transfer
+    solveFor: activePower
+    bind: { voltageRms_1: U, voltageRms_2: U, reactance: X, loadAngle: d90 }
+    as: { name: Pmax, symbol: activePower, sub: '\mathrm{max}' }
+  - kind: use
+    text: The angle needed for the given power.
+    eq: power-transfer
+    solveFor: loadAngle
+    bind: { activePower: P, voltageRms_1: U, voltageRms_2: U, reactance: X }
+    as: { name: d, symbol: loadAngle }
+checks:
+  - 'About 2.7 GW at most, and 22° for 1 GW. Operators keep angles well below 90° to leave a margin for disturbances.'
+  - 'A 200 km line of 0.3 Ω/km has X ≈ 60 Ω: the longer the line, the smaller its transfer limit.'

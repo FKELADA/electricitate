@@ -15,6 +15,7 @@ import {
 import { ComplexPlane, CurrentSection, DcVsAc, ResonanceCurve, SquirrelCage, ThreePhaseWaves } from './concepts'
 import { FluxThroughSurface } from './FluxThroughSurface'
 import { AppliancePowers, DistributionFeeder, TransmissionMesh, VoltageLevels } from './grid'
+import { DqFrame, EnergyWell, NetworkGraphFig, PiLineModel, PowerAngleCurve, SequencePhasors } from './stability'
 import { KirchhoffNodeLoop, LeydenJarDrawing, LineLadder, PhasorDiagram, PoyntingWire, RotatingCoil, RotatingFieldFig, TransformerCore } from './machines'
 import {
   BarMagnetField,
@@ -31,6 +32,12 @@ import {
 
 /** Drawn figures, by component id (referenced from content/figures/*.yaml). */
 export const FIGURE_COMPONENTS: Record<string, ComponentType> = {
+  DqFrame,
+  EnergyWell,
+  NetworkGraphFig,
+  PiLineModel,
+  PowerAngleCurve,
+  SequencePhasors,
   AppliancePowers,
   DistributionFeeder,
   TransmissionMesh,

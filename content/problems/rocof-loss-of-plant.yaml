@@ -1,0 +1,41 @@
+id: rocof-loss-of-plant
+title: How fast does the frequency fall?
+kind: estimation
+difficulty: 1
+minutes: 6
+part: electrification
+statement: >-
+  A synchronous area runs at {{f}} with {{S}} of generation online and an inertia constant of {{H}} on average.
+  Suddenly {{dP}} of generation trips. How fast does the frequency start to fall? And if the inertia constant
+  were only {{H2}}, with many converters instead of turbines?
+given:
+  - { name: f, symbol: frequency, value: 50 }
+  - { name: S, symbol: apparentPower, value: 3.0e11, show: GW, random: [5.0e10, 4.0e11, 1.0e10] }
+  - { name: H, symbol: inertiaConstant, value: 5, random: [3, 7, 0.5] }
+  - { name: dP, symbol: powerImbalance, value: -3.0e9, show: GW, random: [-4.0e9, -5.0e8, 5.0e8] }
+  - { name: H2, symbol: inertiaConstant, sub: '2', value: 2, random: [1, 3, 0.5] }
+questions:
+  - label: (a)
+    ask: the initial rate of change of frequency
+    answer: r1
+    mistakes:
+      - { expr: 'r1 * 2', message: 'The factor 2 belongs in the denominator: the kinetic energy is ½ J ω², so 2H S appears.' }
+  - label: (b)
+    ask: the rate of change with the lower inertia
+    answer: r2
+steps:
+  - kind: use
+    text: Rate of change of frequency of the whole area.
+    eq: rocof
+    solveFor: frequencyRate
+    bind: { frequency: f, powerImbalance: dP, inertiaConstant: H, apparentPower: S }
+    as: { name: r1, symbol: frequencyRate }
+  - kind: use
+    text: The same with less inertia.
+    eq: rocof
+    solveFor: frequencyRate
+    bind: { frequency: f, powerImbalance: dP, inertiaConstant: H2, apparentPower: S }
+    as: { name: r2, symbol: frequencyRate, sub: '2' }
+checks:
+  - 'About −0.05 Hz/s: the frequency falls 0.5 Hz in ten seconds if nothing acts. Reserves start within seconds and stop the fall well before.'
+  - 'With H = 2 s the fall is two and a half times faster: the time available for reserves shrinks as inertia is replaced by converters.'

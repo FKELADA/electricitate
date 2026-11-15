@@ -1,0 +1,41 @@
+id: slg-fault
+figure: sequence-phasors
+title: An earth fault on a 225 kV network
+kind: real-case
+difficulty: 2
+minutes: 7
+part: electrification
+statement: >-
+  A phase conductor of a {{UL}} network touches the ground. Seen from the fault, the positive- and
+  negative-sequence reactances are {{X1}} and {{X2}}, the zero-sequence reactance {{X0}}. Estimate the fault
+  current.
+given:
+  - { name: UL, symbol: lineVoltage, value: 225000, show: kV }
+  - { name: X1, symbol: reactance, sub: '1', value: 15, random: [5, 30, 1] }
+  - { name: X2, symbol: reactance, sub: '2', value: 15, random: [5, 30, 1] }
+  - { name: X0, symbol: reactance, sub: '0', value: 45, random: [10, 90, 5] }
+questions:
+  - label: (a)
+    ask: the phase-to-neutral voltage before the fault
+    answer: U
+  - label: (b)
+    ask: the fault current
+    answer: If
+    mistakes:
+      - { expr: 'If / 3', message: 'That is one sequence current; the fault current is three times it.' }
+steps:
+  - kind: use
+    text: Phase voltage from the line voltage.
+    eq: line-voltage-star
+    solveFor: voltageRms
+    bind: { lineVoltage: UL }
+    as: { name: U, symbol: voltageRms }
+  - kind: use
+    text: The three sequence networks in series.
+    eq: slg-fault-current
+    solveFor: currentRms_f
+    bind: { voltageRms: U, reactance_1: X1, reactance_2: X2, reactance_0: X0 }
+    as: { name: If, symbol: currentRms, sub: '\mathrm{f}' }
+checks:
+  - 'About 5.2 kA. A three-phase fault at the same point would give U/X1 ≈ 8.7 kA; the earth fault is smaller here because X0 is large.'
+  - 'Breakers on such a network are rated for some 31.5 to 63 kA, to cover the worst faults at the strongest buses.'
