@@ -6,13 +6,14 @@ year: 1893
 summary: Represent a sinusoidal voltage or current by a complex number, and differential equations become algebra. The language of every AC circuit and of power flow.
 prerequisites: [rlc-circuit, inductance]
 links:
+  - { to: complex-numbers, type: derives-from, note: the mathematics of the method }
   - { to: rlc-circuit, type: generalises, note: the steady sinusoidal case of the same circuit }
   - { to: inductance, type: derives-from }
   - { to: resonance, type: prerequisite-for }
   - { to: three-phase-systems, type: prerequisite-for }
   - { to: power-flow, type: prerequisite-for }
   - { to: transmission-lines, type: prerequisite-for }
-equations: [electric-power, line-loss, rms-def, rms-sine, inductive-reactance, capacitive-reactance, series-impedance, phasor-ohm, phase-angle, apparent-power, active-power, reactive-power]
+equations: [electric-power, line-loss, phasor-def, complex-exp-derivative, rms-def, rms-sine, inductive-reactance, capacitive-reactance, series-impedance, phasor-ohm, phase-angle, apparent-power, active-power, reactive-power]
 problems: [rl-load-phasor]
 ---
 
@@ -36,11 +37,11 @@ For a sine wave it is the peak {{sym:voltagePeak}} divided by the square root of
 
 In this encyclopedia lowercase {{sym:voltage}} and {{sym:current}} are instantaneous values and uppercase {{sym:voltageRms}} and {{sym:currentRms}} are RMS values. A "230 V" socket is an RMS rating; its peak is about 325 V.
 
-**From signals to phasors.** Write a sinusoidal voltage as a real part of a rotating complex number,
+**From signals to phasors.** Write a sinusoidal voltage as a real part of a rotating complex number (see [[complex-numbers]] for the mathematics):
 
-$$u(t) = \mathrm{Re}\left(\sqrt{2}\,\underline{U}\,\mathrm{e}^{\mathrm{j}\omega t}\right),$$
+:::equation phasor-def
 
-where the complex number $\underline{U}$ has the RMS value as its modulus and the phase of the wave as its argument. This number is the phasor. The factor $\mathrm{e}^{\mathrm{j}\omega t}$ is the same for every quantity in the circuit, so we drop it and keep only the phasors. A derivative with respect to time becomes a multiplication by $\mathrm{j}\omega$, and an integral a division by it.
+where the complex number $\underline{U}$ has the RMS value as its modulus and the phase of the wave as its argument. This number is the phasor. The factor $\mathrm{e}^{\mathrm{j}\omega t}$ is the same for every quantity in the circuit, so we drop it and keep only the phasors. A derivative with respect to time becomes a multiplication by $\mathrm{j}\omega$, and an integral a division by it. That is {{eq:complex-exp-derivative}}, a consequence of [[leonhard-euler|Euler's]] formula.
 
 :::proof From the differential equation to the impedance
 Take the series circuit of the [[rlc-circuit]], now driven by a sinusoidal voltage. Applying KVL ([[kirchhoff-laws]]) to resistor, inductor and capacitor in series gives, for the phasors,

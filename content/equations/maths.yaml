@@ -1,0 +1,37 @@
+# Mathematical tools used by the circuit laws: complex numbers and the phasor.
+
+- id: euler-formula
+  title: "Euler's formula"
+  form: definition
+  latex: '\mathrm{e}^{\mathrm{j}\theta} = \cos\theta + \mathrm{j}\sin\theta'
+  symbols: [angle, imaginaryUnit]
+  note: >-
+    A mathematical identity (it follows from the power series of the exponential, sine and cosine), taken here as a starting
+    point. e^{jθ} is the point of the unit circle at angle θ. With θ = π it gives e^{jπ} + 1 = 0.
+  page: complex-numbers
+  history: Leonhard Euler, Introductio in analysin infinitorum (1748); an equivalent logarithmic form by Roger Cotes (1714).
+
+- id: complex-exp-derivative
+  title: Derivative of a rotating phasor
+  form: derived
+  latex: '\frac{\mathrm{d}}{\mathrm{d}t}\,\mathrm{e}^{\mathrm{j}\omega t} = \mathrm{j}\omega\,\mathrm{e}^{\mathrm{j}\omega t}'
+  symbols: [angularSpeed, time, imaginaryUnit]
+  derivedFrom: [euler-formula]
+  derivation:
+    - latex: '\frac{\mathrm{d}}{\mathrm{d}t}\left(\cos\omega t + \mathrm{j}\sin\omega t\right) = \omega\left(-\sin\omega t + \mathrm{j}\cos\omega t\right)'
+      why: Differentiate the real and imaginary parts separately.
+      uses: [euler-formula]
+    - latex: '= \mathrm{j}\omega\left(\cos\omega t + \mathrm{j}\sin\omega t\right) = \mathrm{j}\omega\,\mathrm{e}^{\mathrm{j}\omega t}'
+      why: Factor out jω, using j² = −1.
+  note: Differentiating becomes multiplying by jω, and integrating dividing by jω. This is what turns the differential equations of a circuit into algebra.
+  page: complex-numbers
+
+- id: phasor-def
+  title: Phasor of a sinusoidal quantity
+  form: definition
+  latex: 'u(t) = \mathrm{Re}\left(\sqrt{2}\,\underline{U}\,\mathrm{e}^{\mathrm{j}\omega t}\right)'
+  symbols: [voltage, voltageRms, angularSpeed, time, imaginaryUnit]
+  note: >-
+    The phasor U is a complex number: its modulus is the RMS value, its argument the phase at t = 0. The same definition
+    holds for a current, i(t) = Re(√2 I e^{jωt}). Many physics texts use the peak value instead of the RMS value.
+  page: phasors

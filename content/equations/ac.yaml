@@ -32,14 +32,15 @@
   form: derived
   latex: 'X_L = \omega L'
   symbols: [inductiveReactance, angularSpeed, inductance]
-  derivedFrom: [inductor-voltage]
+  derivedFrom: [inductor-voltage, phasor-def, complex-exp-derivative]
   assumptions: [sinusoidal steady state at angular frequency ω]
   derivation:
     - latex: 'i = \hat{\imath}\sin\omega t \;\Rightarrow\; u = L\frac{\mathrm{d}i}{\mathrm{d}t} = \omega L\,\hat{\imath}\cos\omega t'
       why: Differentiate a sinusoidal current; the voltage has amplitude ωL î and leads the current by a quarter period.
       uses: [inductor-voltage]
     - latex: '\underline{U} = \mathrm{j}\,\omega L\,\underline{I}'
-      why: In phasor form the quarter-period lead is a factor j; the ratio of the amplitudes (or RMS values) is ωL.
+      why: In phasor form, differentiating is multiplying by jω, so the quarter-period lead is a factor j; the ratio of the RMS values is ωL.
+      uses: [phasor-def, complex-exp-derivative]
   page: phasors
   relation: { lhs: inductiveReactance, rhs: 'angularSpeed * inductance' }
   solve:
@@ -52,14 +53,15 @@
   form: derived
   latex: 'X_C = \frac{1}{\omega C}'
   symbols: [capacitiveReactance, angularSpeed, capacitance]
-  derivedFrom: [capacitor-current]
+  derivedFrom: [capacitor-current, phasor-def, complex-exp-derivative]
   assumptions: [sinusoidal steady state at angular frequency ω]
   derivation:
     - latex: 'u = \hat{u}\sin\omega t \;\Rightarrow\; i = C\frac{\mathrm{d}u}{\mathrm{d}t} = \omega C\,\hat{u}\cos\omega t'
       why: The current through a capacitor leads its voltage by a quarter period, with amplitude ωC û.
       uses: [capacitor-current]
     - latex: '\underline{U} = \frac{1}{\mathrm{j}\,\omega C}\,\underline{I} = -\mathrm{j}\,X_C\,\underline{I}'
-      why: The ratio of the amplitudes is 1/(ωC); the lag of the voltage is a factor −j.
+      why: In phasor form I = jωC U; the ratio of the RMS values is 1/(ωC) and the lag of the voltage is a factor −j.
+      uses: [phasor-def, complex-exp-derivative]
   page: phasors
   relation: { lhs: capacitiveReactance, rhs: '1 / (angularSpeed * capacitance)' }
   solve:

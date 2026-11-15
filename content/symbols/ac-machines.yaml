@@ -43,6 +43,14 @@
   sample: [0.5, 1.8]
   page: transformer
 
+- id: imaginaryUnit
+  latex: '\mathrm{j}'
+  name: imaginary unit
+  unit: ''
+  description: The number whose square is −1. Engineers write j because i is the current.
+  aliases: [{ latex: 'i', where: 'mathematics and physics (here i is current)' }]
+  page: complex-numbers
+
 # ---------- impedance and power ----------
 
 - id: impedance
