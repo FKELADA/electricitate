@@ -239,7 +239,7 @@ a.sym:hover, a.eqref:hover { color: var(--accent); text-decoration: none; }
 .step-eq { display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; margin: 0.3rem 0; font-size: 0.9rem; }
 .step-eq a { color: var(--ink); border: 1px solid var(--line); border-left: 3px solid var(--accent); padding: 0.05rem 0.5rem; border-radius: 4px; }
 .step-eq-name { color: var(--muted); }
-.step-math { overflow-x: auto; }
+.step-math { overflow-x: auto; overflow-y: hidden; padding: 0.1rem 0; }
 .step-math .katex-display { margin: 0.4em 0; text-align: left; }
 .step-result { font-weight: 600; background: var(--surface-2); display: inline-block; padding: 0.15rem 0.6rem; border-radius: 6px; }
 .checks ul { padding-left: 1.2rem; }
@@ -428,6 +428,8 @@ a.sym:hover, a.eqref:hover { color: var(--accent); text-decoration: none; }
 .fig figcaption { font-size: 0.9rem; color: var(--muted); margin-top: 0.5rem; line-height: 1.5; }
 .fig.compact { margin: 0.8rem 0; }
 .fig.compact .fig-svg { max-height: 240px; }
+.fig.compact .fig-interactive { max-width: 460px; }
+.problem .fig.compact .fig-body { justify-content: flex-start; }
 .fig-credit { display: block; font-size: 0.78rem; margin-top: 0.2rem; }
 .fig-svg { width: 100%; max-width: 640px; height: auto; display: block; color: var(--fig-ink); }
 .fig-svg text { font-family: var(--sans); }

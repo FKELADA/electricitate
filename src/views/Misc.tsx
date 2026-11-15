@@ -20,7 +20,18 @@ export function ProblemPage() {
   return (
     <div className="article">
       <div className="kicker">
-        <PartBadge part={p.part} /> {pages.length ? <>· from {pages.map((pg) => <a key={pg.id} href={`#/page/${pg.id}`}>{pg.title}</a>)}</> : null}
+        <PartBadge part={p.part} />
+        {pages.length ? (
+          <>
+            {' · from '}
+            {pages.map((pg, i) => (
+              <span key={pg.id}>
+                {i > 0 && ', '}
+                <a href={`#/page/${pg.id}`}>{pg.title}</a>
+              </span>
+            ))}
+          </>
+        ) : null}
       </div>
       <ProblemCard id={id} standalone />
     </div>
