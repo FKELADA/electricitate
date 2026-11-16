@@ -1,0 +1,16 @@
+% Generated from content/problems/rl-switch-on.yaml. Do not edit.
+\begin{workedexample}{Switching on a coil}\label{pb:rl-switch-on}
+\figinline{fig-rl-circuit}
+A relay coil has an inductance $L = 500\,\mathrm{m}\mathrm{H}$ and a resistance $R = 10\,\Omega$. At t = 0 it is connected to a DC supply of $U_\mathrm{s} = 12\,\mathrm{V}$. The relay closes when the current reaches 90 \% of its final value.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the time constant of the circuit.
+\item[(b)] Find the final current.
+\item[(c)] Find the time at which the relay closes.
+\end{enumerate}
+\solution
+\pbstep{Time constant of the series RL circuit. (\eqr{rl-time-constant})}{\tau = \frac{{L}}{{R}}}{\tau = \frac{{500\,\mathrm{m}\mathrm{H}}}{{10\,\Omega}}}{\tau = 50\,\mathrm{m}\mathrm{s}}
+\pbstep{In steady state the current no longer changes (di/dt = 0) and the inductance behaves like a plain wire. (\eqr{rl-ode})}{{i}_{\infty} = \frac{{U_\mathrm{s}}-{L}\cdot0}{{R}}}{{i}_{\infty} = \frac{{12\,\mathrm{V}}-{500\,\mathrm{m}\mathrm{H}}\cdot0}{{10\,\Omega}}}{{i}_{\infty} = 1.2\,\mathrm{A}}
+\pbstep{Solve the step response for the time at which i = 0.9 i∞. (\eqr{rl-step-response})}{{t}_{90} = -{\tau}\cdot\ln\left(1-\frac{0.9\cdot{{i}_{\infty}}\cdot{R}}{{U_\mathrm{s}}}\right)}{{t}_{90} = -{50\,\mathrm{m}\mathrm{s}}\cdot\ln\left(1-\frac{0.9\cdot{1.2\,\mathrm{A}}\cdot{10\,\Omega}}{{12\,\mathrm{V}}}\right)}{{t}_{90} = 115\,\mathrm{m}\mathrm{s}}
+\pbcheck{t₉₀ = τ ln 10 ≈ 2.3 τ, whatever the values: a rule of thumb worth remembering.}
+\pbcheck{Units: H/Ω = (V·s/A)/(V/A) = s.}
+\end{workedexample}

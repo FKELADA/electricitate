@@ -1,0 +1,13 @@
+% Generated from content/problems/sunlight-field.yaml. Do not edit.
+\begin{workedexample}{The electric field of sunlight}\label{pb:sunlight-field}
+Above the atmosphere, sunlight brings an average power of $\langle S\rangle = 1360\,\mathrm{W}/\mathrm{m}^{2}$ per square metre. Treat it as a plane electromagnetic wave travelling at $c = 3\times10^{8}\,\mathrm{m}/\mathrm{s}$. How strong are its electric and magnetic fields (RMS values)?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the RMS electric field.
+\item[(b)] Find the RMS magnetic flux density.
+\end{enumerate}
+\solution
+\pbstep{Intensity of a plane wave, solved for the field. (\eqr{plane-wave-intensity})}{E = \sqrt{{\langle S\rangle}\cdot{\mu_0}\cdot{c}}}{E = \sqrt{{1360\,\mathrm{W}/\mathrm{m}^{2}}\cdot{1.26\times10^{-6}\,\mathrm{H}/\mathrm{m}}\cdot{3\times10^{8}\,\mathrm{m}/\mathrm{s}}}}{E = 716\,\mathrm{V}/\mathrm{m}}
+\pbstep{In a plane wave, the electric and magnetic fields are in the ratio c. (\eqr{plane-wave-ratio})}{B = \frac{{E}}{{c}}}{B = \frac{{716\,\mathrm{V}/\mathrm{m}}}{{3\times10^{8}\,\mathrm{m}/\mathrm{s}}}}{B = 2.39\,\mu \mathrm{T}}
+\pbcheck{About 0.7 kV/m: the same order as the field under a high-voltage line, but oscillating some 10¹⁴ times faster.}
+\pbcheck{A few microtesla: a tenth of the Earth's steady magnetic field.}
+\end{workedexample}

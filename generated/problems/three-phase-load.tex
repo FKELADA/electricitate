@@ -1,0 +1,13 @@
+% Generated from content/problems/three-phase-load.yaml. Do not edit.
+\begin{workedexample}{The current of a three-phase motor}\label{pb:three-phase-load}
+A three-phase motor takes $P = 15\,\mathrm{k}\mathrm{W}$ from a $U_\mathrm{L} = 400\,\mathrm{V}$ network (line-to-line), with a phase angle of $\varphi = 31.79\,^\circ$ between voltage and current in each phase. Find the phase-to-neutral voltage and the line current.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the phase-to-neutral voltage.
+\item[(b)] Find the line current.
+\end{enumerate}
+\solution
+\pbstep{Line and phase voltages of a balanced system. (\eqr{line-voltage-star})}{U = \frac{{U_\mathrm{L}}}{\sqrt{3}}}{U = \frac{{400\,\mathrm{V}}}{\sqrt{3}}}{U = 231\,\mathrm{V}}
+\pbstep{Power of a balanced three-phase load, solved for the current. (\eqr{three-phase-power})}{I = \frac{{P}}{\sqrt{3}\cdot{U_\mathrm{L}}\cdot\cos\left({\varphi}\right)}}{I = \frac{{15\,\mathrm{k}\mathrm{W}}}{\sqrt{3}\cdot{400\,\mathrm{V}}\cdot\cos\left({0.555\,\mathrm{rad}}\right)}}{I = 25.5\,\mathrm{A}}
+\pbcheck{cos φ = 0.85 is typical of an induction motor at full load.}
+\pbcheck{A single-phase load of the same power on 230 V would draw about 77 A: three phases carry the same power with far less copper.}
+\end{workedexample}

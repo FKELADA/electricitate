@@ -1,0 +1,16 @@
+% Generated from content/problems/dynamo-peak-emf.yaml. Do not edit.
+\begin{workedexample}{The EMF of a turning coil}\label{pb:dynamo-peak-emf}
+\figinline{rotating-coil}
+A coil of $N = 200$ turns, each of area $A = 500\,\mathrm{cm}^2$, turns $f = 25\,\mathrm{Hz}$ times per second in a uniform field of $B = 400\,\mathrm{m}\mathrm{T}$. Find its angular speed, the peak EMF, and the RMS value of that EMF.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the angular speed.
+\item[(b)] Find the peak EMF.
+\item[(c)] Find the RMS value of the EMF.
+\end{enumerate}
+\solution
+\pbstep{One turn is 2π radians. (\eqr{angular-frequency})}{\omega = 2\cdot\pi\cdot{f}}{\omega = 2\cdot\pi\cdot{25\,\mathrm{Hz}}}{\omega = 157\,\mathrm{rad}/\mathrm{s}}
+\pbstep{Peak EMF of a coil turning in a uniform field. (\eqr{rotating-coil-peak-emf})}{\hat{\mathcal{E}} = {N}\cdot{B}\cdot{A}\cdot{\omega}}{\hat{\mathcal{E}} = {200}\cdot{400\,\mathrm{m}\mathrm{T}}\cdot{0.05\,\mathrm{m}^{2}}\cdot{157\,\mathrm{rad}/\mathrm{s}}}{\hat{\mathcal{E}} = 628\,\mathrm{V}}
+\pbstep{RMS value of a sine wave. (\eqr{rms-sine})}{U = \frac{{\hat{\mathcal{E}}}}{\sqrt{2}}}{U = \frac{{628\,\mathrm{V}}}{\sqrt{2}}}{U = 444\,\mathrm{V}}
+\pbcheck{25 turns per second is 1500 rpm, and the EMF alternates at 25 Hz: a two-pole machine would need 3000 rpm to make 50 Hz.}
+\pbcheck{Doubling the speed doubles both the EMF and its frequency.}
+\end{workedexample}

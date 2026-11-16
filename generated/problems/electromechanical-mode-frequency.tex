@@ -1,0 +1,15 @@
+% Generated from content/problems/electromechanical-mode-frequency.yaml. Do not edit.
+\begin{workedexample}{How fast does a generator swing?}\label{pb:electromechanical-mode-frequency}
+A generator of rating $S = 1500\,\mathrm{MVA}$ and inertia constant $H = 5\,\mathrm{s}$ can transfer at most ${P}_{\mathrm{max}} = 2000\,\mathrm{MW}$ to the grid, and runs at a load angle of ${\delta}_{0} = 30\,^\circ$. The synchronous angular speed is ${\omega}_{\mathrm{s}} = 314\,\mathrm{rad}/\mathrm{s}$. Find the synchronizing coefficient and the frequency of the rotor's oscillation after a small disturbance.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the synchronizing coefficient (per unit).
+\item[(b)] Find the angular frequency of the oscillation.
+\item[(c)] Find its frequency.
+\end{enumerate}
+\solution
+\pbstep{Slope of the power–angle curve, per unit. (\eqr{synchronizing-coefficient})}{K_\mathrm{s} = \frac{{{P}_{\mathrm{max}}}\cdot\cos\left({{\delta}_{0}}\right)}{{S}}}{K_\mathrm{s} = \frac{{2\,\mathrm{G}\mathrm{W}}\cdot\cos\left({0.524\,\mathrm{rad}}\right)}{{1.5\times10^{9}\,\mathrm{VA}}}}{K_\mathrm{s} = 1.15}
+\pbstep{The rotor swings like a mass on a spring. (\eqr{electromechanical-mode})}{\omega_0 = \sqrt{\frac{{{\omega}_{\mathrm{s}}}\cdot{K_\mathrm{s}}}{2\cdot{H}}}}{\omega_0 = \sqrt{\frac{{314\,\mathrm{rad}/\mathrm{s}}\cdot{1.15}}{2\cdot{5\,\mathrm{s}}}}}{\omega_0 = 6.02\,\mathrm{rad}/\mathrm{s}}
+\pbstep{In hertz. (\eqr{angular-frequency})}{f = \frac{{\omega_0}}{2\cdot\pi}}{f = \frac{{6.02\,\mathrm{rad}/\mathrm{s}}}{2\cdot\pi}}{f = 959\,\mathrm{m}\mathrm{Hz}}
+\pbcheck{About 1 Hz: a typical local mode. Groups of machines swinging against each other across a continent oscillate much more slowly, 0.1 to 0.8 Hz.}
+\pbcheck{A heavier rotor (larger H) or a weaker link (smaller K\_s) gives a slower swing.}
+\end{workedexample}

@@ -1,0 +1,179 @@
+\chapter{The rotating field and three-phase power}
+\label{chap:three-phase}
+
+With phasors, the steady behaviour of an alternating-current circuit has become algebra, and the next step is the machinery that alternating current made possible. This chapter follows a magnetic field that turns without any moving part, the motor that this field drives, the three-phase supply that produces the field naturally, and the first demonstration that such a supply could carry power across a country.
+
+A note on chronology. The rotating field (1888) and the line from Lauffen to Frankfurt (1891) both predate Steinmetz's phasors (1893), but the book treats phasors first because the mathematics of three-phase systems needs them.
+
+\section{A field that turns with nothing moving}
+
+A permanent magnet on a shaft makes a rotating field, but it needs a motor to turn it. In the 1880s two engineers noticed that one can get the same effect with no moving part at all: only coils, fixed in space, and currents that are out of step with each other.
+
+The idea is simple. Put two or three coils around a common centre, with their axes at different angles. Feed them with alternating currents whose peaks do not arrive at the same moment. While one coil's field is fading, another's is growing, and the sum of the fields points in a direction that moves round the circle.
+
+\dated{1888}
+Two names are attached to the idea. The Italian physicist Galileo Ferraris, in Turin, studied rotating fields with two coils at right angles and published his results in 1888, after experiments dating from about 1885.\todo{check: Ferraris' experiments around 1885, his lecture to the Turin Academy of Sciences in March 1888, and the two-phase (not three-phase) nature of his set-up.} The Serbian-American inventor Nikola Tesla filed patents for polyphase motors working on the same principle in 1887, granted in 1888, and presented them to American engineers that year.\todo{check: Tesla's US patents filed October 1887 and granted May 1888, and his AIEE paper of May 1888.} The two men appear to have reached the idea independently, and historians still discuss who deserves the priority. Ferraris himself, as far as the record shows, saw his work as a laboratory demonstration and not as a basis for a motor.\todo{check: Ferraris' own view of the practical value of his experiment.} Tesla and the companies that took up his patents made the motor, which is the subject of the next section.
+
+Three coils at $120^\circ$ became the standard because the three-phase supply, which was being developed at the same time, gives exactly this: three currents, each shifted by a third of a period from the next.
+
+\fig{rotating-field-fig}
+
+The figure shows the three fixed axes and the resulting field vector at successive instants. The coils do not move. Only the sum of their fields does.
+
+Take three identical coils whose axes are at $0^\circ$, $120^\circ$ and $240^\circ$ in the plane. Each carries one current of a three-phase set, with the same peak and the same frequency \sym{frequency} but shifted by a third of a period. Each coil makes a field along its own axis, proportional to its current, so with the peak value \sym{Bpeak} and $\sym{angularSpeed} = 2\pi\sym{frequency}$:
+\[
+\sym{B}_a = \sym{Bpeak}\cos\sym{angularSpeed}\sym{time},\qquad
+\sym{B}_b = \sym{Bpeak}\cos(\sym{angularSpeed}\sym{time} - 120^\circ),\qquad
+\sym{B}_c = \sym{Bpeak}\cos(\sym{angularSpeed}\sym{time} - 240^\circ).
+\]
+Each field alone only pulsates along a fixed line. Their sum does something else.
+
+\begin{derivation}[The three pulsating fields add up to a rotating one]
+Resolve each field into components along $x$ (the axis at $0^\circ$) and $y$ (at $90^\circ$). The coil $b$ points at $120^\circ$, so its components are $\sym{B}_b\cos 120^\circ = -\tfrac12 \sym{B}_b$ and $\sym{B}_b\sin 120^\circ = \tfrac{\sqrt3}{2}\sym{B}_b$. Coil $c$ points at $240^\circ$: $-\tfrac12 \sym{B}_c$ and $-\tfrac{\sqrt3}{2}\sym{B}_c$.
+
+The $x$ component is
+\[
+\sym{B}_x = \sym{Bpeak}\Big[\cos\sym{angularSpeed}\sym{time} - \tfrac12\cos(\sym{angularSpeed}\sym{time}-120^\circ) - \tfrac12\cos(\sym{angularSpeed}\sym{time}-240^\circ)\Big].
+\]
+Since $\cos(\sym{angularSpeed}\sym{time}-120^\circ)+\cos(\sym{angularSpeed}\sym{time}-240^\circ) = 2\cos(\sym{angularSpeed}\sym{time}-180^\circ)\cos 60^\circ = -\cos\sym{angularSpeed}\sym{time}$, this becomes
+\[
+\sym{B}_x = \sym{Bpeak}\Big[\cos\sym{angularSpeed}\sym{time} + \tfrac12\cos\sym{angularSpeed}\sym{time}\Big] = \tfrac32\sym{Bpeak}\cos\sym{angularSpeed}\sym{time}.
+\]
+The $y$ component is
+\[
+\sym{B}_y = \tfrac{\sqrt3}{2}\sym{Bpeak}\big[\cos(\sym{angularSpeed}\sym{time}-120^\circ) - \cos(\sym{angularSpeed}\sym{time}-240^\circ)\big].
+\]
+Using $\cos A - \cos B = -2\sin\frac{A+B}{2}\sin\frac{A-B}{2}$, the bracket equals $-2\sin(\sym{angularSpeed}\sym{time}-180^\circ)\sin 60^\circ = \sqrt3\sin\sym{angularSpeed}\sym{time}$, so
+\[
+\sym{B}_y = \tfrac32\sym{Bpeak}\sin\sym{angularSpeed}\sym{time}.
+\]
+The vector $(\sym{B}_x, \sym{B}_y) = \tfrac32\sym{Bpeak}(\cos\sym{angularSpeed}\sym{time}, \sin\sym{angularSpeed}\sym{time})$ has a constant length $\tfrac32\sym{Bpeak}$ and points in the direction $\sym{angularSpeed}\sym{time}$: it turns at the angular speed \sym{angularSpeed}, counter-clockwise for this order of phases.
+\end{derivation}
+
+So the total field has a constant magnitude, three halves of one coil's peak, and turns at the supply frequency. Swapping any two of the three currents reverses the direction of rotation: this is how a three-phase motor is reversed.
+
+The winding above has one north and one south pole, that is one pole pair. A winding arranged with \sym{polePairs} pole pairs repeats its pattern \sym{polePairs} times round the circumference, and the field advances by one pole pair per electrical period. Most machine textbooks write $p$ for the number of pole pairs; here $p$ is power, so the pole pairs are \sym{polePairs}. The field then turns at the synchronous speed:
+
+\derive{synchronous-speed}
+
+With \sym{frequency} in hertz this gives revolutions per second. At \qty{50}{\hertz}, one pole pair gives 50 revolutions per second (3000 per minute), two pole pairs 25 per second (1500 per minute), and so on.
+
+The speed of a rotating field is set by the frequency of the grid and the construction of the winding, and by nothing else. That property is the reason a motor connected to a large grid runs at a speed tied to the grid frequency, and it is the starting point for both induction and synchronous machines.
+
+\lab{three-phase-field}{See three fixed coils, fed by three-phase currents, produce a field that turns.}
+
+\section{The induction motor}
+
+A direct-current motor needs brushes and a commutator to feed its rotor. They spark, wear out and need maintenance. The induction motor has nothing of the sort: current is supplied only to the fixed part, the stator, and the rotor receives its energy across the air gap, as the secondary of a transformer does (\cref{chap:war-of-the-currents}).
+
+\dated{1888}
+In 1888 Nikola Tesla patented motors of this type, working on the rotating field, and the Westinghouse company bought his patents and worked to bring them to market.\todo{check: Westinghouse's purchase of Tesla's patents in 1888 and the timeline of the first commercial motors.} Their interest was clear: a robust motor that runs on alternating current extended the reach of the AC network, in the middle of the war of the currents.
+
+The motor that conquered industry was a three-phase machine with a “squirrel-cage” rotor: a cylinder of iron laminations holding bars of copper or aluminium, joined at both ends by rings. It was developed by Mikhail Dolivo-Dobrovolsky, an engineer at AEG in Berlin, between 1889 and 1891.\todo{check: dates of Dolivo-Dobrovolsky's first three-phase squirrel-cage motor (1889) and his role relative to Tesla's patents.} The same man appears in the story of Lauffen and Frankfurt, told at the end of this chapter. A rotor with no winding, no brushes and no connection is about as simple and sturdy as a motor can be, which is why this design is still the default industrial choice.
+
+\fig{squirrel-cage}
+
+The stator creates a field that turns at the synchronous speed \sym{synchronousSpeed} (\eqr{synchronous-speed}). Suppose the rotor turns more slowly, at \sym{rotorSpeed}. Then, seen from the rotor, the field sweeps past its bars. By Faraday's law an EMF appears in each bar, and since the bars are closed by the end rings, currents circulate in them. These currents sit in a magnetic field, so each bar feels a force (\eqr{laplace-force}). The force is directed along the rotation of the field. By Lenz's law it acts to reduce the relative motion that caused it: the rotor is dragged after the field. The torque is the sum of these forces times the rotor radius.
+
+The rotor can never reach \sym{synchronousSpeed}. The relative speed is expressed as a fraction of the synchronous speed, called the slip \sym{slip}:
+
+\eqn{slip}
+
+At standstill the rotor has $\sym{slip} = 1$. At the synchronous speed, $\sym{slip} = 0$.
+
+If the rotor did turn at \sym{synchronousSpeed}, the field would no longer move relative to the bars. The flux through each loop of the cage would be constant, there would be no induced EMF, no rotor current, no force, and so no torque. The motor needs a small speed difference to make its torque, and the slip is exactly that difference. At no load the slip is a fraction of a percent, and at full load it is typically a few per cent.\todo{check: typical full-load slip of a standard industrial induction motor (about 1--5\,\%).} A motor on a \qty{50}{\hertz} supply with two pole pairs has a synchronous speed of 25 revolutions per second, so it turns at slightly less than 1500 per minute.
+
+The rotor currents have a frequency of $\sym{slip}\sym{frequency}$, which is very low in normal running. That is why the rotor iron can be laminated without much loss, and why the rotor behaves, electrically, like the secondary of a transformer whose frequency changes with the load.
+
+\problem{induction-motor-slip}
+
+\section{Three-phase systems}
+
+Single-phase alternating current has an awkward property: the power it delivers falls to zero twice every cycle, so a single-phase motor gets a pulsating torque and has no natural direction of rotation. Add a second and a third voltage, shifted by a third of a period each, and these problems go away.
+
+\dated{1891}
+Several engineers worked on polyphase systems in the late 1880s, including Tesla in the United States, Ferraris in Italy, and Mikhail Dolivo-Dobrovolsky at AEG in Germany. Dolivo-Dobrovolsky is generally credited with the three-wire three-phase system in the form that became standard.\todo{check: Dolivo-Dobrovolsky's three-phase system patents of 1889 and the credit for the star/delta three-wire system.} It was shown to work on a large scale at Lauffen and Frankfurt, described in the last section.
+
+Four reasons explain why three phases won.
+\begin{itemize}
+\item \emph{Constant power.} In a balanced system, the three instantaneous powers add up to a constant, so there is no pulsation in the power or in the torque of a machine.
+\item \emph{A rotating field for free.} Three fixed coils at $120^\circ$ fed by the three phases create the rotating field with no extra circuit.
+\item \emph{The neutral carries nothing.} In a balanced load the three currents sum to zero at every instant, so the return conductor carries no current and can be dropped or made small.
+\item \emph{Less copper.} For the same power delivered at the same voltage between conductors and with the same losses, a three-wire three-phase line needs about three quarters of the copper of a two-wire single-phase one.\todo{check: the 75\,\% copper ratio and its assumptions (same power, same voltage between conductors, same line loss).}
+\end{itemize}
+
+\fig{three-phase-waves}
+
+Three phase voltages of the same RMS value \sym{voltageRms}, each lagging the previous one by $120^\circ$, form a symmetrical set. As phasors (\cref{chap:complex-numbers-phasors}) they are three arrows of equal length at $120^\circ$ from each other. They sum to zero, which is the source of the “no neutral current” property when the load is balanced.
+
+The three windings of a generator or a load can be connected in two ways.
+\begin{itemize}
+\item In a \emph{star} (or wye) connection, one end of each winding goes to a common neutral point. The voltage across one winding, from line to neutral, is the \emph{phase voltage} \sym{voltageRms}. The voltage between two lines is the \emph{line voltage} \sym{lineVoltage}. The line current is the winding current.
+\item In a \emph{delta} connection, the windings form a triangle. The line voltage is the winding voltage, and the line current is $\sqrt3$ times the winding current.
+\end{itemize}
+
+The line voltage of a star is the difference of two phase voltages. Two phasors of length \sym{voltageRms} at $120^\circ$ from each other have a difference that is the base of an isosceles triangle whose apex angle is $120^\circ$ and whose legs have length \sym{voltageRms}. The base is $2\sym{voltageRms}\sin 60^\circ = \sqrt3\,\sym{voltageRms}$ long, and it points $30^\circ$ away from the phase voltage. This gives:
+
+\derive{line-voltage-star}
+
+The line voltage is $\sqrt3 \approx 1.73$ times the phase voltage, and leads it by $30^\circ$.
+
+Each phase is a single-phase circuit, so by \eqr{active-power} it delivers $\sym{activePower} = \sym{voltageRms}\sym{currentRms}\cos\sym{phaseAngle}$. For a balanced load the three phases are identical, so the total is three times that. Writing the phase voltage as $\sym{lineVoltage}/\sqrt3$, the factor 3 becomes $\sqrt3$:
+
+\derive{three-phase-power}
+
+Here \sym{currentRms} is the line current and \sym{phaseAngle} the angle between a phase voltage and the current in the same phase. The formula is the same for star and delta. Nothing in it depends on the time: the instantaneous total power of the balanced set is constant and equal to \sym{activePower}, because the three pulsating terms at twice the frequency, shifted by $120^\circ$ from each other, cancel.
+
+In Europe, the usual low-voltage distribution is \qty{230}{\volt} between line and neutral and \qty{400}{\volt} between lines ($230\times\sqrt3\approx398$), at \qty{50}{\hertz}. In North America it is \qty{120}{\volt} and \qty{208}{\volt} at \qty{60}{\hertz}.\todo{check: nominal LV values 230/400 V (50 Hz, IEC 60038) and 120/208 V (60 Hz) for three-phase four-wire systems.} These are typical figures for the common systems; other values exist.
+
+\problem{three-phase-load}
+
+\section{Lauffen to Frankfurt, 1891}
+
+\dated{1891}
+In 1891, Frankfurt am Main held an International Electrotechnical Exhibition.\todo{check: dates of the exhibition (opened May 1891, closed October 1891).} The organisers wanted something no previous exhibition had shown: electric power produced far away and carried to the show. The engineer Oskar von Miller, who had been involved in the earlier Munich electrical exhibition, was one of the people behind the plan.
+
+The source was a hydroelectric plant at a cement works in Lauffen am Neckar, about \qty{175}{\kilo\metre} from Frankfurt.\todo{check: line length, commonly given as 175 km (some sources 170 or 178 km).} A three-phase generator there fed step-up transformers, and the line crossed the country on poles to Frankfurt, where transformers stepped the voltage down again to power lamps and a three-phase motor driving an artificial waterfall.\todo{check: the load at the exhibition: about 1000 lamps and a 100 hp motor running a waterfall.}
+
+The equipment came from two firms. Mikhail Dolivo-Dobrovolsky of AEG designed much of the three-phase apparatus, including motors and transformers, and Charles Brown of Maschinenfabrik Oerlikon in Switzerland built the generator and transformers.\todo{check: who built what; roles of AEG and Oerlikon.}
+
+The line voltage was of the order of \qty{15}{\kilo\volt} in the first tests, and was raised later in the exhibition to about \qty{25}{\kilo\volt}.\todo{check: line voltage values and the date of the higher-voltage trials.} The measured efficiency, from the generator terminals to the load terminals, was about 75\,\% at the best operating point.\todo{check: efficiency figure, commonly given as about 75\,\% (some sources 77\,\%), and the conditions of the measurement.} Voltages of this size were unheard of for a working system at the time.
+
+Many engineers had doubted that alternating current could be used for long distances and for motors. The test answered both questions with a working installation, and showed a three-phase motor and lamps fed from the same line. It is generally seen as the moment when long-distance AC transmission became credible, in the middle of the war of the currents.
+
+\fig{lauffen-dynamo-1891}
+
+The importance of the high voltage follows from the loss in a line (\eqr{line-loss}). For a given power, the current is the power divided by the voltage, so the loss, which is the resistance times the current squared, falls as the square of the voltage. Doubling the voltage divides the loss by four. Raising the voltage by a factor 10 cuts it by a factor 100.
+
+This is how a line of \qty{175}{\kilo\metre} could be made to work. At the low voltage of a lamp circuit, the current needed for any useful power over such a distance would have required very heavy conductors or wasted most of the power. At \qtyrange{15}{25}{\kilo\volt}, the same power travels with a current a hundred times smaller than at a few hundred volts, and the loss is ten thousand times smaller. Producing and using such voltages safely only became possible because of the transformer: step the voltage up at the plant, down at the load. Direct current of the time had no equivalent, since it could not be transformed.
+
+The three-phase arrangement saved conductors and produced a rotating field for the motors at the receiving end. The line itself, with its inductance and capacitance spread along its length, is a transmission line, whose behaviour needs the telegrapher equations rather than a single resistance (\cref{chap:lines-and-networks}).
+
+\begin{magnitudes}
+\begin{itemize}
+\item Synchronous speed at \qty{50}{\hertz}: 50 revolutions per second with one pole pair, 25 with two.
+\item Low-voltage three-phase distribution: \qty{230}{\volt}/\qty{400}{\volt} at \qty{50}{\hertz} in Europe, \qty{120}{\volt}/\qty{208}{\volt} at \qty{60}{\hertz} in North America.
+\item Lauffen--Frankfurt, 1891: about \qty{175}{\kilo\metre}, \qtyrange{15}{25}{\kilo\volt}, about 75\,\% efficiency.
+\item Full-load slip of a standard induction motor: a few per cent.
+\end{itemize}
+\end{magnitudes}
+
+\begin{towardgrid}
+Every large generator in a power station is, in effect, the rotating field run backwards: a turning magnetic field, set by the speed of the turbine, induces three phase voltages in fixed stator windings (\cref{chap:synchronous-machine}). The grid frequency is therefore the electrical image of those speeds, and all synchronous machines on the network share it.
+
+Motors are the largest single load on a grid: pumps, fans, compressors, conveyor belts. Estimates say that electric motors use about half or more of the electricity consumed worldwide, most of it in induction machines.\todo{check: share of global electricity used by electric motors, commonly cited as about 45--50\,\% (IEA); check source and year.} So the behaviour of induction motors during a voltage dip or a frequency change matters directly to the stability of the network. If the rotor is driven faster than the synchronous speed, the slip becomes negative and the machine acts as a generator: the torque reverses and power flows back to the grid. Early wind turbines used this directly, a squirrel-cage induction generator connected to the grid through a gearbox (\cref{chap:renewables-storage}). Such a generator needs reactive power from the grid to magnetise itself.
+
+Almost the whole of today's grid is three-phase, from generators to the transmission lines and down to industrial loads. High-voltage overhead lines have three conductors, one per phase, with no return. Unbalanced faults, which are the main cause of the trouble that protection must handle, break the symmetry: they are analysed by splitting the unbalanced set into balanced ones (\cref{chap:three-phase-tools}).
+\end{towardgrid}
+
+\section*{Further reading}
+\begin{itemize}
+\item G. Ferraris, “Rotazioni elettrodinamiche prodotte per mezzo di correnti alternate”, \emph{Atti della Reale Accademia delle Scienze di Torino} 23 (1888).
+\item N. Tesla, “A new system of alternate current motors and transformers”, \emph{Transactions of the AIEE} 5 (1888).
+\item O. von Miller, accounts of the 1891 Frankfurt exhibition and the Lauffen--Frankfurt transmission.\todo{check: find a precise primary source (the official report of the exhibition, 1892, or von Miller's own report).}
+\item C. Steinmetz, \emph{Theory and Calculation of Alternating Current Phenomena}, Electrical World and Engineer, 1897.
+\item T. P. Hughes, \emph{Networks of Power: Electrification in Western Society, 1880--1930}, Johns Hopkins University Press, 1983.
+\item A. E. Fitzgerald, C. Kingsley and S. D. Umans, \emph{Electric Machinery}, McGraw-Hill (chapter on induction machines).
+\item IEC 60038, \emph{IEC standard voltages}.
+\item \todo{Fadi: add a verified biography of Dolivo-Dobrovolsky.}
+\end{itemize}

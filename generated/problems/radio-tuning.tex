@@ -1,0 +1,15 @@
+% Generated from content/problems/radio-tuning.yaml. Do not edit.
+\begin{workedexample}{Tuning a radio to one station}\label{pb:radio-tuning}
+The tuned circuit of a medium-wave receiver has a coil of $L = 250\,\mu\mathrm{H}$ with a resistance of $R = 10\,\Omega$. What capacitance tunes it to a station at $f = 1\,\mathrm{MHz}$, and how sharp is the resonance?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the angular frequency of the station.
+\item[(b)] Find the tuning capacitance.
+\item[(c)] Find the quality factor.
+\end{enumerate}
+\solution
+\pbstep{Angular frequency of the station. (\eqr{angular-frequency})}{\omega = 2\cdot\pi\cdot{f}}{\omega = 2\cdot\pi\cdot{1\,\mathrm{M}\mathrm{Hz}}}{\omega = 6.28\times10^{6}\,\mathrm{rad}/\mathrm{s}}
+\pbstep{The circuit resonates when its natural frequency equals the station's. (\eqr{rlc-natural-frequency})}{C = \frac{1}{{{\omega}}^{2}\cdot{L}}}{C = \frac{1}{{{6.28\times10^{6}\,\mathrm{rad}/\mathrm{s}}}^{2}\cdot{250\,\mu \mathrm{H}}}}{C = 1.01\times10^{-10}\,\mathrm{F}}
+\pbstep{Quality factor of the series circuit. (\eqr{series-quality-factor})}{Q_\mathrm{f} = \frac{\sqrt{\frac{{L}}{{C}}}}{{R}}}{Q_\mathrm{f} = \frac{\sqrt{\frac{{250\,\mu \mathrm{H}}}{{1.01\times10^{-10}\,\mathrm{F}}}}}{{10\,\Omega}}}{Q_\mathrm{f} = 157}
+\pbcheck{About 100 pF: the range of the variable air capacitors of old radios.}
+\pbcheck{The bandwidth is about f/Q\_f, here some 6 kHz: wide enough for one AM station (about 9 or 10 kHz apart), narrow enough to reject the next ones.}
+\end{workedexample}

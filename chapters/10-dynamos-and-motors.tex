@@ -1,0 +1,148 @@
+\chapter{Dynamos and motors}
+\label{chap:dynamos-and-motors}
+
+Faraday's copper disc of 1831 (\cref{chap:faraday-induction}) was already a generator, but a feeble one. Industry needed a machine that would turn mechanical work into electrical power in large quantities, and a second machine that would do the reverse. This chapter follows the first from a hand-cranked curiosity to the self-excited dynamo of the 1860s and 1870s, then looks at the DC machine, which is the same device seen from the other side: it generates when it is driven and drives when it is supplied.
+
+Two tools are needed on the way, and the book states them here for the first time: the RMS value of an alternating quantity, and the power carried by a torque turning at a given speed.
+
+\section{From the disc to the coil}
+
+The disc had one conductor, a low voltage, and sliding contacts that struggled to carry the current. The next step was to replace it by coils of many turns, so that every turn adds its own EMF to the total.
+
+\dated{1832}In Paris, the instrument maker Hippolyte Pixii built a machine in which a horseshoe magnet, turned by a hand crank, spun in front of two fixed coils wound on iron. The current it delivered reversed twice per turn. Pixii's machine is usually credited with the first \emph{commutator}, a two-part rotating switch that reverses the connections at the right moment, so that the external circuit always sees the current in the same direction. The idea of the commutator is attributed to Ampère. \todo{check: Ampère's suggestion of the commutator to Pixii, and Pixii's 1832 date, against a reliable history (Hospitalier or Bowers).}
+
+For the next thirty years, generators were \enquote{magneto-electric machines}: permanent magnets and many coils, built by Saxton, Clarke and others, and in the 1850s by the Compagnie l'Alliance in Paris for arc lighting. They worked, but permanent magnets are weak and weaken with age. The output could only grow by making the machine bigger and heavier. \todo{check: Alliance company, 1850s, arc-light generators.}
+
+\dated{1866--67}The key idea was to replace the permanent magnet by an electromagnet and to power its winding with the machine's own output. A trace of residual magnetism in the iron gives a small first current, which strengthens the field, which raises the current, and the machine builds itself up to its working voltage. Several people reached this in the same few months, which makes attribution delicate. Werner Siemens in Berlin, and his brother William in London, described such a machine in January and February 1867. Charles Wheatstone presented a similar one to the Royal Society in February 1867, and Samuel Alfred Varley had patented the principle in 1866. The Danish engineer Søren Hjorth had patented a self-exciting machine as early as 1854. \todo{check: exact dates and order of the Siemens, Wheatstone and Varley announcements, and the Hjorth patent of 1854.} Siemens called his machine a \enquote{dynamo-electric machine}, and the shortened word \emph{dynamo} stayed.
+
+\dated{1871}The Belgian Zénobe Gramme, working in Paris, wound the armature as a closed ring of iron wire with a coil around it, connected at regular intervals to the segments of the commutator. Every part of the winding is always in use, and the output is almost steady instead of pulsing. Antonio Pacinotti had described a ring armature in 1860, but his machine had not been taken up. \todo{check: Gramme ring presented to the Académie des sciences in July 1871; Pacinotti ring, 1860.} Gramme machines were the first to be built in large numbers for industry, first for electroplating, then for arc lighting. In the 1880s drum armatures replaced the ring, and the machine that Edison's engineers built for Pearl Street in 1882 (\cref{chap:war-of-the-currents}) was in this family.
+
+\section{The turning coil}
+
+Take a flat coil of \sym{turns} turns and area \sym{area}, turning at angular speed \sym{angularSpeed} in a uniform field \sym{B}. The flux through each turn depends on the angle between the field and the normal of the coil, and that angle grows as $\theta = \sym{angularSpeed}\,\sym{time}$. The angular speed is related to the rotation frequency \sym{frequency} by \eqr{angular-frequency}. The coil is drawn in \cref{fig:rotating-coil}. The flux of a uniform field through a flat surface is \eqr{flux-uniform}, and Faraday's law for a coil, \eqr{faraday-coil}, then gives the EMF.
+
+\derive{rotating-coil-emf}
+
+The result is a sine wave whose frequency is the rotation frequency. Its amplitude, the peak value, is the product of the four things the designer controls: turns, field, area and speed.
+
+\derive{rotating-coil-peak-emf}
+
+Every term of the product is a design lever. Doubling the speed doubles the voltage, and so does doubling the number of turns. That is why dynamo builders wound ever more turns and drove them ever faster.
+
+\subsection{The commutator}
+
+The coil's EMF alternates. The commutator reverses the connections each time the EMF changes sign, so the voltage at the terminals keeps one polarity but still pulses between zero and the peak, twice per turn. With the many coils of a Gramme ring or a drum armature, the pulsations of the different coils overlap and the output is nearly smooth.
+
+Remove the commutator, bring the two ends out by slip rings, and the same machine delivers alternating current. That is the synchronous machine, taken up in \cref{chap:synchronous-machine}. The DC variant, with its field winding, is the subject of the second half of this chapter.
+
+\subsection{The RMS value}
+
+An alternating voltage has no single value: it is positive, then negative, and its instantaneous value is rarely the number of interest. A useful single number is the DC value that heats a resistor at the same rate. Since the heating power grows as the square of the voltage (\cref{chap:ohm-and-joule}), that value is found by averaging the square over one period \sym{time}, then taking the square root: the \emph{root mean square}, or RMS, value.
+
+\eqn{rms-def}
+
+For a sine wave of peak value $\hat{u}$ the integral can be done in closed form.
+
+\derive{rms-sine}
+
+The RMS value of a sine wave is therefore its peak divided by $\sqrt{2}$, about \num{0.707} of the peak. Unless stated otherwise, the voltages of alternating machines in this book are RMS values.
+
+\problem{dynamo-peak-emf}
+
+\section{The DC machine}
+
+\subsection{A machine that runs both ways}
+
+A generator turns mechanical work into electricity. Lenz had pointed out in 1833 that the reverse must also be possible: pass a current through a generator and it should turn (\cref{chap:faraday-induction}). Small electric motors had been built since the 1830s, but they were curiosities, powered by batteries that cost far more than the work they gave back.
+
+\dated{1873}The Vienna World Exhibition of 1873 is usually given as the moment the reversibility of the Gramme machine was noticed in public. The commonly told account is that a Gramme dynamo was connected by mistake, or by chance, to the output of another one, and began to turn as a motor. Whether it was an accident or a planned demonstration, and who exactly was involved, is told differently by different authors, so it is better read as a tradition than as a documented scene. \todo{check: Vienna 1873 Gramme machine used as a motor (Hippolyte Fontaine's role, accident versus demonstration), and the 1833 Lenz statement of reversibility.}
+
+The consequence is clear whatever the circumstances. Once dynamos of good efficiency existed, the electric motor became practical, and electricity could carry power over a distance: generate in one place, use it in another. In the 1880s, DC motors drove tramways, then factory machines.
+
+\subsection{Anatomy}
+
+The rotating part, the \emph{armature}, carries the windings in which the EMF is induced. The commutator is a ring of copper segments on the shaft, one pair per coil, and \emph{brushes} of carbon press on it. As the armature turns, the brushes pass from one segment to the next and reverse the connection of a coil just as its EMF changes sign. Seen from the terminals, the current in the external circuit keeps one direction while the current inside each coil alternates. This is exactly the function the commutator already had in the dynamo.
+
+The stationary part, the \emph{stator}, creates the field. In small machines it can be a permanent magnet. Otherwise it is a \emph{field winding}, and the way it is fed gives the classic families.
+
+\begin{itemize}
+  \item \textbf{Separately excited:} the field winding has its own supply. Field and armature current are independent.
+  \item \textbf{Shunt:} the field winding is in parallel with the armature, at the same voltage. The field is nearly constant.
+  \item \textbf{Series:} the field winding is in series with the armature and carries the armature current. The field grows with the load.
+  \item \textbf{Compound:} both a shunt and a series winding, to combine the two behaviours.
+\end{itemize}
+
+For roughly a hundred years, the DC machine was the machine chosen when the speed had to be varied smoothly: rolling mills, mine hoists, cranes, lifts, trams and railway locomotives. The series motor in particular develops a very large torque at standstill, which is what a train wants at start-up. Its weakness is the commutator. Sparking at the brushes, wear, maintenance, and a limit on voltage and power all restrict it. The induction motor (\cref{chap:three-phase}) has no such parts and won most of the fixed-speed uses. From the 1970s, power electronics (\cref{chap:power-electronics}) gave the induction and synchronous machines the speed control that only DC had, and the DC machine retreated to small motors and some traction and legacy drives.
+
+\subsection{Generator and motor are the same equations}
+
+The conductors of the armature cut the field. As conductors in motion in a field, they develop an EMF, the effect of the Faraday--Lenz law (\cref{chap:faraday-induction}). When a current flows in them, there is a force on them, the Lorentz force (\cref{chap:oersted-ampere}), and hence a torque. Both effects are always present; the only question is which one is \enquote{driving}. Their ratio is set by one constant, \sym{machineConstant}, which depends on the number of conductors, the number of poles and the geometry. For a given machine and a given flux \sym{flux} per pole, the EMF is proportional to the speed \sym{angularSpeed}:
+
+\derive{dc-machine-emf}
+
+and the torque \sym{torque} is proportional to the armature current \sym{current}:
+
+\derive{dc-machine-torque}
+
+(Many texts write the flux term and the constant together as a single constant. Here the EMF is always \sym{emf}.)
+
+\subsection{Power conversion}
+
+A torque turning at a given speed carries power. The mechanical power of a torque is the product of the two.
+
+\derive{rotational-power}
+
+Multiply the EMF equation by the current and the torque equation by the speed, and the same product appears on both sides:
+
+\derive{dc-machine-power}
+
+The left side is the electrical power taken from the circuit by the EMF. The right side is the mechanical power given to the shaft, by \eqr{rotational-power}. This is why the machine is lossless in the ideal case: the field does not store or dissipate that power, it only couples one form to the other.
+
+As a generator, the product $\sym{emf}\,\sym{current}$ is positive when the current leaves the armature in the direction of the EMF, and the shaft supplies the power. As a motor, the current goes against the EMF, the EMF is then a \emph{back-EMF}, and the shaft receives the power.
+
+\subsection{The armature circuit}
+
+Seen from the terminals, the armature is a source EMF behind its winding resistance \sym{resistance}. Kirchhoff's voltage law, \eqr{kvl}, around that loop, for a motor with terminal voltage \sym{voltage}, gives the armature equation.
+
+\derive{dc-armature}
+
+For a generator the sign of the current is reversed, and $\sym{voltage} = \sym{emf} - \sym{resistance}\,\sym{current}$.
+
+\subsection{Controlling the speed}
+
+Replace the EMF by \eqr{dc-machine-emf} and solve for the speed:
+\[
+  \sym{angularSpeed} = \frac{\sym{voltage} - \sym{resistance}\,\sym{current}}{\sym{machineConstant}\,\sym{flux}}.
+\]
+Two levers follow.
+
+\begin{itemize}
+  \item \emph{Armature voltage.} At a given torque, hence a given current by \eqr{dc-machine-torque}, the speed is almost proportional to the voltage. The flux is kept at its rated value, so the machine delivers its rated torque at any speed up to the base speed: constant torque, and power proportional to speed.
+  \item \emph{Field weakening.} Above the base speed the voltage cannot rise any more. Lowering the flux raises the speed, at the price of a lower torque per ampere. With the armature current held at its rated value, torque falls as speed rises and the power stays constant. Typical industrial drives cover a speed range of a few times the base speed this way.
+\end{itemize}
+
+Until power electronics were available, the voltage itself was the difficulty. The classical answer, the Ward Leonard set of the 1890s, used a motor-generator group whose generator field was varied to feed a DC motor with an adjustable voltage.
+
+\subsection{Starting}
+
+At standstill the EMF is zero, and the current is limited only by \sym{resistance}, which is small. A DC motor connected directly to full voltage would draw a very large current, so a starting resistor, or a controlled voltage ramp, is used.
+
+\problem{dc-motor-speed}
+
+\begin{towardgrid}
+Everything in the electrical industry between 1870 and 1900 hangs on the dynamo: arc lighting, electroplating, then Edison's incandescent lamps and the first central station, Pearl Street (\cref{chap:war-of-the-currents}). Its limit was the commutator, which can only handle a modest voltage. That kept DC systems local and led to the quarrel described in the next chapter.
+
+The DC machine was the machine of those first central stations and of the DC networks of the 1880s. In today's grids nothing on the generation side is DC any more, but the same equations reappear in another form: the d-axis and q-axis model of an AC machine (\cref{chap:three-phase-tools}) brings it to the same structure as a DC machine, with a field and an armature. That is the basis of the vector control of modern drives and inverters.
+\end{towardgrid}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item M. Faraday, \enquote{Experimental Researches in Electricity, First Series}, \emph{Philosophical Transactions of the Royal Society} 122 (1832).
+  \item W. Siemens, \enquote{On the conversion of dynamic into electrical force without the aid of permanent magnetism}, \emph{Proceedings of the Royal Society} 15 (1867).
+  \item C. Wheatstone, \enquote{On the augmentation of the power of a magnet by the reaction thereon of currents induced by the magnet itself}, \emph{Proceedings of the Royal Society} 15 (1867).
+  \item Z. Gramme, patents and communications to the Académie des sciences, 1870--1873.
+  \item A. E. Fitzgerald, C. Kingsley and S. D. Umans, \emph{Electric Machinery}, McGraw-Hill (several editions): the chapter on DC machines.
+  \item T. P. Hughes, \emph{Networks of Power: Electrification in Western Society, 1880--1930}, Johns Hopkins University Press, 1983.
+  \item B. Bowers, \emph{A History of Electric Light and Power}, Peter Peregrinus, 1982.
+\end{itemize}

@@ -1,0 +1,21 @@
+% Generated from content/problems/rl-load-phasor.yaml. Do not edit.
+\begin{workedexample}{An inductive load on the mains}\label{pb:rl-load-phasor}
+\figinline{phasor-diagram}
+A load made of a resistance $R = 10\,\Omega$ in series with an inductance $L = 50\,\mathrm{mH}$ is connected to a $U = 230\,\mathrm{V}$ (RMS), $f = 50\,\mathrm{Hz}$ supply. Find its reactance and impedance, the current, the phase angle and the active power.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the reactance of the inductance.
+\item[(b)] Find the impedance of the load.
+\item[(c)] Find the RMS current.
+\item[(d)] Find the phase angle between voltage and current.
+\item[(e)] Find the active power.
+\end{enumerate}
+\solution
+\pbstep{Angular frequency of the supply. (\eqr{angular-frequency})}{\omega = 2\cdot\pi\cdot{f}}{\omega = 2\cdot\pi\cdot{50\,\mathrm{Hz}}}{\omega = 314\,\mathrm{rad}/\mathrm{s}}
+\pbstep{Reactance of the inductance. (\eqr{inductive-reactance})}{X_L = {\omega}\cdot{L}}{X_L = {314\,\mathrm{rad}/\mathrm{s}}\cdot{50\,\mathrm{m}\mathrm{H}}}{X_L = 15.7\,\Omega}
+\pbstep{Impedance of the series circuit (no capacitor). (\eqr{series-impedance})}{Z = \sqrt{{{R}}^{2}+{\left({X_L}-0\right)}^{2}}}{Z = \sqrt{{{10\,\Omega}}^{2}+{\left({15.7\,\Omega}-0\right)}^{2}}}{Z = 18.6\,\Omega}
+\pbstep{Ohm's law for AC. (\eqr{phasor-ohm})}{I = \frac{{U}}{{Z}}}{I = \frac{{230\,\mathrm{V}}}{{18.6\,\Omega}}}{I = 12.4\,\mathrm{A}}
+\pbstep{Phase angle, the argument of the impedance. (\eqr{phase-angle})}{\varphi = \tan^{-1}\left(\frac{{X_L}-0}{{R}}\right)}{\varphi = \tan^{-1}\left(\frac{{15.7\,\Omega}-0}{{10\,\Omega}}\right)}{\varphi = 1\,\mathrm{rad}}
+\pbstep{Active power. (\eqr{active-power})}{P = {U}\cdot{I}\cdot\cos\left({\varphi}\right)}{P = {230\,\mathrm{V}}\cdot{12.4\,\mathrm{A}}\cdot\cos\left({1\,\mathrm{rad}}\right)}{P = 1.53\,\mathrm{k}\mathrm{W}}
+\pbcheck{φ ≈ 1.0 rad is about 57°: the current lags well behind the voltage, and the power factor is only about 0.54.}
+\pbcheck{Check: P must also equal R I², the heat in the resistance alone. The inductance takes no average power.}
+\end{workedexample}

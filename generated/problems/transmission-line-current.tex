@@ -1,0 +1,14 @@
+% Generated from content/problems/transmission-line-current.yaml. Do not edit.
+\begin{workedexample}{The current of a large power plant}\label{pb:transmission-line-current}
+\figinline{transmission-mesh}
+A power plant sends $P = 1000\,\mathrm{MW}$ into the transmission network with a phase angle of $\varphi = 18.2\,^\circ$. What current flows in each phase if it is connected at $U_{\mathrm{L},1} = 400\,\mathrm{kV}$, and what current would it be at $U_{\mathrm{L},2} = 225\,\mathrm{kV}$?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the line current at the higher voltage.
+\item[(b)] Find the line current at the lower voltage.
+\end{enumerate}
+\solution
+\pbstep{Power of a balanced three-phase circuit, solved for the current. (\eqr{three-phase-power})}{{I}_{1} = \frac{{P}}{\sqrt{3}\cdot{U_{\mathrm{L},1}}\cdot\cos\left({\varphi}\right)}}{{I}_{1} = \frac{{1\,\mathrm{G}\mathrm{W}}}{\sqrt{3}\cdot{400\,\mathrm{k}\mathrm{V}}\cdot\cos\left({0.318\,\mathrm{rad}}\right)}}{{I}_{1} = 1.52\,\mathrm{k}\mathrm{A}}
+\pbstep{The same power at the lower voltage. (\eqr{three-phase-power})}{{I}_{2} = \frac{{P}}{\sqrt{3}\cdot{U_{\mathrm{L},2}}\cdot\cos\left({\varphi}\right)}}{{I}_{2} = \frac{{1\,\mathrm{G}\mathrm{W}}}{\sqrt{3}\cdot{225\,\mathrm{k}\mathrm{V}}\cdot\cos\left({0.318\,\mathrm{rad}}\right)}}{{I}_{2} = 2.7\,\mathrm{k}\mathrm{A}}
+\pbcheck{About 1.5 kA at 400 kV, within the rating of one circuit with a bundle of conductors. At 225 kV the same power needs about 2.7 kA, close to the limit of a circuit, so a large plant is usually connected to the highest voltage level.}
+\pbcheck{For a given line resistance the losses go as the square of the current: about 3.2 times more at 225 kV than at 400 kV.}
+\end{workedexample}

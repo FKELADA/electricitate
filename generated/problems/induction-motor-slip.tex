@@ -1,0 +1,14 @@
+% Generated from content/problems/induction-motor-slip.yaml. Do not edit.
+\begin{workedexample}{The slip of an induction motor}\label{pb:induction-motor-slip}
+The rating plate of a four-pole induction motor ($N_\mathrm{p} = 2$ pole pairs) on a $f = 50\,\mathrm{Hz}$ network gives a full-load speed of $n_\mathrm{r} = 1455\,\mathrm{rpm}$. Find the speed of the rotating field and the slip at full load.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the synchronous speed.
+\item[(b)] Find the slip.
+\end{enumerate}
+\solution
+\pbstep{Speed of the rotating field. (\eqr{synchronous-speed})}{n_\mathrm{s} = \frac{{f}}{{N_\mathrm{p}}}}{n_\mathrm{s} = \frac{{50\,\mathrm{Hz}}}{{2}}}{n_\mathrm{s} = 25\,\mathrm{r}/\mathrm{s}}
+\pbstep{Slip, by definition. (\eqr{slip})}{s = \frac{{n_\mathrm{s}}-{n_\mathrm{r}}}{{n_\mathrm{s}}}}{s = \frac{{25\,\mathrm{r}/\mathrm{s}}-{24.3\,\mathrm{r}/\mathrm{s}}}{{25\,\mathrm{r}/\mathrm{s}}}}{s = 0.03}
+\pbcheck{25 r/s is 1500 rpm; a slip of about 3 \% is typical at full load.}
+\pbcheck{The rotor currents alternate at s·f, here about 1.5 Hz: slow enough to be followed with a compass needle near the rotor.}
+\pbcheck{If f is set to 60 Hz the rated speed above is no longer meaningful: a 60 Hz four-pole motor runs near 1750 rpm.}
+\end{workedexample}

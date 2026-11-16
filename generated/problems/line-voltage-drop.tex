@@ -1,0 +1,14 @@
+% Generated from content/problems/line-voltage-drop.yaml. Do not edit.
+\begin{workedexample}{The voltage drop along a line}\label{pb:line-voltage-drop}
+\figinline{pi-line-model}
+A $U_\mathrm{L} = 63\,\mathrm{kV}$ sub-transmission line has a resistance of $R = 4\,\Omega$ and a reactance of $X = 12\,\Omega$ per phase. It carries $P = 20\,\mathrm{MW}$ and $Q = 8\,\mathrm{Mvar}$ to a substation. Estimate the voltage drop, then the drop if the reactive power is compensated locally (Q = ${Q}_{0} = 0\,\mathrm{Mvar}$).
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the voltage drop along the line.
+\item[(b)] Find the voltage drop with the reactive power compensated.
+\end{enumerate}
+\solution
+\pbstep{Approximate voltage drop of a short line. (\eqr{voltage-drop-approx})}{\Delta U = \frac{{R}\cdot{P}+{X}\cdot{Q}}{{U_\mathrm{L}}}}{\Delta U = \frac{{4\,\Omega}\cdot{20\,\mathrm{M}\mathrm{W}}+{12\,\Omega}\cdot{8\times10^{6}\,\mathrm{var}}}{{63\,\mathrm{k}\mathrm{V}}}}{\Delta U = 2.79\,\mathrm{k}\mathrm{V}}
+\pbstep{The same without reactive power. (\eqr{voltage-drop-approx})}{{\Delta U}_{0} = \frac{{R}\cdot{P}+{X}\cdot{{Q}_{0}}}{{U_\mathrm{L}}}}{{\Delta U}_{0} = \frac{{4\,\Omega}\cdot{20\,\mathrm{M}\mathrm{W}}+{12\,\Omega}\cdot{0\,\mathrm{var}}}{{63\,\mathrm{k}\mathrm{V}}}}{{\Delta U}_{0} = 1.27\,\mathrm{k}\mathrm{V}}
+\pbcheck{About 2.8 kV, 4.4 \% of 63 kV; compensating the reactive power removes more than half of the drop, because X is three times R here.}
+\pbcheck{This is why capacitor banks are installed near loads: they supply reactive power locally instead of through the line.}
+\end{workedexample}

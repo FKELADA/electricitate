@@ -1,0 +1,240 @@
+\chapter{Faraday and induction}
+\label{chap:faraday-induction}
+
+Chapter~\ref{chap:oersted-ampere} ended with a one-way street: a current makes a magnetic field, and a magnetic field pushes on a current. Chapter~\ref{chap:ohm-and-joule} then taught the circuit its manners, with a resistance that limits the current and heats the wire. Nothing so far explains how a circuit gets its energy from anything but a battery. This chapter follows the experimenter who found the missing half of the street: changing magnetism makes electricity. From his experiments we shall draw the law of induction, its local form, the first of the four field equations, and the idea of inductance, the electrical inertia of a circuit.
+
+\section{A bookbinder's apprentice}
+
+\dated{1791}
+Michael Faraday was born on 22 September 1791 at Newington Butts, then a village south of London. His father, James, was a blacksmith, often ill, and the family was poor. They belonged to a small Christian community, the Sandemanians, of which Faraday remained a member all his life. School stopped for him at reading, writing and arithmetic. He never learnt mathematics beyond that.
+
+\fig{portrait-michael-faraday}
+
+\dated{1805}
+At fourteen he was apprenticed to George Riebau, bookseller and bookbinder in Blandford Street. He bound books and read the ones he bound: the article ``Electricity'' of the \emph{Encyclopaedia Britannica}, then Jane Marcet's \emph{Conversations on Chemistry}, which gave him the taste for experiment. In the back of the shop he built a small battery and an electrostatic machine out of old bottles.
+
+\dated{1812}
+In 1812 a customer gave him tickets to Humphry Davy's last lectures at the Royal Institution. Davy was then the best-known chemist in England; he had isolated sodium and potassium by electrolysis with Volta's pile (Chapter~\ref{chap:the-pile}). Faraday took notes, wrote them up, illustrated and bound them, and sent the volume to Davy with a request for a job. Early in 1813 a post of laboratory assistant fell vacant, and Davy remembered the young bookbinder. Faraday stayed at the Royal Institution for more than fifty years.
+
+\begin{portrait}{Michael Faraday}{1791--1867}
+Blacksmith's son, apprentice bookbinder, then assistant and director of the laboratory of the Royal Institution in London. He stated the laws of electrolysis and coined the words \emph{electrode}, \emph{anode}, \emph{cathode} and \emph{ion}. In electricity he discovered electromagnetic induction (1831), showed that magnetism acts on light (1845) and discovered diamagnetism. His \emph{Experimental Researches in Electricity}, published in thirty series from 1832 to 1855, contain practically no equation \cite{faraday1832}. He declined a knighthood and the presidency of the Royal Society, and died at Hampton Court on 25 August 1867.
+\end{portrait}
+
+\todo{check: the French draft adds that Faraday discovered benzene and liquefied chlorine; these are not in the encyclopedia page, so they were left out of the portrait box.}
+
+\section{The search for the reverse effect}
+
+\dated{1821}
+For ten years after Ørsted showed that a current deflects a compass needle, the best experimenters in Europe looked for the reverse effect: if electricity makes magnetism, magnetism should make electricity. In 1821 Faraday made a current-carrying wire turn continuously around a magnet, the first electric motor in the most literal sense. The wire hung above a cup of mercury in which a magnet stood upright, and turned for as long as the current flowed. \todo{check: the mercury-cup description comes only from the French draft; confirm in a primary source.}
+
+The idea that guided the next decade was one of symmetry. Ampère, Arago and others placed magnets next to wires and wires next to magnets, and found nothing. It is often said that Faraday wrote in a notebook as early as 1822 the instruction to ``convert magnetism into electricity''. \todo{check: source and exact wording of this 1822 note, carried over from the French draft.}
+
+\dated{1824}
+One clue had been lying about since 1824. Arago had noticed that a spinning copper disc drags a magnetised needle hung above it, although copper is not magnetic. Nobody could explain this ``magnetism of rotation''. Faraday would give the key seven years later: the disc carries induced currents.
+
+The experimenters had made a common mistake. They were looking for a \emph{permanent} effect. A motionless magnet next to a wire produces nothing, and that is what everybody saw. What matters is \emph{change}.
+
+\section{Ten weeks in 1831}
+
+\dated{1831}
+\textbf{The iron ring, 29 August.} Faraday had a ring of soft iron forged, about fifteen centimetres across. On one half he wound several layers of insulated copper wire (side~A). On the other half he wound a second winding (side~B), connected to a galvanometer placed far enough away that the wires themselves could not move its needle. He connected winding~A to a battery.
+
+\fig{fig-faraday-ring}
+
+The needle moved, but it did not stay deflected. It swung, then came back to rest while the battery was still connected. When Faraday broke circuit~A, the needle moved again, the other way. Faraday kept a laboratory diary with numbered paragraphs, and the experiment is entered on the day itself \cite{faraday1932diary}. \todo{check: quote the entry of 29 August 1831 from the Martin edition, vol.~I, with a translation if needed (flagged in the French draft).}
+
+The current in B existed only while the current in A was being established or dying away. A steady current induces nothing; a changing one does. That is why ten years of experiments with motionless magnets had found nothing.
+
+\textbf{The magnet and the coil, 17 October.} Faraday then got rid of the battery. He thrust a bar magnet into a cylindrical coil connected to the galvanometer, and the needle swung. He pulled it out, and the needle swung the other way. Left motionless inside the coil, the magnet produced nothing. Magnetism alone, with no current to begin with, produces electricity, provided it moves.
+
+\fig{fig-magnet-into-coil}
+
+\textbf{The disc, 28 October.} He spun a copper disc between the poles of the Royal Society's large horseshoe magnet and collected the current with two sliding contacts, one on the axle and one on the rim. As long as the disc turned, the galvanometer showed a steady current. This was the first electromagnetic generator, and at the same stroke the explanation of Arago's rotation magnetism. \todo{check: dimensions of the disc and of the Royal Society magnet (flagged in the French draft).}
+
+\fig{fig-faraday-disc}
+
+\textbf{24 November 1831.} Faraday read the first series of his \emph{Experimental Researches in Electricity} to the Royal Society \cite{faraday1832}. The ring, the coil and the magnet, the disc, and the word that stayed, \emph{induction}, are all there. There is no equation. Faraday stated the law in words: a current flows when a conductor \emph{cuts} the magnetic curves that iron filings draw around a magnet.
+
+Seen with today's tools, the ring is two coupled circuits. The primary (battery, switch, winding~A) and the secondary (winding~B, galvanometer) share no electrical contact. They are linked only by the flux that circulates in the iron, which is what the mutual inductance measures. The secondary has no source of its own; its only driver is the changing current of the primary. As soon as that current is steady, the induced current decays to zero, exactly as Faraday saw. Mutual inductance is taken up again at the end of this chapter. Faraday's ring, fed with alternating current instead of a battery, is a transformer (Chapter~\ref{chap:war-of-the-currents}).
+
+\section{Magnetic flux}
+
+Faraday took his lines of force more and more seriously. Sprinkle iron filings around a magnet and they draw curves from one pole to the other. He reasoned with them as if they were real: a current is induced when a wire cuts them, and the more lines a circuit encloses, the more strongly the magnet acts on it. The magnetic flux is the modern, exact version of ``the number of lines that pass through a circuit''.
+
+\fig{fig-bar-magnet-field}
+
+Take a closed contour $C$ and any surface of area \sym{area} drawn on it, oriented by the right-hand rule. The flux of the magnetic field \sym{Bvec} through it is
+
+\eqn{magnetic-flux-def}
+
+It does not depend on which surface is drawn, because the divergence of \sym{Bvec} is zero. The difference between two surfaces on the same contour is the flux through a closed surface, which is zero. Field lines neither start nor end anywhere, so ``the number of lines through a circuit'' is unambiguous. The unit is the weber, $\qty{1}{\weber} = \qty{1}{\tesla\metre\squared} = \qty{1}{\volt\second}$.
+
+\fig{fig-flux-through-surface}
+
+In the most common case, a uniform field and a flat surface, the integral reduces to a product:
+
+\derive{flux-uniform}
+
+\section{Lenz, and the law of induction}
+
+\dated{1834}
+Three years after Faraday's discovery, in St Petersburg, Heinrich Lenz gave the rule for the direction of an induced current: it always flows so as to oppose the change that produces it \cite{lenz1834}. A magnet pushed into a coil is repelled by the current it induces; pulled out, it is held back.
+
+\begin{portrait}{Heinrich Lenz}{1804--1865}
+Heinrich Friedrich Emil Lenz was born in 1804 in Dorpat (today Tartu, in Estonia), then part of the Russian Empire. As a student he sailed around the world as the physicist of a Russian scientific expedition (1823--1826), measuring the temperature and saltiness of the oceans. He then spent his career in St Petersburg, at the Academy of Sciences and the university, where he became rector. In 1842, independently of Joule, he measured the heat produced by a current and found it proportional to the resistance and to the square of the current, which is why the Joule effect (Chapter~\ref{chap:ohm-and-joule}) is called the Joule--Lenz law in Russian texts. He died in Rome in 1865.
+\end{portrait}
+
+\fig{portrait-heinrich-lenz}
+
+In 1845 Franz Neumann wrote the law as an equation \cite{neumann1845}, and Maxwell later turned it into a statement about fields that holds everywhere in space, conductor or not (Chapter~\ref{chap:maxwell}). The logical order in this book differs from the historical one. The most general statement is the local law, the Maxwell--Faraday equation, and the other forms follow from it. It says that a changing magnetic field creates a circulating electric field:
+
+\eqn{maxwell-faraday}
+
+The field appears \emph{everywhere}, even where there is no wire to reveal it. The wire does not create the effect; it makes it visible. In a changing field, moreover, the electric field is no longer the gradient of a potential: its circulation around a closed loop is not zero. The relation between field and potential stated in Chapter~\ref{chap:measuring-a-force} therefore belongs to a world in which the magnetic field is steady, and the Maxwell--Faraday equation is what shows it:
+
+\derive{potential-gradient}
+
+This is also why Kirchhoff's voltage law (Chapter~\ref{chap:circuits}) needs the flux to stay tidied away inside the inductors.
+
+Integrating the Maxwell--Faraday equation over any fixed surface and applying Stokes' theorem gives the integral form:
+
+\derive{faraday-integral}
+
+The electromotive force (EMF) of a circuit is the work per unit charge done around it by the force on the charges, the Lorentz force of Chapter~\ref{chap:oersted-ampere}. If the conductor moves with velocity \sym{velocity}, the magnetic part of that force has to be counted too:
+
+\eqn{emf-definition}
+
+For a circuit moving in a field the EMF \sym{emf} is the circulation of this force, and it leads to the flux rule: the EMF around a circuit is minus the rate of change of the magnetic flux \sym{flux} through it.
+
+\derive{faraday-emf}
+
+The minus sign is Lenz's rule. With the circuit oriented by the right-hand rule, the induced current produces a flux of its own that opposes the change of \sym{flux}.
+
+A winding of \sym{turns} turns that each link the flux \sym{flux} links in total the flux linkage \sym{fluxLinkage}:
+
+\eqn{flux-linkage}
+
+The EMFs of the turns add, and Faraday's law for a coil follows:
+
+\derive{faraday-coil}
+
+\problem{coil-ramp}
+
+\subsection*{The sliding bar and Lenz's rule}
+
+A conductor moving through a field carries its charges with it, and the magnetic force on them drives a current. For a straight conductor of length \sym{length} moving at speed \sym{velocity} across a uniform field \sym{B}, the result is simple:
+
+\derive{motional-emf}
+
+\fig{fig-sliding-bar}
+
+\begin{derivation}[Lenz's rule is energy conservation]
+Take a bar of length \sym{length} sliding at speed \sym{velocity} on two rails joined by a resistor \sym{resistance}, in a uniform field \sym{B} perpendicular to the rails. The EMF is \eqi{motional-emf}, so the current is $\sym{current} = \sym{B}\sym{length}\sym{velocity}/\sym{resistance}$, and the bar carrying this current feels the force \eqi{laplace-force} of \eqr{laplace-force}, that is $F = \sym{B}^2\sym{length}^2\sym{velocity}/\sym{resistance}$.
+
+If this force pushed the bar forward, the bar would speed up, the current would grow, and the force too. The bar would race away while heating the resistor, out of nothing. The force must therefore oppose the motion, which is exactly what the minus sign says. The balance checks out: to keep the speed constant, the operator supplies $F\sym{velocity} = \sym{B}^2\sym{length}^2\sym{velocity}^2/\sym{resistance}$, equal to the Joule power $\sym{resistance}\sym{current}^2$.
+\end{derivation}
+
+Lenz's rule is therefore not an extra law. It is energy conservation, and in the flux rule it is the minus sign.
+
+\problem{sliding-bar}
+
+\subsection*{Faraday's disc revisited}
+
+The disc of 28 October is harder than the other experiments. Its circuit does not change shape and the field is constant, so the flux rule seems to predict nothing. The answer comes from the definition of the EMF, which looks at the force on the charges carried around by the disc. Equivalently, the conducting radius sweeps out area as the disc turns, and so cuts lines of field, which is Faraday's own language.
+
+\derive{faraday-disc}
+
+\problem{faraday-disc-1831}
+
+\section{The falling magnet}
+
+Drop a strong magnet down a copper tube and it falls slowly, as if through honey. There is no iron and no contact: the tube is not magnetic. Each ring of copper below the magnet sees its flux grow, each ring above sees it shrink, and both carry eddy currents that oppose the motion, as Lenz's rule requires.
+
+\fig{fig-falling-magnet-eddy}
+
+To put numbers on this, the flux of the magnet through one ring is needed. A magnet small enough to be treated as a point dipole of moment \sym{magneticMoment}, placed on the axis of a ring of radius \sym{radius} at a distance \sym{axialPosition}, produces a non-uniform field, and the integral of the flux has to be done properly. The shortcut is reciprocity: the flux of the dipole through the ring equals the flux the ring would send through the dipole. That needs only the field of a ring on its own axis, which Biot--Savart gives directly.
+
+\derive{dipole-axial-flux}
+
+\fig{fig-dipole-ring}
+
+Combining this flux with the flux rule, the resistance of the copper and the Joule power gives a braking force proportional to the speed of the magnet, with a drag coefficient that depends on the strength of the magnet and the dimensions of the tube:
+
+\derive{eddy-drag-coefficient}
+
+\todo{check: the pages give no prose for the eddy-drag coefficient; confirm the wording of this paragraph, the meaning of its symbols (thin-walled tube) and whether the example needs its own sentence on the terminal speed.}
+
+\lab{falling-magnet}{Drop a magnet down a copper tube and watch it fall slowly.}
+
+\section{Henry and self-induction}
+
+\dated{1832}
+In America, Joseph Henry had observed induction at about the same time as Faraday, perhaps earlier, but published only in 1832, after Faraday's results had reached America \cite{henry1832}. \todo{check: exact chronology of Henry's observations (1830 or 1831) in a reference biography, flagged in the French draft.}
+
+\begin{portrait}{Joseph Henry}{1797--1878}
+Born in Albany, New York, in 1797. While teaching at the Albany Academy he wound electromagnets with many turns of insulated wire, a then new idea, and built some of the strongest magnets of his time, able to lift hundreds of kilograms. In 1832 he moved to the College of New Jersey (now Princeton). In 1846 he became the first Secretary of the Smithsonian Institution in Washington, which he led until his death in 1878. The unit of inductance, the henry, was named after him in 1893.
+\end{portrait}
+
+\fig{portrait-joseph-henry}
+
+In the same article Henry described an effect of his own: when a circuit containing a long coil is opened, a spark leaps across the gap, much stronger than the battery alone would suggest. The coil induces a current in itself. This is \emph{self-induction}. Faraday studied the same ``extra current'' in 1834. A coil opposes changes in its own current: it induces in itself an EMF that tries to keep the current as it was.
+
+\fig{fig-coil-flux-linkage}
+
+The field of a current is proportional to the current (Biot--Savart, Chapter~\ref{chap:oersted-ampere}), and so is the flux it creates, as long as no saturated iron is involved. The ratio is the inductance \sym{inductance}, which depends only on the geometry and the materials:
+
+\eqn{inductance-def}
+
+Its unit is the henry. Faraday's law applied to the winding's own flux gives the voltage across an inductor, and the power it absorbs gives the energy stored in its magnetic field:
+
+\derive{inductor-voltage}
+
+\derive{inductor-energy}
+
+An inductance resists changes of current as a mass resists changes of speed. The analogy is exact, with \sym{inductance} playing the mass, \sym{current} the speed and \sym{energy} the kinetic energy. It returns in the swing equation (Chapter~\ref{chap:synchronous-machine}), where the inertia of the generators resists changes of frequency.
+
+Henry's spark is the everyday problem of circuit breakers: the energy stored in an inductive circuit has to go somewhere when the current is interrupted.
+
+\problem{line-fault-energy}
+
+\section{From induction to the field}
+
+\dated{1832}
+The builders did not wait for the theory. In 1832, in Paris, Hippolyte Pixii presented a machine in which a horseshoe magnet, turned by a crank, rotated in front of two coils. It produced a current that changed direction at every half turn, an alternating current that nobody wanted at the time. A commutator was soon added to rectify it. \todo{check: Pixii's machine is not in the encyclopedia pages; the details come from the French draft and need a source.}
+
+Faraday did not treat his lines as a convenient picture. Over twenty years he took them more and more seriously, until in 1852 he argued that they have a physical existence of their own \cite{faraday1852lines}: the space around a magnet or a current is not empty, it holds a state, and that state acts. Most mathematical physicists saw only a self-taught man's metaphor. A young Scot, James Clerk Maxwell, took it literally and turned it into the field equations \cite{maxwell1856faraday}. In the preface of his \emph{Treatise}, he wrote that Faraday's method was also a mathematical one, merely not written with the usual symbols \cite{maxwell1873treatise}. \todo{check: Maxwell's paper is dated 1855 (reading) and 1856 (publication); confirm the date and the paraphrase of the Treatise preface, both from the French draft.} That is the subject of Chapter~\ref{chap:maxwell}.
+
+\begin{towardgrid}
+Faraday's law is the working principle of almost every piece of equipment on an electrical network.
+\begin{itemize}
+  \item \textbf{Generators.} In every thermal, nuclear or hydro power plant, a rotor carrying a magnetic field turns in front of the stator windings, whose flux linkage varies sinusoidally. A coil of \sym{turns} turns and area \sym{area} turning at \sym{angularSpeed} in a field \sym{B} sees $\sym{fluxLinkage} = \sym{turns}\sym{B}\sym{area}\cos(\sym{angularSpeed}\,t)$, hence $\sym{emf} = \sym{turns}\sym{B}\sym{area}\sym{angularSpeed}\sin(\sym{angularSpeed}\,t)$ (Chapter~\ref{chap:dynamos-and-motors}).
+  \item \textbf{Transformers.} Faraday's iron ring fed with alternating current is a transformer (Chapter~\ref{chap:war-of-the-currents}).
+  \item \textbf{Lines.} An overhead line is first of all an inductance, about \qty{1}{\milli\henry\per\kilo\metre}, a reactance of about \qty{0.3}{\ohm\per\kilo\metre} at \qty{50}{\hertz}, much more than its resistance. This is why active power flows follow voltage angles and reactive power follows voltage magnitudes.
+  \item \textbf{Circuit breakers.} Interrupting a fault current of tens of kiloamperes in an inductive circuit means dealing with Henry's spark at industrial scale.
+  \item \textbf{Measurement.} Current transformers and Rogowski coils, which feed every protection relay on the grid, are Faraday flux meters.
+\end{itemize}
+\end{towardgrid}
+
+\begin{magnitudes}
+\begin{itemize}
+  \item Faraday's disc of 1831: a few hundredths of a volt (\cref{pb:faraday-disc-1831}).
+  \item A large turbo-generator: about \qty{20}{\kilo\volt} at its terminals and more than \qty{1}{\giga\watt}, on the same principle.
+  \item Between the two, a factor of about \num{1e15} in power: a century and a half of electrical engineering.
+\end{itemize}
+\end{magnitudes}
+
+\todo{notebook: a field memory linked to induction (energising a transformer and its inrush current, breaking an inductive circuit, measuring with a current transformer), as suggested in the French draft.}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item M. Faraday, ``Experimental Researches in Electricity, First Series'', \emph{Philosophical Transactions of the Royal Society} 122 (1832), read 24 November 1831 \cite{faraday1832}. The later series, 1832--1855, are in the same work.
+  \item \emph{Faraday's Diary}, ed. T. Martin, 7 vols., London, 1932--1936, vol.~I for the entries of 29 August, 17 and 28 October 1831 \cite{faraday1932diary}.
+  \item J. Henry, ``On the production of currents and sparks of electricity from magnetism'', \emph{American Journal of Science} 22 (1832) \cite{henry1832}.
+  \item H. F. E. Lenz, ``Über die Bestimmung der Richtung der durch elektrodynamische Vertheilung erregten galvanischen Ströme'', \emph{Annalen der Physik und Chemie} 31 (1834) \cite{lenz1834}.
+  \item F. E. Neumann, ``Die mathematischen Gesetze der inducirten elektrischen Ströme'', Berlin Academy (1845) \cite{neumann1845}.
+  \item J. C. Maxwell, ``On Faraday's Lines of Force'', \emph{Transactions of the Cambridge Philosophical Society} 10 (1856) \cite{maxwell1856faraday}.
+  \item R. P. Feynman, R. B. Leighton, M. Sands, \emph{The Feynman Lectures on Physics}, vol.~II, ch.~17 (exceptions to the flux rule).
+  \item L. P. Williams, \emph{Michael Faraday: A Biography}, 1965 \cite{williams1965faraday}.
+  \item F. A. J. L. James, \emph{Michael Faraday: A Very Short Introduction}, Oxford, 2010 \cite{james2010faraday}.
+\end{itemize}

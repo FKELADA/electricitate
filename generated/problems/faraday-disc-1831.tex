@@ -1,0 +1,14 @@
+% Generated from content/problems/faraday-disc-1831.yaml. Do not edit.
+\begin{workedexample}{How much voltage did Faraday's disc give?}\label{pb:faraday-disc-1831}
+\figinline{fig-faraday-disc}
+On 28 October 1831 Faraday spun a copper disc between the poles of a large magnet and collected a steady current through two sliding contacts, one on the axle and one on the rim. Take illustrative values of the order of his apparatus: a disc of radius $a = 15\,\mathrm{cm}$, turned by hand at $f = 5\,\mathrm{Hz}$ revolutions per second, in a field of $B = 100\,\mathrm{m}\mathrm{T}$ parallel to the axle.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the EMF between the two contacts.
+\end{enumerate}
+\solution
+\pbstep{Convert revolutions per second into an angular speed. (\eqr{angular-frequency})}{\omega = 2\cdot\pi\cdot{f}}{\omega = 2\cdot\pi\cdot{5\,\mathrm{Hz}}}{\omega = 31.4\,\mathrm{rad}/\mathrm{s}}
+\pbstep{EMF of a disc spinning in a field parallel to its axle. (\eqr{faraday-disc})}{\mathcal{E} = \frac{1}{2}\cdot{\omega}\cdot{B}\cdot{{a}}^{2}}{\mathcal{E} = \frac{1}{2}\cdot{31.4\,\mathrm{rad}/\mathrm{s}}\cdot{100\,\mathrm{m}\mathrm{T}}\cdot{{150\,\mathrm{m}\mathrm{m}}}^{2}}{\mathcal{E} = 35.3\,\mathrm{m}\mathrm{V}}
+\pbcheck{Order of magnitude: a few hundredths of a volt, around a fiftieth of a torch battery. Enough for Faraday's galvanometer, far too little to light anything.}
+\pbcheck{The disc gives a steady (DC) voltage as long as it turns at constant speed: it is the first DC generator.}
+\pbwhatif{A large turbo-generator gives about 20 kV with the same principle. Coils of many turns, iron to guide the flux and speeds of 3000 rev/min make up a factor of a million in voltage.}
+\end{workedexample}

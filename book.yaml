@@ -1,0 +1,117 @@
+# The book is the encyclopedia (../Encyclopedia-Electricitate) read in order.
+# Parts are the encyclopedia's parts; each chapter adapts the listed pages, in this order,
+# into continuous prose. `planned` lists outline pages not written yet in the encyclopedia:
+# the chapter stays a stub until they exist.
+# `node tools/check.mjs` fails if a written encyclopedia page is in no chapter.
+
+title: Electricity
+subtitle: From amber to the modern grid
+author: Fadi Kelada
+
+parts:
+  - id: genesis
+    chapters:
+      - id: amber-and-lodestone
+        title: Amber and lodestone
+        pages: [amber-and-lodestone, william-gilbert, electric-charge, leyden-jar, benjamin-franklin]
+      - id: measuring-a-force
+        title: Measuring a force
+        pages: [charles-augustin-coulomb, coulombs-law, electric-field, gauss-law, capacitance]
+      - id: the-pile
+        title: The pile and the current
+        pages: [alessandro-volta, voltaic-pile, electric-current]
+      - id: oersted-ampere
+        title: Ørsted's needle and Ampère's currents
+        pages: [oersted-1820, andre-marie-ampere, biot-savart-law, amperes-law, lorentz-force-law]
+      - id: ohm-and-joule
+        title: Ohm and Joule
+        pages: [ohms-law, joule-effect]
+      - id: faraday-induction
+        title: Faraday and induction
+        pages: [michael-faraday, faraday-1831, magnetic-flux, faraday-lenz-law, heinrich-lenz, joseph-henry, inductance]
+      - id: maxwell
+        title: Maxwell's synthesis
+        pages: [james-clerk-maxwell, displacement-current, maxwell-equations, electromagnetic-waves, poynting-vector]
+
+  - id: electrification
+    chapters:
+      - id: circuits
+        title: Kirchhoff and circuits in time
+        pages: [kirchhoff-laws, rl-circuit, rlc-circuit]
+      - id: heaviside-telegraph
+        title: Heaviside and the telegraph
+        pages: [oliver-heaviside, telegrapher-equations]
+      - id: dynamos-and-motors
+        title: Dynamos and motors
+        pages: [dynamo, dc-machine]
+      - id: war-of-the-currents
+        title: The war of the currents
+        pages: [pearl-street-1882, transformer, war-of-the-currents, early-power-systems]
+      - id: complex-numbers-phasors
+        title: Complex numbers and phasors
+        pages: [leonhard-euler, complex-numbers, phasors, resonance]
+      - id: three-phase
+        title: The rotating field and three-phase power
+        pages: [rotating-field, induction-motor, three-phase-systems, lauffen-frankfurt-1891]
+      - id: lines-and-networks
+        title: Lines and networks
+        pages: [transmission-lines, network-graph, power-flow]
+      - id: three-phase-tools
+        title: Fortescue and Park
+        pages: [symmetrical-components, park-transform]
+      - id: synchronous-machine
+        title: The synchronous machine and the swing equation
+        pages: [synchronous-machine, swing-equation]
+      - id: stability
+        title: Stability
+        pages: [transient-stability, lyapunov-stability, small-signal-stability]
+      - id: interconnection
+        title: Interconnected grids
+        pages: [interconnection]
+
+  - id: modern
+    chapters:
+      - id: grid-today
+        title: How a grid is built today
+        pages: [network-levels, transmission-network, distribution-network, system-operators, household-appliances]
+      - id: power-electronics
+        title: Power electronics and HVDC
+        planned: [power-semiconductors, converters, hvdc]
+      - id: renewables-storage
+        title: Wind, sun and storage
+        planned: [wind-power, photovoltaics, battery-storage]
+      - id: low-inertia
+        title: Grids without inertia
+        planned: [grid-following-forming, low-inertia-grids, frequency-control, voltage-control]
+      - id: protection-digital
+        title: Protection and the digital substation
+        planned: [protection, pmu-wams, digital-substation]
+      - id: blackouts
+        title: Major blackouts
+        planned: [major-blackouts]
+
+  - id: future
+    chapters:
+      - id: ai-and-cyber
+        title: Intelligence and security
+        planned: [ai-for-power-systems, ai-electricity-demand, grid-cybersecurity, digital-twins]
+      - id: beyond-the-wire
+        title: Beyond the wire
+        planned: [wireless-power, space-solar-power, superconducting-grids, quantum-computing-grids]
+      - id: all-electric
+        title: An all-electric world
+        planned: [all-electric-world]
+
+# Where an equation is displayed first, when the page that introduces it in the encyclopedia
+# is not the right place in a linear reading. Chapter ids.
+equationHomes:
+  capacitor-def: measuring-a-force
+  capacitor-current: the-pile
+  electric-power: the-pile
+  laplace-force: oersted-ampere
+  rotational-power: dynamos-and-motors
+  rms-def: dynamos-and-motors
+  rms-sine: dynamos-and-motors
+  dc-armature: dynamos-and-motors
+# Equations with no introducing page in the encyclopedia (mechanics, energy, angular frequency)
+# live in Appendix A (appendices/A-toolbox.tex) and count as known from the first chapter.

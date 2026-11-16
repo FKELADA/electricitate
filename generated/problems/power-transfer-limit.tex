@@ -1,0 +1,16 @@
+% Generated from content/problems/power-transfer-limit.yaml. Do not edit.
+\begin{workedexample}{How much power can a line carry?}\label{pb:power-transfer-limit}
+\figinline{power-angle-curve}
+Two strong 400 kV buses ($U_\mathrm{L} = 400\,\mathrm{kV}$ line-to-line, the same at both ends) are linked by a line of reactance $X = 60\,\Omega$ per phase. What is the maximum power the link can transfer, and at what angle does it carry $P = 1000\,\mathrm{MW}$?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the phase-to-neutral voltage.
+\item[(b)] Find the maximum transferable power.
+\item[(c)] Find the angle between the two ends when the line carries the given power.
+\end{enumerate}
+\solution
+\pbstep{Phase voltage from the line voltage. (\eqr{line-voltage-star})}{U = \frac{{U_\mathrm{L}}}{\sqrt{3}}}{U = \frac{{400\,\mathrm{k}\mathrm{V}}}{\sqrt{3}}}{U = 231\,\mathrm{k}\mathrm{V}}
+\pbstep{Power transfer at 90°, its maximum. (\eqr{power-transfer})}{{P}_{\mathrm{max}} = \frac{3\cdot{U}\cdot{U}\cdot\sin\left({{\delta}_{90}}\right)}{{X}}}{{P}_{\mathrm{max}} = \frac{3\cdot{231\,\mathrm{k}\mathrm{V}}\cdot{231\,\mathrm{k}\mathrm{V}}\cdot\sin\left({1.57\,\mathrm{rad}}\right)}{{60\,\Omega}}}{{P}_{\mathrm{max}} = 2.67\,\mathrm{G}\mathrm{W}}
+\pbstep{The angle needed for the given power. (\eqr{power-transfer})}{\delta = \sin^{-1}\left(\frac{{P}\cdot{X}}{3\cdot{U}\cdot{U}}\right)}{\delta = \sin^{-1}\left(\frac{{1\,\mathrm{G}\mathrm{W}}\cdot{60\,\Omega}}{3\cdot{231\,\mathrm{k}\mathrm{V}}\cdot{231\,\mathrm{k}\mathrm{V}}}\right)}{\delta = 0.384\,\mathrm{rad}}
+\pbcheck{About 2.7 GW at most, and 22° for 1 GW. Operators keep angles well below 90° to leave a margin for disturbances.}
+\pbcheck{A 200 km line of 0.3 Ω/km has X ≈ 60 Ω: the longer the line, the smaller its transfer limit.}
+\end{workedexample}

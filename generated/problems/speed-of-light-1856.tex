@@ -1,0 +1,15 @@
+% Generated from content/problems/speed-of-light-1856.yaml. Do not edit.
+\begin{workedexample}{Light from two electrical constants}\label{pb:speed-of-light-1856}
+\figinline{fig-em-wave}
+In 1856 Weber and Kohlrausch measured, with charges and currents only, a constant that turned out to be the speed of light. Today it follows from the two electrical constants μ₀ and ε₀. Use it to find the wavelength of an FM radio station at $f = 100\,\mathrm{MHz}$, then of the ${f}_{2} = 50\,\mathrm{Hz}$ grid.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the speed of electromagnetic waves.
+\item[(b)] Find the wavelength of the radio station.
+\item[(c)] Find the wavelength at the grid frequency.
+\end{enumerate}
+\solution
+\pbstep{Speed of the waves predicted by Maxwell's equations. (\eqr{speed-of-light})}{c = \frac{1}{\sqrt{{\mu_0}\cdot{\varepsilon_0}}}}{c = \frac{1}{\sqrt{{1.26\times10^{-6}\,\mathrm{H}/\mathrm{m}}\cdot{8.85\times10^{-12}\,\mathrm{F}/\mathrm{m}}}}}{c = 3\times10^{8}\,\mathrm{m}/\mathrm{s}}
+\pbstep{One wavelength per period. (\eqr{wave-relation})}{\lambda = \frac{{c}}{{f}}}{\lambda = \frac{{3\times10^{8}\,\mathrm{m}/\mathrm{s}}}{{100\,\mathrm{M}\mathrm{Hz}}}}{\lambda = 3\,\mathrm{m}}
+\pbstep{The same at 50 Hz. (\eqr{wave-relation})}{{\lambda}_{2} = \frac{{c}}{{{f}_{2}}}}{{\lambda}_{2} = \frac{{3\times10^{8}\,\mathrm{m}/\mathrm{s}}}{{50\,\mathrm{Hz}}}}{{\lambda}_{2} = 6\,\mathrm{M}\mathrm{m}}
+\pbcheck{About 3 m for FM radio, about 6000 km at 50 Hz. Even a 500 km line is less than a tenth of a wavelength, which is why circuit theory (lumped elements) works for power grids.}
+\end{workedexample}

@@ -1,0 +1,14 @@
+% Generated from content/problems/mv-feeder-current.yaml. Do not edit.
+\begin{workedexample}{Currents in a distribution network}\label{pb:mv-feeder-current}
+\figinline{distribution-feeder}
+A medium-voltage feeder at $U_{\mathrm{L},1} = 20\,\mathrm{kV}$ supplies ${P}_{1} = 5\,\mathrm{MW}$ with a phase angle of $\varphi = 25.84\,^\circ$. Further down, a secondary substation steps down to $U_{\mathrm{L},2} = 400\,\mathrm{V}$ and delivers ${P}_{2} = 630\,\mathrm{kW}$ at unity power factor (phase angle ${\varphi}_{0} = 0\,^\circ$). Find the current in the feeder and on the low-voltage side of the substation.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the current in the medium-voltage feeder.
+\item[(b)] Find the current on the low-voltage side of the substation.
+\end{enumerate}
+\solution
+\pbstep{Three-phase power of the feeder, solved for the current. (\eqr{three-phase-power})}{{I}_{1} = \frac{{{P}_{1}}}{\sqrt{3}\cdot{U_{\mathrm{L},1}}\cdot\cos\left({\varphi}\right)}}{{I}_{1} = \frac{{5\,\mathrm{M}\mathrm{W}}}{\sqrt{3}\cdot{20\,\mathrm{k}\mathrm{V}}\cdot\cos\left({0.451\,\mathrm{rad}}\right)}}{{I}_{1} = 160\,\mathrm{A}}
+\pbstep{The same at low voltage. (\eqr{three-phase-power})}{{I}_{2} = \frac{{{P}_{2}}}{\sqrt{3}\cdot{U_{\mathrm{L},2}}\cdot\cos\left({{\varphi}_{0}}\right)}}{{I}_{2} = \frac{{630\,\mathrm{k}\mathrm{W}}}{\sqrt{3}\cdot{400\,\mathrm{V}}\cdot\cos\left({0\,\mathrm{rad}}\right)}}{{I}_{2} = 909\,\mathrm{A}}
+\pbcheck{About 160 A in the feeder: a few hundred amperes is typical of a 20 kV feeder. On the 400 V side a 630 kVA transformer delivers about 900 A, which is why low-voltage cables are thick and short.}
+\pbcheck{Fifty times less voltage means fifty times more current for the same power.}
+\end{workedexample}

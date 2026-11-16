@@ -1,31 +1,33 @@
 # Livre-Electricite
 
-Livre co-rédigé par Fadi et Claude, en français : l'électricité racontée dans l'ordre chronologique (récit des savants) et dérivée équation après équation, des lois de l'électromagnétisme jusqu'aux modèles des réseaux électriques et de leur stabilité. LaTeX (LuaLaTeX, classe KOMA `scrbook`).
+The book edition of Encyclopedia Electricitate (`../Encyclopedia-Electricitate`): the same content, read in order, for readers who prefer books. English first (French later). LaTeX (LuaLaTeX, KOMA `scrbook`). Fadi is the author; Claude co-writes.
 
-## Commandes
+The encyclopedia is the source of truth for content. The book adds order, transitions and flow; equations, symbols, worked problems and figures are generated from the encyclopedia's registries, so the two never diverge. Both folders must stay side by side in `projects/`.
 
-| Commande | Effet |
+## Commands
+
+| Command | What it does |
 |---|---|
-| `latexmk` | Compile `main.tex` en `build/main.pdf` (LuaLaTeX + biber, voir `.latexmkrc`) |
-| `latexmk -pvc` | Recompile à chaque sauvegarde |
-| `latexmk -c` | Nettoie `build/` (garde le PDF) |
+| `node tools/export.mjs` | Regenerates `generated/` (registry, problems, figures, notation, timeline, chapter list) and the adaptation packs `build/sources/NN-<chapter>.md`. Needs `npm ci` done in the encyclopedia. Creates stubs for new chapters of `book.yaml`. |
+| `node tools/check.mjs` | Book rules LaTeX can't check: every encyclopedia page placed, no parachuted equation, references and ids valid |
+| `latexmk` | Builds `build/main.pdf` (LuaLaTeX + biber, see `.latexmkrc`) |
+| `cd build && TEXINPUTS="..;" lualatex registry-test.tex` | Typesets every equation, derivation, figure and problem of the registry (after `export`), to catch syntax LaTeX doesn't accept |
 
-TeX Live 2026 est installé (`C:\texlive\2026`). Avant de committer : `latexmk` doit finir sans erreur (`grep '^!' build/main.log` vide).
+TeX Live 2026 is at `C:\texlive\2026`. Before committing: `node tools/export.mjs && node tools/check.mjs && latexmk`, with `grep '^!' build/main.log` empty. Re-run `export` whenever the encyclopedia changes, and commit `generated/`.
 
-## Où sont les choses
+## Where things are
 
-- `PLAN.md` : le plan détaillé, référence de la co-rédaction. Toute modification du plan s'y reporte d'abord.
-- `main.tex` : parties et `\include` des chapitres. `preamble/livre.sty` : polices, notations, encadrés.
-- `chapitres/NN-titre.tex` : un fichier par chapitre ; `annexes/` ; `figures/` (TikZ, circuitikz, PDF générés) ; `code/` (scripts Python des figures et exemples numériques).
-- `bibliographie.bib` : sources primaires d'abord, ouvrages de référence ensuite.
+- `book.yaml`: parts, chapters and the encyclopedia pages each chapter adapts (`pages`; `planned` = not written in the encyclopedia yet). `equationHomes` overrides the chapter where an equation is first displayed. **Change the structure here**, then `export`.
+- `docs/WRITING.md`: how to write a chapter (macros, shape, rules). Read it before writing.
+- `chapters/NN-<id>.tex`, `appendices/`, `preamble/book.sty` (fonts, registry macros, boxes), `main.tex`.
+- `generated/` (committed, never edited by hand): `registry.tex`, `problems/*.tex`, `figures.tex`, `img/`, `notation.tex`, `timeline.tex`, `chapters.tex`.
+- `tools/`: `export.mjs`, `check.mjs`. `archive/fr/`: the earlier French pilot of the Faraday chapter. `bibliography.bib`.
 
-## Règles de rédaction
+## Rules
 
-- **Gabarit de chapitre** : Récit → Formalisation → encadré `versreseau` → *Pour aller plus loin*. Encadrés disponibles : `portrait`, `demonstration`, `versreseau`, `carnet`, `ordres`. Dates en marge avec `\annee{1831}`. Ce qui reste à écrire : `\afaire{…}`.
-- **Le récit est lisible sans les démonstrations, et les démonstrations complètes sans le récit.**
-- **Aucune citation, date ou anecdote inventée.** Chaque citation a sa source dans `bibliographie.bib`. En cas de doute sur un fait historique, le marquer `\afaire{vérifier : …}` plutôt que l'affirmer. Les légendes sont présentées comme des légendes.
-- **Chaque équation est dérivée** de celles des chapitres précédents ou de l'annexe A, avec un renvoi (`\cref`). Pas d'équation parachutée.
-- **Notations** : uniquement les macros de `preamble/livre.sty` (`\vect`, `\dd`, `\divg`, `\rotn`, `\cplx`, `\ju`…), pour pouvoir changer une convention à un seul endroit. Unités avec `\qty{…}{…}` (siunitx).
-- **Encadré `carnet`** : réservé aux expériences personnelles de Fadi. Claude ne l'écrit jamais à sa place ; il peut proposer un emplacement avec `\afaire{carnet : …}`.
-- Style : français soigné, phrases courtes dans le récit, ton de conteur sans emphase ; vouvoiement du lecteur évité (« on », « nous »).
-- Le contenu peut reprendre et approfondir le cours interactif Omega-Lab (`../Omega-Lab`) et les exemples de G2ELin (`../G2ELin`), mais sans copier de matériel issu de `Omega-Lab/slides/` (gabarit d'entreprise).
+- **One notation, one equation registry**: `\sym{id}`, `\eqn{id}`, `\derive{id}`, `\eqi{id}`, `\eqr{id}`, `\problem{id}`, `\fig{id}`. Never type a registered quantity or law by hand. A missing equation or symbol is added to the encyclopedia's registry (with its tests), not to the book.
+- **No parachuted equation**: each displayed equation's `derivedFrom` is displayed earlier, or in Appendix A (toolbox). A law met historically before its ancestors is stated with `\eqn` and derived later with `\derive` (`check.mjs` enforces that the derivation comes).
+- **No invented quotes, dates or anecdotes.** Facts come from the encyclopedia pages (already fact-checked) or from a cited source; otherwise `\todo{check: …}`. Legends are presented as legends.
+- The `notebook` box ("Engineer's notebook") is for Fadi's own experience: Claude never writes it, at most `\todo{notebook: …}`.
+- Style: careful British English, short sentences in the narrative, a storyteller's tone without emphasis; no reader-addressed "you". Units with `\qty`.
+- Chapters are written by `writer` agents from the adaptation packs, then reviewed, checked and compiled in the main session (see Fadi-Global's model routing).

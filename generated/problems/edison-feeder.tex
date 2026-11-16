@@ -1,0 +1,16 @@
+% Generated from content/problems/edison-feeder.yaml. Do not edit.
+\begin{workedexample}{Why DC could not travel far}\label{pb:edison-feeder}
+A street of houses $\ell = 1\,\mathrm{km}$ from the station needs $p = 10\,\mathrm{k}\mathrm{W}$. The feeder is a pair of copper conductors (out and back), each of cross-section $A = 100\,\mathrm{mm}^2$, conductivity $\sigma = 5.96\times10^{7}\,\mathrm{S}/\mathrm{m}$. Compare the losses in the feeder when the power is delivered at ${u}_{1} = 110\,\mathrm{V}$, as in 1882, and at ${u}_{2} = 2.2\,\mathrm{k}\mathrm{V}$.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the resistance of the feeder (both conductors).
+\item[(b)] Find the losses at the lower voltage.
+\item[(c)] Find the losses at the higher voltage.
+\end{enumerate}
+\solution
+\pbstep{The current travels to the houses and back.}{{\ell}_{w} = 2\ell}{{\ell}_{w} = 2\cdot{1\,\mathrm{k}\mathrm{m}}}{{\ell}_{w} = 2\,\mathrm{k}\mathrm{m}}
+\pbstep{Resistance of a uniform conductor. (\eqr{resistance-conductor})}{R = \frac{{{\ell}_{w}}}{{\sigma}\cdot{A}}}{R = \frac{{2\,\mathrm{k}\mathrm{m}}}{{5.96\times10^{7}\,\mathrm{S}/\mathrm{m}}\cdot{1\times10^{-4}\,\mathrm{m}^{2}}}}{R = 336\,\mathrm{m}\Omega}
+\pbstep{Line losses for the power delivered at the lower voltage. (\eqr{line-loss})}{{p}_{\mathrm{loss},1} = \frac{{R}\cdot{{p}}^{2}}{{{{u}_{1}}}^{2}}}{{p}_{\mathrm{loss},1} = \frac{{336\,\mathrm{m}\Omega}\cdot{{10\,\mathrm{k}\mathrm{W}}}^{2}}{{{110\,\mathrm{V}}}^{2}}}{{p}_{\mathrm{loss},1} = 2.77\,\mathrm{k}\mathrm{W}}
+\pbstep{The same at the higher voltage. (\eqr{line-loss})}{{p}_{\mathrm{loss},2} = \frac{{R}\cdot{{p}}^{2}}{{{{u}_{2}}}^{2}}}{{p}_{\mathrm{loss},2} = \frac{{336\,\mathrm{m}\Omega}\cdot{{10\,\mathrm{k}\mathrm{W}}}^{2}}{{{2.2\,\mathrm{k}\mathrm{V}}}^{2}}}{{p}_{\mathrm{loss},2} = 6.93\,\mathrm{W}}
+\pbcheck{At 110 V more than a quarter of the power heats the feeder, and the voltage at the houses sags by some 30 V: lamps dim at the end of the street. Edison's stations served about a mile around.}
+\pbcheck{Twenty times the voltage, four hundred times less loss. In the 1880s only AC could be stepped up and down, with transformers.}
+\end{workedexample}

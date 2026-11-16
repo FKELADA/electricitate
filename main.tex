@@ -1,65 +1,32 @@
-% Compiler : latexmk (voir .latexmkrc), PDF dans build/main.pdf
+% Build: latexmk (see .latexmkrc), PDF in build/main.pdf
+% Structure: book.yaml -> generated/chapters.tex (node tools/export.mjs)
 \documentclass[11pt,paper=17cm:24cm,DIV=11,BCOR=8mm,twoside,open=right,
   headings=small,bibliography=totoc,index=totoc]{scrbook}
-\usepackage{preamble/livre}
-\addbibresource{bibliographie.bib}
-%\finaltrue   % masque les notes \afaire
+\usepackage{preamble/book}
+\input{generated/registry}
+\input{generated/figures}
+\addbibresource{bibliography.bib}
+%\finaltrue   % hides the \todo notes
 
-\title{Électricité}
-\subtitle{Des fondements aux réseaux modernes}
+\title{Electricity}
+\subtitle{From amber to the modern grid}
 \author{Fadi Kelada}
-\date{Version de travail, \today}
+\date{Working draft, \today}
 
 \begin{document}
 \frontmatter
 \maketitle
 \tableofcontents
-\include{chapitres/00-avant-propos}
-\include{chapitres/00-prologue}
+\include{chapters/00-preface}
 
 \mainmatter
-\part{L'électricité avant les équations}
-\include{chapitres/01-ambre-et-aimant}
-\include{chapitres/02-mesurer-une-force}
-\include{chapitres/03-la-pile}
-
-\part{Le courant et le champ}
-\include{chapitres/04-oersted-ampere}
-\include{chapitres/05-ohm-joule-kirchhoff}
-\include{chapitres/06-faraday-induction}
-\include{chapitres/07-maxwell}
-\include{chapitres/08-maxwelliens}
-
-\part{L'énergie mise au travail}
-\include{chapitres/09-dynamos-moteurs}
-\include{chapitres/10-guerre-des-courants}
-\include{chapitres/11-steinmetz-phaseurs}
-
-\part{Le réseau comme système}
-\include{chapitres/12-interconnecter}
-\include{chapitres/13-fortescue}
-\include{chapitres/14-park}
-\include{chapitres/15-calculer-le-reseau}
-
-\part{La stabilité}
-\include{chapitres/16-synchronisme}
-\include{chapitres/17-lyapunov}
-\include{chapitres/18-petites-oscillations}
-\include{chapitres/19-tension-frequence}
-\include{chapitres/20-grands-incidents}
-
-\part{Le réseau de l'électronique de puissance}
-\include{chapitres/21-mercure-silicium}
-\include{chapitres/22-reseau-sans-inertie}
-\include{chapitres/23-reseau-numerique}
-
-\include{chapitres/99-epilogue}
+\input{generated/chapters}
 
 \appendix
-\addpart{Annexes}
-\include{annexes/A-outils-mathematiques}
-\include{annexes/B-unites-notations}
-\include{annexes/C-chronologie}
+\addpart{Appendices}
+\include{appendices/A-toolbox}
+\include{appendices/B-units-notation}
+\include{appendices/C-timeline}
 
 \backmatter
 \printbibliography

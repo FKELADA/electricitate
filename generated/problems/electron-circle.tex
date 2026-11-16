@@ -1,0 +1,14 @@
+% Generated from content/problems/electron-circle.yaml. Do not edit.
+\begin{workedexample}{An electron turning in a magnetic field}\label{pb:electron-circle}
+\figinline{fig-cyclotron}
+An electron (charge of size $q = 1.6\times10^{-19}\,\mathrm{C}$, mass $m = 9.11\times10^{-31}\,\mathrm{kg}$) moves at $v = 1\times10^{6}\,\mathrm{m}/\mathrm{s}$ perpendicular to a uniform magnetic field of $B = 1\,\mathrm{mT}$. Then you want it to turn on a circle of radius ${a}_{2} = 1\,\mathrm{cm}$ at the same speed.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the radius of the electron's circle.
+\item[(b)] Find the field needed for the radius a₂.
+\end{enumerate}
+\solution
+\pbstep{The magnetic force supplies the centripetal force. (\eqr{cyclotron-radius})}{a = \frac{{m}\cdot{v}}{{q}\cdot{B}}}{a = \frac{{9.11\times10^{-31}\,\mathrm{kg}}\cdot{1\times10^{6}\,\mathrm{m}/\mathrm{s}}}{{1.6\times10^{-19}\,\mathrm{C}}\cdot{1\,\mathrm{m}\mathrm{T}}}}{a = 5.69\,\mathrm{m}\mathrm{m}}
+\pbstep{Solve the same relation for the field. (\eqr{cyclotron-radius})}{{B}_{2} = \frac{{m}\cdot{v}}{{q}\cdot{{a}_{2}}}}{{B}_{2} = \frac{{9.11\times10^{-31}\,\mathrm{kg}}\cdot{1\times10^{6}\,\mathrm{m}/\mathrm{s}}}{{1.6\times10^{-19}\,\mathrm{C}}\cdot{10\,\mathrm{m}\mathrm{m}}}}{{B}_{2} = 569\,\mu \mathrm{T}}
+\pbcheck{The radius grows with speed and mass and falls with the field: this is how mass spectrometers sort ions and how old television tubes steered their beam.}
+\pbcheck{Units: kg·(m/s)/(C·T) = m, since 1 T = 1 kg/(C·s).}
+\end{workedexample}

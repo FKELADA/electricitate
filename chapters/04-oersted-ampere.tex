@@ -1,0 +1,167 @@
+\chapter{Ørsted's needle and Ampère's currents}
+\label{chap:oersted-ampere}
+
+The pile of Volta gave the experimenters something new: a current, steady and strong, instead of a spark (\cref{chap:the-pile}). Electricity and magnetism had been studied side by side for two centuries, and no one had shown a link between them. This chapter follows the first link, found in 1820 with a compass needle, and the work of the following years. It leads to three laws of the magnetic action of currents, the law of Biot and Savart, the circuital law of Ampère and the force on a moving charge, and to a force between two wires that was for decades the definition of the ampere.
+
+\section{A needle beside a wire}
+
+By 1820 electricity and magnetism had lived side by side for two centuries without ever touching. Both attract and repel, both come in two kinds, and in the eighteenth century several people suspected a link; but every search had come to nothing. Lightning was known to magnetise iron needles now and then, and that was about all.
+
+Hans Christian Ørsted, professor of physics at the University of Copenhagen, was among those who thought that the forces of nature were linked, and he had been looking for such a link for years. \todo{check: Ørsted's Naturphilosophie conviction and his earlier attempts}
+\dated{1820}In the spring of 1820 he saw a compass needle move when a current was switched on in a wire near it. \todo{check: date and circumstances}
+
+The exact circumstances are debated. Accounts by Ørsted and by people close to him differ on whether the needle moved during a lecture, in front of students, or in a private trial, and on how much of the result was expected. These accounts cannot be settled here. \todo{check: is a laboratory notebook of Ørsted known?} What is certain is what followed: a pamphlet, written after months of repeated and varied experiments, as its content shows.
+
+The result is strange. The needle does not point toward the wire or away from it, as electric forces would. It turns to settle across the wire, at right angles. Placed above the wire, the needle turns one way; below the wire, the other. Ørsted concluded that the effect circles around the wire: the “electric conflict”, as he called it, acts in a spiral or a whirl. \todo{check: Ørsted's wording “electric conflict” and his “circular” description}
+
+\fig{fig-oersted-needle}
+
+On 21 July 1820 he sent a four-page Latin pamphlet, \emph{Experimenta circa effectum conflictus electrici in acum magneticam}, to scientific societies and journals all over Europe. \todo{check: date, length and recipients} It describes the experiments and offers no theory. It did not need one to travel.
+
+\fig{portrait-hans-christian-orsted}
+
+The pamphlet reached Geneva in August, where Auguste de la Rive repeated the experiment before François Arago, who was passing through. \todo{check: Geneva demonstration in August 1820 with Arago present} Arago returned to Paris and demonstrated it to the Académie des sciences on 11 September 1820. \todo{check: date of Arago's demonstration} One week later, on 18 September, André-Marie Ampère presented his first paper to the same Académie, and he went on with new results every week for several weeks. \todo{check: 18 September 1820 and following sessions} At the end of October, Jean-Baptiste Biot and Félix Savart reported measurements of the force of a long wire on a magnetic needle. \todo{check: date 30 October 1820}
+
+In London, Michael Faraday followed the new work closely and in 1821 made a current-carrying wire turn around a magnet. A decade later he found the reverse effect (\cref{chap:faraday-induction}).
+
+Ørsted had no equations, and he could not have; a field of force “circling” a wire was not a notion of the age. In modern terms, the deflection of the needle shows that a current creates a magnetic field whose lines are closed loops around the wire. How strong that field is, and how it varies with distance, is the subject of the next sections.
+
+The result also troubled the physics of the day. A force that turns a needle sideways does not depend on the line joining the two bodies, which went against Newton's central forces. Ampère, Biot and Savart each proposed a description within weeks. The idea of a field of force, from Faraday to Maxwell, settled the matter (\cref{chap:maxwell}).
+
+\section{Ampère and the science of currents}
+
+\begin{portrait}{André-Marie Ampère}{1775--1836}
+André-Marie Ampère was born on 20 January 1775 near Lyon. \todo{check: birth date and place (Lyon / Polémieux-au-Mont-d'Or)} His father, a silk merchant, kept the boy at home, where he read widely in the family library and learnt mathematics largely by himself. \todo{check: father's trade and the self-education account} In 1793, during the Terror, his father, who had held a local judicial post, was guillotined in Lyon. \todo{check: father Jean-Jacques Ampère, executed 24 November 1793 in Lyon} Ampère was eighteen and, by every account, took years to recover.
+
+He taught in Lyon and then in Bourg-en-Bresse, wrote on probability and on the mathematics of games, and in 1804 moved to Paris, as a tutor (\emph{répétiteur}) at the École polytechnique, where he became professor of analysis in 1809. He entered the Académie des sciences in 1814 and later held a chair of physics at the Collège de France. \todo{check: Académie 1814; Collège de France 1824} Until 1820 he was known as a mathematician and chemist, not as a physicist of electricity.
+
+He died in Marseille on 10 June 1836, during an inspection tour. \todo{check: death date and place} The unit of current, the ampere, bears his name.
+\end{portrait}
+
+\fig{portrait-andre-marie-ampere}
+
+On 11 September 1820 Arago showed Ørsted's experiment to the Académie. \dated{1820}One week later Ampère presented his own paper, and he kept coming back with something new at each session. Two parallel wires carrying current in the same direction attract each other, and in opposite directions repel. Two coils behave like two magnets. A magnet is, in effect, a collection of tiny currents. \todo{check: the molecular-current idea dates from the weeks following 18 September 1820} He coined the words \emph{electrodynamics} and \emph{solenoid}. \todo{check: Ampère as the coiner of “électrodynamique” and “solénoïde”}
+
+\fig{fig-parallel-wires}
+
+His approach was both experimental and mathematical: he designed null experiments, and from them deduced a mathematical form for the force between two small current elements. In 1826 he put it all together in the \emph{Théorie mathématique des phénomènes électro-dynamiques, uniquement déduite de l'expérience}. Maxwell, who owed him a great deal, wrote half a century later of the “Newton of electricity”. \todo{check: Maxwell, \emph{Treatise}, 1873, vol.\ 2, art.\ 528} Ampère's methods were not Faraday's: he worked with forces between current elements at a distance, while Faraday saw the space between them. Maxwell's field equations reconciled both.
+
+\section{The Biot--Savart law}
+
+Once Ørsted's needle had shown that a current acts on a magnet, the next question was how much, and at what distance. In Paris, Jean-Baptiste Biot, a physicist, and Félix Savart, a young physician and experimenter, took on this question in the autumn of 1820. \todo{check: roles and dates of Biot (1774--1862) and Savart (1791--1841)}
+
+Their method was elegant. They placed a small magnetised needle near a long straight wire carrying a current and set it oscillating, like a pendulum. The faster it swings, the stronger the force on it. By timing the oscillations at different distances from the wire, they measured how the force changed. Two results stood out: the force on the needle is perpendicular to the plane containing the needle and the wire, and it falls off as the inverse of the distance to the wire. They reported this to the Académie des sciences at the end of October 1820. \todo{check: date of the communication and the oscillation method}
+
+A long wire is only one shape. For any other circuit, one must cut it into small elements. Biot reported that Pierre-Simon Laplace had shown that the measured result for the straight wire could be obtained by adding up contributions from each tiny piece of the wire, each acting with a force falling as the inverse square of its distance. \todo{check: Laplace's role as reported in Biot's \emph{Précis élémentaire de physique expérimentale}, 3rd ed., 1824; exact attribution and wording} That is the law named after Biot and Savart, in the differential form that Laplace suggested.
+
+The law gives the magnetic field \sym{Bvec} created at a distance \sym{distance} by a small element \sym{length} of a wire carrying a current \sym{current}:
+
+\eqn{biot-savart}
+
+The cross product says that the field circles the wire, as Ørsted's needle showed. The field of a whole circuit is the sum, in other words an integral, of the contributions of its elements.
+
+History ran from experiment to law, and here the law is stated as the experimental result it was. In the logic of the theory it runs the other way. The Biot--Savart law is not a starting point: it follows from the magnetostatic part of Maxwell's equations, the two laws for the divergence of the magnetic field and the curl of the magnetic field with steady currents. It will be derived in \cref{chap:maxwell}.
+
+\fig{fig-wire-field}
+
+\section{Ampère's circuital law}
+
+In his work of 1820--1826, Ampère showed that the magnetic effects of currents can be described by forces between current elements, in a theory published in full in 1826. What textbooks now call Ampère's law, a statement about the field of a current around a closed loop, is not written in this form in his memoir. It is the modern way of expressing the same content. \todo{check: the line-integral form is due to Maxwell (\emph{Treatise}, 1873) and not to Ampère himself; exact attribution}
+
+The form is simple and powerful. Walk around any closed loop in space, and add up the component of the magnetic field along the path. The total depends only on how much current passes through the loop, not on its shape or on the currents outside. For steady currents, the circulation of \sym{Bvec} around a closed path \sym{length} equals \sym{mu0} times the current \sym{current} through the loop:
+
+\eqn{ampere-integral}
+
+This is again stated as an experimental law. It will be derived in \cref{chap:maxwell} from the canonical Ampère--Maxwell equation, by dropping the term that vanishes when nothing changes in time and applying Stokes' theorem. The circuital law is the steady-current version of a more general equation, and not the other way around.
+
+The law is useful when symmetry says that the field has the same size all along the chosen loop, so that the integral reduces to a product. There are two classic cases.
+
+For a long straight wire, by symmetry the field circles the wire with the same strength at all points of a circle of radius \sym{distance}, and the loop is that circle. This is also what the Biot--Savart law gives after integration along the wire, with more effort. Both routes give the same answer, as they must: they are the same physics.
+
+\derive{wire-field}
+
+The field falls as 1/\sym{distance}: twice as far, half as strong. That is the 1820 result, and a good reason for a power-line engineer to know it.
+
+\problem{power-line-field}
+
+For a tightly wound coil, the law gives the uniform field inside a solenoid, the coil to which Ampère gave its name. Take a long solenoid with \sym{turnsPerLength} turns per unit length. The loop is a rectangle, half inside and half outside the coil, and it encloses a number of turns proportional to its length.
+
+\derive{solenoid-field}
+
+\subsection*{The limit of the law}
+
+Ampère's law holds only for steady currents. The failure is easy to see. Surround a wire that charges a capacitor with a loop. The surface bounded by the loop can be a disc that the wire crosses, or a bag-shaped surface that passes between the plates, where no charge flows. The first surface has a current through it, the second has none, and yet they share the same loop, and the same circulation. The law gives two different answers for one loop.
+
+Maxwell saw the problem, in the early 1860s, and repaired it by adding a term: a changing electric field acts like a current in producing a magnetic field. That is the displacement current, and with it the law is complete and electromagnetic waves become possible (\cref{chap:maxwell}).
+
+\section{The Lorentz force}
+
+By the 1880s the laws of Coulomb, Ampère and Faraday described how fields are produced and how they change, but there was no single statement of what fields do to a charge. Forces on currents were known (Ampère, 1820s) and so were forces on charges at rest (Coulomb, 1785). The case of a charge moving through a magnetic field, the one that fits both, was what was missing.
+
+Oliver Heaviside (\cref{chap:heaviside-telegraph}) wrote the magnetic force on a moving charge in 1889, in a study of the field of a charge in motion. \todo{check: Heaviside 1889, \emph{Phil.\ Mag.}\ 27, “On the electromagnetic effects due to the motion of electrification through a dielectric”} Hendrik Lorentz put the electric and magnetic forces together, as the force on a charge from the fields of Maxwell's theory, in his theory of electrons, in 1892 and in a fuller form in 1895. \todo{check: Lorentz 1892 and 1895; who first wrote the complete expression}
+
+The first great application was the cathode ray. In a glass tube evacuated and connected to a high voltage, a beam of unknown nature crossed the tube. A magnet bent it: the beam was made of charged particles. In 1897 J.\,J.\ Thomson balanced the bending due to a magnetic field with that due to an electric field and measured the ratio of charge to mass of the particles, much larger than for any ion. These were electrons, the first elementary particle identified. \todo{check: Thomson 1897, \emph{Phil.\ Mag.}\ 44, 293: crossed E and B, and the conclusion on a charge-to-mass ratio far larger than for hydrogen ions}
+
+A charge \sym{charge} moving at velocity \sym{velocityVec} in an electric field \sym{Evec} and a magnetic field \sym{Bvec} feels the force:
+
+\eqn{lorentz-force}
+
+This is one of the canonical laws, like Maxwell's four equations: it cannot be derived from them, and the two sets together describe all of classical electromagnetism.
+
+The two parts are very different. The electric part is Coulomb's law seen from the charge's side: the field \sym{Evec} pushes the charge along itself, with no condition on motion. \Cref{chap:measuring-a-force} stated this force as an experimental law, and it can now be read off the Lorentz force by setting the magnetic part aside.
+
+\derive{force-on-charge}
+
+The magnetic part is perpendicular to both the velocity and the field. It can never speed a charge up or slow it down, since it is always at right angles to the motion, and does no work. It only bends the path.
+
+For a straight conductor of length \sym{length} carrying a current \sym{current}, the sum of this force on all moving charges gives the force on the wire, the Laplace force:
+
+\derive{laplace-force}
+
+For a charge entering a uniform field perpendicular to its velocity, the path is a circle, because the force is always perpendicular to the motion. Its radius is \sym{radius}:
+
+\derive{cyclotron-radius}
+
+A faster or heavier particle needs a larger radius; a stronger field gives a smaller one. This is the working principle of the cyclotron, of the mass spectrometer, and of Thomson's tube.
+
+\fig{fig-cyclotron}
+
+\problem{electron-circle}
+
+\section{The force between two currents, and the ampere}
+
+With the field of a wire and the force on a wire now in hand, Ampère's first discovery of 1820 can be computed. The field of one long wire acts on a second wire parallel to it, with the Laplace force. The result is the force per unit length between two long parallel wires:
+
+\derive{parallel-wires-force}
+
+The force attracts when the currents have the same direction. It is small: for \qty{1}{\ampere} in each wire, \qty{1}{\metre} apart, it is \qty{2e-7}{\newton} for each metre of wire. From 1948 until 2019 this was the definition of the ampere, until the SI was redefined with a fixed value of the elementary charge. \todo{check: definition adopted by the 9th CGPM in 1948, replaced on 20 May 2019}
+
+\problem{ampere-definition}
+
+\begin{towardgrid}
+Every conductor of the grid creates a magnetic field around it, following the Biot--Savart law, and the field of a three-phase line depends on how the conductors are placed. The fields are one reason for the clearances and the spacing of lines. They also decide the mutual inductance between conductors, and thus how a fault on one phase appears on the others.
+
+The circuital law says what happens in an inductor, a transformer or a machine: the current in a coil sets up the magnetic field in the magnetic circuit, in much the way a voltage sets up a current in an electrical circuit. This is the starting point of the study of inductance (\cref{chap:faraday-induction}), where the flux produced by a current is measured by one number.
+
+Every electric motor is a Lorentz force at work. In the rotor of a motor, the conductors carry current across a magnetic field, and the Laplace force on each of them, multiplied by the radius, gives the torque. The generator is the same law read in the other direction: the conductor moves, the magnetic force pushes the charges along the wire, and an EMF appears (\cref{chap:faraday-induction}). The induction motor, which drives most of industry, is built on this (\cref{chap:three-phase}).
+\end{towardgrid}
+
+\section*{Further reading}
+\begin{itemize}
+  \item H.\,C. Ørsted, \emph{Experimenta circa effectum conflictus electrici in acum magneticam}, Copenhagen, 21 July 1820; English translation in \emph{Annals of Philosophy} 16 (1820).
+  \item H.\,C. Ørsted, “Observations on electro-magnetism”, in \emph{Selected Scientific Works of Hans Christian Ørsted}, ed.\ K. Jelved, A.\,D. Jackson, O. Knudsen, Princeton University Press, 1998.
+  \item A.-M. Ampère, \emph{Théorie mathématique des phénomènes électro-dynamiques, uniquement déduite de l'expérience}, Paris, 1826.
+  \item J.-B. Biot, F. Savart, “Note sur le magnétisme de la pile de Volta”, \emph{Annales de chimie et de physique} 15 (1820), 222--223.
+  \item J.-B. Biot, \emph{Précis élémentaire de physique expérimentale}, 3rd ed., Paris, 1824.
+  \item O. Heaviside, “On the electromagnetic effects due to the motion of electrification through a dielectric”, \emph{Philosophical Magazine} 27 (1889), 324--339. \todo{check: page range}
+  \item H.\,A. Lorentz, \emph{Versuch einer Theorie der electrischen und optischen Erscheinungen in bewegten Körpern}, Leiden, 1895.
+  \item J.\,J. Thomson, “Cathode rays”, \emph{Philosophical Magazine} 44 (1897), 293--316.
+  \item J.\,C. Maxwell, “On Physical Lines of Force”, \emph{Philosophical Magazine} (1861--1862); \emph{A Treatise on Electricity and Magnetism}, 1873, vol.\ 2, part IV, chapter 3.
+  \item J.\,R. Hofmann, \emph{André-Marie Ampère: Enlightenment and Electrodynamics}, Cambridge University Press, 1996.
+  \item C. Blondel, \emph{A.-M. Ampère et la création de l'électrodynamique (1820--1827)}, Paris, 1982.
+  \item R. de A. Martins, “Ørsted e a descoberta do eletromagnetismo”, \emph{Cadernos de História e Filosofia da Ciência} 10 (1986), 89--114.
+  \item J.\,D. Jackson, \emph{Classical Electrodynamics}, 3rd ed., Wiley, 1999, chapters 5, 11 and 12.
+  \item O. Darrigol, \emph{Electrodynamics from Ampère to Einstein}, Oxford University Press, 2000.
+  \item R.\,P. Feynman, R.\,B. Leighton, M. Sands, \emph{The Feynman Lectures on Physics}, vol.\ II, chapters 13 and 18.
+  \item J.\,L. Heilbron, \emph{Electricity in the 17th and 18th Centuries}, University of California Press, 1979 (background).
+\end{itemize}

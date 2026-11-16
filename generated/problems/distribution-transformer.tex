@@ -1,0 +1,16 @@
+% Generated from content/problems/distribution-transformer.yaml. Do not edit.
+\begin{workedexample}{Designing a distribution transformer}\label{pb:distribution-transformer}
+\figinline{transformer-core}
+A single-phase transformer steps ${U}_{1} = 20\,\mathrm{kV}$ down to ${U}_{2} = 230\,\mathrm{V}$ (RMS values) at $f = 50\,\mathrm{Hz}$. Its low-voltage winding has ${N}_{2} = 50$ turns around a core of section $A = 200\,\mathrm{cm}^2$. The houses draw ${i}_{2} = 200\,\mathrm{A}$. Treat the transformer as ideal.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the number of turns of the high-voltage winding.
+\item[(b)] Find the current in the high-voltage winding.
+\item[(c)] Find the peak flux density in the core.
+\end{enumerate}
+\solution
+\pbstep{Voltage ratio of an ideal transformer. (\eqr{transformer-voltage-ratio})}{{N}_{1} = \frac{{{N}_{2}}\cdot{{U}_{1}}}{{{U}_{2}}}}{{N}_{1} = \frac{{50}\cdot{20\,\mathrm{k}\mathrm{V}}}{{230\,\mathrm{V}}}}{{N}_{1} = 4350}
+\pbstep{Current ratio of an ideal transformer. (\eqr{transformer-current-ratio})}{{i}_{1} = \frac{{{i}_{2}}\cdot{{N}_{2}}}{{{N}_{1}}}}{{i}_{1} = \frac{{200\,\mathrm{A}}\cdot{50}}{{4350}}}{{i}_{1} = 2.3\,\mathrm{A}}
+\pbstep{EMF equation of the low-voltage winding. (\eqr{transformer-emf})}{\hat{B} = \frac{{{U}_{2}}\cdot\sqrt{2}}{2\cdot\pi\cdot{f}\cdot{{N}_{2}}\cdot{A}}}{\hat{B} = \frac{{230\,\mathrm{V}}\cdot\sqrt{2}}{2\cdot\pi\cdot{50\,\mathrm{Hz}}\cdot{50}\cdot{0.02\,\mathrm{m}^{2}}}}{\hat{B} = 1.04\,\mathrm{T}}
+\pbcheck{About 1 T: well below the saturation of silicon steel (about 1.5 to 1.7 T). Fewer turns or a thinner core would push it into saturation.}
+\pbcheck{Power check: u₁ i₁ equals u₂ i₂, about 46 kVA with the default values.}
+\end{workedexample}

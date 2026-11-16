@@ -1,0 +1,72 @@
+\chapter{Ohm and Joule}
+\label{chap:ohm-and-joule}
+
+The previous chapters took the current as given: Volta's pile supplied it (\cref{chap:the-pile}) and Ørsted and Ampère showed what it does to a magnet or to another wire (\cref{chap:oersted-ampere}). Two questions remain that need nothing more than the current itself. What decides how large the current is in a conductor, for a given voltage? And what becomes of the energy that the current carries? Georg Simon Ohm answered the first in 1827, James Prescott Joule the second in 1840. Their answers are needed by the next chapter, on Faraday, and they explain a good part of the design of the electric grid. In the encyclopedia, Ohm and Joule are placed with the electrification of the grid; in this book they come here because they depend on current alone.
+
+\section{Ohm and the law of the circuit}
+
+\dated{1827}Georg Simon Ohm, a schoolteacher in Cologne, measured how the current from a thermocouple changed with the length of wire connected to it. In 1827 he published \emph{Die galvanische Kette, mathematisch bearbeitet} (“The galvanic circuit investigated mathematically”), modelled on Fourier's theory of heat (1822): current flows along a wire as heat flows along a bar, driven by a difference of “electroscopic force” as heat is driven by a difference of temperature. \todo{check: dates of Ohm's life, for a portrait box}
+
+\fig{portrait-georg-simon-ohm}
+
+The book was badly received in Germany, where theory was suspected of replacing experiment, and Ohm struggled for years to get a university post. Recognition came from abroad: the Royal Society awarded him its Copley Medal in 1841. The unit of resistance was named after him in 1881.
+
+The canonical form of the law in this book is the local one: in a linear conductor, the current density \sym{currentDensity} is proportional to the electric field.
+
+\eqn{ohm-local}
+
+For a uniform wire, integrating over its section and along its length gives the resistance:
+
+\derive{resistance-conductor}
+
+and then the circuit law used everywhere:
+
+\derive{ohm-law}
+
+\section{Joule and the heat of the current}
+
+James Prescott Joule, a brewer's son from Salford near Manchester, measured things carefully. In 1840 he reported to the Royal Society that the heat produced by a current in a wire is proportional to the resistance of the wire and to the square of the current. \todo{check: Joule's paper “On the production of heat by voltaic electricity”, read to the Royal Society in December 1840, published in the \emph{Proceedings} in 1841}
+
+In 1842 Heinrich Lenz, working in St Petersburg without knowing of Joule's result, published the same law, which is why Russian-language texts call it the Joule--Lenz law. \todo{check: Lenz's 1842 paper (\emph{Annalen der Physik} 61) and the exact priority situation} Lenz returns in \cref{chap:faraday-induction}.
+
+Joule did not stop at wires. Through the 1840s he measured how much mechanical work (a falling weight turning a paddle wheel in water, a magneto-electric machine turning against its own current) produced how much heat. Results from such different sources agreed, which supported the idea that heat is not a substance but a form of energy and that a fixed exchange rate links it to mechanical work. This “mechanical equivalent of heat” was one of the experimental pillars of the principle of energy conservation. \todo{check: dates of the paddle-wheel experiments (first reports 1843--1845, full account 1850) and the value Joule found} The unit of energy carries his name.
+
+\fig{joule-apparatus}
+
+The power that a component receives is the product of the voltage across it and the current through it, as stated in \cref{chap:the-pile} (\eqr{electric-power}). For a resistor, \eqi{ohm-law} turns this into heating by the current alone:
+
+\derive{joule-power}
+
+All of it ends up as heat. The temperature rise of a body of mass \sym{mass}, with specific heat \sym{specificHeat}, that receives an energy \sym{energy} without losing any is given by:
+
+\eqn{sensible-heat}
+
+Combining the two, an electric kettle is little more than a resistor in a pot.
+
+\problem{kettle-joule}
+
+\section{The consequence that shaped the grid}
+
+Suppose a line of resistance \sym{resistance} must deliver a given power \sym{power} at a voltage \sym{voltage}. The current is fixed by \eqi{electric-power}, so it is inversely proportional to the voltage. Putting it into the Joule law gives the power lost in the line:
+
+\derive{line-loss}
+
+For the same delivered power, the losses fall as the square of the voltage. Ten times the voltage means a hundred times fewer losses, or, for the same losses, a wire with a hundredth of the copper. The formula is stated for a purely resistive load; with alternating current and reactive loads a factor involving the power factor appears (\cref{chap:complex-numbers-phasors}).
+
+\begin{towardgrid}
+Joule losses are why power is transmitted at high voltage: for a given power, raising the voltage tenfold divides the current by ten and the losses by a hundred. That argument decided the war of the currents in favour of alternating current and the transformer (\cref{chap:war-of-the-currents}).
+
+Every cable and every transformer winding is a resistor, so every part of the grid heats up. Part of that is lost energy and part is a limit: insulation ages and overhead conductors sag when hot, so each line and cable has a thermal rating, a maximum current that depends on the weather and the burial or the span. A fuse uses the effect on purpose: a thin element that melts above a set current and opens the circuit.
+
+The loss law explains why Thomas Edison's low-voltage direct-current distribution could serve only a small area around each station: the copper needed grows quickly with distance (\cref{chap:war-of-the-currents}). It also explains why, once the transformer made it easy to raise and lower alternating voltage, the war of the currents went the way it did. Today the same reasoning drives the choice between voltage levels, and the interest in HVDC for the longest distances.
+
+The Joule heating can also be read from the field's point of view: the energy enters the wire from the surrounding space, as shown by the Poynting vector (\cref{chap:maxwell}).
+\end{towardgrid}
+
+\section*{Further reading}
+\begin{itemize}
+  \item G.\,S. Ohm, \emph{Die galvanische Kette, mathematisch bearbeitet}, Berlin, 1827.
+  \item J.\,P. Joule, “On the production of heat by voltaic electricity”, \emph{Proceedings of the Royal Society} 4 (1841).
+  \item J.\,P. Joule, “On the mechanical equivalent of heat”, \emph{Philosophical Transactions of the Royal Society} 140 (1850).
+  \item H. Lenz, “Ueber die Gesetze der Wärmeentwickelung durch den galvanischen Strom”, \emph{Annalen der Physik und Chemie}, 1844 (the 1842 Russian-language report was published in German in 1844). \todo{check: Lenz publication details and year}
+\end{itemize}
