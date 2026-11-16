@@ -51,9 +51,9 @@
 
 - id: powerImbalance
   latex: '\Delta P'
-  name: power imbalance
+  name: power imbalance (or change of power)
   unit: W
-  description: Generation minus consumption (negative after the loss of a power plant).
+  description: Generation minus consumption (negative after the loss of a power plant); also the change of one unit's output.
   sample: [1e6, 3e9]
   page: swing-equation
 

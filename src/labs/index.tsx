@@ -2,6 +2,8 @@ import type { ComponentType } from 'react'
 import { ChargesField } from './ChargesField'
 import { FallingMagnet } from './FallingMagnet'
 import { FaultClearing } from './FaultClearing'
+import { FrequencyEvent } from './FrequencyEvent'
+import { PvCurve } from './PvCurve'
 import { RlcExplorer } from './RlcExplorer'
 import { RlNotebook } from './RlNotebook'
 import { ThreePhaseField } from './ThreePhaseField'
@@ -13,6 +15,8 @@ export const LAB_COMPONENTS: Record<string, ComponentType> = {
   'rl-notebook': RlNotebook,
   'three-phase-field': ThreePhaseField,
   'fault-clearing': FaultClearing,
+  'frequency-event': FrequencyEvent,
+  'pv-curve': PvCurve,
 }
 
 export function Lab({ id }: { id: string }) {

@@ -1,0 +1,73 @@
+id: induction-motor-stall
+figure: fig-torque-slip
+title: When does a motor stall?
+kind: multi-law
+difficulty: 3
+minutes: 10
+part: electrification
+statement: >-
+  A {{UL}} induction motor with {{Np}} pole pairs runs on a {{f}} network. Its rotor resistance referred to the
+  stator is {{R2}} and its total leakage reactance {{X}} per phase. It drives a pump that needs {{TL}}. Find its
+  breakdown torque and the lowest voltage at which it can still carry the pump.
+given:
+  - { name: UL, symbol: lineVoltage, value: 6600, show: kV }
+  - { name: Np, symbol: polePairs, value: 2 }
+  - { name: f, symbol: frequency, value: 50 }
+  - { name: R2, symbol: resistance, sub: '2', value: 0.4, random: [0.2, 0.8, 0.05] }
+  - { name: X, symbol: reactance, value: 6, random: [4, 9, 0.5] }
+  - { name: TL, symbol: torque, sub: 'L', value: 9600, show: kNm, random: [6000, 12000, 200] }
+questions:
+  - label: (a)
+    ask: the mechanical synchronous angular speed
+    answer: ws
+  - label: (b)
+    ask: the slip at maximum torque
+    answer: smax
+  - label: (c)
+    ask: the breakdown torque at rated voltage
+    answer: Tmax
+  - label: (d)
+    ask: the lowest phase voltage that still gives the pump's torque
+    answer: Umin
+    mistakes:
+      - { expr: 'Umin^2 / U', message: 'The breakdown torque goes with the square of the voltage: the voltage ratio is the square root of the torque ratio.' }
+steps:
+  - kind: use
+    text: Phase voltage.
+    eq: line-voltage-star
+    solveFor: voltageRms
+    bind: { lineVoltage: UL }
+    as: { name: U, symbol: voltageRms }
+  - kind: use
+    text: Speed of the rotating field, in turns per second.
+    eq: synchronous-speed
+    solveFor: synchronousSpeed
+    bind: { frequency: f, polePairs: Np }
+    as: { name: ns, symbol: synchronousSpeed }
+  - kind: use
+    text: In radians per second.
+    eq: angular-frequency
+    solveFor: angularSpeed
+    bind: { frequency: ns }
+    as: { name: ws, symbol: angularSpeed, sub: '\mathrm{s}' }
+  - kind: use
+    text: Maximum torque when R_2/s equals X.
+    eq: breakdown-slip
+    solveFor: slip_max
+    bind: { resistance_2: R2, reactance: X }
+    as: { name: smax, symbol: slip, sub: '\mathrm{max}' }
+  - kind: use
+    text: The breakdown torque.
+    eq: breakdown-torque
+    solveFor: torque_max
+    bind: { voltageRms: U, angularSpeed_s: ws, reactance: X }
+    as: { name: Tmax, symbol: torque, sub: '\mathrm{max}' }
+  - kind: use
+    text: The voltage at which the breakdown torque falls to the load torque.
+    eq: breakdown-torque
+    solveFor: voltageRms
+    bind: { torque_max: TL, angularSpeed_s: ws, reactance: X }
+    as: { name: Umin, symbol: voltageRms, sub: '\mathrm{min}' }
+checks:
+  - 'About 157 rad/s (1500 rpm), a slip of 6.7 % at maximum torque, 23 kN·m, and 2.46 kV, 64 % of the rated 3.81 kV.'
+  - 'Below that voltage the motor slows down, draws a large reactive current and drags the voltage down further: many motors stalling together can start a voltage collapse.'

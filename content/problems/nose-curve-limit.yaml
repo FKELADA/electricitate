@@ -1,0 +1,54 @@
+id: nose-curve-limit
+lab: pv-curve
+figure: fig-nose-curve
+title: How much load can a line feed?
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: electrification
+statement: >-
+  A town is fed at unity power factor through a line and transformers of reactance {{X}} per phase, from a
+  strong {{UL}} bus. What is the most power that can be delivered, and how much load brings the town's voltage
+  down to 90 % of the source voltage?
+given:
+  - { name: UL, symbol: lineVoltage, value: 225000, show: kV }
+  - { name: X, symbol: reactance, value: 60, random: [20, 120, 5] }
+questions:
+  - label: (a)
+    ask: the source phase voltage
+    answer: U1
+  - label: (b)
+    ask: the maximum power
+    answer: Pmax
+    mistakes:
+      - { expr: 'Pmax * 2', message: 'That is the limit of a link held at both ends; with a passive load the tip of the nose comes at half of it.' }
+  - label: (c)
+    ask: the load at which the voltage falls to 90 %
+    answer: P90
+steps:
+  - kind: use
+    text: Phase voltage of the source.
+    eq: line-voltage-star
+    solveFor: voltageRms
+    bind: { lineVoltage: UL }
+    as: { name: U1, symbol: voltageRms, sub: '1' }
+  - kind: use
+    text: The tip of the nose.
+    eq: maximum-loadability
+    solveFor: activePower_max
+    bind: { voltageRms_1: U1, reactance: X }
+    as: { name: Pmax, symbol: activePower, sub: '\mathrm{max}' }
+  - kind: define
+    text: The voltage the question asks about.
+    expr: '0.9 * U1'
+    latex: 'U_2 = 0.9\,U_1'
+    as: { name: U2, symbol: voltageRms, sub: '2' }
+  - kind: use
+    text: The point of the P–V curve at that voltage.
+    eq: nose-curve
+    solveFor: activePower
+    bind: { voltageRms_1: U1, voltageRms_2: U2, reactance: X }
+    as: { name: P90, symbol: activePower, sub: '90' }
+checks:
+  - 'About 420 MW at most, and 330 MW (78 % of it) already gives a 10 % drop. In practice voltage limits bind long before the tip.'
+  - 'With a lagging power factor the tip comes earlier; with capacitors it comes later but at a higher, deceptively normal, voltage.'

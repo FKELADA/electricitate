@@ -1,0 +1,51 @@
+id: pu-transformer-base-change
+figure: fig-transformer-equivalent
+title: A transformer on the network's base
+kind: multi-law
+difficulty: 1
+minutes: 6
+part: electrification
+statement: >-
+  A {{Sn}} step-up transformer has a short-circuit impedance of {{zk}} on its own rating. The study of the
+  {{Ub}} network it feeds uses a base power of {{Sb}}. Put the impedance on the network's base, then find it
+  in ohms on the 400 kV side.
+given:
+  - { name: Sn, symbol: basePower, sub: '\mathrm{old}', value: 2.5e8, show: MVA, random: [1.0e8, 1.0e9, 5.0e7] }
+  - { name: zk, symbol: impedancePu, sub: '\mathrm{old}', value: 0.12, show: '%', random: [0.08, 0.2, 0.01] }
+  - { name: Sb, symbol: basePower, sub: '\mathrm{new}', value: 1.0e8, show: MVA }
+  - { name: Ub, symbol: baseVoltage, value: 400000, show: kV }
+questions:
+  - label: (a)
+    ask: the impedance in per unit on the 100 MVA base
+    answer: z
+    mistakes:
+      - { expr: 'z * Sb / Sn', message: 'Only the voltage ratio is squared; the power ratio enters once.' }
+      - { expr: 'z * (Sn / Sb)^2', message: 'A smaller base power means a larger base impedance, so the per-unit value drops: multiply by S_b,new / S_b,old.' }
+  - label: (b)
+    ask: the base impedance of the 400 kV network
+    answer: Zb
+  - label: (c)
+    ask: the impedance in ohms
+    answer: Z
+steps:
+  - kind: use
+    text: Same voltage base, new power base.
+    eq: per-unit-base-change
+    solveFor: impedancePu_new
+    bind: { impedancePu_old: zk, baseVoltage_old: Ub, baseVoltage_new: Ub, basePower_new: Sb, basePower_old: Sn }
+    as: { name: z, symbol: impedancePu, sub: '\mathrm{new}' }
+  - kind: use
+    text: Base impedance of the 400 kV zone.
+    eq: base-impedance
+    solveFor: baseImpedance
+    bind: { baseVoltage: Ub, basePower: Sb }
+    as: { name: Zb, symbol: baseImpedance }
+  - kind: use
+    text: Back to ohms.
+    eq: per-unit-impedance
+    solveFor: impedance
+    bind: { impedancePu: z, baseImpedance: Zb }
+    as: { name: Z, symbol: impedance }
+checks:
+  - "4.8 % on 100 MVA, 1600 Ω of base impedance, so about 77 Ω. The same 77 Ω comes out of 12 % times the transformer's own base impedance, (400 kV)² / 250 MVA = 640 Ω."
+  - 'A 400 kV line of 0.3 Ω/km has about 0.019 % per km on this base: the transformer weighs as much as 250 km of line.'

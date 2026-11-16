@@ -51,6 +51,20 @@ export const LABS: LabMeta[] = [
     summary: 'A generator, a three-phase fault and a clearing time: watch the rotor swing back or fall out of step, and the two areas of the equal-area criterion.',
     uses: ['swing-equation-si', 'power-transfer', 'inertia-constant', 'critical-clearing-angle', 'critical-clearing-time'],
   },
+  {
+    id: 'frequency-event',
+    title: 'Lose a power plant',
+    tier: 'instant',
+    summary: 'A synchronous area loses generation: inertia sets the RoCoF, the governors arrest the fall at the nadir, droop and load self-regulation set where it settles.',
+    uses: ['rocof', 'governor-droop', 'power-frequency-characteristic', 'steady-state-frequency-deviation'],
+  },
+  {
+    id: 'pv-curve',
+    title: 'Climb the nose curve',
+    tier: 'instant',
+    summary: 'A load fed through a reactance: raise the load or trip a line and watch the operating point slide to the tip of the P–V curve, and beyond.',
+    uses: ['nose-curve', 'maximum-loadability'],
+  },
 ]
 
 export const LAB = new Map(LABS.map((l) => [l.id, l]))

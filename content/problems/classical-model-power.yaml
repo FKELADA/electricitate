@@ -1,0 +1,63 @@
+id: classical-model-power
+figure: fig-model-orders
+title: A generator in the classical model
+kind: multi-law
+difficulty: 2
+minutes: 7
+part: electrification
+statement: >-
+  For a stability study, a generator connected to a {{UL}} grid is represented by a constant EMF {{E}} (phase
+  value) behind its transient reactance {{Xdp}}, referred to 400 kV. The step-up transformer and the line to a
+  strong grid add {{X}}. Find the power it sends at a rotor angle of {{d}}, the most it could send, and the
+  angle at which it sends {{P}}.
+given:
+  - { name: UL, symbol: lineVoltage, value: 400000, show: kV }
+  - { name: E, symbol: transientEmf, value: 254000, show: kV, random: [235000, 280000, 1000] }
+  - { name: Xdp, symbol: transientReactance, value: 48, random: [30, 70, 2] }
+  - { name: X, symbol: reactance, value: 40, random: [20, 80, 5] }
+  - { name: d, symbol: loadAngle, value: 0.6981317007977318, show: deg, random: [0.3, 1.2, 0.05] }
+  - { name: d90, symbol: loadAngle, sub: '90', value: 1.5707963267948966, show: deg }
+  - { name: P, symbol: activePower, value: 8.0e8, show: MW, random: [3.0e8, 1.2e9, 5.0e7] }
+questions:
+  - label: (a)
+    ask: the grid's phase voltage
+    answer: U
+  - label: (b)
+    ask: the power at the given angle
+    answer: Pd
+    mistakes:
+      - { expr: 'Pd * (Xdp + X) / X', message: "In the classical model the machine's transient reactance is in series with the network: add it to X." }
+  - label: (c)
+    ask: the maximum power in this model
+    answer: Pmax
+  - label: (d)
+    ask: the angle for the given power
+    answer: dP
+steps:
+  - kind: use
+    text: Phase voltage of the grid.
+    eq: line-voltage-star
+    solveFor: voltageRms
+    bind: { lineVoltage: UL }
+    as: { name: U, symbol: voltageRms }
+  - kind: use
+    text: A constant source behind X′_d + X.
+    eq: classical-model
+    solveFor: activePower
+    bind: { transientEmf: E, voltageRms: U, transientReactance: Xdp, reactance: X, loadAngle: d }
+    as: { name: Pd, symbol: activePower }
+  - kind: use
+    text: The top of the power–angle curve.
+    eq: classical-model
+    solveFor: activePower
+    bind: { transientEmf: E, voltageRms: U, transientReactance: Xdp, reactance: X, loadAngle: d90 }
+    as: { name: Pmax, symbol: activePower, sub: '\mathrm{max}' }
+  - kind: use
+    text: The angle for a given output.
+    eq: classical-model
+    solveFor: loadAngle
+    bind: { activePower: P, transientEmf: E, voltageRms: U, transientReactance: Xdp, reactance: X }
+    as: { name: dP, symbol: loadAngle, sub: 'P' }
+checks:
+  - 'About 1.29 GW at 40°, 2.0 GW at most, and 24° for 800 MW. These angles are those of E′, behind X′_d: the rotor angle proper, behind X_q, is larger.'
+  - "The model holds for about the first second. Over several seconds the field flux, and so E′, moves, and only a higher-order model with the voltage regulator follows it."

@@ -1,0 +1,71 @@
+id: generator-short-circuit
+figure: fig-sm-short-circuit
+title: A short circuit at the terminals of a generator
+kind: multi-law
+difficulty: 3
+minutes: 12
+part: electrification
+statement: >-
+  A {{UL}} turbo-generator runs on no load at rated voltage when a three-phase short circuit occurs at its
+  terminals. Its reactances are {{Xd}}, {{Xdp}} and {{Xdpp}}, its open-circuit transient time constant {{Td0}}
+  and its subtransient short-circuit time constant {{Tdpp}}. Find the RMS fault current at the first instant,
+  after {{t1}} (when a breaker opens) and after {{t2}}.
+given:
+  - { name: UL, symbol: lineVoltage, value: 20000, show: kV }
+  - { name: Xd, symbol: synchronousReactance, value: 1.44, random: [1.0, 2.0, 0.04] }
+  - { name: Xdp, symbol: transientReactance, value: 0.24, random: [0.18, 0.32, 0.02] }
+  - { name: Xdpp, symbol: subtransientReactance, value: 0.16, random: [0.12, 0.17, 0.01] }
+  - { name: Td0, symbol: openCircuitTimeConstant, value: 7, random: [4, 10, 0.5] }
+  - { name: Tdpp, symbol: subtransientTimeConstant, value: 0.03 }
+  - { name: t0, symbol: time, sub: '0', value: 0 }
+  - { name: t1, symbol: time, sub: '1', value: 0.1, show: ms, random: [0.04, 0.2, 0.01] }
+  - { name: t2, symbol: time, sub: '2', value: 5 }
+questions:
+  - label: (a)
+    ask: the transient short-circuit time constant
+    answer: Tdp
+  - label: (b)
+    ask: the initial (subtransient) current
+    answer: I0
+    mistakes:
+      - { expr: 'I0 * sqrt(3)', message: 'Use the phase voltage: the reactances are per phase.' }
+  - label: (c)
+    ask: the current when the breaker opens
+    answer: I1
+  - label: (d)
+    ask: the current after the given time (nearly steady)
+    answer: I2
+steps:
+  - kind: use
+    text: Phase voltage before the fault.
+    eq: line-voltage-star
+    solveFor: voltageRms
+    bind: { lineVoltage: UL }
+    as: { name: U, symbol: voltageRms }
+  - kind: use
+    text: The short-circuited stator speeds up the decay of the field's extra current.
+    eq: transient-time-constant
+    solveFor: transientTimeConstant
+    bind: { openCircuitTimeConstant: Td0, transientReactance: Xdp, synchronousReactance: Xd }
+    as: { name: Tdp, symbol: transientTimeConstant }
+  - kind: use
+    text: At the first instant only the subtransient reactance limits the current.
+    eq: sudden-short-circuit
+    solveFor: currentRms
+    bind: { voltageRms: U, subtransientReactance: Xdpp, transientReactance: Xdp, synchronousReactance: Xd, time: t0, subtransientTimeConstant: Tdpp, transientTimeConstant: Tdp }
+    as: { name: I0, symbol: currentRms, sub: '0' }
+  - kind: use
+    text: When the breaker opens, the subtransient part is gone.
+    eq: sudden-short-circuit
+    solveFor: currentRms
+    bind: { voltageRms: U, subtransientReactance: Xdpp, transientReactance: Xdp, synchronousReactance: Xd, time: t1, subtransientTimeConstant: Tdpp, transientTimeConstant: Tdp }
+    as: { name: I1, symbol: currentRms, sub: '1' }
+  - kind: use
+    text: Seconds later, almost only the synchronous reactance remains.
+    eq: sudden-short-circuit
+    solveFor: currentRms
+    bind: { voltageRms: U, subtransientReactance: Xdpp, transientReactance: Xdp, synchronousReactance: Xd, time: t2, subtransientTimeConstant: Tdpp, transientTimeConstant: Tdp }
+    as: { name: I2, symbol: currentRms, sub: '2' }
+checks:
+  - 'About 1.2 s, then 72 kA, 46 kA and 8.6 kA. The machine is rated 500 MVA (14 kA): the first peak is five times the rated current, the steady fault current is smaller than the rated current.'
+  - 'In per unit on 500 MVA and 20 kV these reactances are 1.8, 0.3 and 0.2, typical of a large turbo-generator.'

@@ -65,6 +65,8 @@ A larger inertia constant lengthens the critical clearing time. A heavily loaded
 
 ## Toward the grid
 
+Transient stability is one branch of the classification on [[stability-classification]]. The classical model used here, and when it is not enough, is discussed on [[machine-model-orders]].
+
 Real networks have hundreds of machines, a fault that changes the network's topology, and controls that act during the swing (exciters and governors). Equal areas then no longer apply directly. The standard tool is time-domain numerical simulation: the swing equations of all machines, coupled to the network equations, are integrated step by step for the fault scenarios of interest, scanning the clearing time. Since the engineer wants to know the stability margin and not only the answer, direct methods based on [[lyapunov-stability|energy functions]] were developed to generalise the equal-area idea.
 
 Loss of transient stability, cascading, is an ingredient of several large disturbances, see [[major-blackouts]]. Faster and more reliable fault clearing is the job of [[protection]]. The power flow before the fault, which fixes $\delta_0$, is computed with the methods of [[power-flow]]. The machine itself is described on the [[synchronous-machine]] page.

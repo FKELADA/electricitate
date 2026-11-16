@@ -64,6 +64,8 @@ It is expressed in seconds: it is the time the machine could supply its rated po
 
 ## Toward the grid
 
+The full dq model of the machine, its reactances and time constants, and the short-circuit test that measures them are on [[synchronous-machine-model]]; the reduced models used in stability studies on [[machine-model-orders]]; its regulators on [[excitation-and-governors]].
+
 Because every large generator is a synchronous machine, the whole interconnected system behaves as one: all rotors turn at the same electrical speed, and their combined inertia damps frequency changes after any loss of load or generation. This is a by-product of physics, not a designed service. When generators are replaced by wind, solar and storage connected through inverters, this rotating mass is no longer there by itself ([[low-inertia-grids]]), and inverters have to be controlled to imitate, partly, what the synchronous machine did naturally ([[grid-following-forming]]). To study the machine with currents and fluxes at the stator, the quantities are expressed in the rotor frame, as explained in [[park-transform]].
 
 ## Problems

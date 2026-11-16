@@ -53,6 +53,21 @@
 - { id: lyapunov-stability, title: "Lyapunov's stability theory", type: method, part: electrification, year: 1892, links: [{ to: transient-stability, type: generalises }] }
 - { id: small-signal-stability, title: Small-signal stability and modes, type: concept, part: electrification, links: [{ to: rlc-circuit, type: generalises }, { to: swing-equation, type: derives-from }] }
 
+# Models and stability categories (detailed component models, model order reduction, IEEE/CIGRE classes)
+- { id: per-unit-system, title: The per-unit system, type: method, part: electrification, links: [{ to: transformer, type: derives-from }, { to: phasors, type: derives-from }] }
+- { id: transformer-model, title: Transformer models, type: method, part: electrification, links: [{ to: transformer, type: generalises }, { to: per-unit-system, type: derives-from }] }
+- { id: line-models, title: Line models, type: method, part: electrification, links: [{ to: transmission-lines, type: generalises }, { to: telegrapher-equations, type: derives-from }] }
+- { id: synchronous-machine-model, title: Synchronous machine models, type: method, part: electrification, links: [{ to: park-transform, type: derives-from }, { to: synchronous-machine, type: generalises }] }
+- { id: machine-model-orders, title: From eight states to two, type: method, part: electrification, links: [{ to: synchronous-machine-model, type: derives-from }, { to: model-order-reduction, type: special-case-of }] }
+- { id: induction-machine-model, title: Induction machine models, type: method, part: electrification, links: [{ to: induction-motor, type: generalises }, { to: transformer-model, type: related }] }
+- { id: load-models, title: Load models, type: method, part: electrification, links: [{ to: induction-machine-model, type: derives-from }] }
+- { id: excitation-and-governors, title: Excitation systems, stabilisers and governors, type: device, part: electrification, links: [{ to: synchronous-machine-model, type: derives-from }] }
+- { id: model-order-reduction, title: Model order reduction, type: method, part: electrification, links: [{ to: network-graph, type: derives-from }] }
+- { id: stability-classification, title: Classifying power system stability, type: concept, part: electrification, year: 2004, links: [{ to: lyapunov-stability, type: derives-from }] }
+- { id: voltage-stability, title: Voltage stability, type: concept, part: electrification, links: [{ to: stability-classification, type: special-case-of }, { to: load-models, type: derives-from }] }
+- { id: frequency-stability, title: Frequency stability, type: concept, part: electrification, links: [{ to: stability-classification, type: special-case-of }, { to: swing-equation, type: derives-from }] }
+- { id: modal-analysis, title: Modal analysis and participation factors, type: method, part: electrification, year: 1982, links: [{ to: small-signal-stability, type: generalises }, { to: lyapunov-stability, type: derives-from }] }
+
 # ---------- Part III · Our time ----------
 - { id: power-semiconductors, title: From mercury arc to silicon, type: device, part: modern, year: 1957 }
 - { id: converters, title: Rectifiers, inverters and PWM, type: device, part: modern, links: [{ to: power-semiconductors, type: derives-from }, { to: inductance, type: derives-from }] }
@@ -67,6 +82,8 @@
 - { id: protection, title: Protection and circuit breakers, type: device, part: modern, links: [{ to: inductance, type: derives-from }] }
 - { id: pmu-wams, title: Synchrophasors and wide-area monitoring, type: method, part: modern, links: [{ to: phasors, type: derives-from }] }
 - { id: digital-substation, title: The digital substation (IEC 61850), type: device, part: modern, links: [{ to: protection, type: related }] }
+- { id: converter-driven-stability, title: Converter-driven stability, type: concept, part: modern, links: [{ to: stability-classification, type: special-case-of }, { to: grid-following-forming, type: derives-from }] }
+- { id: resonance-stability, title: Sub-synchronous resonance, type: phenomenon, part: modern, year: 1970, links: [{ to: stability-classification, type: special-case-of }, { to: resonance, type: derives-from }] }
 - { id: major-blackouts, title: Major blackouts, type: event, part: modern, links: [{ to: transient-stability, type: explains }] }
 - { id: iberian-blackout-2025, title: The Iberian blackout, 28 April 2025, type: event, part: modern, year: 2025, links: [{ to: major-blackouts, type: special-case-of }, { to: voltage-control, type: related }, { to: low-inertia-grids, type: related }] }
 

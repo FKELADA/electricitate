@@ -1,0 +1,242 @@
+# Component models (per unit, transformer, line, machines, loads, controls) and stability categories.
+
+# ---------- per unit ----------
+- id: baseVoltage
+  latex: 'U_\mathrm{b}'
+  name: base voltage (line-to-line)
+  unit: V
+  description: Voltage chosen as 1 per unit in one zone of the network, usually its nominal line voltage. It changes across a transformer in the ratio of the turns.
+  sample: [400, 4e5]
+  page: per-unit-system
+
+- id: basePower
+  latex: 'S_\mathrm{b}'
+  name: base power
+  unit: VA
+  description: Three-phase power chosen as 1 per unit, the same for the whole network (100 MVA is a common choice).
+  sample: [1e5, 1e9]
+  page: per-unit-system
+
+- id: baseImpedance
+  latex: 'Z_\mathrm{b}'
+  name: base impedance
+  unit: ohm
+  sample: [0.1, 2000]
+  page: per-unit-system
+
+- id: impedancePu
+  latex: 'Z_\mathrm{pu}'
+  name: impedance in per unit
+  unit: ''
+  aliases: [{ latex: 'z', where: 'many textbooks (here z is a position)' }]
+  sample: [0.01, 2]
+  page: per-unit-system
+
+# ---------- transformer ----------
+- id: shortCircuitVoltage
+  latex: 'u_\mathrm{k}'
+  name: short-circuit voltage (per unit)
+  unit: ''
+  description: Fraction of the rated voltage that drives the rated current through the transformer with its secondary short-circuited. Given in percent on the nameplate (4 to 20 %).
+  aliases: [{ latex: 'u_\mathrm{cc}', where: 'French texts' }, { latex: 'Z_\%', where: 'North American nameplates' }]
+  sample: [0.04, 0.2]
+  page: transformer-model
+
+- id: efficiency
+  latex: '\eta'
+  name: efficiency
+  unit: ''
+  sample: [0.9, 0.999]
+  page: transformer-model
+
+# ---------- lines ----------
+- id: phaseConstant
+  latex: '\beta'
+  name: phase constant of a line
+  unit: 1/m
+  displayUnit: rad/m
+  description: Phase shift of a wave per unit length; the imaginary part of the propagation constant.
+  sample: [1e-7, 1e-5]
+  page: line-models
+
+- id: propagationConstant
+  latex: '\underline{\gamma}'
+  name: propagation constant (complex)
+  unit: 1/m
+  description: Complex number α + jβ whose real part gives the attenuation and imaginary part the phase shift per unit length.
+  sample: [1e-7, 1e-5]
+  page: line-models
+
+# ---------- synchronous machine ----------
+- id: synchronousReactance
+  latex: 'X_\mathrm{d}'
+  name: direct-axis synchronous reactance
+  unit: ohm
+  description: Reactance of the machine in steady state along the pole axis, ω L_d. Typically 1 to 2 per unit.
+  sample: [0.5, 50]
+  page: synchronous-machine-model
+
+- id: quadratureReactance
+  latex: 'X_\mathrm{q}'
+  name: quadrature-axis synchronous reactance
+  unit: ohm
+  description: The same across the pole axis. Equal to X_d for a round rotor, about 0.6 X_d for salient poles.
+  sample: [0.5, 50]
+  page: synchronous-machine-model
+
+- id: transientReactance
+  latex: "X'_\\mathrm{d}"
+  name: direct-axis transient reactance
+  unit: ohm
+  description: Reactance seen in the first seconds after a sudden change, while the field winding's flux has not yet changed. Typically 0.2 to 0.4 per unit.
+  sample: [0.1, 10]
+  page: synchronous-machine-model
+
+- id: subtransientReactance
+  latex: "X''_\\mathrm{d}"
+  name: direct-axis subtransient reactance
+  unit: ohm
+  description: Reactance seen in the first few cycles, while the damper windings also hold their flux. Typically 0.15 to 0.25 per unit.
+  sample: [0.05, 5]
+  page: synchronous-machine-model
+
+- id: openCircuitTimeConstant
+  latex: "T'_\\mathrm{d0}"
+  name: direct-axis transient open-circuit time constant
+  unit: s
+  description: Time constant of the field winding with the stator open, L_fd / R_fd. Typically 5 to 10 s.
+  sample: [2, 12]
+  page: synchronous-machine-model
+
+- id: transientTimeConstant
+  latex: "T'_\\mathrm{d}"
+  name: direct-axis transient short-circuit time constant
+  unit: s
+  description: Time constant of the decay of the transient current after a short circuit at the terminals. About 1 s.
+  sample: [0.3, 3]
+  page: synchronous-machine-model
+
+- id: subtransientTimeConstant
+  latex: "T''_\\mathrm{d}"
+  name: direct-axis subtransient short-circuit time constant
+  unit: s
+  description: Time constant of the decay of the subtransient current, set by the damper windings. A few hundredths of a second.
+  sample: [0.01, 0.1]
+  page: synchronous-machine-model
+
+- id: internalEmf
+  latex: 'E_\mathrm{q}'
+  name: internal EMF (RMS, behind the synchronous reactance)
+  unit: V
+  description: Phase-to-neutral RMS voltage induced in the stator by the field current alone, along the q axis. Set by the field current.
+  aliases: [{ latex: 'E_\mathrm{f}', where: 'some texts' }, { latex: 'E_\mathrm{i}', where: 'some texts' }]
+  sample: [100, 3e4]
+  page: synchronous-machine-model
+
+- id: transientEmf
+  latex: "E'"
+  name: EMF behind the transient reactance (RMS)
+  unit: V
+  description: Phase-to-neutral RMS voltage behind X'_d, proportional to the field winding's flux linkage; held constant in the classical model.
+  sample: [100, 3e4]
+  page: machine-model-orders
+
+- id: fieldVoltage
+  latex: 'E_\mathrm{fd}'
+  name: field voltage (referred to the stator)
+  unit: V
+  description: Field voltage applied by the exciter, scaled so that in steady state, on open circuit, it equals the internal EMF it produces.
+  sample: [100, 3e4]
+  page: excitation-and-governors
+
+# ---------- controls ----------
+- id: avrGain
+  latex: 'K_\mathrm{A}'
+  name: voltage regulator gain
+  unit: ''
+  sample: [10, 400]
+  page: excitation-and-governors
+
+- id: droop
+  latex: 'R_\mathrm{p}'
+  name: governor droop (per unit)
+  unit: ''
+  description: Relative frequency change that makes a unit go from no load to full load. 4 to 5 % is usual in Europe.
+  aliases: [{ latex: 'R', where: 'most textbooks (here R is a resistance)' }, { latex: 's', where: 'ENTSO-E and European texts (here s is the slip)' }]
+  sample: [0.02, 0.1]
+  page: excitation-and-governors
+
+- id: frequencyDeviation
+  latex: '\Delta f'
+  name: frequency deviation
+  unit: Hz
+  description: Frequency minus its nominal value (negative after a loss of generation).
+  sample: [0.01, 1]
+  page: frequency-stability
+
+- id: loadDamping
+  latex: 'D'
+  name: load damping (self-regulation of the load)
+  unit: ''
+  description: Relative change of the load's power per relative change of frequency, mostly from motors. About 1 to 2.
+  sample: [0.5, 2]
+  page: frequency-stability
+
+- id: powerFrequencyCharacteristic
+  latex: 'K_\mathrm{f}'
+  name: network power–frequency characteristic
+  unit: W/Hz
+  description: Power the whole synchronous area adds (droop of the generators plus self-regulation of the load) per hertz of frequency drop, in steady state.
+  aliases: [{ latex: '\lambda', where: 'ENTSO-E (here λ is a wavelength)' }]
+  sample: [1e8, 4e10]
+  page: frequency-stability
+
+- id: dampingCoefficient
+  latex: 'K_\mathrm{D}'
+  name: damping torque coefficient (per unit)
+  unit: ''
+  description: Part of the electrical torque in phase with the speed deviation, per unit. Positive values damp the rotor's swings.
+  sample: [0.5, 30]
+  page: small-signal-stability
+
+# ---------- loads ----------
+- id: loadVoltageExponent
+  latex: '\alpha'
+  name: voltage exponent of a load
+  unit: ''
+  description: How steeply a load's power changes with voltage. 0 for constant power, 1 for constant current, 2 for constant impedance.
+  sample: [0, 2]
+  page: load-models
+
+- id: zipShare
+  latex: '\kappa'
+  name: share of a ZIP load component
+  unit: ''
+  description: Fraction of the load that behaves as constant impedance (κ_Z), constant current (κ_I) or constant power (κ_P). The three shares add to 1.
+  sample: [0, 1]
+  page: load-models
+
+# ---------- modal analysis ----------
+- id: stateMatrix
+  latex: '\mathbf{A}'
+  name: state matrix
+  unit: ''
+  description: Jacobian of a dynamic model around an operating point; its eigenvalues are the modes.
+  sample: [1, 2]
+  page: modal-analysis
+
+- id: eigenvalue
+  latex: '\underline{\lambda}'
+  name: eigenvalue (mode)
+  unit: 1/s
+  description: Complex root −σ ± jω_d of the linearised system; its real part sets the decay, its imaginary part the oscillation.
+  sample: [0.1, 100]
+  page: modal-analysis
+
+- id: participationFactor
+  latex: '\mathrm{p}_{ki}'
+  name: participation factor
+  unit: ''
+  description: Share of state k in mode i, the product of the k-th entries of the mode's right and left eigenvectors.
+  sample: [0, 1]
+  page: modal-analysis

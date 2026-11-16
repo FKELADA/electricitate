@@ -55,6 +55,8 @@ This is the "4.44 formula" (2π/√2 ≈ 4.44). It sets the design rule: for a g
 
 ## Toward the grid
 
+Its equivalent circuit, the nameplate data that feed network studies and its losses are on [[transformer-model]]; the per-unit values it is described in, on [[per-unit-system]].
+
 Joule heating in the line, [[joule-effect]], goes as the square of the current. To carry a given power, the engineer wants a high voltage and a low current on the line, but a low voltage at the plug. The transformer does both: step the voltage up at the power station, transmit, step it down near the consumer.
 
 It works only on a changing flux. With a steady current in the primary, the flux is constant, and the secondary voltage is zero, exactly as in Faraday's ring. A DC system of the 1880s could not use transformers, and had to generate at the voltage the customer used. That asymmetry is the heart of the [[war-of-the-currents]]. The proof on a large scale came in 1891, with the line of about 175 km from Lauffen to Frankfurt <!-- verify: Lauffen–Frankfurt distance, about 175 km --> ([[lauffen-frankfurt-1891]]), and the three-phase systems that followed ([[three-phase-systems]]).

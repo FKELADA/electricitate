@@ -1,0 +1,53 @@
+id: load-voltage-dip
+figure: fig-load-characteristics
+title: What a load does when the voltage drops
+kind: multi-law
+difficulty: 2
+minutes: 7
+part: electrification
+statement: >-
+  A substation's load is {{P0}} at its normal phase voltage {{U0}}. A disturbance lowers the voltage to {{U}}.
+  Estimate the load with an exponential model of exponent {{a}}, then with a ZIP model of shares {{kZ}}, {{kI}}
+  and {{kP}}, and find the exponent that would make the two agree.
+given:
+  - { name: P0, symbol: activePower, sub: '0', value: 1.0e8, show: MW }
+  - { name: U0, symbol: voltageRms, sub: '0', value: 11547, show: kV }
+  - { name: U, symbol: voltageRms, value: 10392, show: kV, random: [9000, 11400, 100] }
+  - { name: a, symbol: loadVoltageExponent, value: 1.3, random: [0.5, 2, 0.1] }
+  - { name: kZ, symbol: zipShare, sub: 'Z', value: 0.4 }
+  - { name: kI, symbol: zipShare, sub: 'I', value: 0.3 }
+  - { name: kP, symbol: zipShare, sub: 'P', value: 0.3 }
+questions:
+  - label: (a)
+    ask: the load with the exponential model
+    answer: Pexp
+  - label: (b)
+    ask: the load with the ZIP model
+    answer: Pzip
+    mistakes:
+      - { expr: 'Pzip + P0 * kZ * ((U / U0) - (U / U0)^2)', message: 'The constant-impedance share follows the square of the voltage ratio.' }
+  - label: (c)
+    ask: the equivalent exponent of the ZIP mix
+    answer: aeq
+steps:
+  - kind: use
+    text: One exponent for the whole load.
+    eq: exponential-load
+    solveFor: activePower
+    bind: { activePower_0: P0, voltageRms: U, voltageRms_0: U0, loadVoltageExponent: a }
+    as: { name: Pexp, symbol: activePower, sub: '\mathrm{exp}' }
+  - kind: use
+    text: Three shares, each with its own behaviour.
+    eq: zip-load
+    solveFor: activePower
+    bind: { activePower_0: P0, zipShare_Z: kZ, voltageRms: U, voltageRms_0: U0, zipShare_I: kI, zipShare_P: kP }
+    as: { name: Pzip, symbol: activePower, sub: '\mathrm{ZIP}' }
+  - kind: use
+    text: The exponent that gives the same power.
+    eq: exponential-load
+    solveFor: loadVoltageExponent
+    bind: { activePower: Pzip, activePower_0: P0, voltageRms: U, voltageRms_0: U0 }
+    as: { name: aeq, symbol: loadVoltageExponent, sub: '\mathrm{eq}' }
+checks:
+  - 'A 10 % dip gives about 87 MW and 89 MW, and an equivalent exponent of about 1.06. The load "helps" the network by taking less, at least for a while.'
+  - 'Thermostats and tap changers then restore much of it within minutes: the static models describe only the first seconds.'

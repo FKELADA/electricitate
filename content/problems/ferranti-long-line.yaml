@@ -1,0 +1,51 @@
+id: ferranti-long-line
+figure: pi-line-model
+title: Energising a long line
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: electrification
+statement: >-
+  A {{len}} overhead line, {{UL}} line-to-line, has an inductance of {{Lp}} and a capacitance of {{Cp}}
+  per phase. It is energised from one end, the other end still open. Neglecting losses, what voltage appears
+  at the open end?
+given:
+  - { name: len, symbol: length, value: 400000, show: km, random: [100000, 800000, 50000] }
+  - { name: UL, symbol: lineVoltage, value: 400000, show: kV }
+  - { name: Lp, symbol: inductancePerLength, value: 0.9e-6, show: mH/km }
+  - { name: Cp, symbol: capacitancePerLength, value: 12.5e-12, show: nF/km }
+  - { name: w, symbol: angularSpeed, value: 314.1592653589793 }
+questions:
+  - label: (a)
+    ask: the phase constant
+    answer: beta
+  - label: (b)
+    ask: the phase voltage at the sending end
+    answer: U1
+  - label: (c)
+    ask: the phase voltage at the open end
+    answer: U2
+    mistakes:
+      - { expr: 'U2 * cos(beta * len)^2', message: 'Divide by cos βℓ: the open end is higher than the sending end, not lower.' }
+steps:
+  - kind: use
+    text: Phase shift per metre of a lossless line.
+    eq: phase-constant
+    solveFor: phaseConstant
+    bind: { angularSpeed: w, inductancePerLength: Lp, capacitancePerLength: Cp }
+    as: { name: beta, symbol: phaseConstant }
+  - kind: use
+    text: Phase voltage.
+    eq: line-voltage-star
+    solveFor: voltageRms
+    bind: { lineVoltage: UL }
+    as: { name: U1, symbol: voltageRms, sub: '1' }
+  - kind: use
+    text: The open-ended line raises the voltage.
+    eq: ferranti-effect
+    solveFor: voltageRms_2
+    bind: { voltageRms_1: U1, phaseConstant: beta, length: len }
+    as: { name: U2, symbol: voltageRms, sub: '2' }
+checks:
+  - 'About 0.06° per km, 24° over the line, and 253 kV against 231 kV: a 10 % rise, or 438 kV between phases. Operators connect shunt reactors before energising such a line.'
+  - 'At 1500 km (a quarter wavelength) cos βℓ = 0 and the voltage would be unbounded: very long AC lines need compensation along the way.'

@@ -75,10 +75,11 @@ export function LabPage() {
       {pages.length > 0 && (
         <div className="kicker">
           From{' '}
-          {pages.map((pg) => (
-            <a key={pg.id} href={`#/page/${pg.id}`}>
-              {pg.title}
-            </a>
+          {pages.map((pg, i) => (
+            <span key={pg.id}>
+              {i > 0 ? ' · ' : ''}
+              <a href={`#/page/${pg.id}`}>{pg.title}</a>
+            </span>
           ))}
         </div>
       )}

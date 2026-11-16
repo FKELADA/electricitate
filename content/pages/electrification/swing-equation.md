@@ -73,6 +73,8 @@ Compare the swing equation with the [[rl-circuit]]. There the voltage across an 
 
 ## Toward the grid
 
+What the swing equation means for the frequency of a whole grid after the loss of a plant is on [[frequency-stability]].
+
 This role of inertia is the reason that [[low-inertia-grids]] are a concern. Inverter-connected wind, solar and storage have no rotor tied to the grid frequency, so replacing synchronous machines lowers the system's total {{sym:inertiaConstant}}, and the same imbalance produces a faster change of frequency. How the grid then restores the balance is the subject of [[frequency-control]].
 
 ## Problems

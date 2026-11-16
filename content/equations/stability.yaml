@@ -1,0 +1,205 @@
+# Controls and the stability categories: rotor angle (damping), frequency, voltage; modal analysis and network reduction.
+
+# ---------- controls ----------
+- id: avr-model
+  title: First-order model of a static exciter with its voltage regulator
+  form: definition
+  latex: '\tau_\mathrm{A}\,\frac{\mathrm{d}E_\mathrm{fd}}{\mathrm{d}t} = K_\mathrm{A}\left(U_\mathrm{ref} - U\right) - E_\mathrm{fd}'
+  symbols: [timeConstant, fieldVoltage, avrGain, voltageRms]
+  assumptions: [thyristor (static) exciter fed from the terminals, limits ignored, U the measured terminal voltage]
+  note: >-
+    The simplest exciter model in the IEEE standard library (a reduced ST1A): a high gain (K_A of 100 to 400) and a short time constant (τ_A of a few
+    hundredths of a second). The voltage error is multiplied by K_A, so the terminal voltage stays within a fraction of a percent of the set point.
+  page: excitation-and-governors
+
+- id: governor-droop
+  title: Speed droop of a governor
+  form: definition
+  latex: 'R_\mathrm{p} = -\frac{\Delta f / f}{\Delta P / P}'
+  symbols: [droop, frequencyDeviation, frequency, powerImbalance, activePower]
+  assumptions: [f the nominal frequency, P the unit's rated power, ΔP the change of its output, steady state after the governor has acted]
+  note: >-
+    A 5 % droop means that a frequency drop of 5 % (2.5 Hz at 50 Hz) would take the unit from no load to full load. All units of a grid share a
+    load change in proportion to their ratings divided by their droops, without communicating.
+  page: excitation-and-governors
+  relation: { lhs: droop, rhs: '-(frequencyDeviation / frequency) / (powerImbalance / activePower)' }
+  solve:
+    droop: '-(frequencyDeviation / frequency) / (powerImbalance / activePower)'
+    powerImbalance: '-frequencyDeviation * activePower / (frequency * droop)'
+    frequencyDeviation: '-droop * frequency * powerImbalance / activePower'
+
+- id: damping-torque
+  title: Synchronizing and damping components of the electrical power
+  form: model
+  latex: '\Delta P_\mathrm{e} = S\left(K_\mathrm{s}\,\Delta\delta + K_\mathrm{D}\,\frac{\Delta\omega}{\omega_\mathrm{s}}\right)'
+  symbols: [powerImbalance, apparentPower, synchronizingCoefficient, dampingCoefficient, loadAngle, angularSpeed]
+  derivedFrom: [synchronizing-coefficient]
+  assumptions: [small deviations around an operating point, one oscillation frequency (the components are defined at the mode's frequency)]
+  derivation:
+    - latex: '\Delta P_\mathrm{e} = S\,K_\mathrm{s}\,\Delta\delta'
+      why: The classical model only has the slope of the power–angle curve, in phase with the angle.
+      uses: [synchronizing-coefficient]
+    - latex: '\Delta P_\mathrm{e} = S\left(K_\mathrm{s}\,\Delta\delta + K_\mathrm{D}\,\frac{\Delta\omega}{\omega_\mathrm{s}}\right)'
+      why: Field flux, dampers and controls add electrical power that lags or leads the angle; split it into a part in phase with the angle and a part in phase with the speed deviation Δω = dΔδ/dt.
+  note: This is the Heffron–Phillips view of a machine. K_s < 0 means a monotonic drift (loss of synchronism); K_D < 0 growing oscillations. A fast AVR raises K_s but can make K_D negative; a stabiliser restores it.
+  page: excitation-and-governors
+
+- id: electromechanical-damping
+  title: Damping ratio of an electromechanical mode
+  form: derived
+  latex: '\zeta = \frac{K_\mathrm{D}}{4\,H\,\omega_0}'
+  symbols: [dampingRatio, dampingCoefficient, inertiaConstant, naturalFrequency]
+  derivedFrom: [damping-torque, swing-equation-pu, electromechanical-mode]
+  derivation:
+    - latex: '\frac{2H}{\omega_\mathrm{s}}\,\frac{\mathrm{d}^2\Delta\delta}{\mathrm{d}t^2} = -K_\mathrm{s}\,\Delta\delta - \frac{K_\mathrm{D}}{\omega_\mathrm{s}}\,\frac{\mathrm{d}\Delta\delta}{\mathrm{d}t}'
+      why: The linearised swing equation with both components of the electrical power.
+      uses: [damping-torque, swing-equation-pu]
+    - latex: '\frac{\mathrm{d}^2\Delta\delta}{\mathrm{d}t^2} + \frac{K_\mathrm{D}}{2H}\,\frac{\mathrm{d}\Delta\delta}{\mathrm{d}t} + \omega_0^2\,\Delta\delta = 0'
+      why: Divide by 2H/ω_s; the last coefficient is the square of the mode's natural frequency.
+      uses: [electromechanical-mode]
+    - latex: '2\zeta\omega_0 = \frac{K_\mathrm{D}}{2H}\;\Rightarrow\;\zeta = \frac{K_\mathrm{D}}{4\,H\,\omega_0}'
+      why: Compare with the standard damped oscillator.
+  note: Operators ask for at least 5 % damping on every electromechanical mode, often 10 %; below 3 % oscillations persist for tens of seconds.
+  page: small-signal-stability
+  relation: { lhs: dampingRatio, rhs: 'dampingCoefficient / (4 * inertiaConstant * naturalFrequency)' }
+  solve:
+    dampingRatio: 'dampingCoefficient / (4 * inertiaConstant * naturalFrequency)'
+    dampingCoefficient: '4 * inertiaConstant * naturalFrequency * dampingRatio'
+    inertiaConstant: 'dampingCoefficient / (4 * dampingRatio * naturalFrequency)'
+
+# ---------- frequency ----------
+- id: power-frequency-characteristic
+  title: Power–frequency characteristic of a synchronous area
+  form: derived
+  latex: 'K_\mathrm{f} = \frac{1}{f}\left(\frac{P_\mathrm{g}}{R_\mathrm{p}} + D\,P_\mathrm{L}\right)'
+  symbols: [powerFrequencyCharacteristic, frequency, activePower_g, droop, loadDamping, activePower_L]
+  derivedFrom: [governor-droop]
+  assumptions: [P_g the rated power of the units under droop control, all with the same droop R_p, P_L the load, f the nominal frequency]
+  derivation:
+    - latex: '\Delta P_\mathrm{g} = -\frac{P_\mathrm{g}}{R_\mathrm{p}}\,\frac{\Delta f}{f}'
+      why: Each governor's droop, summed over the units; with one droop value their ratings simply add.
+      uses: [governor-droop]
+    - latex: '\Delta P_\mathrm{L} = D\,P_\mathrm{L}\,\frac{\Delta f}{f}'
+      why: The load's self-regulation, the definition of D (motors slow down and take less power).
+    - latex: 'K_\mathrm{f} = -\frac{\Delta P_\mathrm{g} - \Delta P_\mathrm{L}}{\Delta f} = \frac{1}{f}\left(\frac{P_\mathrm{g}}{R_\mathrm{p}} + D\,P_\mathrm{L}\right)'
+      why: Both help the balance as the frequency falls.
+  note: ENTSO-E's Continental Europe area plans on about 19.5 GW/Hz; the reference incident of 3 GW then leaves a quasi-steady deviation of about 0.15 Hz, within the 0.2 Hz limit.
+  page: frequency-stability
+  relation: { lhs: powerFrequencyCharacteristic, rhs: '(activePower_g / droop + loadDamping * activePower_L) / frequency' }
+  solve:
+    powerFrequencyCharacteristic: '(activePower_g / droop + loadDamping * activePower_L) / frequency'
+    activePower_g: 'droop * (powerFrequencyCharacteristic * frequency - loadDamping * activePower_L)'
+    droop: 'activePower_g / (powerFrequencyCharacteristic * frequency - loadDamping * activePower_L)'
+
+- id: steady-state-frequency-deviation
+  title: Quasi-steady-state frequency deviation
+  form: derived
+  latex: '\Delta f = \frac{\Delta P}{K_\mathrm{f}}'
+  symbols: [frequencyDeviation, powerImbalance, powerFrequencyCharacteristic]
+  derivedFrom: [power-frequency-characteristic, swing-equation-si]
+  assumptions: [after primary control has acted (some 30 s), before secondary control restores the frequency, ΔP the imbalance (negative for a loss of generation)]
+  derivation:
+    - latex: 'J\,\omega\,\frac{\mathrm{d}\omega}{\mathrm{d}t} = 0 \;\Rightarrow\; \Delta P + K_\mathrm{f}\,(-\Delta f) = 0'
+      why: When the frequency stops moving, the swing equation says the power is balanced again; the governors and the load have made up the imbalance.
+      uses: [swing-equation-si, power-frequency-characteristic]
+  note: Inertia sets how fast the frequency moves, the characteristic K_f where it settles. Neither alone sets the lowest point, the nadir, which also depends on how fast the governors act.
+  page: frequency-stability
+  relation: { lhs: frequencyDeviation, rhs: 'powerImbalance / powerFrequencyCharacteristic' }
+  solve:
+    frequencyDeviation: 'powerImbalance / powerFrequencyCharacteristic'
+    powerImbalance: 'frequencyDeviation * powerFrequencyCharacteristic'
+    powerFrequencyCharacteristic: 'powerImbalance / frequencyDeviation'
+
+# ---------- voltage ----------
+- id: nose-curve
+  title: Voltage at the end of a loaded line (P–V curve)
+  form: derived
+  latex: 'U_1^2 = U_2^2 + \left(\frac{X\,P}{3\,U_2}\right)^2'
+  symbols: [voltageRms_1, voltageRms_2, reactance, activePower]
+  derivedFrom: [phasor-ohm, active-power]
+  assumptions: [source of phase voltage U_1 behind a reactance X, load of three-phase power P at unity power factor at the far end where the phase voltage is U_2, resistance neglected]
+  derivation:
+    - latex: '\underline{U}_1 = U_2 + \mathrm{j}X\,\underline{I},\qquad \underline{I} = \frac{P}{3\,U_2}'
+      why: Ohm's law across the reactance; at unity power factor the current is in phase with U_2.
+      uses: [phasor-ohm, active-power]
+    - latex: 'U_1^2 = U_2^2 + \left(\frac{X\,P}{3\,U_2}\right)^2'
+      why: The drop jXI is perpendicular to U_2, so the moduli add like the sides of a right triangle.
+  note: For a given load P this has two solutions for U_2, a high one (normal operation) and a low one; they merge at the tip of the "nose", the maximum power the line can deliver.
+  page: voltage-stability
+  relation: { lhs: 'voltageRms_1^2', rhs: 'voltageRms_2^2 + (reactance * activePower / (3 * voltageRms_2))^2' }
+  solve:
+    voltageRms_1: 'sqrt(voltageRms_2^2 + (reactance * activePower / (3 * voltageRms_2))^2)'
+    activePower: '3 * voltageRms_2 * sqrt(voltageRms_1^2 - voltageRms_2^2) / reactance'
+    reactance: '3 * voltageRms_2 * sqrt(voltageRms_1^2 - voltageRms_2^2) / activePower'
+
+- id: maximum-loadability
+  title: Maximum power through a reactance (unity power factor)
+  form: derived
+  latex: 'P_\mathrm{max} = \frac{3\,U_1^2}{2\,X}'
+  symbols: [activePower_max, voltageRms_1, reactance]
+  derivedFrom: [nose-curve]
+  derivation:
+    - latex: 'P = \frac{3}{X}\,U_2\sqrt{U_1^2 - U_2^2}'
+      why: The P–V curve solved for the power.
+      uses: [nose-curve]
+    - latex: 'U_2 = \frac{U_1}{\sqrt{2}} \;\Rightarrow\; P_\mathrm{max} = \frac{3\,U_1^2}{2\,X}'
+      why: The product U_2 √(U_1² − U_2²) is largest when the two factors are equal.
+  note: Half the transfer limit of a link held at both ends, because the far end is not held. The voltage at the tip, 71 % of U_1 here, is far below what customers accept; with a lagging power factor the tip comes earlier, with capacitive compensation later and at a higher, deceptively normal, voltage.
+  page: voltage-stability
+  relation: { lhs: activePower_max, rhs: '3 * voltageRms_1^2 / (2 * reactance)' }
+  solve:
+    activePower_max: '3 * voltageRms_1^2 / (2 * reactance)'
+    reactance: '3 * voltageRms_1^2 / (2 * activePower_max)'
+    voltageRms_1: 'sqrt(2 * reactance * activePower_max / 3)'
+
+# ---------- modal analysis ----------
+- id: state-space-linearisation
+  title: Linearised state-space model
+  form: definition
+  latex: '\Delta\dot{\mathbf{x}} = \mathbf{A}\,\Delta\mathbf{x}'
+  symbols: [stateMatrix]
+  assumptions: ['x the vector of state variables (angles, speeds, fluxes, controller states)', small deviations around an equilibrium, algebraic variables eliminated]
+  note: A is the Jacobian of the right-hand side ∂f/∂x at the operating point. Lyapunov's first method says the equilibrium is stable when every eigenvalue of A has a negative real part.
+  page: modal-analysis
+
+- id: mode-eigenvalue
+  title: Eigenvalue of an oscillatory mode
+  form: derived
+  latex: '\underline{\lambda} = -\zeta\,\omega_0 \pm \mathrm{j}\,\omega_0\sqrt{1 - \zeta^2}'
+  symbols: [eigenvalue, dampingRatio, naturalFrequency, imaginaryUnit]
+  derivedFrom: [state-space-linearisation]
+  derivation:
+    - latex: '\Delta\mathbf{x}(t) = \sum_i c_i\,\mathbf{v}_i\,\mathrm{e}^{\underline{\lambda}_i t}'
+      why: The solution of the linear system is a sum of modes, each growing or decaying as e^{λt} along its eigenvector.
+      uses: [state-space-linearisation]
+    - latex: '\underline{\lambda}^2 + 2\zeta\omega_0\,\underline{\lambda} + \omega_0^2 = 0'
+      why: A pair of complex eigenvalues behaves as a damped oscillator of natural frequency ω_0 and damping ratio ζ.
+  note: The imaginary part is the oscillation frequency, the real part the decay rate; ζ = −Re λ / |λ| reads the damping straight off the complex plane.
+  page: modal-analysis
+
+- id: participation-factor
+  title: Participation factor
+  form: definition
+  latex: '\mathrm{p}_{ki} = \frac{\partial\underline{\lambda}_i}{\partial(\mathbf{A})_{kk}}'
+  symbols: [participationFactor, eigenvalue, stateMatrix]
+  note: >-
+    How much eigenvalue i moves when the k-th diagonal entry of A changes; equal to the product of the k-th entries of the mode's right and left eigenvectors.
+    Introduced by Pérez-Arriaga, Verghese and Schweppe (1982). The participations of one mode sum to 1: they tell which states, and so which machines or controls, make the mode.
+  page: modal-analysis
+
+# ---------- network reduction ----------
+- id: kron-reduction
+  title: Kron reduction of a network
+  form: derived
+  latex: '\mathbf{Y}_\mathrm{red} = \mathbf{Y}_{AA} - \mathbf{Y}_{AB}\,\mathbf{Y}_{BB}^{-1}\,\mathbf{Y}_{BA}'
+  symbols: [admittanceMatrix]
+  derivedFrom: [nodal-equations]
+  assumptions: [buses B have no current injected (pure junctions, or loads turned into admittances), buses A are kept]
+  derivation:
+    - latex: '\begin{pmatrix}\underline{\mathbf{I}}_A \\ \mathbf{0}\end{pmatrix} = \begin{pmatrix}\mathbf{Y}_{AA} & \mathbf{Y}_{AB} \\ \mathbf{Y}_{BA} & \mathbf{Y}_{BB}\end{pmatrix}\begin{pmatrix}\underline{\mathbf{U}}_A \\ \underline{\mathbf{U}}_B\end{pmatrix}'
+      why: The nodal equations, sorted into kept buses and eliminated ones.
+      uses: [nodal-equations]
+    - latex: '\underline{\mathbf{U}}_B = -\mathbf{Y}_{BB}^{-1}\mathbf{Y}_{BA}\,\underline{\mathbf{U}}_A \;\Rightarrow\; \underline{\mathbf{I}}_A = \left(\mathbf{Y}_{AA} - \mathbf{Y}_{AB}\mathbf{Y}_{BB}^{-1}\mathbf{Y}_{BA}\right)\underline{\mathbf{U}}_A'
+      why: Solve the second block for the eliminated voltages and substitute.
+  note: Named after Gabriel Kron. Exact at one frequency; it reduces a network to its generator buses for classical stability studies, at the price of a dense matrix.
+  page: model-order-reduction

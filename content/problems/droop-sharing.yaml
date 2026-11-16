@@ -1,0 +1,53 @@
+id: droop-sharing
+figure: fig-avr-pss-loop
+title: Two governors share a frequency drop
+kind: multi-law
+difficulty: 2
+minutes: 7
+part: electrification
+statement: >-
+  Two units run on a {{f}} grid: unit A of {{PA}} with a droop of {{RA}}, unit B of {{PB}} with a droop of
+  {{RB}}. After an incident the frequency settles {{df}} below nominal. How much extra power does each unit give?
+  Unit A was producing 80 % of its rating: what frequency drop would bring it to full output?
+given:
+  - { name: f, symbol: frequency, value: 50 }
+  - { name: PA, symbol: activePower, sub: 'A', value: 6.0e8, show: MW, random: [2.0e8, 1.3e9, 5.0e7] }
+  - { name: RA, symbol: droop, sub: 'A', value: 0.04, show: '%', random: [0.03, 0.08, 0.01] }
+  - { name: PB, symbol: activePower, sub: 'B', value: 3.0e8, show: MW, random: [1.0e8, 6.0e8, 5.0e7] }
+  - { name: RB, symbol: droop, sub: 'B', value: 0.05, show: '%', random: [0.03, 0.08, 0.01] }
+  - { name: df, symbol: frequencyDeviation, value: -0.1, show: mHz, random: [-0.2, -0.02, 0.01] }
+  - { name: dPA, symbol: powerImbalance, sub: 'A', value: 1.2e8, show: MW }
+questions:
+  - label: (a)
+    ask: the extra output of unit A
+    answer: xA
+  - label: (b)
+    ask: the extra output of unit B
+    answer: xB
+    mistakes:
+      - { expr: 'xB * RB / RA', message: 'Each unit follows its own droop: use 5 % for B.' }
+  - label: (c)
+    ask: the frequency deviation that takes A from 80 % to 100 %
+    answer: dfA
+steps:
+  - kind: use
+    text: Unit A follows its droop line.
+    eq: governor-droop
+    solveFor: powerImbalance
+    bind: { droop: RA, frequencyDeviation: df, frequency: f, activePower: PA }
+    as: { name: xA, symbol: powerImbalance, sub: 'A' }
+  - kind: use
+    text: Unit B follows its own.
+    eq: governor-droop
+    solveFor: powerImbalance
+    bind: { droop: RB, frequencyDeviation: df, frequency: f, activePower: PB }
+    as: { name: xB, symbol: powerImbalance, sub: 'B' }
+  - kind: use
+    text: The frequency deviation for a given change of output (here 20 % of A's rating).
+    eq: governor-droop
+    solveFor: frequencyDeviation
+    bind: { droop: RA, frequency: f, powerImbalance: dPA, activePower: PA }
+    as: { name: dfA, symbol: frequencyDeviation, sub: 'A' }
+checks:
+  - 'About 30 MW from A and 12 MW from B for a 100 mHz drop, and a drop of 400 mHz to bring A to full output.'
+  - 'Nobody tells the units how to share: each reads the same frequency and follows its own line. A stiffer droop (smaller R_p) takes a larger share.'

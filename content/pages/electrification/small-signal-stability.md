@@ -63,6 +63,8 @@ Sensors on the grid now measure modes continuously: see [[pmu-wams]].
 
 ## Toward the grid
 
+The general method, eigenvalues, mode shapes and participation factors, is on [[modal-analysis]]; the damping torque and the stabiliser on [[excitation-and-governors]].
+
 With power electronics, new kinds of oscillations appeared that no longer correspond to a rotor swinging. Converter controls interact with each other and with the network through their own fast loops. The result can be sub-synchronous oscillations (below the grid frequency, with the series-compensated lines of the [[resonance]] page as a classic ingredient) or interactions in the range of tens of hertz or higher. Because converters add no inertia and have their own control dynamics, the eigenvalue picture has to be extended to them: see [[low-inertia-grids]]. <!-- verify: sub-synchronous control interactions in wind farms, e.g. the 2009 Texas (ERCOT) and the 2015 Xinjiang events; check before naming -->
 
 ## Problems

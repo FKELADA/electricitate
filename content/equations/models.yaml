@@ -1,0 +1,469 @@
+# Component models: per unit, transformer, line, synchronous and induction machines, loads.
+# Each model is developed from the circuit laws, Faraday's law and the phasor relations; reduced orders from the full ones.
+
+# ---------- per unit ----------
+- id: base-impedance
+  title: Base impedance
+  form: definition
+  latex: 'Z_\mathrm{b} = \frac{U_\mathrm{b}^2}{S_\mathrm{b}}'
+  symbols: [baseImpedance, baseVoltage, basePower]
+  note: With the line voltage and the three-phase power as bases, the impedance that draws the base power at the base voltage, per phase in star.
+  page: per-unit-system
+  relation: { lhs: baseImpedance, rhs: 'baseVoltage^2 / basePower' }
+  solve:
+    baseImpedance: 'baseVoltage^2 / basePower'
+    basePower: 'baseVoltage^2 / baseImpedance'
+    baseVoltage: 'sqrt(baseImpedance * basePower)'
+
+- id: per-unit-impedance
+  title: Impedance in per unit
+  form: definition
+  latex: 'Z_\mathrm{pu} = \frac{Z}{Z_\mathrm{b}}'
+  symbols: [impedancePu, impedance, baseImpedance]
+  page: per-unit-system
+  relation: { lhs: impedancePu, rhs: 'impedance / baseImpedance' }
+  solve:
+    impedancePu: 'impedance / baseImpedance'
+    impedance: 'impedancePu * baseImpedance'
+    baseImpedance: 'impedance / impedancePu'
+
+- id: per-unit-base-change
+  title: Changing the base of a per-unit impedance
+  form: derived
+  latex: 'Z_\mathrm{pu}^\mathrm{new} = Z_\mathrm{pu}^\mathrm{old}\left(\frac{U_\mathrm{b}^\mathrm{old}}{U_\mathrm{b}^\mathrm{new}}\right)^2\frac{S_\mathrm{b}^\mathrm{new}}{S_\mathrm{b}^\mathrm{old}}'
+  symbols: [impedancePu_new, impedancePu_old, baseVoltage_old, baseVoltage_new, basePower_new, basePower_old]
+  derivedFrom: [per-unit-impedance, base-impedance]
+  derivation:
+    - latex: 'Z = Z_\mathrm{pu}^\mathrm{old}\,Z_\mathrm{b}^\mathrm{old} = Z_\mathrm{pu}^\mathrm{new}\,Z_\mathrm{b}^\mathrm{new}'
+      why: The impedance in ohms is the same whatever the base.
+      uses: [per-unit-impedance]
+    - latex: 'Z_\mathrm{pu}^\mathrm{new} = Z_\mathrm{pu}^\mathrm{old}\,\frac{Z_\mathrm{b}^\mathrm{old}}{Z_\mathrm{b}^\mathrm{new}} = Z_\mathrm{pu}^\mathrm{old}\left(\frac{U_\mathrm{b}^\mathrm{old}}{U_\mathrm{b}^\mathrm{new}}\right)^2\frac{S_\mathrm{b}^\mathrm{new}}{S_\mathrm{b}^\mathrm{old}}'
+      why: Write each base impedance as U_b²/S_b.
+      uses: [base-impedance]
+  note: Nameplates give impedances on the machine's own rating; a network study puts them all on one base power, usually 100 MVA.
+  page: per-unit-system
+  relation: { lhs: impedancePu_new, rhs: 'impedancePu_old * (baseVoltage_old / baseVoltage_new)^2 * basePower_new / basePower_old' }
+  solve:
+    impedancePu_new: 'impedancePu_old * (baseVoltage_old / baseVoltage_new)^2 * basePower_new / basePower_old'
+    impedancePu_old: 'impedancePu_new * (baseVoltage_new / baseVoltage_old)^2 * basePower_old / basePower_new'
+    basePower_new: 'impedancePu_new * basePower_old / (impedancePu_old * (baseVoltage_old / baseVoltage_new)^2)'
+
+# ---------- transformer ----------
+- id: transformer-referred-impedance
+  title: Impedance referred to the other side of a transformer
+  form: derived
+  latex: "Z' = \\left(\\frac{N_1}{N_2}\\right)^2 Z"
+  symbols: [impedance_p, turns_1, turns_2, impedance]
+  derivedFrom: [transformer-voltage-ratio, transformer-current-ratio, phasor-ohm]
+  assumptions: [ideal transformer between the two sides, Z connected on side 2, Z' the impedance seen from side 1]
+  derivation:
+    - latex: 'U_1 = \frac{N_1}{N_2}\,U_2,\qquad I_1 = \frac{N_2}{N_1}\,I_2'
+      why: The ideal transformer's voltage and current ratios.
+      uses: [transformer-voltage-ratio, transformer-current-ratio]
+    - latex: "Z' = \\frac{U_1}{I_1} = \\left(\\frac{N_1}{N_2}\\right)^2\\frac{U_2}{I_2} = \\left(\\frac{N_1}{N_2}\\right)^2 Z"
+      why: Ohm's law on each side.
+      uses: [phasor-ohm]
+  note: This is what lets the two windings' impedances be drawn in one circuit. In per unit, with base voltages in the turns ratio, the factor disappears.
+  page: transformer-model
+  relation: { lhs: impedance_p, rhs: '(turns_1 / turns_2)^2 * impedance' }
+  solve:
+    impedance_p: '(turns_1 / turns_2)^2 * impedance'
+    impedance: 'impedance_p * (turns_2 / turns_1)^2'
+    turns_1: 'turns_2 * sqrt(impedance_p / impedance)'
+
+- id: short-circuit-impedance
+  title: Short-circuit impedance of a transformer
+  form: derived
+  latex: 'Z = u_\mathrm{k}\,\frac{U_\mathrm{b}^2}{S_\mathrm{b}}'
+  symbols: [impedance, shortCircuitVoltage, baseVoltage, basePower]
+  derivedFrom: [per-unit-impedance, base-impedance]
+  assumptions: [Z the series (leakage plus winding) impedance per phase, referred to the side whose rated voltage is U_b, S_b the rated power]
+  derivation:
+    - latex: 'Z_\mathrm{pu} = \frac{u_\mathrm{k}\,U_\mathrm{b}/\sqrt{3}}{I_\mathrm{b}} \Big/ Z_\mathrm{b} = u_\mathrm{k}'
+      why: In the short-circuit test, the voltage u_k U_b drives the rated current through the series impedance alone; on the transformer's own base that is u_k per unit.
+      uses: [per-unit-impedance]
+    - latex: 'Z = u_\mathrm{k}\,Z_\mathrm{b} = u_\mathrm{k}\,\frac{U_\mathrm{b}^2}{S_\mathrm{b}}'
+      why: Back to ohms with the base impedance.
+      uses: [base-impedance]
+  note: Large transformers have u_k of 10 to 20 %, almost all reactance. It limits the fault current they let through.
+  page: transformer-model
+  relation: { lhs: impedance, rhs: 'shortCircuitVoltage * baseVoltage^2 / basePower' }
+  solve:
+    impedance: 'shortCircuitVoltage * baseVoltage^2 / basePower'
+    shortCircuitVoltage: 'impedance * basePower / baseVoltage^2'
+    basePower: 'shortCircuitVoltage * baseVoltage^2 / impedance'
+
+- id: copper-loss-scaling
+  title: Load losses of a transformer
+  form: derived
+  latex: 'P_\mathrm{cu} = P_\mathrm{k}\left(\frac{S}{S_\mathrm{n}}\right)^2'
+  symbols: [activePower_cu, activePower_k, apparentPower, apparentPower_n]
+  derivedFrom: [joule-power, apparent-power]
+  assumptions: [P_k the losses measured in the short-circuit test at rated current, voltage close to rated]
+  derivation:
+    - latex: 'P_\mathrm{cu} = 3 R I^2,\qquad I \propto S'
+      why: Joule losses in the windings; at fixed voltage the current is proportional to the apparent power.
+      uses: [joule-power, apparent-power]
+    - latex: 'P_\mathrm{cu} = P_\mathrm{k}\left(\frac{S}{S_\mathrm{n}}\right)^2'
+      why: Scale from the rated current, where the losses are P_k.
+  note: The no-load (iron) losses P_fe depend on the voltage only and are there day and night; the load losses grow with the square of the load.
+  page: transformer-model
+  relation: { lhs: activePower_cu, rhs: 'activePower_k * (apparentPower / apparentPower_n)^2' }
+  solve:
+    activePower_cu: 'activePower_k * (apparentPower / apparentPower_n)^2'
+    apparentPower: 'apparentPower_n * sqrt(activePower_cu / activePower_k)'
+    activePower_k: 'activePower_cu * (apparentPower_n / apparentPower)^2'
+
+- id: transformer-efficiency
+  title: Efficiency of a transformer
+  form: definition
+  latex: '\eta = \frac{P}{P + P_\mathrm{fe} + P_\mathrm{cu}}'
+  symbols: [efficiency, activePower, activePower_fe, activePower_cu]
+  note: Output power over input power, the input being the output plus the iron and copper losses. It peaks at the load where the two losses are equal.
+  page: transformer-model
+  relation: { lhs: efficiency, rhs: 'activePower / (activePower + activePower_fe + activePower_cu)' }
+  solve:
+    efficiency: 'activePower / (activePower + activePower_fe + activePower_cu)'
+    activePower: 'efficiency * (activePower_fe + activePower_cu) / (1 - efficiency)'
+    activePower_cu: 'activePower / efficiency - activePower - activePower_fe'
+
+# ---------- lines ----------
+- id: propagation-constant
+  title: Propagation constant of a line
+  form: derived
+  latex: "\\underline{\\gamma} = \\sqrt{\\left(R' + \\mathrm{j}\\omega L'\\right)\\left(G' + \\mathrm{j}\\omega C'\\right)}"
+  symbols: [propagationConstant, resistancePerLength, imaginaryUnit, angularSpeed, inductancePerLength, conductancePerLength, capacitancePerLength]
+  derivedFrom: [telegrapher-pde, phasor-def]
+  assumptions: [sinusoidal steady state, uniform line]
+  derivation:
+    - latex: "\\frac{\\mathrm{d}\\underline{U}}{\\mathrm{d}x} = -(R' + \\mathrm{j}\\omega L')\\,\\underline{I},\\qquad \\frac{\\mathrm{d}\\underline{I}}{\\mathrm{d}x} = -(G' + \\mathrm{j}\\omega C')\\,\\underline{U}"
+      why: In sinusoidal steady state each time derivative becomes a multiplication by jω.
+      uses: [telegrapher-pde, phasor-def]
+    - latex: "\\frac{\\mathrm{d}^2\\underline{U}}{\\mathrm{d}x^2} = \\underline{\\gamma}^2\\,\\underline{U}"
+      why: Differentiate the first equation and substitute the second; the solutions are e^{±γx}, waves travelling each way.
+  page: line-models
+
+- id: long-line-equations
+  title: Long-line equations
+  form: solution
+  latex: '\underline{U}_1 = \cosh(\underline{\gamma}\ell)\,\underline{U}_2 + Z_\mathrm{c}\sinh(\underline{\gamma}\ell)\,\underline{I}_2,\qquad \underline{I}_1 = \frac{\sinh(\underline{\gamma}\ell)}{Z_\mathrm{c}}\,\underline{U}_2 + \cosh(\underline{\gamma}\ell)\,\underline{I}_2'
+  symbols: [voltageRms, currentRms, propagationConstant, length, characteristicImpedance]
+  derivedFrom: [propagation-constant, characteristic-impedance]
+  assumptions: [uniform line of length ℓ, sending end 1, receiving end 2, sinusoidal steady state]
+  derivation:
+    - latex: '\underline{U}(x) = A\,\mathrm{e}^{\underline{\gamma} x} + B\,\mathrm{e}^{-\underline{\gamma} x},\qquad \underline{I}(x) = \frac{A\,\mathrm{e}^{\underline{\gamma} x} - B\,\mathrm{e}^{-\underline{\gamma} x}}{Z_\mathrm{c}}'
+      why: The general solution, two waves; each carries voltage and current in the ratio Z_c. Here x is measured from the receiving end towards the sender.
+      uses: [propagation-constant, characteristic-impedance]
+    - latex: 'A = \tfrac{1}{2}(\underline{U}_2 + Z_\mathrm{c}\underline{I}_2),\quad B = \tfrac{1}{2}(\underline{U}_2 - Z_\mathrm{c}\underline{I}_2)'
+      why: Fix the two constants with the voltage and current at the receiving end (x = 0), then evaluate at x = ℓ.
+  note: An exact two-port; the four coefficients are the line's ABCD parameters. The nominal π model is its first-order approximation in γℓ.
+  page: line-models
+
+- id: nominal-pi
+  title: Nominal π model of a line
+  form: model
+  latex: "\\underline{Z} = (R' + \\mathrm{j}\\omega L')\\,\\ell,\\qquad \\frac{\\underline{Y}}{2} = \\frac{\\mathrm{j}\\omega C'\\ell}{2}"
+  symbols: [resistancePerLength, imaginaryUnit, angularSpeed, inductancePerLength, length, capacitancePerLength]
+  derivedFrom: [long-line-equations, propagation-constant]
+  assumptions: ["|γℓ| ≪ 1, that is lines shorter than about 250 km at 50 Hz", "G′ neglected"]
+  derivation:
+    - latex: '\cosh(\underline{\gamma}\ell) \approx 1 + \tfrac{1}{2}(\underline{\gamma}\ell)^2,\qquad Z_\mathrm{c}\sinh(\underline{\gamma}\ell) \approx Z_\mathrm{c}\,\underline{\gamma}\ell'
+      why: Expand the long-line coefficients to first order in γℓ.
+      uses: [long-line-equations]
+    - latex: "Z_\\mathrm{c}\\,\\underline{\\gamma}\\,\\ell = (R' + \\mathrm{j}\\omega L')\\,\\ell,\\qquad \\frac{\\underline{\\gamma}\\,\\ell}{Z_\\mathrm{c}} = \\mathrm{j}\\omega C'\\ell"
+      why: The product and ratio of γ and Z_c are the series impedance and shunt admittance per length; a series branch with half the capacitance at each end has the same coefficients.
+      uses: [propagation-constant]
+  note: Below about 80 km the shunt branches are dropped too, leaving the short-line model, a series R + jX.
+  page: line-models
+
+- id: phase-constant
+  title: Phase constant of a lossless line
+  form: derived
+  latex: "\\beta = \\omega\\sqrt{L'C'}"
+  symbols: [phaseConstant, angularSpeed, inductancePerLength, capacitancePerLength]
+  derivedFrom: [propagation-constant, line-wave-speed]
+  derivation:
+    - latex: "\\underline{\\gamma} = \\sqrt{(\\mathrm{j}\\omega L')(\\mathrm{j}\\omega C')} = \\mathrm{j}\\,\\omega\\sqrt{L'C'}"
+      why: With R' = G' = 0 the propagation constant is purely imaginary.
+      uses: [propagation-constant]
+    - latex: '\beta = \frac{\omega}{v}'
+      why: The phase turns by 2π every wavelength, which the wave covers at the speed v = 1/√(L′C′).
+      uses: [line-wave-speed]
+  note: About 0.06° per kilometre at 50 Hz for an overhead line; a wavelength is 6000 km.
+  page: line-models
+  relation: { lhs: phaseConstant, rhs: 'angularSpeed * sqrt(inductancePerLength * capacitancePerLength)' }
+  solve:
+    phaseConstant: 'angularSpeed * sqrt(inductancePerLength * capacitancePerLength)'
+    angularSpeed: 'phaseConstant / sqrt(inductancePerLength * capacitancePerLength)'
+
+- id: ferranti-effect
+  title: Voltage rise at the open end of a line (Ferranti effect)
+  form: derived
+  latex: '\frac{U_2}{U_1} = \frac{1}{\cos(\beta\ell)}'
+  symbols: [voltageRms_2, voltageRms_1, phaseConstant, length]
+  derivedFrom: [long-line-equations, phase-constant]
+  assumptions: [lossless line, receiving end 2 open (I_2 = 0)]
+  derivation:
+    - latex: '\underline{U}_1 = \cosh(\mathrm{j}\beta\ell)\,\underline{U}_2 = \cos(\beta\ell)\,\underline{U}_2'
+      why: The long-line equation with no current at the receiving end and γ = jβ.
+      uses: [long-line-equations, phase-constant]
+  note: Named after Sebastian de Ferranti, who met it on the Deptford cables in 1890. 5 % on a 300 km line; operators connect shunt reactors to hold it down.
+  page: line-models
+  relation: { lhs: voltageRms_2, rhs: 'voltageRms_1 / cos(phaseConstant * length)' }
+  solve:
+    voltageRms_2: 'voltageRms_1 / cos(phaseConstant * length)'
+    voltageRms_1: 'voltageRms_2 * cos(phaseConstant * length)'
+
+- id: line-charging-power
+  title: Reactive power produced by a line's capacitance
+  form: derived
+  latex: "Q = \\omega\\,C'\\,\\ell\\;U_\\mathrm{L}^2"
+  symbols: [reactivePower, angularSpeed, capacitancePerLength, length, lineVoltage]
+  derivedFrom: [capacitive-reactance, reactive-power, line-voltage-star]
+  assumptions: [voltage close to U_L all along the line, capacitance per phase to neutral]
+  derivation:
+    - latex: "Q = 3\\,\\frac{(U_\\mathrm{L}/\\sqrt{3})^2}{X_C},\\qquad X_C = \\frac{1}{\\omega C'\\ell}"
+      why: Each phase's capacitance to neutral sees the phase voltage and produces U²/X_C.
+      uses: [capacitive-reactance, reactive-power, line-voltage-star]
+  note: About 0.6 Mvar per kilometre for a 400 kV overhead line, ten times or more for a cable, which is why long AC cables need compensation.
+  page: line-models
+  relation: { lhs: reactivePower, rhs: 'angularSpeed * capacitancePerLength * length * lineVoltage^2' }
+  solve:
+    reactivePower: 'angularSpeed * capacitancePerLength * length * lineVoltage^2'
+    length: 'reactivePower / (angularSpeed * capacitancePerLength * lineVoltage^2)'
+    capacitancePerLength: 'reactivePower / (angularSpeed * length * lineVoltage^2)'
+
+# ---------- synchronous machine ----------
+- id: park-voltage-equations
+  title: Stator voltage equations in the dq frame (Park)
+  form: model
+  latex: 'u_\mathrm{d} = -R\,i_\mathrm{d} - \omega\,\Psi_\mathrm{q} + \frac{\mathrm{d}\Psi_\mathrm{d}}{\mathrm{d}t},\qquad u_\mathrm{q} = -R\,i_\mathrm{q} + \omega\,\Psi_\mathrm{d} + \frac{\mathrm{d}\Psi_\mathrm{q}}{\mathrm{d}t}'
+  symbols: [voltage, resistance, current, angularSpeed, fluxLinkage]
+  derivedFrom: [faraday-coil, kvl, park-space-vector]
+  assumptions: [generator convention (current out of the machine), linear magnetic circuit, sinusoidally distributed windings, ω the electrical speed of the dq frame fixed to the rotor]
+  derivation:
+    - latex: 'u_a = -R\,i_a - \frac{\mathrm{d}\Psi_a}{\mathrm{d}t}\quad(\text{and } b, c)'
+      why: Kirchhoff's voltage law around each stator winding, with Faraday's law for its EMF; signs for a generator.
+      uses: [faraday-coil, kvl]
+    - latex: '\underline{u}_{dq} = -R\,\underline{i}_{dq} + \frac{\mathrm{d}\underline{\Psi}_{dq}}{\mathrm{d}t} + \mathrm{j}\omega\,\underline{\Psi}_{dq}'
+      why: Apply the Park transform, multiplying the space vectors by e^{−jθ}; differentiating e^{jθ} brings out the extra term jω Ψ, the speed voltage.
+      uses: [park-space-vector]
+    - latex: 'u_\mathrm{d} = -R\,i_\mathrm{d} - \omega\,\Psi_\mathrm{q} + \frac{\mathrm{d}\Psi_\mathrm{d}}{\mathrm{d}t},\qquad u_\mathrm{q} = -R\,i_\mathrm{q} + \omega\,\Psi_\mathrm{d} + \frac{\mathrm{d}\Psi_\mathrm{q}}{\mathrm{d}t}'
+      why: Real and imaginary parts. The sign convention shown is Kundur's, with the stator flux defined so that the speed voltages are positive.
+  note: >-
+    With the flux equations Ψ_d = −L_d i_d + L_md i_fd + L_md i_1d and Ψ_q = −L_q i_q + L_mq i_1q, and one voltage equation per rotor circuit (field, dampers),
+    this is the full model of the machine: two stator fluxes, the field flux, and two or three damper fluxes, plus speed and angle. Eight states.
+  page: synchronous-machine-model
+
+- id: electromagnetic-torque-dq
+  title: Electromagnetic torque in the dq frame
+  form: derived
+  latex: 'T = \tfrac{3}{2}\,N_\mathrm{p}\left(\Psi_\mathrm{d}\,i_\mathrm{q} - \Psi_\mathrm{q}\,i_\mathrm{d}\right)'
+  symbols: [torque, polePairs, fluxLinkage, current]
+  derivedFrom: [park-voltage-equations, rotational-power, electric-power]
+  assumptions: [amplitude-invariant Park transform (factor 2/3), generator convention]
+  derivation:
+    - latex: 'p = \tfrac{3}{2}\left(u_\mathrm{d} i_\mathrm{d} + u_\mathrm{q} i_\mathrm{q}\right)'
+      why: The three-phase power in dq variables; the factor 3/2 comes with the amplitude-invariant transform.
+      uses: [electric-power]
+    - latex: 'p = \tfrac{3}{2}\left[\omega\left(\Psi_\mathrm{d} i_\mathrm{q} - \Psi_\mathrm{q} i_\mathrm{d}\right) - R(i_\mathrm{d}^2 + i_\mathrm{q}^2) + \ldots\right]'
+      why: Substitute the voltage equations. The speed-voltage terms are the power converted; the others are losses and changes of stored magnetic energy.
+      uses: [park-voltage-equations]
+    - latex: 'T = \frac{p_\text{conv}}{\omega/N_\mathrm{p}} = \tfrac{3}{2}\,N_\mathrm{p}\left(\Psi_\mathrm{d} i_\mathrm{q} - \Psi_\mathrm{q} i_\mathrm{d}\right)'
+      why: Divide the converted power by the mechanical speed ω/N_p.
+      uses: [rotational-power]
+  page: synchronous-machine-model
+
+- id: synchronous-machine-phasor
+  title: Steady-state phasor model of a round-rotor machine
+  form: model
+  latex: '\underline{E_\mathrm{q}} = \underline{U} + (R + \mathrm{j}X_\mathrm{d})\,\underline{I}'
+  symbols: [internalEmf, voltageRms, resistance, imaginaryUnit, synchronousReactance, currentRms]
+  derivedFrom: [park-voltage-equations, phasor-def]
+  assumptions: [balanced steady state, round rotor (X_q = X_d), dampers carry no current, magnetic saturation neglected]
+  derivation:
+    - latex: 'u_\mathrm{q} = -R\,i_\mathrm{q} + \omega L_\mathrm{md} i_\mathrm{fd} - \omega L_\mathrm{d} i_\mathrm{d},\qquad u_\mathrm{d} = -R\,i_\mathrm{d} + \omega L_\mathrm{q} i_\mathrm{q}'
+      why: In steady state the dq fluxes are constant; their derivatives vanish.
+      uses: [park-voltage-equations]
+    - latex: '\underline{E_\mathrm{q}} = \underline{U} + (R + \mathrm{j}X_\mathrm{d})\,\underline{I},\qquad E_\mathrm{q} \propto \omega L_\mathrm{md}\,i_\mathrm{fd}'
+      why: Back to phasors (dq components are the real and imaginary parts of a phasor in the rotor frame) with X_d = ω L_d = X_q.
+      uses: [phasor-def]
+  note: A voltage source set by the field current, behind the synchronous reactance. Behind X'_d it becomes the transient model, behind X''_d the subtransient one.
+  page: synchronous-machine-model
+
+- id: transient-time-constant
+  title: Short-circuit transient time constant
+  form: derived
+  latex: "T'_\\mathrm{d} = T'_\\mathrm{d0}\\,\\frac{X'_\\mathrm{d}}{X_\\mathrm{d}}"
+  symbols: [transientTimeConstant, openCircuitTimeConstant, transientReactance, synchronousReactance]
+  derivedFrom: [park-voltage-equations, rl-time-constant]
+  assumptions: [stator short-circuited at the terminals, stator resistance and dampers neglected]
+  derivation:
+    - latex: "T'_\\mathrm{d0} = \\frac{L_\\mathrm{fd}}{R_\\mathrm{fd}}"
+      why: With the stator open, the field winding is an RL circuit on its own.
+      uses: [rl-time-constant]
+    - latex: "T'_\\mathrm{d} = \\frac{L_\\mathrm{fd} - L_\\mathrm{md}^2/L_\\mathrm{d}}{R_\\mathrm{fd}} = T'_\\mathrm{d0}\\,\\frac{X'_\\mathrm{d}}{X_\\mathrm{d}}"
+      why: A short-circuited stator acts as a coupled winding that lowers the field's effective inductance in the ratio X'_d/X_d.
+      uses: [park-voltage-equations]
+  page: synchronous-machine-model
+  relation: { lhs: transientTimeConstant, rhs: 'openCircuitTimeConstant * transientReactance / synchronousReactance' }
+  solve:
+    transientTimeConstant: 'openCircuitTimeConstant * transientReactance / synchronousReactance'
+    openCircuitTimeConstant: 'transientTimeConstant * synchronousReactance / transientReactance'
+    transientReactance: 'transientTimeConstant * synchronousReactance / openCircuitTimeConstant'
+
+- id: sudden-short-circuit
+  title: Current after a sudden three-phase short circuit
+  form: solution
+  latex: "I(t) = U\\left[\\left(\\frac{1}{X''_\\mathrm{d}} - \\frac{1}{X'_\\mathrm{d}}\\right)\\mathrm{e}^{-t/T''_\\mathrm{d}} + \\left(\\frac{1}{X'_\\mathrm{d}} - \\frac{1}{X_\\mathrm{d}}\\right)\\mathrm{e}^{-t/T'_\\mathrm{d}} + \\frac{1}{X_\\mathrm{d}}\\right]"
+  symbols: [currentRms, voltageRms, subtransientReactance, transientReactance, synchronousReactance, time, subtransientTimeConstant, transientTimeConstant]
+  derivedFrom: [park-voltage-equations, transient-time-constant]
+  assumptions: [machine on open circuit at voltage U before the fault, short circuit at the terminals, field voltage constant, stator resistance neglected, RMS of the AC component only (the DC offset decays separately)]
+  derivation:
+    - latex: "I(0^+) = \\frac{U}{X''_\\mathrm{d}}"
+      why: At the first instant every rotor circuit keeps its flux, so the stator sees only the leakage paths, the subtransient reactance.
+      uses: [park-voltage-equations]
+    - latex: "I(t) \\to \\frac{U}{X'_\\mathrm{d}} \\text{ after a few cycles},\\qquad \\to \\frac{U}{X_\\mathrm{d}} \\text{ after a few seconds}"
+      why: The damper currents die out with T''_d, then the field's extra current with T'_d; each step lowers the current to the next reactance.
+      uses: [transient-time-constant]
+  note: The three levels are how the reactances are measured, from the oscillogram of a short-circuit test. Breakers must interrupt the subtransient current, often five to ten times the rated current.
+  page: synchronous-machine-model
+  relation: { lhs: currentRms, rhs: 'voltageRms * ((1/subtransientReactance - 1/transientReactance) * exp(-time/subtransientTimeConstant) + (1/transientReactance - 1/synchronousReactance) * exp(-time/transientTimeConstant) + 1/synchronousReactance)' }
+  solve:
+    currentRms: 'voltageRms * ((1/subtransientReactance - 1/transientReactance) * exp(-time/subtransientTimeConstant) + (1/transientReactance - 1/synchronousReactance) * exp(-time/transientTimeConstant) + 1/synchronousReactance)'
+    voltageRms: 'currentRms / ((1/subtransientReactance - 1/transientReactance) * exp(-time/subtransientTimeConstant) + (1/transientReactance - 1/synchronousReactance) * exp(-time/transientTimeConstant) + 1/synchronousReactance)'
+
+# ---------- reduced machine models ----------
+- id: flux-decay-model
+  title: One-axis (flux-decay) model of a synchronous machine
+  form: model
+  latex: "T'_\\mathrm{d0}\\,\\frac{\\mathrm{d}E'}{\\mathrm{d}t} = E_\\mathrm{fd} - E' - (X_\\mathrm{d} - X'_\\mathrm{d})\\,I_\\mathrm{d}"
+  symbols: [openCircuitTimeConstant, transientEmf, fieldVoltage, synchronousReactance, transientReactance, currentRms]
+  derivedFrom: [park-voltage-equations, transient-time-constant]
+  assumptions: [stator flux and network algebraic (their derivatives set to zero), damper windings neglected, round rotor, I_d the d-axis component of the stator current]
+  derivation:
+    - latex: '\frac{\mathrm{d}\Psi_\mathrm{d}}{\mathrm{d}t} = \frac{\mathrm{d}\Psi_\mathrm{q}}{\mathrm{d}t} = 0'
+      why: The stator transients decay in a few cycles; on the time scale of the rotor's swings they are over. Singular perturbation, the fast states become algebraic.
+      uses: [park-voltage-equations]
+    - latex: "T'_\\mathrm{d0}\\,\\frac{\\mathrm{d}E'}{\\mathrm{d}t} = E_\\mathrm{fd} - E' - (X_\\mathrm{d} - X'_\\mathrm{d})\\,I_\\mathrm{d}"
+      why: The field winding's voltage equation, rewritten with E′ proportional to its flux linkage; the stator current's demagnetising effect enters through X_d − X′_d.
+      uses: [transient-time-constant]
+  note: Third order with the swing equation's two states. Adding one q-axis damper circuit (E′_d) gives the two-axis, fourth-order model; adding the d-axis damper and a second q-axis damper gives the sixth-order one.
+  page: machine-model-orders
+
+- id: classical-model
+  title: Classical model of a synchronous machine
+  form: model
+  latex: "P = \\frac{3\\,E'\\,U}{X'_\\mathrm{d} + X}\\sin\\delta,\\qquad E' = \\text{constant}"
+  symbols: [activePower, transientEmf, voltageRms, transientReactance, reactance, loadAngle]
+  derivedFrom: [flux-decay-model, power-transfer]
+  assumptions: [field flux frozen (T′_d0 much longer than the first swing), saliency and dampers neglected, X the external reactance to an infinite bus at U, δ the angle of E′]
+  derivation:
+    - latex: "\\frac{\\mathrm{d}E'}{\\mathrm{d}t} \\approx 0 \\;\\Rightarrow\\; E' = E'_0"
+      why: The field winding's time constant (5 to 10 s) is long compared with the first swing (about 1 s). Truncation, the slow state is frozen at its initial value.
+      uses: [flux-decay-model]
+    - latex: "P = \\frac{3\\,E'\\,U}{X'_\\mathrm{d} + X}\\sin\\delta"
+      why: A constant source behind the transient reactance, in series with the external reactance.
+      uses: [power-transfer]
+  note: Second order, the swing equation alone. Used for the equal-area criterion and the first second after a fault. It cannot show the effect of the voltage regulator.
+  page: machine-model-orders
+  relation: { lhs: activePower, rhs: '3 * transientEmf * voltageRms * sin(loadAngle) / (transientReactance + reactance)' }
+  solve:
+    activePower: '3 * transientEmf * voltageRms * sin(loadAngle) / (transientReactance + reactance)'
+    loadAngle: 'asin(activePower * (transientReactance + reactance) / (3 * transientEmf * voltageRms))'
+    transientEmf: 'activePower * (transientReactance + reactance) / (3 * voltageRms * sin(loadAngle))'
+
+# ---------- induction machine ----------
+- id: induction-torque
+  title: Torque of an induction machine
+  form: derived
+  latex: 'T = \frac{3\,U^2}{\omega_\mathrm{s}}\,\frac{R_2/s}{(R_2/s)^2 + X^2}'
+  symbols: [torque, voltageRms, angularSpeed_s, resistance_2, slip, reactance]
+  derivedFrom: [phasor-ohm, joule-power, rotational-power, slip]
+  assumptions: [stator resistance and magnetising branch neglected, X the total leakage reactance, R_2 the rotor resistance referred to the stator, ω_s the mechanical synchronous speed, U the phase voltage]
+  derivation:
+    - latex: 'I = \frac{U}{\sqrt{(R_2/s)^2 + X^2}}'
+      why: The equivalent circuit, with the rotor resistance divided by the slip; at standstill (s = 1) it is a short-circuited transformer.
+      uses: [phasor-ohm, slip]
+    - latex: 'P_\mathrm{ag} = 3\,\frac{R_2}{s}\,I^2'
+      why: Power crossing the air gap, the Joule losses in R_2/s; the part s P_ag heats the rotor, the rest (1 − s) P_ag is mechanical.
+      uses: [joule-power]
+    - latex: 'T = \frac{P_\mathrm{ag}}{\omega_\mathrm{s}}'
+      why: The torque acts on the rotor, but the air-gap power is carried by the field turning at the synchronous speed.
+      uses: [rotational-power]
+  page: induction-machine-model
+  relation: { lhs: torque, rhs: '3 * voltageRms^2 / angularSpeed_s * (resistance_2 / slip) / ((resistance_2 / slip)^2 + reactance^2)' }
+  solve:
+    torque: '3 * voltageRms^2 / angularSpeed_s * (resistance_2 / slip) / ((resistance_2 / slip)^2 + reactance^2)'
+    voltageRms: 'sqrt(torque * angularSpeed_s * ((resistance_2 / slip)^2 + reactance^2) / (3 * resistance_2 / slip))'
+
+- id: breakdown-slip
+  title: Slip at maximum torque
+  form: derived
+  latex: 's_\mathrm{max} = \frac{R_2}{X}'
+  symbols: [slip_max, resistance_2, reactance]
+  derivedFrom: [induction-torque]
+  derivation:
+    - latex: '\frac{\mathrm{d}T}{\mathrm{d}(R_2/s)} = 0 \;\Rightarrow\; \frac{R_2}{s} = X'
+      why: The torque, as a function of R_2/s, is largest when the resistance equals the reactance (maximum power transfer).
+      uses: [induction-torque]
+  page: induction-machine-model
+  relation: { lhs: slip_max, rhs: 'resistance_2 / reactance' }
+  solve:
+    slip_max: 'resistance_2 / reactance'
+    resistance_2: 'slip_max * reactance'
+
+- id: breakdown-torque
+  title: Breakdown (maximum) torque of an induction machine
+  form: derived
+  latex: 'T_\mathrm{max} = \frac{3\,U^2}{2\,\omega_\mathrm{s}\,X}'
+  symbols: [torque_max, voltageRms, angularSpeed_s, reactance]
+  derivedFrom: [induction-torque, breakdown-slip]
+  derivation:
+    - latex: 'T_\mathrm{max} = \frac{3\,U^2}{\omega_\mathrm{s}}\,\frac{X}{X^2 + X^2}'
+      why: Put R_2/s = X in the torque.
+      uses: [induction-torque, breakdown-slip]
+  note: Independent of the rotor resistance, and proportional to the square of the voltage. A voltage dip of 30 % halves it, and a loaded motor can stall.
+  page: induction-machine-model
+  relation: { lhs: torque_max, rhs: '3 * voltageRms^2 / (2 * angularSpeed_s * reactance)' }
+  solve:
+    torque_max: '3 * voltageRms^2 / (2 * angularSpeed_s * reactance)'
+    voltageRms: 'sqrt(2 * torque_max * angularSpeed_s * reactance / 3)'
+    reactance: '3 * voltageRms^2 / (2 * angularSpeed_s * torque_max)'
+
+# ---------- loads ----------
+- id: exponential-load
+  title: Exponential load model
+  form: model
+  latex: 'P = P_0\left(\frac{U}{U_0}\right)^{\alpha}'
+  symbols: [activePower, activePower_0, voltageRms, voltageRms_0, loadVoltageExponent]
+  derivedFrom: [phasor-ohm, apparent-power]
+  assumptions: [static load (it follows the voltage at once), P_0 the power at the reference voltage U_0, the same form with its own exponent for Q]
+  derivation:
+    - latex: 'P = \frac{U^2}{R} \;(\alpha = 2),\qquad P = U\,I_0 \;(\alpha = 1),\qquad P = P_0 \;(\alpha = 0)'
+      why: A constant impedance, a constant current and a constant power give exponents 2, 1 and 0; a real mix lies in between and is fitted with one exponent.
+      uses: [phasor-ohm, apparent-power]
+  note: Measured exponents for P are about 0.5 to 1.8 for residential load; for Q they are larger, 2 to 6, because of magnetising currents.
+  page: load-models
+  relation: { lhs: activePower, rhs: 'activePower_0 * (voltageRms / voltageRms_0)^loadVoltageExponent' }
+  solve:
+    activePower: 'activePower_0 * (voltageRms / voltageRms_0)^loadVoltageExponent'
+    loadVoltageExponent: 'log(activePower / activePower_0) / log(voltageRms / voltageRms_0)'
+    voltageRms: 'voltageRms_0 * (activePower / activePower_0)^(1 / loadVoltageExponent)'
+
+- id: zip-load
+  title: ZIP load model
+  form: model
+  latex: 'P = P_0\left[\kappa_\mathrm{Z}\left(\frac{U}{U_0}\right)^2 + \kappa_\mathrm{I}\,\frac{U}{U_0} + \kappa_\mathrm{P}\right]'
+  symbols: [activePower, activePower_0, zipShare_Z, voltageRms, voltageRms_0, zipShare_I, zipShare_P]
+  derivedFrom: [exponential-load]
+  assumptions: [κ_Z + κ_I + κ_P = 1]
+  derivation:
+    - latex: 'P = P_0\left[\kappa_\mathrm{Z}\left(\tfrac{U}{U_0}\right)^2 + \kappa_\mathrm{I}\left(\tfrac{U}{U_0}\right)^1 + \kappa_\mathrm{P}\left(\tfrac{U}{U_0}\right)^0\right]'
+      why: A sum of the three exponential loads with α = 2, 1 and 0, weighted by their shares.
+      uses: [exponential-load]
+  page: load-models
+  relation: { lhs: activePower, rhs: 'activePower_0 * (zipShare_Z * (voltageRms / voltageRms_0)^2 + zipShare_I * voltageRms / voltageRms_0 + zipShare_P)' }
+  solve:
+    activePower: 'activePower_0 * (zipShare_Z * (voltageRms / voltageRms_0)^2 + zipShare_I * voltageRms / voltageRms_0 + zipShare_P)'
+    activePower_0: 'activePower / (zipShare_Z * (voltageRms / voltageRms_0)^2 + zipShare_I * voltageRms / voltageRms_0 + zipShare_P)'

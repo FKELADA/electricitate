@@ -1,0 +1,61 @@
+id: pss-damping
+figure: fig-eigenvalue-plane
+title: How much damping must a stabiliser add?
+kind: multi-law
+difficulty: 3
+minutes: 10
+part: electrification
+statement: >-
+  A generator with an inertia constant {{H}} has a synchronizing coefficient {{Ks}} at its operating point
+  ({{ws}} synchronous). Its damper windings and the load give a damping coefficient {{KD}}. Find the frequency
+  and damping ratio of its electromechanical mode, then the damping coefficient a stabiliser must bring the
+  total to, to reach {{zt}}.
+given:
+  - { name: H, symbol: inertiaConstant, value: 4, random: [2, 8, 0.5] }
+  - { name: Ks, symbol: synchronizingCoefficient, value: 1.2, random: [0.5, 2, 0.1] }
+  - { name: ws, symbol: angularSpeed, sub: '\mathrm{s}', value: 314.1592653589793 }
+  - { name: KD, symbol: dampingCoefficient, value: 2, random: [0.5, 5, 0.5] }
+  - { name: zt, symbol: dampingRatio, sub: '\mathrm{target}', value: 0.1, show: '%' }
+questions:
+  - label: (a)
+    ask: the natural angular frequency of the mode
+    answer: w0
+  - label: (b)
+    ask: its frequency
+    answer: f0
+  - label: (c)
+    ask: its damping ratio
+    answer: z
+    mistakes:
+      - { expr: 'z * 2', message: 'Check the factor: 2ζω₀ = K_D / 2H, so ζ = K_D / (4 H ω₀).' }
+  - label: (d)
+    ask: the total damping coefficient needed for the target
+    answer: KDt
+steps:
+  - kind: use
+    text: The rotor on the spring of the grid.
+    eq: electromechanical-mode
+    solveFor: naturalFrequency
+    bind: { angularSpeed: ws, synchronizingCoefficient: Ks, inertiaConstant: H }
+    as: { name: w0, symbol: naturalFrequency }
+  - kind: use
+    text: In hertz.
+    eq: angular-frequency
+    solveFor: frequency
+    bind: { angularSpeed: w0 }
+    as: { name: f0, symbol: frequency }
+  - kind: use
+    text: The damping torque against the inertia.
+    eq: electromechanical-damping
+    solveFor: dampingRatio
+    bind: { dampingCoefficient: KD, inertiaConstant: H, naturalFrequency: w0 }
+    as: { name: z, symbol: dampingRatio }
+  - kind: use
+    text: The damping coefficient for the target ratio.
+    eq: electromechanical-damping
+    solveFor: dampingCoefficient
+    bind: { dampingRatio: zt, inertiaConstant: H, naturalFrequency: w0 }
+    as: { name: KDt, symbol: dampingCoefficient, sub: '\mathrm{target}' }
+checks:
+  - 'About 1.1 Hz with under 2 % damping: an oscillation that takes some ten periods to halve. A total K_D of about 11 is needed for 10 %, which is what a well-tuned PSS provides.'
+  - 'A fast voltage regulator can make K_D negative at high load; the stabiliser then has to make up for it before adding anything.'

@@ -50,6 +50,8 @@ The rotor currents have a frequency of $s f$, which is very low in normal runnin
 
 ## Toward the grid
 
+Its equivalent circuit, torque–slip curve and model orders, and why motors stall after a voltage dip, are on [[induction-machine-model]]; motors as part of the load, on [[load-models]].
+
 Motors are the largest single load on a grid: pumps, fans, compressors, conveyor belts. Estimates say that electric motors use about half or more of the electricity consumed worldwide, most of it in induction machines <!-- verify: share of global electricity used by electric motors; commonly cited as about 45-50 % (IEA), check source and year -->. So the behaviour of induction motors during a voltage dip or a frequency change matters directly to the stability of the network.
 
 If the rotor is driven faster than {{sym:synchronousSpeed}}, the slip becomes negative and the machine acts as a generator: the torque reverses and power flows back to the grid. Early wind turbines used this directly, a squirrel-cage induction generator connected to the grid through a gearbox ([[wind-power]]). Such a generator needs reactive power from the grid to magnetise itself, which is a theme of later pages.

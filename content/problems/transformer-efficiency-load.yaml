@@ -1,0 +1,39 @@
+id: transformer-efficiency-load
+title: How efficient is a distribution transformer?
+kind: multi-law
+difficulty: 1
+minutes: 5
+part: electrification
+statement: >-
+  A {{Sn}} distribution transformer has no-load losses of {{P0}} and load losses of {{Pk}} at rated current.
+  On a winter evening it carries {{S}} and delivers {{P}}. Find its load losses and its efficiency.
+given:
+  - { name: Sn, symbol: apparentPower, sub: '\mathrm{n}', value: 630000, show: kVA }
+  - { name: P0, symbol: activePower, sub: '\mathrm{fe}', value: 600, show: kW, random: [400, 1200, 50] }
+  - { name: Pk, symbol: activePower, sub: '\mathrm{k}', value: 6500, show: kW, random: [4000, 9000, 100] }
+  - { name: S, symbol: apparentPower, value: 400000, show: kVA, random: [100000, 600000, 10000] }
+  - { name: P, symbol: activePower, value: 380000, show: kW }
+questions:
+  - label: (a)
+    ask: the load (copper) losses at this load
+    answer: Pcu
+    mistakes:
+      - { expr: 'Pcu * Sn / S', message: 'The losses grow with the square of the current, so with the square of the load.' }
+  - label: (b)
+    ask: the efficiency
+    answer: eta
+steps:
+  - kind: use
+    text: Copper losses scale with the square of the load.
+    eq: copper-loss-scaling
+    solveFor: activePower_cu
+    bind: { activePower_k: Pk, apparentPower: S, apparentPower_n: Sn }
+    as: { name: Pcu, symbol: activePower, sub: '\mathrm{cu}' }
+  - kind: use
+    text: Output over output plus losses.
+    eq: transformer-efficiency
+    solveFor: efficiency
+    bind: { activePower: P, activePower_fe: P0, activePower_cu: Pcu }
+    as: { name: eta, symbol: efficiency }
+checks:
+  - 'About 2.6 kW of load losses and an efficiency above 99 %. At night, at 10 % load, the iron losses dominate and the efficiency falls, which is why European rules cap no-load losses.'

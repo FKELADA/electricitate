@@ -1,0 +1,126 @@
+# Component models and stability categories (src/figures/models.tsx).
+
+- id: fig-transformer-equivalent
+  title: Equivalent circuit of a transformer
+  kind: schematic
+  component: TransformerEquivalent
+  symbols: [resistance, reactance]
+  equations: [transformer-referred-impedance, short-circuit-impedance]
+  alt: The primary resistance and leakage reactance, a shunt branch of iron-loss resistance and magnetising reactance, then the secondary resistance and leakage reactance referred to the primary.
+  caption: >-
+    The T-equivalent circuit, referred to the primary. The series branches carry the winding losses and the leakage flux; the shunt
+    branch draws the magnetising current and the iron losses. Since the shunt current is only 1 % or so of the rated current, network
+    studies keep the series impedance alone, given on the nameplate by the short-circuit voltage {{sym:shortCircuitVoltage}}.
+
+- id: fig-sm-short-circuit
+  title: Short-circuit current of a generator
+  kind: computed
+  component: SmShortCircuit
+  symbols: [currentRms, time]
+  equations: [sudden-short-circuit, transient-time-constant]
+  alt: The RMS fault current starts at its subtransient value, drops within a few cycles to the transient level, then decays over about a second to the steady value.
+  caption: >-
+    RMS value of the AC current after a three-phase short circuit at the terminals of a 500 MVA, 20 kV generator, computed with
+    {{eq:sudden-short-circuit}}. Three levels, three reactances: {{sym:subtransientReactance}} for the first cycles,
+    {{sym:transientReactance}} for the first second, {{sym:synchronousReactance}} in steady state.
+
+- id: fig-model-orders
+  title: From eight states to two
+  kind: schematic
+  component: ModelOrders
+  symbols: []
+  equations: [park-voltage-equations, flux-decay-model, classical-model]
+  alt: Six models of a synchronous machine, from the full eighth-order model down to the classical second-order one, with the states each keeps.
+  caption: >-
+    Each step down the ladder makes fast states algebraic (their derivative set to zero) or, for the classical model, freezes a slow one.
+    The order counts the machine's own states; regulators keep theirs at every level.
+
+- id: fig-induction-circuit
+  title: Equivalent circuit of an induction machine
+  kind: schematic
+  component: InductionCircuit
+  symbols: [voltageRms, resistance, reactance, slip]
+  equations: [induction-torque]
+  alt: Stator resistance and leakage reactance, a magnetising reactance in parallel, and the rotor leakage reactance in series with the rotor resistance divided by the slip.
+  caption: >-
+    Steinmetz's circuit, per phase. The rotor, turning at slip {{sym:slip}}, is seen from the stator as a resistance $R_2/s$: large near
+    synchronism, equal to $R_2$ at standstill.
+
+- id: fig-torque-slip
+  title: Torque against speed of an induction motor
+  kind: computed
+  component: TorqueSlip
+  symbols: [torque, slip]
+  equations: [induction-torque, breakdown-torque]
+  alt: Torque of an induction motor from standstill to synchronism, at rated and at reduced voltage, with a constant load torque; a slider lowers the voltage.
+  caption: >-
+    The torque curve of a 6.6 kV motor, from {{eq:induction-torque}}. The breakdown torque goes with the square of the voltage: lower
+    the voltage and the curve sinks until its peak is below the load torque, and the motor stalls.
+
+- id: fig-load-characteristics
+  title: Static load characteristics
+  kind: computed
+  component: LoadCharacteristics
+  symbols: [activePower, voltageRms, loadVoltageExponent]
+  equations: [exponential-load]
+  alt: Power drawn by constant-power, constant-current and constant-impedance loads as the voltage varies between 60 and 110 percent of nominal.
+  caption: >-
+    Per unit of the nominal power, from {{eq:exponential-load}}. A constant-impedance load sheds power when the voltage drops, which
+    helps a weak network; a constant-power load draws more current instead, which makes things worse.
+
+- id: fig-time-scales
+  title: Time scales of power system dynamics
+  kind: schematic
+  component: TimeScales
+  symbols: []
+  equations: []
+  alt: Power system phenomena on a logarithmic time axis from a tenth of a microsecond to a day.
+  caption: >-
+    Twelve decades of time. A model is chosen for a band: what is faster is made algebraic, what is slower is frozen. Electromagnetic
+    transient (EMT) programs resolve the left half, phasor (RMS) programs start around a millisecond.
+
+- id: fig-avr-pss-loop
+  title: Voltage regulator and stabiliser
+  kind: schematic
+  component: AvrPssLoop
+  symbols: [fieldVoltage, voltageRms, avrGain]
+  equations: [avr-model, damping-torque]
+  alt: The voltage error drives the regulator and exciter, which set the generator's field voltage; the speed deviation, through a washout and a phase lead, is added to the regulator's input.
+  caption: >-
+    The regulator holds the terminal voltage {{sym:voltageRms}} by acting on the field voltage {{sym:fieldVoltage}}, with a high gain
+    {{sym:avrGain}}. The stabiliser feeds back the speed: the washout keeps it blind to steady deviations, the phase lead compensates
+    the lag between field voltage and electrical torque.
+
+- id: fig-stability-tree
+  title: Classes of power system stability
+  kind: schematic
+  component: StabilityTree
+  symbols: []
+  equations: []
+  alt: Power system stability divides into rotor angle, voltage, frequency, resonance and converter-driven stability, each with two sub-classes.
+  caption: >-
+    The IEEE/CIGRE classification: rotor angle, voltage and frequency stability (2004), resonance and converter-driven stability (added in
+    the 2020 revision). Each class names what gives way first; real collapses often move from one to another.
+
+- id: fig-nose-curve
+  title: P–V curves
+  kind: computed
+  component: NoseCurve
+  symbols: [voltageRms, activePower]
+  equations: [nose-curve, maximum-loadability]
+  alt: The receiving-end voltage against the load for three reactances; each curve bends back at a maximum power, which is smaller for a larger reactance.
+  caption: >-
+    A load at unity power factor fed from a 225 kV source, from {{eq:nose-curve}}. Each load below the tip can be supplied at two
+    voltages; the tip, at 71 % of the source voltage, is the most the line can deliver.
+
+- id: fig-eigenvalue-plane
+  title: Modes in the complex plane
+  kind: schematic
+  component: EigenvaluePlane
+  symbols: [dampingRatio, eigenvalue]
+  equations: [mode-eigenvalue]
+  alt: The complex plane with lines of 5 and 10 percent damping, a local mode, an inter-area mode and a control mode on the stable left side, and an unstable mode on the right.
+  caption: >-
+    Each eigenvalue {{sym:eigenvalue}} is a mode: its height is the oscillation frequency, its distance to the left of the axis the decay
+    rate. Lines through the origin have constant damping ratio {{sym:dampingRatio}}; operators want every mode to the left of the 5 %
+    line, ideally of the 10 % line. The positions are illustrative.

@@ -1,0 +1,40 @@
+id: cable-charging
+figure: pi-line-model
+title: The reactive power of an underground cable
+kind: multi-law
+difficulty: 1
+minutes: 5
+part: electrification
+statement: >-
+  A {{len}} underground cable link runs at {{UL}}. Each phase has a capacitance of {{Cp}} to its earthed screen.
+  How much reactive power does the cable produce, and over what length would it produce {{Qmax}}?
+given:
+  - { name: len, symbol: length, value: 30000, show: km, random: [5000, 80000, 5000] }
+  - { name: UL, symbol: lineVoltage, value: 225000, show: kV }
+  - { name: Cp, symbol: capacitancePerLength, value: 2.0e-10, show: nF/km, random: [1.5e-10, 3.0e-10, 1.0e-11] }
+  - { name: w, symbol: angularSpeed, value: 314.1592653589793 }
+  - { name: Qmax, symbol: reactivePower, sub: '\mathrm{max}', value: 3.0e8, show: Mvar }
+questions:
+  - label: (a)
+    ask: the reactive power produced by the cable
+    answer: Q
+    mistakes:
+      - { expr: 'Q * 3', message: 'With the line voltage squared the three phases are already counted.' }
+  - label: (b)
+    ask: the length that would produce the given reactive power
+    answer: lmax
+steps:
+  - kind: use
+    text: Each phase's capacitance under the phase voltage.
+    eq: line-charging-power
+    solveFor: reactivePower
+    bind: { angularSpeed: w, capacitancePerLength: Cp, length: len, lineVoltage: UL }
+    as: { name: Q, symbol: reactivePower }
+  - kind: use
+    text: The same relation solved for the length.
+    eq: line-charging-power
+    solveFor: length
+    bind: { reactivePower: Qmax, angularSpeed: w, capacitancePerLength: Cp, lineVoltage: UL }
+    as: { name: lmax, symbol: length, sub: '\mathrm{max}' }
+checks:
+  - "About 95 Mvar for 30 km, some 3 Mvar per km, against 0.2 Mvar/km for a 225 kV overhead line. Beyond a few tens of kilometres the charging current eats into the cable's thermal capacity: hence reactors at the ends, or DC."

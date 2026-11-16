@@ -1,0 +1,55 @@
+id: frequency-deviation-europe
+lab: frequency-event
+title: Losing 3 GW in Continental Europe
+kind: real-case
+difficulty: 2
+minutes: 8
+part: electrification
+statement: >-
+  On a {{f}} synchronous area, the load is {{PL}} with a self-regulation {{D}}, and generators worth {{Pg}} of
+  rating take part in primary control with a droop of {{Rp}}. The rotating machines total {{S}} with an average
+  inertia constant {{H}}. A fault trips {{dP}} of generation. Estimate the initial rate of change of frequency
+  and the deviation once primary control has acted.
+given:
+  - { name: f, symbol: frequency, value: 50 }
+  - { name: PL, symbol: activePower, sub: 'L', value: 3.0e11, show: GW, random: [1.5e11, 4.0e11, 1.0e10] }
+  - { name: D, symbol: loadDamping, value: 1, random: [0.5, 2, 0.1] }
+  - { name: Pg, symbol: activePower, sub: 'g', value: 3.5e10, show: GW, random: [2.0e10, 6.0e10, 1.0e9] }
+  - { name: Rp, symbol: droop, value: 0.05, show: '%' }
+  - { name: S, symbol: apparentPower, value: 3.0e11, show: MVA }
+  - { name: H, symbol: inertiaConstant, value: 4, random: [2, 6, 0.5] }
+  - { name: dP, symbol: powerImbalance, value: -3.0e9, show: MW, random: [-4.0e9, -1.0e9, 1.0e8] }
+questions:
+  - label: (a)
+    ask: the initial rate of change of frequency
+    answer: rocof
+  - label: (b)
+    ask: the network power–frequency characteristic
+    answer: Kf
+    mistakes:
+      - { expr: 'Kf - D * PL / f', message: 'The load helps too: as the frequency falls, motors take less power.' }
+  - label: (c)
+    ask: the quasi-steady frequency deviation
+    answer: df
+steps:
+  - kind: use
+    text: In the first instants only inertia acts.
+    eq: rocof
+    solveFor: frequencyRate
+    bind: { frequency: f, powerImbalance: dP, inertiaConstant: H, apparentPower: S }
+    as: { name: rocof, symbol: frequencyRate }
+  - kind: use
+    text: Governors and load self-regulation together.
+    eq: power-frequency-characteristic
+    solveFor: powerFrequencyCharacteristic
+    bind: { frequency: f, activePower_g: Pg, droop: Rp, loadDamping: D, activePower_L: PL }
+    as: { name: Kf, symbol: powerFrequencyCharacteristic }
+  - kind: use
+    text: Where the frequency settles.
+    eq: steady-state-frequency-deviation
+    solveFor: frequencyDeviation
+    bind: { powerImbalance: dP, powerFrequencyCharacteristic: Kf }
+    as: { name: df, symbol: frequencyDeviation }
+checks:
+  - 'About −0.06 Hz/s, 20 GW/Hz and −150 mHz: inside the 200 mHz that ENTSO-E allows for its 3 GW reference incident.'
+  - 'The lowest point, the nadir, is deeper than the settled value; the lab shows how it depends on how fast the governors act.'

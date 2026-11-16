@@ -1,0 +1,49 @@
+id: transformer-short-circuit
+figure: fig-transformer-equivalent
+title: The fault current behind a substation transformer
+kind: multi-law
+difficulty: 2
+minutes: 7
+part: electrification
+statement: >-
+  A {{Sn}} transformer feeds a {{Ub}} distribution network. Its nameplate gives a short-circuit voltage of
+  {{uk}}. Assuming the upstream network is infinitely strong, estimate the current of a three-phase fault on
+  its secondary terminals.
+given:
+  - { name: Sn, symbol: basePower, value: 3.6e7, show: MVA, random: [2.0e7, 8.0e7, 2.0e6] }
+  - { name: Ub, symbol: baseVoltage, value: 20500, show: kV }
+  - { name: uk, symbol: shortCircuitVoltage, value: 0.17, show: '%', random: [0.08, 0.2, 0.01] }
+questions:
+  - label: (a)
+    ask: the transformer's impedance per phase, seen from the secondary
+    answer: Z
+  - label: (b)
+    ask: the phase voltage before the fault
+    answer: U
+  - label: (c)
+    ask: the fault current
+    answer: Ik
+    mistakes:
+      - { expr: 'Ik * sqrt(3)', message: 'The impedance is per phase in star: divide the phase voltage, not the line voltage, by it.' }
+steps:
+  - kind: use
+    text: The short-circuit voltage is the impedance in per unit on the transformer's own rating.
+    eq: short-circuit-impedance
+    solveFor: impedance
+    bind: { shortCircuitVoltage: uk, baseVoltage: Ub, basePower: Sn }
+    as: { name: Z, symbol: impedance }
+  - kind: use
+    text: Phase voltage.
+    eq: line-voltage-star
+    solveFor: voltageRms
+    bind: { lineVoltage: Ub }
+    as: { name: U, symbol: voltageRms }
+  - kind: use
+    text: Ohm's law on one phase.
+    eq: phasor-ohm
+    solveFor: currentRms
+    bind: { voltageRms: U, impedance: Z }
+    as: { name: Ik, symbol: currentRms, sub: '\mathrm{k}' }
+checks:
+  - 'About 2 Ω and 6 kA, roughly 1/u_k ≈ 6 times the rated current of 1 kA.'
+  - 'The upstream network adds its own impedance, so the real current is a little smaller. Substation transformers have a high u_k on purpose: it keeps fault currents within what the switchgear can break.'
