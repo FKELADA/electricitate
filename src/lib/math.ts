@@ -169,7 +169,7 @@ export function displayUnit(symbolId: string): string {
 }
 
 /** Value expressed in a display unit (cm, deg, ...) from SI, and back. */
-const SHOW: Record<string, number> = { cm2: 1e-4, MHz: 1e6, uT: 1e-6, nC: 1e-9, cm: 1e-2, mm: 1e-3, km: 1e3, deg: Math.PI / 180, ms: 1e-3, mH: 1e-3, uF: 1e-6, kA: 1e3, kV: 1e3, mT: 1e-3, 'mH/km': 1e-6, 'nF/km': 1e-12, 'ohm/km': 1e-3, rpm: 1 / 60, uH: 1e-6, pF: 1e-12, mm2: 1e-6, h: 3600, min: 60, MW: 1e6, kW: 1e3, kWh: 3.6e6, GW: 1e9, MVA: 1e6, Mvar: 1e6, kVA: 1e3, '%': 0.01, mHz: 1e-3, 'GW/Hz': 1e9, 'MW/Hz': 1e6, 'rad/km': 1e-3, kNm: 1e3 }
+const SHOW: Record<string, number> = { cm2: 1e-4, MHz: 1e6, uT: 1e-6, nC: 1e-9, cm: 1e-2, mm: 1e-3, km: 1e3, deg: Math.PI / 180, ms: 1e-3, mH: 1e-3, uF: 1e-6, kA: 1e3, kV: 1e3, mT: 1e-3, 'mH/km': 1e-6, 'nF/km': 1e-12, 'ohm/km': 1e-3, rpm: 1 / 60, uH: 1e-6, pF: 1e-12, mm2: 1e-6, h: 3600, min: 60, MW: 1e6, kW: 1e3, kWh: 3.6e6, GW: 1e9, MVA: 1e6, Mvar: 1e6, kVA: 1e3, '%': 0.01, mHz: 1e-3, 'GW/Hz': 1e9, 'MW/Hz': 1e6, 'rad/km': 1e-3, kNm: 1e3, kHz: 1e3, us: 1e-6, mV: 1e-3, Ah: 3600, MWh: 3.6e9, GVA: 1e9 }
 export function toShown(si: number, show?: string) {
   return show && SHOW[show] ? si / SHOW[show] : si
 }
@@ -187,6 +187,9 @@ export function showTex(show: string) {
   if (show === 'ohm/km') return '\\Omega/\\mathrm{km}'
   if (show === 'rpm') return '\\mathrm{rpm}'
   if (show === '%') return '\\%'
+  if (show === 'us') return '\\mu\\mathrm{s}'
+  if (show === 'Ah') return '\\mathrm{A\\,h}'
+  if (show === 'MWh') return '\\mathrm{MW\\,h}'
   if (show === 'kNm') return '\\mathrm{kN\\,m}'
   return unitTex(show)
 }

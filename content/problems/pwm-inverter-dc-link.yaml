@@ -1,0 +1,46 @@
+id: pwm-inverter-dc-link
+figure: fig-buck-converter
+title: How high must the DC link be?
+kind: multi-law
+difficulty: 2
+minutes: 7
+part: modern
+statement: >-
+  A three-phase inverter must feed a {{UL}} grid (line-to-line) with sine–triangle PWM, keeping a modulation index of at most
+  {{ma}} so as to stay linear with some margin. What DC-link voltage does it need?
+given:
+  - { name: UL, symbol: lineVoltage, value: 400, random: [380, 690, 10] }
+  - { name: ma, symbol: modulationIndex, value: 0.9, random: [0.7, 1, 0.05] }
+questions:
+  - label: (a)
+    ask: the phase voltage
+    answer: U
+  - label: (b)
+    ask: its peak
+    answer: Uhat
+  - label: (c)
+    ask: the DC-link voltage
+    answer: Udc
+    mistakes:
+      - { expr: 'Udc / 2', message: 'Each leg swings ±U_dc/2 around the midpoint: the peak is m_a U_dc / 2.' }
+steps:
+  - kind: use
+    text: Phase voltage from the line voltage.
+    eq: line-voltage-star
+    solveFor: voltageRms
+    bind: { lineVoltage: UL }
+    as: { name: U, symbol: voltageRms }
+  - kind: use
+    text: Peak of the sinusoid.
+    eq: rms-sine
+    solveFor: voltagePeak
+    bind: { voltageRms: U }
+    as: { name: Uhat, symbol: voltagePeak }
+  - kind: use
+    text: Each leg makes m_a U_dc / 2 at most.
+    eq: pwm-inverter-voltage
+    solveFor: voltageRms_dc
+    bind: { voltagePeak: Uhat, modulationIndex: ma }
+    as: { name: Udc, symbol: voltageRms, sub: '\mathrm{dc}' }
+checks:
+  - 'About 230 V, 325 V and 720 V. Real inverters on a 400 V grid run their DC links at 650 to 800 V, using third-harmonic injection (15 % more voltage) to save some of it.'

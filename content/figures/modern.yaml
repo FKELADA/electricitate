@@ -1,0 +1,70 @@
+# Part III drawings (src/figures/modern.tsx).
+
+- id: fig-buck-converter
+  title: A buck converter
+  kind: schematic
+  component: BuckConverter
+  symbols: [voltageRms, dutyCycle, inductance, capacitance]
+  equations: [buck-converter]
+  alt: A DC source, a switch, a freewheeling diode to the return rail, an inductor and a capacitor in parallel with the load.
+  caption: >-
+    The basic cell of power electronics. The switch connects the input for a fraction {{sym:dutyCycle}} of each period; the diode carries
+    the inductor's current the rest of the time. The {{sym:inductance}} and {{sym:capacitance}} average the chopped voltage into a steady
+    one, {{eq:buck-converter}}.
+
+- id: fig-wind-power-curve
+  title: Power curve of a wind turbine
+  kind: computed
+  component: WindPowerCurve
+  symbols: [activePower, velocity]
+  equations: [wind-turbine-power]
+  alt: Power of a wind turbine against wind speed, zero below 3 m/s, rising as the cube up to 8 MW near 11 m/s, flat up to 25 m/s, then zero.
+  caption: >-
+    An 8 MW offshore turbine with a 164 m rotor and C_P = 0.45, from {{eq:wind-turbine-power}}, capped at its rating. Most of the energy
+    comes from the steep part of the curve, which is why a small error in the forecast wind speed means a large error in the power.
+
+- id: fig-pv-iv-curve
+  title: Current–voltage curve of a solar cell
+  kind: computed
+  component: PvIvCurve
+  symbols: [currentRms, voltageRms]
+  equations: [pv-cell-model, shockley-diode]
+  alt: The current of a solar cell stays almost constant as the voltage rises, then collapses near the open-circuit voltage; the power peaks at the knee. A slider changes the irradiance.
+  caption: >-
+    A silicon cell from the single-diode model: the photocurrent minus the diode's current. The inverter's tracker keeps the cell at the
+    maximum power point, at about 80 % of the open-circuit voltage. Lower the irradiance: the current falls in proportion, the voltage
+    hardly moves.
+
+- id: fig-idmt-curves
+  title: Inverse-time overcurrent curves
+  kind: computed
+  component: IdmtCurves
+  symbols: [time, currentRms, timeMultiplierSetting]
+  equations: [idmt-standard-inverse]
+  alt: Operating time against fault current in multiples of the setting, on logarithmic axes, for five time multipliers from 0.05 to 1.
+  caption: >-
+    The IEC standard inverse curve for several settings of {{sym:timeMultiplierSetting}}. A large fault trips fast, a small overload
+    slowly. Relays in series along a feeder get larger multipliers towards the source, so that the one nearest the fault always acts first.
+
+- id: fig-reserve-timeline
+  title: Who acts when after the loss of a plant
+  kind: schematic
+  component: ReserveTimeline
+  symbols: [time]
+  equations: [rocof, area-control-error]
+  alt: Inertia acts within seconds, frequency containment reserve is fully active in 30 seconds, automatic restoration reserve over minutes, manual reserves within a quarter of an hour.
+  caption: >-
+    The European sequence on a logarithmic time axis. Inertia sets the first fall, FCR stops it everywhere in the synchronous area, aFRR in
+    the area at fault restores 50 Hz and the scheduled exchanges, and the slower reserves free the faster ones for the next incident.
+
+- id: fig-gfl-gfm
+  title: Grid-following and grid-forming
+  kind: schematic
+  component: GflGfm
+  symbols: [inductance]
+  equations: []
+  alt: A grid-following inverter drawn as a current source synchronised by a phase-locked loop, and a grid-forming inverter drawn as a voltage source behind an inductance, controlled by droop laws.
+  caption: >-
+    The same hardware, two control philosophies. Grid-following measures the grid's angle and injects a current: it needs a grid to follow.
+    Grid-forming makes its own voltage and frequency behind an {{sym:inductance}}, like a synchronous machine behind its reactance, and
+    lets the current follow from the grid.

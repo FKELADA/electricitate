@@ -1,0 +1,112 @@
+# Power flow: the bus power equations and the algorithms that solve them.
+
+- id: power-flow-equations
+  title: Power flow equations
+  form: model
+  latex: '\underline{S}_k = P_k + \mathrm{j}\,Q_k = \underline{U}_k\left(\mathbf{Y}\,\underline{\mathbf{U}}\right)_k^{*}'
+  symbols: [apparentPower, activePower, imaginaryUnit, reactivePower, voltageRms, admittanceMatrix, nodeVoltages]
+  derivedFrom: [nodal-equations, apparent-power]
+  assumptions: [balanced network in sinusoidal steady state, per-phase (or per-unit) quantities, power injected into the network at bus k counted positive]
+  derivation:
+    - latex: '\underline{I}_k = \left(\mathbf{Y}\,\underline{\mathbf{U}}\right)_k = \sum_m \underline{Y}_{km}\,\underline{U}_m'
+      why: The current injected at bus k, from the nodal equations.
+      uses: [nodal-equations]
+    - latex: '\underline{S}_k = \underline{U}_k\,\underline{I}_k^{*}'
+      why: The complex power injected at the bus.
+      uses: [apparent-power]
+    - latex: 'P_k = U_k\sum_m U_m\left(G_{km}\cos\theta_{km} + B_{km}\sin\theta_{km}\right),\qquad Q_k = U_k\sum_m U_m\left(G_{km}\sin\theta_{km} - B_{km}\cos\theta_{km}\right)'
+      why: In polar form, with Y_km = G_km + jB_km and θ_km = θ_k − θ_m. Two real equations per bus, quadratic in the voltages.
+  note: >-
+    At a PQ bus both equations are imposed; at a PV bus only the first, the second giving the generator's reactive power afterwards; at the slack bus
+    neither, and both give its output. That leaves as many equations as unknown magnitudes and angles.
+  page: power-flow
+
+- id: gauss-seidel-power-flow
+  title: Gauss–Seidel update of a bus voltage
+  form: derived
+  latex: '\underline{U}_k^{(\nu+1)} = \frac{1}{\underline{Y}_{kk}}\left(\frac{P_k - \mathrm{j}\,Q_k}{\underline{U}_k^{(\nu)*}} - \sum_{m<k}\underline{Y}_{km}\,\underline{U}_m^{(\nu+1)} - \sum_{m>k}\underline{Y}_{km}\,\underline{U}_m^{(\nu)}\right)'
+  symbols: [voltageRms, activePower, imaginaryUnit, reactivePower]
+  derivedFrom: [power-flow-equations]
+  assumptions: [ν the iteration count, buses swept in order, the newest values used as soon as they are known]
+  derivation:
+    - latex: '\frac{P_k - \mathrm{j}Q_k}{\underline{U}_k^{*}} = \underline{Y}_{kk}\,\underline{U}_k + \sum_{m\neq k}\underline{Y}_{km}\,\underline{U}_m'
+      why: The conjugate of the power equation, divided by the conjugate of the bus voltage, separates the bus's own term.
+      uses: [power-flow-equations]
+    - latex: '\underline{U}_k = \frac{1}{\underline{Y}_{kk}}\left(\frac{P_k - \mathrm{j}Q_k}{\underline{U}_k^{*}} - \sum_{m\neq k}\underline{Y}_{km}\,\underline{U}_m\right)'
+      why: Solve for U_k; use the right-hand side as a fixed-point update, bus after bus.
+  note: >-
+    Cheap per iteration, but each bus only "hears" its neighbours, so information crosses a large network slowly: hundreds of iterations, often
+    accelerated by a factor of 1.4–1.6 (over-relaxation). At a PV bus Q_k is first estimated from the power equation and the magnitude reset to its set point.
+  page: power-flow
+
+- id: newton-raphson-power-flow
+  title: Newton–Raphson step of the power flow
+  form: derived
+  latex: '\begin{pmatrix}\Delta\mathbf{P} \\ \Delta\mathbf{Q}\end{pmatrix} = \begin{pmatrix}\partial\mathbf{P}/\partial\boldsymbol{\theta} & \partial\mathbf{P}/\partial\mathbf{U} \\ \partial\mathbf{Q}/\partial\boldsymbol{\theta} & \partial\mathbf{Q}/\partial\mathbf{U}\end{pmatrix}\begin{pmatrix}\Delta\boldsymbol{\theta} \\ \Delta\mathbf{U}\end{pmatrix}'
+  symbols: [activePower, reactivePower, voltageRms]
+  derivedFrom: [power-flow-equations]
+  assumptions: [ΔP and ΔQ the mismatches between specified and computed injections, the matrix of derivatives (the Jacobian) evaluated at the current estimate]
+  derivation:
+    - latex: '\mathbf{P}(\boldsymbol{\theta} + \Delta\boldsymbol{\theta}, \mathbf{U} + \Delta\mathbf{U}) \approx \mathbf{P}(\boldsymbol{\theta}, \mathbf{U}) + \frac{\partial\mathbf{P}}{\partial\boldsymbol{\theta}}\Delta\boldsymbol{\theta} + \frac{\partial\mathbf{P}}{\partial\mathbf{U}}\Delta\mathbf{U}'
+      why: First-order Taylor expansion of the power equations around the current estimate; the same for Q.
+      uses: [power-flow-equations]
+    - latex: '\mathbf{P}^\mathrm{spec} - \mathbf{P}(\boldsymbol{\theta}, \mathbf{U}) = \Delta\mathbf{P}'
+      why: Ask the expansion to hit the specified injections; solve the linear system for the corrections and repeat.
+  note: >-
+    The Jacobian is as sparse as the network. Convergence is quadratic: the number of correct digits roughly doubles at each step, so 3 to 6 iterations
+    reach 10⁻⁸ per unit from a flat start (all magnitudes 1, all angles 0) on almost any network that has a solution.
+  page: power-flow
+
+- id: fast-decoupled-power-flow
+  title: Fast decoupled power flow
+  form: derived
+  latex: '\frac{\Delta\mathbf{P}}{\mathbf{U}} = \mathbf{B}^\prime\,\Delta\boldsymbol{\theta},\qquad \frac{\Delta\mathbf{Q}}{\mathbf{U}} = \mathbf{B}^{\prime\prime}\,\Delta\mathbf{U}'
+  symbols: [activePower, reactivePower, voltageRms]
+  derivedFrom: [newton-raphson-power-flow]
+  assumptions: [X ≫ R on every branch, small angle differences, magnitudes close to 1 per unit]
+  derivation:
+    - latex: '\frac{\partial\mathbf{P}}{\partial\mathbf{U}} \approx 0,\qquad \frac{\partial\mathbf{Q}}{\partial\boldsymbol{\theta}} \approx 0'
+      why: Active power follows angles and reactive power follows magnitudes; drop the two off-diagonal blocks of the Jacobian.
+      uses: [newton-raphson-power-flow]
+    - latex: '\frac{\partial\mathbf{P}}{\partial\boldsymbol{\theta}} \approx \mathbf{U}\,\mathbf{B}^\prime,\qquad \frac{\partial\mathbf{Q}}{\partial\mathbf{U}} \approx \mathbf{U}\,\mathbf{B}^{\prime\prime}'
+      why: With cos θ ≈ 1 and U ≈ 1 the remaining blocks become constant matrices built from the branch reactances (B′) and susceptances (B″), factorised once.
+  note: Stott and Alsaç (1974). More iterations than Newton–Raphson, each much cheaper; the solution is the same, since the mismatches are still computed exactly.
+  page: power-flow
+
+- id: dc-power-flow
+  title: DC power flow on a branch
+  form: derived
+  latex: 'P = \frac{3\,U^2}{X}\,\delta'
+  symbols: [activePower, voltageRms, reactance, loadAngle]
+  derivedFrom: [power-transfer]
+  assumptions: [resistance neglected, all phase voltages equal to U, small angle δ across the branch, reactive power ignored]
+  derivation:
+    - latex: 'P = \frac{3\,U^2}{X}\sin\delta \approx \frac{3\,U^2}{X}\,\delta'
+      why: The power through a reactance with equal magnitudes at both ends, and sin δ ≈ δ.
+      uses: [power-transfer]
+  note: >-
+    Linear: written for every branch with KCL at every bus it gives P = B θ, one matrix solve, no iteration, no convergence problem. Errors of a few
+    percent on flows; no voltages, no reactive power, no losses. Used for markets, planning and N−1 screening.
+  page: power-flow
+  relation: { lhs: activePower, rhs: '3 * voltageRms^2 * loadAngle / reactance' }
+  solve:
+    activePower: '3 * voltageRms^2 * loadAngle / reactance'
+    loadAngle: 'activePower * reactance / (3 * voltageRms^2)'
+    reactance: '3 * voltageRms^2 * loadAngle / activePower'
+
+- id: backward-forward-sweep
+  title: Backward–forward sweep on a radial feeder
+  form: derived
+  latex: '\underline{I}_{km} = \underline{I}_m + \sum_{n \in \mathrm{down}(m)}\underline{I}_{mn},\qquad \underline{U}_m = \underline{U}_k - \underline{Z}_{km}\,\underline{I}_{km}'
+  symbols: [currentRms, voltageRms, impedance]
+  derivedFrom: [kcl, phasor-ohm]
+  assumptions: [radial network (a tree) fed from one end, I_m the load current at bus m computed from its power and the latest voltage]
+  derivation:
+    - latex: '\underline{I}_{km} = \underline{I}_m + \sum_{n}\underline{I}_{mn}'
+      why: Backward sweep, from the ends of the feeder towards the substation; KCL at each bus adds the load current to the branches below it.
+      uses: [kcl]
+    - latex: '\underline{U}_m = \underline{U}_k - \underline{Z}_{km}\,\underline{I}_{km}'
+      why: Forward sweep, from the substation outwards; Ohm's law on each branch gives the next voltage. Repeat until the voltages stop changing.
+      uses: [phasor-ohm]
+  note: The method of distribution networks, where R is close to X (so fast decoupled fails) and the tree structure makes each sweep trivial. A few iterations.
+  page: power-flow

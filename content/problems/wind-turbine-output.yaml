@@ -1,0 +1,48 @@
+id: wind-turbine-output
+figure: fig-wind-power-curve
+title: The power in the wind
+kind: multi-law
+difficulty: 1
+minutes: 6
+part: modern
+statement: >-
+  An offshore turbine has a rotor of radius {{r}}. In a wind of {{v}}, with air of density {{rho}}, its rotor captures a share
+  {{Cp}} of the wind's power. What does it produce, and at what wind speed does it reach its rating of {{Pr}}?
+given:
+  - { name: r, symbol: radius, value: 82, random: [40, 120, 2] }
+  - { name: v, symbol: velocity, value: 10, random: [5, 13, 0.5] }
+  - { name: rho, symbol: massDensity, value: 1.225 }
+  - { name: Cp, symbol: powerCoefficient, value: 0.45, random: [0.35, 0.5, 0.01] }
+  - { name: Pr, symbol: activePower, sub: '\mathrm{r}', value: 8.0e6, show: MW }
+questions:
+  - label: (a)
+    ask: the swept area
+    answer: A
+  - label: (b)
+    ask: the power at the given wind speed
+    answer: P
+    mistakes:
+      - { expr: 'P * 3 / 2', message: 'The power goes as the cube of the speed, with a factor ½: check the formula.' }
+  - label: (c)
+    ask: the rated wind speed
+    answer: vr
+steps:
+  - kind: define
+    text: Area of the rotor disc.
+    expr: 'pi * r^2'
+    latex: 'A = \pi a^2'
+    as: { name: A, symbol: area }
+  - kind: use
+    text: The kinetic power through the disc, times the share captured.
+    eq: wind-turbine-power
+    solveFor: activePower
+    bind: { massDensity: rho, area: A, velocity: v, powerCoefficient: Cp }
+    as: { name: P, symbol: activePower }
+  - kind: use
+    text: The wind speed that gives the rated power.
+    eq: wind-turbine-power
+    solveFor: velocity
+    bind: { activePower: Pr, massDensity: rho, area: A, powerCoefficient: Cp }
+    as: { name: vr, symbol: velocity, sub: '\mathrm{r}' }
+checks:
+  - 'About 21 000 m², 5.8 MW and 11 m/s. Above the rated speed the blades pitch to spill the excess; at 25 m/s or so the turbine stops.'

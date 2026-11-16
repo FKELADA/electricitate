@@ -1,0 +1,363 @@
+# Part III: power electronics, renewables, storage, control, protection, measurement, converter-era stability.
+
+# ---------- power electronics ----------
+- id: switching-loss
+  title: Switching losses of a semiconductor
+  form: model
+  latex: 'P_\mathrm{sw} = \tfrac{1}{2}\,U\,I\,t_\mathrm{sw}\,f_\mathrm{sw}'
+  symbols: [activePower_sw, voltageRms, currentRms, time_sw, frequency_sw]
+  derivedFrom: [electric-power, energy-power]
+  assumptions: [hard switching, voltage and current change linearly and overlap during each transition, t_sw the sum of the turn-on and turn-off times, U the DC voltage and I the switched current]
+  derivation:
+    - latex: 'W_\text{transition} = \int u\,i\,\mathrm{d}t \approx \tfrac{1}{4}\,U\,I\,t_\text{on} + \tfrac{1}{4}\,U\,I\,t_\text{off}\ \text{(simplest overlap)}'
+      why: During a transition the voltage falls while the current rises (or the reverse); the energy lost is the integral of their product.
+      uses: [electric-power, energy-power]
+    - latex: 'P_\mathrm{sw} \approx \tfrac{1}{2}\,U\,I\,t_\mathrm{sw}\,f_\mathrm{sw}'
+      why: With the usual triangular overlap the energy per on–off cycle is ½ U I t_sw; there are f_sw cycles per second.
+  note: Losses grow with the switching frequency, which is why the faster silicon carbide devices, with t_sw of tens of nanoseconds instead of hundreds, allow higher frequencies and smaller filters.
+  page: power-semiconductors
+  relation: { lhs: activePower_sw, rhs: '0.5 * voltageRms * currentRms * time_sw * frequency_sw' }
+  solve:
+    activePower_sw: '0.5 * voltageRms * currentRms * time_sw * frequency_sw'
+    frequency_sw: '2 * activePower_sw / (voltageRms * currentRms * time_sw)'
+
+- id: buck-converter
+  title: Output voltage of a buck converter
+  form: derived
+  latex: 'U_2 = D_\mathrm{c}\,U_1'
+  symbols: [voltageRms_2, dutyCycle, voltageRms_1]
+  derivedFrom: [inductor-voltage]
+  assumptions: [continuous inductor current, steady state, ideal switch and diode, U_1 and U_2 the average input and output voltages]
+  derivation:
+    - latex: '(U_1 - U_2)\,D_\mathrm{c}\,T_\mathrm{sw} + (-U_2)(1 - D_\mathrm{c})\,T_\mathrm{sw} = 0'
+      why: Over one period the inductor current returns to its starting value, so the average of u = L di/dt is zero (volt-second balance); the inductor sees U_1 − U_2 while the switch is on, −U_2 while it is off.
+      uses: [inductor-voltage]
+    - latex: 'U_2 = D_\mathrm{c}\,U_1'
+      why: Solve for the output.
+  note: The same averaging, applied to each leg of an inverter with a duty cycle that follows a sine wave, gives pulse-width modulation.
+  page: converters
+  relation: { lhs: voltageRms_2, rhs: 'dutyCycle * voltageRms_1' }
+  solve:
+    voltageRms_2: 'dutyCycle * voltageRms_1'
+    dutyCycle: 'voltageRms_2 / voltageRms_1'
+    voltageRms_1: 'voltageRms_2 / dutyCycle'
+
+- id: pwm-inverter-voltage
+  title: Fundamental voltage of a PWM inverter leg
+  form: derived
+  latex: '\hat{u} = m_\mathrm{a}\,\frac{U_\mathrm{dc}}{2}'
+  symbols: [voltagePeak, modulationIndex, voltageRms_dc]
+  derivedFrom: [buck-converter]
+  assumptions: [sine–triangle modulation with m_a ≤ 1, switching frequency much higher than the fundamental, û the peak of the fundamental phase voltage measured from the DC midpoint]
+  derivation:
+    - latex: 'D_\mathrm{c}(t) = \tfrac{1}{2}\left(1 + m_\mathrm{a}\sin\omega t\right)'
+      why: The comparison of a sine of relative amplitude m_a with a triangular carrier gives a duty cycle that follows the sine.
+    - latex: 'u(t) = D_\mathrm{c}(t)\,U_\mathrm{dc} - \frac{U_\mathrm{dc}}{2} = m_\mathrm{a}\,\frac{U_\mathrm{dc}}{2}\sin\omega t'
+      why: Each half-bridge is a buck converter whose average output follows its duty cycle; measured from the midpoint of the DC link.
+      uses: [buck-converter]
+  note: A three-phase inverter on 800 V DC can therefore make at most 400 V peak per phase, 490 V between phases (RMS), with plain sine–triangle PWM; adding a third harmonic gains 15 %.
+  page: converters
+  relation: { lhs: voltagePeak, rhs: 'modulationIndex * voltageRms_dc / 2' }
+  solve:
+    voltagePeak: 'modulationIndex * voltageRms_dc / 2'
+    modulationIndex: '2 * voltagePeak / voltageRms_dc'
+    voltageRms_dc: '2 * voltagePeak / modulationIndex'
+
+- id: six-pulse-converter
+  title: DC voltage of a six-pulse bridge converter
+  form: derived
+  latex: 'U_\mathrm{d} = \frac{3\sqrt{2}}{\pi}\,U_\mathrm{L}\cos\alpha_\mathrm{f}'
+  symbols: [voltageRms_d, lineVoltage, firingAngle]
+  derivedFrom: [rms-sine, line-voltage-star]
+  assumptions: [three-phase bridge of six thyristors (diodes for α_f = 0), DC current smooth, commutation overlap neglected]
+  derivation:
+    - latex: 'U_\mathrm{d} = \frac{3}{\pi}\int_{-\pi/6 + \alpha_\mathrm{f}}^{\pi/6 + \alpha_\mathrm{f}}\sqrt{2}\,U_\mathrm{L}\cos\theta\,\mathrm{d}\theta'
+      why: The bridge connects the DC side to the largest line-to-line voltage, each for a sixth of a period, delayed by α_f; the peak of a line voltage is √2 U_L.
+      uses: [rms-sine, line-voltage-star]
+    - latex: 'U_\mathrm{d} = \frac{3\sqrt{2}}{\pi}\,U_\mathrm{L}\cos\alpha_\mathrm{f} \approx 1.35\,U_\mathrm{L}\cos\alpha_\mathrm{f}'
+      why: Integrate.
+  note: "Above 90° the average voltage is negative while the current keeps its direction, so power flows from DC to AC: the same bridge rectifies or inverts. Classic HVDC stations stack two bridges on transformers 30° apart (twelve pulses)."
+  page: converters
+  relation: { lhs: voltageRms_d, rhs: '3 * sqrt(2) / pi * lineVoltage * cos(firingAngle)' }
+  solve:
+    voltageRms_d: '3 * sqrt(2) / pi * lineVoltage * cos(firingAngle)'
+    lineVoltage: 'voltageRms_d * pi / (3 * sqrt(2) * cos(firingAngle))'
+    firingAngle: 'acos(voltageRms_d * pi / (3 * sqrt(2) * lineVoltage))'
+
+# ---------- renewables and storage ----------
+- id: wind-turbine-power
+  title: Power captured by a wind turbine
+  form: derived
+  latex: 'P = \tfrac{1}{2}\,\rho_\mathrm{m}\,A\,v^3\,C_\mathrm{P}'
+  symbols: [activePower, massDensity, area, velocity, powerCoefficient]
+  derivedFrom: [mechanical-power]
+  assumptions: [uniform wind speed v across the rotor disc of area A, C_P the share of the kinetic power that the rotor captures]
+  derivation:
+    - latex: '\dot{m} = \rho_\mathrm{m}\,A\,v,\qquad P_\text{wind} = \tfrac{1}{2}\,\dot{m}\,v^2 = \tfrac{1}{2}\,\rho_\mathrm{m}\,A\,v^3'
+      why: The air crossing the disc each second carries kinetic energy ½ v² per kilogram; the power is the work its momentum could do, force times speed.
+      uses: [mechanical-power]
+    - latex: 'P = C_\mathrm{P}\,P_\text{wind},\qquad C_\mathrm{P} \le \tfrac{16}{27}'
+      why: A rotor cannot stop the air (it must leave), so it captures at most 16/27 ≈ 59 % (Betz, 1920); good turbines reach 45 to 50 %.
+  note: "The cube makes everything: twice the wind speed, eight times the power. Above rated speed the blades are pitched to hold the power constant."
+  page: wind-power
+  relation: { lhs: activePower, rhs: '0.5 * massDensity * area * velocity^3 * powerCoefficient' }
+  solve:
+    activePower: '0.5 * massDensity * area * velocity^3 * powerCoefficient'
+    velocity: '(2 * activePower / (massDensity * area * powerCoefficient))^(1/3)'
+    area: '2 * activePower / (massDensity * velocity^3 * powerCoefficient)'
+    powerCoefficient: '2 * activePower / (massDensity * area * velocity^3)'
+
+- id: shockley-diode
+  title: Shockley's diode equation
+  form: canonical
+  latex: 'I = I_0\left(\mathrm{e}^{U/U_\mathrm{T}} - 1\right)'
+  symbols: [currentRms, currentRms_0, voltageRms, thermalVoltage]
+  assumptions: [p–n junction, I_0 the saturation current, U the forward voltage]
+  note: William Shockley's theory of the p–n junction (1949). The current is tiny in reverse and grows exponentially in forward bias.
+  page: photovoltaics
+  relation: { lhs: currentRms, rhs: 'currentRms_0 * (exp(voltageRms / thermalVoltage) - 1)' }
+  solve:
+    voltageRms: 'thermalVoltage * log(currentRms / currentRms_0 + 1)'
+    currentRms: 'currentRms_0 * (exp(voltageRms / thermalVoltage) - 1)'
+
+- id: pv-cell-model
+  title: Single-diode model of a solar cell
+  form: model
+  latex: 'I = I_\mathrm{ph} - I_0\left(\mathrm{e}^{U/U_\mathrm{T}} - 1\right)'
+  symbols: [currentRms, currentRms_ph, currentRms_0, voltageRms, thermalVoltage]
+  derivedFrom: [shockley-diode, kcl]
+  assumptions: [series and shunt resistances neglected, I_ph the photocurrent, proportional to the irradiance]
+  derivation:
+    - latex: 'I = I_\mathrm{ph} - I_\mathrm{D},\qquad I_\mathrm{D} = I_0\left(\mathrm{e}^{U/U_\mathrm{T}} - 1\right)'
+      why: The light drives a current source in parallel with the junction, which behaves as a diode; KCL at the cell's terminal.
+      uses: [shockley-diode, kcl]
+  note: At short circuit I = I_ph; at open circuit the diode takes it all, U_oc = U_T ln(I_ph/I_0 + 1), about 0.6 to 0.7 V for silicon. The maximum power lies at the knee in between.
+  page: photovoltaics
+
+- id: pv-module-power
+  title: Output of a solar module
+  form: definition
+  latex: 'P = \eta\,G\,A'
+  symbols: [activePower, efficiency, irradiance, area]
+  note: Defines the module efficiency η, 20 to 23 % for commercial silicon modules at standard test conditions (1000 W/m², 25 °C). It drops by about 0.3 to 0.4 % per kelvin of cell temperature.
+  page: photovoltaics
+  relation: { lhs: activePower, rhs: 'efficiency * irradiance * area' }
+  solve:
+    activePower: 'efficiency * irradiance * area'
+    area: 'activePower / (efficiency * irradiance)'
+    efficiency: 'activePower / (irradiance * area)'
+
+- id: battery-energy
+  title: Energy stored in a battery
+  form: derived
+  latex: 'W = U\,q'
+  symbols: [energy, voltageRms, charge]
+  derivedFrom: [electric-power, current-def, energy-power]
+  assumptions: [U the average voltage over the discharge, q the charge delivered (the capacity, in ampere-hours ×3600)]
+  derivation:
+    - latex: 'W = \int u\,i\,\mathrm{d}t = \int u\,\mathrm{d}q \approx U\,q'
+      why: The energy is the integral of the power; with i = dq/dt it is the integral of the voltage over the charge, the average voltage times the charge.
+      uses: [electric-power, current-def, energy-power]
+  note: A lithium-ion cell of 3.6 V and 5 A h stores 18 W h. Grid batteries are rated in MW (how fast) and MW h (how long), typically one to four hours.
+  page: battery-storage
+  relation: { lhs: energy, rhs: 'voltageRms * charge' }
+  solve:
+    energy: 'voltageRms * charge'
+    charge: 'energy / voltageRms'
+    voltageRms: 'energy / charge'
+
+- id: round-trip-efficiency
+  title: Round-trip efficiency of a storage system
+  form: definition
+  latex: '\eta = \frac{W_\mathrm{out}}{W_\mathrm{in}}'
+  symbols: [efficiency, energy_out, energy_in]
+  note: About 85 to 90 % for lithium-ion systems including the converters, 70 to 80 % for pumped hydro, 30 to 40 % for hydrogen made and burnt again.
+  page: battery-storage
+  relation: { lhs: efficiency, rhs: 'energy_out / energy_in' }
+  solve:
+    efficiency: 'energy_out / energy_in'
+    energy_out: 'efficiency * energy_in'
+    energy_in: 'energy_out / efficiency'
+
+# ---------- inertia and frequency control ----------
+- id: system-inertia
+  title: Inertia constant of a synchronous area
+  form: derived
+  latex: 'H = \frac{H_1\,S_1 + H_2\,S_2}{S_1 + S_2}'
+  symbols: [inertiaConstant, inertiaConstant_1, apparentPower_1, inertiaConstant_2, apparentPower_2]
+  derivedFrom: [inertia-constant]
+  assumptions: [two groups of units (for example synchronous machines, and converter-connected plants with H_2 = 0), H referred to the total rating]
+  derivation:
+    - latex: 'W_\mathrm{kin} = H_1 S_1 + H_2 S_2 = H\,(S_1 + S_2)'
+      why: Each group stores H S of kinetic energy (the definition of H); the stored energies add, and the area's H is their total over its total rating.
+      uses: [inertia-constant]
+  note: A converter-connected plant adds rating but no stored energy (unless its control emulates inertia), so the area's H falls as their share grows.
+  page: low-inertia-grids
+  relation: { lhs: inertiaConstant, rhs: '(inertiaConstant_1 * apparentPower_1 + inertiaConstant_2 * apparentPower_2) / (apparentPower_1 + apparentPower_2)' }
+  solve:
+    inertiaConstant: '(inertiaConstant_1 * apparentPower_1 + inertiaConstant_2 * apparentPower_2) / (apparentPower_1 + apparentPower_2)'
+    apparentPower_2: '(inertiaConstant_1 - inertiaConstant) * apparentPower_1 / (inertiaConstant - inertiaConstant_2)'
+
+- id: area-control-error
+  title: Area control error
+  form: definition
+  latex: '\mathrm{ACE} = \Delta P_\mathrm{tie} + K_\mathrm{f}\,\Delta f'
+  symbols: [areaControlError, powerImbalance_tie, powerFrequencyCharacteristic, frequencyDeviation]
+  assumptions: [ΔP_tie the measured minus the scheduled exports of the area, K_f the area's share of the power–frequency characteristic, Δf the frequency deviation]
+  note: >-
+    Positive when the area produces too much. After a plant trips in another area, that area's ACE is large and negative while every other area's is
+    close to zero (its extra exports are cancelled by K_f Δf), so only the area at fault restores the balance: the "non-intervention" rule of secondary control.
+  page: frequency-control
+  relation: { lhs: areaControlError, rhs: 'powerImbalance_tie + powerFrequencyCharacteristic * frequencyDeviation' }
+  solve:
+    areaControlError: 'powerImbalance_tie + powerFrequencyCharacteristic * frequencyDeviation'
+    powerImbalance_tie: 'areaControlError - powerFrequencyCharacteristic * frequencyDeviation'
+
+# ---------- voltage control and grid strength ----------
+- id: short-circuit-power
+  title: Short-circuit power at a bus
+  form: derived
+  latex: 'S_\mathrm{sc} = \frac{U_\mathrm{L}^2}{Z}'
+  symbols: [apparentPower_sc, lineVoltage, impedance]
+  derivedFrom: [phasor-ohm, line-voltage-star, apparent-power]
+  assumptions: [Z the Thévenin impedance of the grid seen from the bus, per phase, U_L the pre-fault line voltage]
+  derivation:
+    - latex: 'I_\mathrm{sc} = \frac{U_\mathrm{L}/\sqrt{3}}{Z}'
+      why: A bolted three-phase fault at the bus, fed through the grid's impedance.
+      uses: [phasor-ohm, line-voltage-star]
+    - latex: 'S_\mathrm{sc} = \sqrt{3}\,U_\mathrm{L}\,I_\mathrm{sc} = \frac{U_\mathrm{L}^2}{Z}'
+      why: Express it as an apparent power at the nominal voltage.
+      uses: [apparent-power]
+  note: A measure of grid strength. 400 kV buses in Europe have 10 to 60 GVA; a 20 kV bus a few hundred MVA.
+  page: voltage-control
+  relation: { lhs: apparentPower_sc, rhs: 'lineVoltage^2 / impedance' }
+  solve:
+    apparentPower_sc: 'lineVoltage^2 / impedance'
+    impedance: 'lineVoltage^2 / apparentPower_sc'
+
+- id: shunt-voltage-step
+  title: Voltage step when switching a shunt element
+  form: derived
+  latex: '\frac{\Delta U}{U_\mathrm{L}} = \frac{Q}{S_\mathrm{sc}}'
+  symbols: [voltageDrop, lineVoltage, reactivePower, apparentPower_sc]
+  derivedFrom: [voltage-drop-approx, short-circuit-power]
+  assumptions: [grid impedance mostly reactive (Z ≈ X), Q the reactive power of the switched capacitor (rise) or reactor (drop), P unchanged]
+  derivation:
+    - latex: '\Delta U \approx \frac{X\,Q}{U_\mathrm{L}}'
+      why: The voltage drop formula with only the reactive power changing.
+      uses: [voltage-drop-approx]
+    - latex: '\frac{\Delta U}{U_\mathrm{L}} \approx \frac{X\,Q}{U_\mathrm{L}^2} = \frac{Q}{S_\mathrm{sc}}'
+      why: Divide by the voltage and recognise the short-circuit power.
+      uses: [short-circuit-power]
+  note: Grid codes limit the step to a few percent; a 100 Mvar bank on a 5 GVA bus moves the voltage by 2 %.
+  page: voltage-control
+  relation: { lhs: voltageDrop / lineVoltage, rhs: 'reactivePower / apparentPower_sc' }
+  solve:
+    voltageDrop: 'reactivePower * lineVoltage / apparentPower_sc'
+    reactivePower: 'voltageDrop * apparentPower_sc / lineVoltage'
+    apparentPower_sc: 'reactivePower * lineVoltage / voltageDrop'
+
+- id: short-circuit-ratio
+  title: Short-circuit ratio
+  form: definition
+  latex: '\mathrm{SCR} = \frac{S_\mathrm{sc}}{P_\mathrm{n}}'
+  symbols: [shortCircuitRatio, apparentPower_sc, activePower_n]
+  note: Above 3 a grid is strong for the plant; below 2 a grid-following converter's control loops start to interact with the grid's impedance and need care, or grid-forming control.
+  page: converter-driven-stability
+  relation: { lhs: shortCircuitRatio, rhs: 'apparentPower_sc / activePower_n' }
+  solve:
+    shortCircuitRatio: 'apparentPower_sc / activePower_n'
+    activePower_n: 'apparentPower_sc / shortCircuitRatio'
+    apparentPower_sc: 'shortCircuitRatio * activePower_n'
+
+- id: series-compensation-resonance
+  title: Electrical resonance of a series-compensated line
+  form: derived
+  latex: 'f_\mathrm{er} = f\,\sqrt{\frac{X_C}{X_L}}'
+  symbols: [frequency_er, frequency, capacitiveReactance, inductiveReactance]
+  derivedFrom: [rlc-natural-frequency, inductive-reactance, capacitive-reactance]
+  assumptions: [X_L the total series reactance of generator, transformer and line at the nominal frequency f, X_C the series capacitor's reactance at f, resistance neglected]
+  derivation:
+    - latex: 'f_\mathrm{er} = \frac{1}{2\pi\sqrt{L C}}'
+      why: The series LC circuit's natural frequency.
+      uses: [rlc-natural-frequency]
+    - latex: 'L = \frac{X_L}{2\pi f},\quad C = \frac{1}{2\pi f X_C} \;\Rightarrow\; f_\mathrm{er} = f\sqrt{\frac{X_C}{X_L}}'
+      why: Write L and C with their reactances at the nominal frequency.
+      uses: [inductive-reactance, capacitive-reactance]
+  note: >-
+    With 30 to 70 % compensation f_er is 27 to 42 Hz at 50 Hz: below synchronous. Seen from the rotor it appears at f − f_er; if that matches a torsional mode
+    of the turbine shaft, the two can feed each other (sub-synchronous resonance).
+  page: resonance-stability
+  relation: { lhs: frequency_er, rhs: 'frequency * sqrt(capacitiveReactance / inductiveReactance)' }
+  solve:
+    frequency_er: 'frequency * sqrt(capacitiveReactance / inductiveReactance)'
+    capacitiveReactance: 'inductiveReactance * (frequency_er / frequency)^2'
+
+# ---------- protection ----------
+- id: idmt-standard-inverse
+  title: Operating time of a standard inverse overcurrent relay
+  form: definition
+  latex: 't = T_\mathrm{MS}\,\frac{k_\mathrm{r}}{\left(I/I_\mathrm{s}\right)^{0.02} - 1}'
+  symbols: [time, timeMultiplierSetting, relayCurveConstant, currentRms, currentRms_s]
+  assumptions: [I the fault current, I_s the pick-up setting, I > I_s]
+  note: >-
+    The "standard inverse" curve of IEC 60255-151. The higher the current, the faster the trip; relays further from the fault are given larger T_MS so that
+    the one closest to the fault trips first (grading), with 0.3 to 0.4 s between successive relays.
+  page: protection
+  relation: { lhs: time, rhs: 'timeMultiplierSetting * relayCurveConstant / ((currentRms / currentRms_s)^0.02 - 1)' }
+  solve:
+    time: 'timeMultiplierSetting * relayCurveConstant / ((currentRms / currentRms_s)^0.02 - 1)'
+    timeMultiplierSetting: 'time * ((currentRms / currentRms_s)^0.02 - 1) / relayCurveConstant'
+
+# ---------- synchrophasors ----------
+- id: tve-definition
+  title: Total vector error
+  form: definition
+  latex: '\mathrm{TVE} = \frac{\left|\hat{\underline{X}} - \underline{X}\right|}{\left|\underline{X}\right|}'
+  symbols: [totalVectorError]
+  assumptions: [X the true phasor, X̂ the measured one]
+  note: IEEE C37.118.1 (now IEC/IEEE 60255-118-1) asks for at most 1 % in steady state. It mixes the magnitude and the phase errors into one number.
+  page: pmu-wams
+
+- id: tve-phase-error
+  title: Total vector error from a phase error alone
+  form: derived
+  latex: '\mathrm{TVE} = 2\sin\frac{\varphi}{2}'
+  symbols: [totalVectorError, phaseAngle]
+  derivedFrom: [tve-definition]
+  assumptions: [magnitude exact, φ the phase error]
+  derivation:
+    - latex: '\left|X\mathrm{e}^{\mathrm{j}\varphi} - X\right| = X\left|\mathrm{e}^{\mathrm{j}\varphi} - 1\right| = 2X\sin\frac{\varphi}{2}'
+      why: The chord between two points of a circle of radius X separated by the angle φ.
+      uses: [tve-definition]
+  note: 1 % of TVE is a phase error of 0.573°, or a timing error of 31.8 µs at 50 Hz; hence the need for GPS or an equivalent time source.
+  page: pmu-wams
+  relation: { lhs: totalVectorError, rhs: '2 * sin(phaseAngle / 2)' }
+  solve:
+    totalVectorError: '2 * sin(phaseAngle / 2)'
+    phaseAngle: '2 * asin(totalVectorError / 2)'
+
+- id: phase-shift-time
+  title: Phase shift of a time delay
+  form: definition
+  latex: '\varphi = \omega\,\Delta t'
+  symbols: [phaseAngle, angularSpeed, duration]
+  note: A sinusoid delayed by Δt is shifted by ω Δt; at 50 Hz, 1 ms is 18°.
+  page: pmu-wams
+
+- id: tve-timing-error
+  title: Total vector error from a timing error
+  form: derived
+  latex: '\mathrm{TVE} = 2\sin\frac{\omega\,\Delta t}{2}'
+  symbols: [totalVectorError, angularSpeed, duration]
+  derivedFrom: [tve-phase-error, phase-shift-time]
+  assumptions: [magnitude exact, the measurement time-stamped Δt late or early]
+  derivation:
+    - latex: '\varphi = \omega\,\Delta t \;\Rightarrow\; \mathrm{TVE} = 2\sin\frac{\omega\,\Delta t}{2}'
+      why: A timing error is a phase error.
+      uses: [tve-phase-error, phase-shift-time]
+  note: At 50 Hz, 1 % of TVE is reached with 31.8 µs of timing error; at 60 Hz with 26.5 µs.
+  page: pmu-wams
+  relation: { lhs: totalVectorError, rhs: '2 * sin(angularSpeed * duration / 2)' }
+  solve:
+    totalVectorError: '2 * sin(angularSpeed * duration / 2)'

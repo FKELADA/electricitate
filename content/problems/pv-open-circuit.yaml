@@ -1,0 +1,52 @@
+id: pv-open-circuit
+figure: fig-pv-iv-curve
+title: A solar cell and a solar roof
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: modern
+statement: >-
+  In full sun a silicon cell makes a photocurrent of {{Iph}}. Its diode has a saturation current of {{I0}} and a thermal
+  voltage (with ideality factor) of {{UT}}. What is its open-circuit voltage? A module of efficiency {{eta}} and area {{A}}
+  receives {{G}}: what does it produce, and how much roof does a {{P}} installation need?
+given:
+  - { name: Iph, symbol: currentRms, sub: '\mathrm{ph}', value: 10, random: [5, 14, 0.5] }
+  - { name: I0, symbol: currentRms, sub: '0', value: 1.0e-9 }
+  - { name: UT, symbol: thermalVoltage, value: 0.03, show: mV }
+  - { name: eta, symbol: efficiency, value: 0.215, show: '%', random: [0.15, 0.24, 0.005] }
+  - { name: A, symbol: area, value: 1.95 }
+  - { name: G, symbol: irradiance, value: 1000, random: [200, 1100, 50] }
+  - { name: P, symbol: activePower, sub: '\mathrm{roof}', value: 6000, show: kW }
+questions:
+  - label: (a)
+    ask: the open-circuit voltage of the cell
+    answer: Uoc
+    mistakes:
+      - { expr: 'Uoc / 2.302585', message: 'Use the natural logarithm, not the decimal one.' }
+  - label: (b)
+    ask: the output of the module
+    answer: Pm
+  - label: (c)
+    ask: the roof area for the installation, at 1000 W/m²
+    answer: Aroof
+steps:
+  - kind: use
+    text: At open circuit the diode carries the whole photocurrent.
+    eq: shockley-diode
+    solveFor: voltageRms
+    bind: { currentRms: Iph, currentRms_0: I0, thermalVoltage: UT }
+    as: { name: Uoc, symbol: voltageRms, sub: '\mathrm{oc}' }
+  - kind: use
+    text: Module output from its efficiency.
+    eq: pv-module-power
+    solveFor: activePower
+    bind: { efficiency: eta, irradiance: G, area: A }
+    as: { name: Pm, symbol: activePower, sub: '\mathrm{m}' }
+  - kind: use
+    text: The area for the installation's rated power.
+    eq: pv-module-power
+    solveFor: area
+    bind: { activePower: P, efficiency: eta, irradiance: G }
+    as: { name: Aroof, symbol: area, sub: '\mathrm{roof}' }
+checks:
+  - 'About 0.69 V, 420 W and 28 m². Sixty to seventy-two cells in series give a module 40 to 50 V on open circuit.'

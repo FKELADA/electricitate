@@ -1,0 +1,49 @@
+id: hvdc-converter-voltage
+title: A thyristor bridge as rectifier and inverter
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: modern
+statement: >-
+  A six-pulse thyristor bridge is fed through its transformer with {{UL}} line-to-line. Find its DC voltage with a firing angle
+  of {{a}}. At the other end of the line, an identical bridge must hold {{Uinv}} as an inverter: what firing angle does it need?
+  The DC line has a loop resistance of {{R}} and carries {{Id}}: how much power does it lose?
+given:
+  - { name: UL, symbol: lineVoltage, value: 170000, show: kV, random: [160000, 250000, 5000] }
+  - { name: a, symbol: firingAngle, value: 0.2618, show: deg, random: [0.1, 0.35, 0.01] }
+  - { name: Uinv, symbol: voltageRms, sub: '\mathrm{inv}', value: -210000, show: kV }
+  - { name: R, symbol: resistance, value: 10, random: [5, 20, 1] }
+  - { name: Id, symbol: current, value: 2000, show: kA, random: [1000, 3000, 100] }
+questions:
+  - label: (a)
+    ask: the rectifier's DC voltage
+    answer: Ud
+  - label: (b)
+    ask: the inverter's firing angle
+    answer: ainv
+    mistakes:
+      - { expr: 'pi - ainv', message: 'An inverter has a negative average DC voltage: its firing angle is above 90°.' }
+  - label: (c)
+    ask: the losses of the DC line
+    answer: Ploss
+steps:
+  - kind: use
+    text: The bridge follows the largest line voltage, delayed by the firing angle.
+    eq: six-pulse-converter
+    solveFor: voltageRms_d
+    bind: { lineVoltage: UL, firingAngle: a }
+    as: { name: Ud, symbol: voltageRms, sub: '\mathrm{d}' }
+  - kind: use
+    text: A negative average voltage with the same current direction means inversion.
+    eq: six-pulse-converter
+    solveFor: firingAngle
+    bind: { voltageRms_d: Uinv, lineVoltage: UL }
+    as: { name: ainv, symbol: firingAngle, sub: '\mathrm{inv}' }
+  - kind: use
+    text: Joule losses in the conductors.
+    eq: joule-power
+    solveFor: power
+    bind: { resistance: R, current: Id }
+    as: { name: Ploss, symbol: power, sub: '\mathrm{loss}' }
+checks:
+  - 'About 222 kV, 156° and 40 MW. Real stations put several bridges in series (two per twelve-pulse group) to reach ±500 kV or more; at 2 kA a ±500 kV bipole carries 2 GW and loses 2 % in this line.'

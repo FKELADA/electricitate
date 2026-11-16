@@ -1,0 +1,39 @@
+id: igbt-switching-loss
+title: Why switching frequency costs energy
+kind: direct
+difficulty: 1
+minutes: 5
+part: modern
+statement: >-
+  An IGBT in a converter switches {{I}} on a DC link of {{U}}. Its turn-on and turn-off together last {{tsw}}, and it
+  switches at {{fsw}}. Estimate its switching losses, and the switching frequency that would halve them.
+given:
+  - { name: U, symbol: voltageRms, value: 800, random: [400, 1200, 50] }
+  - { name: I, symbol: currentRms, value: 300, random: [50, 1000, 50] }
+  - { name: tsw, symbol: time, sub: '\mathrm{sw}', value: 1.0e-6, show: us, random: [2.0e-7, 3.0e-6, 1.0e-7] }
+  - { name: fsw, symbol: frequency, sub: '\mathrm{sw}', value: 10000, show: kHz, random: [2000, 20000, 1000] }
+  - { name: Phalf, symbol: activePower, sub: '\mathrm{target}', value: 600 }
+questions:
+  - label: (a)
+    ask: the switching losses
+    answer: Psw
+    mistakes:
+      - { expr: 'Psw * 2', message: 'With the voltage and current overlapping in a triangle, each transition costs half of U I t.' }
+  - label: (b)
+    ask: the switching frequency for 600 W of switching losses
+    answer: f2
+steps:
+  - kind: use
+    text: Energy lost in each on–off cycle, times the number of cycles per second.
+    eq: switching-loss
+    solveFor: activePower_sw
+    bind: { voltageRms: U, currentRms: I, time_sw: tsw, frequency_sw: fsw }
+    as: { name: Psw, symbol: activePower, sub: '\mathrm{sw}' }
+  - kind: use
+    text: The same relation solved for the frequency.
+    eq: switching-loss
+    solveFor: frequency_sw
+    bind: { activePower_sw: Phalf, voltageRms: U, currentRms: I, time_sw: tsw }
+    as: { name: f2, symbol: frequency, sub: '\mathrm{sw},2' }
+checks:
+  - 'About 1.2 kW, and 5 kHz for half of it. Add the conduction losses (about 1.5 to 2 V across the device times the current) for the total the heat sink must remove.'

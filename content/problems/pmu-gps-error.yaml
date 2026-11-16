@@ -1,0 +1,46 @@
+id: pmu-gps-error
+title: How precise must a PMU's clock be?
+kind: multi-law
+difficulty: 1
+minutes: 5
+part: modern
+statement: >-
+  A PMU on a {{f}} grid time-stamps its samples with an error of {{dt}}. What total vector error does that alone cause? And with
+  an error of {{dt2}}, after the receiver has lost its satellites for a while?
+given:
+  - { name: f, symbol: frequency, value: 50 }
+  - { name: dt, symbol: duration, value: 1.0e-5, show: us, random: [1.0e-6, 3.0e-5, 1.0e-6] }
+  - { name: dt2, symbol: duration, sub: '2', value: 4.0e-5, show: us }
+questions:
+  - label: (a)
+    ask: the angular frequency
+    answer: w
+  - label: (b)
+    ask: the TVE from the first timing error
+    answer: tve1
+  - label: (c)
+    ask: the TVE from the second timing error
+    answer: tve2
+    mistakes:
+      - { expr: 'tve2 / (2 * pi)', message: 'ω is 2π f, in radians per second: the phase error is ω Δt.' }
+steps:
+  - kind: use
+    text: Angular frequency of the grid.
+    eq: angular-frequency
+    solveFor: angularSpeed
+    bind: { frequency: f }
+    as: { name: w, symbol: angularSpeed }
+  - kind: use
+    text: A timing error is a phase error.
+    eq: tve-timing-error
+    solveFor: totalVectorError
+    bind: { angularSpeed: w, duration: dt }
+    as: { name: tve1, symbol: totalVectorError, sub: '1' }
+  - kind: use
+    text: The same with the larger error.
+    eq: tve-timing-error
+    solveFor: totalVectorError
+    bind: { angularSpeed: w, duration: dt2 }
+    as: { name: tve2, symbol: totalVectorError, sub: '2' }
+checks:
+  - 'About 0.31 % and 1.26 %: the second is above the 1 % of the standard. GPS gives better than 1 µs, which leaves the error budget to the sensors and the algorithm.'

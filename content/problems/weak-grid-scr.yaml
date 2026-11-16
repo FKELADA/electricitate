@@ -1,0 +1,45 @@
+id: weak-grid-scr
+title: Is the grid strong enough for this wind farm?
+kind: multi-law
+difficulty: 2
+minutes: 6
+part: modern
+statement: >-
+  A {{Pn}} wind farm connects at a {{UL}} substation where the grid's impedance is {{Z}}. Compute the short-circuit ratio, and the
+  largest farm that would keep it at {{SCRmin}}.
+given:
+  - { name: Pn, symbol: activePower, sub: '\mathrm{n}', value: 5.0e8, show: MW, random: [1.0e8, 1.0e9, 5.0e7] }
+  - { name: UL, symbol: lineVoltage, value: 220000, show: kV }
+  - { name: Z, symbol: impedance, value: 40, random: [10, 80, 5] }
+  - { name: SCRmin, symbol: shortCircuitRatio, sub: '\mathrm{min}', value: 3 }
+questions:
+  - label: (a)
+    ask: the short-circuit power
+    answer: Ssc
+  - label: (b)
+    ask: the short-circuit ratio
+    answer: scr
+  - label: (c)
+    ask: the largest farm for the minimum ratio
+    answer: Pmax
+steps:
+  - kind: use
+    text: Grid strength at the connection point.
+    eq: short-circuit-power
+    solveFor: apparentPower_sc
+    bind: { lineVoltage: UL, impedance: Z }
+    as: { name: Ssc, symbol: apparentPower, sub: '\mathrm{sc}' }
+  - kind: use
+    text: Grid strength against the plant's size.
+    eq: short-circuit-ratio
+    solveFor: shortCircuitRatio
+    bind: { apparentPower_sc: Ssc, activePower_n: Pn }
+    as: { name: scr, symbol: shortCircuitRatio }
+  - kind: use
+    text: The rating that gives the minimum ratio.
+    eq: short-circuit-ratio
+    solveFor: activePower_n
+    bind: { shortCircuitRatio: SCRmin, apparentPower_sc: Ssc }
+    as: { name: Pmax, symbol: activePower, sub: '\mathrm{max}' }
+checks:
+  - 'About 1.2 GVA, an SCR of 2.4 (a weak grid) and 400 MW. Above that size the farm needs careful tuning of its control loops, grid-forming control or a synchronous condenser.'

@@ -17,6 +17,7 @@ import { FluxThroughSurface } from './FluxThroughSurface'
 import { AppliancePowers, DistributionFeeder, TransmissionMesh, VoltageLevels } from './grid'
 import { DqFrame, EnergyWell, NetworkGraphFig, PiLineModel, PowerAngleCurve, SequencePhasors } from './stability'
 import { AvrPssLoop, EigenvaluePlane, InductionCircuit, LoadCharacteristics, ModelOrders, NoseCurve, SmShortCircuit, StabilityTree, TimeScales, TorqueSlip, TransformerEquivalent } from './models'
+import { BuckConverter, GflGfm, IdmtCurves, PvIvCurve, ReserveTimeline, WindPowerCurve } from './modern'
 import { KirchhoffNodeLoop, LeydenJarDrawing, LineLadder, PhasorDiagram, PoyntingWire, RotatingCoil, RotatingFieldFig, TransformerCore } from './machines'
 import {
   BarMagnetField,
@@ -90,4 +91,10 @@ export const FIGURE_COMPONENTS: Record<string, ComponentType> = {
   TimeScales,
   TorqueSlip,
   TransformerEquivalent,
+  BuckConverter,
+  GflGfm,
+  IdmtCurves,
+  PvIvCurve,
+  ReserveTimeline,
+  WindPowerCurve,
 }

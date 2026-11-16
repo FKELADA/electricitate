@@ -4,6 +4,8 @@ import { FallingMagnet } from './FallingMagnet'
 import { FaultClearing } from './FaultClearing'
 import { FrequencyEvent } from './FrequencyEvent'
 import { PvCurve } from './PvCurve'
+import { PowerFlow9Bus } from './PowerFlow9Bus'
+import { PowerFlowNotebook } from './PowerFlowNotebook'
 import { RlcExplorer } from './RlcExplorer'
 import { RlNotebook } from './RlNotebook'
 import { ThreePhaseField } from './ThreePhaseField'
@@ -17,6 +19,8 @@ export const LAB_COMPONENTS: Record<string, ComponentType> = {
   'fault-clearing': FaultClearing,
   'frequency-event': FrequencyEvent,
   'pv-curve': PvCurve,
+  'power-flow-9bus': PowerFlow9Bus,
+  'power-flow-notebook': PowerFlowNotebook,
 }
 
 export function Lab({ id }: { id: string }) {

@@ -630,3 +630,11 @@ rect.ph-a, rect.ph-b, rect.ph-c { stroke: var(--ph); stroke-width: 2.5; }
 .page-error { white-space: pre-wrap; color: var(--ko); background: var(--surface-2); padding: 0.8rem; border-radius: 8px; }
 .readout.good { border-left: 4px solid var(--ok); }
 .readout.bad { border-left: 4px solid var(--ko); }
+
+/* Data tables in labs */
+.table-wrap { display: flex; flex-wrap: wrap; gap: 1.2rem; margin: 0.8rem 0; overflow-x: auto; }
+table.data { border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+table.data th, table.data td { padding: 0.25rem 0.6rem; text-align: right; border-bottom: 1px solid var(--line); }
+table.data th { font-weight: 600; color: var(--muted); }
+table.data td:first-child, table.data th:first-child { text-align: left; }
+.lab-controls .seg { display: flex; flex-wrap: wrap; gap: 0.4rem; }

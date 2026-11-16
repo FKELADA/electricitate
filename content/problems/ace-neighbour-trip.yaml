@@ -1,0 +1,51 @@
+id: ace-neighbour-trip
+figure: fig-reserve-timeline
+title: Who must make up for a lost plant?
+kind: real-case
+difficulty: 2
+minutes: 8
+part: modern
+statement: >-
+  A synchronous area with a power–frequency characteristic of {{K}} loses {{dP}} of generation in control area B. After primary
+  control, area A (characteristic {{KA}}) exports {{tieA}} more than scheduled, and area B imports {{tieB}} more than scheduled
+  (its exports change by that negative amount). Compute the frequency deviation and the area control error of A and of B.
+given:
+  - { name: K, symbol: powerFrequencyCharacteristic, value: 1.95e10, show: 'GW/Hz' }
+  - { name: dP, symbol: powerImbalance, value: -3.0e9, show: MW }
+  - { name: KA, symbol: powerFrequencyCharacteristic, sub: 'A', value: 6.0e9, show: 'GW/Hz' }
+  - { name: tieA, symbol: powerImbalance, sub: '\mathrm{tie},A', value: 9.23e8, show: MW }
+  - { name: KB, symbol: powerFrequencyCharacteristic, sub: 'B', value: 2.0e9, show: 'GW/Hz' }
+  - { name: tieB, symbol: powerImbalance, sub: '\mathrm{tie},B', value: -2.692e9, show: MW }
+questions:
+  - label: (a)
+    ask: the quasi-steady frequency deviation
+    answer: df
+  - label: (b)
+    ask: the area control error of A
+    answer: aceA
+  - label: (c)
+    ask: the area control error of B
+    answer: aceB
+    mistakes:
+      - { expr: 'tieB', message: 'Add the frequency term K_f Δf: area B also gets credit for its own primary response.' }
+steps:
+  - kind: use
+    text: Where primary control leaves the frequency.
+    eq: steady-state-frequency-deviation
+    solveFor: frequencyDeviation
+    bind: { powerImbalance: dP, powerFrequencyCharacteristic: K }
+    as: { name: df, symbol: frequencyDeviation }
+  - kind: use
+    text: Area A's extra exports are its primary response, cancelled by the frequency term.
+    eq: area-control-error
+    solveFor: areaControlError
+    bind: { powerImbalance_tie: tieA, powerFrequencyCharacteristic: KA, frequencyDeviation: df }
+    as: { name: aceA, symbol: areaControlError, sub: 'A' }
+  - kind: use
+    text: Area B's ACE is the power it lost.
+    eq: area-control-error
+    solveFor: areaControlError
+    bind: { powerImbalance_tie: tieB, powerFrequencyCharacteristic: KB, frequencyDeviation: df }
+    as: { name: aceB, symbol: areaControlError, sub: 'B' }
+checks:
+  - 'About −154 mHz, an ACE of almost zero for A and −3 GW for B: only B''s secondary control acts, and it restores both the frequency and the exchanges within minutes.'

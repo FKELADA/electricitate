@@ -1,5 +1,5 @@
 // Python in the browser (Pyodide): editable code, printed output and plots.
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Plot, type Series } from '../components/Plot'
 import { LAB } from './registry'
 import { LabFrame } from './ui'
@@ -71,8 +71,8 @@ function loadPy(): Promise<Py> {
   return pyPromise
 }
 
-export function RlNotebook() {
-  const [code, setCode] = useState(CODE)
+export function Notebook({ id, code: initial, xLabel, yLabel, note }: { id: string; code: string; xLabel: string; yLabel: string; note: ReactNode }) {
+  const [code, setCode] = useState(initial)
   const [status, setStatus] = useState<'idle' | 'loading' | 'running' | 'ready'>('idle')
   const [out, setOut] = useState('')
   const [series, setSeries] = useState<Series[]>([])
@@ -99,7 +99,7 @@ export function RlNotebook() {
   }
 
   return (
-    <LabFrame meta={LAB.get('rl-notebook')!}>
+    <LabFrame meta={LAB.get(id)!}>
       <div className="notebook">
         <div className="cell">
           <div className="cell-bar">
@@ -107,18 +107,28 @@ export function RlNotebook() {
             <button className="btn small" onClick={run} disabled={status === 'loading' || status === 'running'}>
               {status === 'loading' ? 'Loading Python (≈10 MB, first time only)…' : status === 'running' ? 'Running…' : '▶ Run'}
             </button>
-            <button className="btn small ghost" onClick={() => setCode(CODE)}>
+            <button className="btn small ghost" onClick={() => setCode(initial)}>
               Reset code
             </button>
           </div>
           <textarea spellCheck={false} value={code} onChange={(e) => setCode(e.target.value)} rows={code.split('\n').length + 1} />
         </div>
         {out && <pre className="cell-out">{out}</pre>}
-        {series.length > 0 && <Plot series={series} xLabel="time (ms)" yLabel="current (A)" />}
-        <p className="lab-note">
-          Python runs in your browser (Pyodide), nothing is sent to a server. Euler's method is stable only for dt &lt; 2τ: try 2.5τ and watch it explode.
-        </p>
+        {series.length > 0 && <Plot series={series} xLabel={xLabel} yLabel={yLabel} />}
+        <p className="lab-note">{note}</p>
       </div>
     </LabFrame>
+  )
+}
+
+export function RlNotebook() {
+  return (
+    <Notebook
+      id="rl-notebook"
+      code={CODE}
+      xLabel="time (ms)"
+      yLabel="current (A)"
+      note={<>Python runs in your browser (Pyodide), nothing is sent to a server. Euler's method is stable only for dt &lt; 2τ: try 2.5τ and watch it explode.</>}
+    />
   )
 }

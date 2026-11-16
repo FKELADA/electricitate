@@ -1,0 +1,76 @@
+id: wscc9-line-flow
+lab: power-flow-9bus
+title: Checking a line of the WSCC 9-bus system by hand
+kind: real-case
+difficulty: 2
+minutes: 10
+part: electrification
+statement: >-
+  Solve the WSCC 9-bus system in the lab with each algorithm, then check line 7–8 by hand. The network is at {{UL}}
+  on a base of {{Sb}}; the line has a reactance of {{x}} (its resistance and charging are small). The AC power flow
+  gives phase voltages of {{U7}} at bus 7 and {{U8}} at bus 8, with bus 7 leading by {{d}}. The DC power flow puts
+  the same angle difference at {{ddc}}. Compute the line's flow from the AC solution, then with the DC approximation
+  on each set of angles, and compare with the 76.4 MW of the full AC calculation.
+given:
+  - { name: UL, symbol: baseVoltage, value: 230000, show: kV }
+  - { name: Sb, symbol: basePower, value: 1.0e8, show: MVA }
+  - { name: x, symbol: impedancePu, value: 0.072, show: '%' }
+  - { name: U7, symbol: voltageRms, sub: '7', value: 136220, show: kV }
+  - { name: U8, symbol: voltageRms, sub: '8', value: 134900, show: kV }
+  - { name: d, symbol: loadAngle, value: 0.05222, show: deg }
+  - { name: ddc, symbol: loadAngle, sub: '\mathrm{DC}', value: 0.05472, show: deg }
+questions:
+  - label: (a)
+    ask: the line's reactance in ohms
+    answer: X
+  - label: (b)
+    ask: the flow from the AC voltages, resistance neglected
+    answer: Pac
+    mistakes:
+      - { expr: 'Pac / 3', message: 'The voltages are phase voltages: the three phases each carry a third of the flow.' }
+  - label: (c)
+    ask: the DC estimate with the AC angle difference and nominal voltages
+    answer: Pdc1
+  - label: (d)
+    ask: the DC estimate with the DC power flow's own angles
+    answer: Pdc2
+steps:
+  - kind: use
+    text: Base impedance of the 230 kV network.
+    eq: base-impedance
+    solveFor: baseImpedance
+    bind: { baseVoltage: UL, basePower: Sb }
+    as: { name: Zb, symbol: baseImpedance }
+  - kind: use
+    text: The reactance in ohms.
+    eq: per-unit-impedance
+    solveFor: impedance
+    bind: { impedancePu: x, baseImpedance: Zb }
+    as: { name: X, symbol: impedance }
+  - kind: use
+    text: The flow through the reactance with the actual magnitudes and angle.
+    eq: power-transfer
+    solveFor: activePower
+    bind: { voltageRms_1: U7, voltageRms_2: U8, reactance: X, loadAngle: d }
+    as: { name: Pac, symbol: activePower, sub: '\mathrm{AC}' }
+  - kind: use
+    text: The nominal phase voltage that the DC approximation assumes everywhere.
+    eq: line-voltage-star
+    solveFor: voltageRms
+    bind: { lineVoltage: UL }
+    as: { name: Un, symbol: voltageRms, sub: '\mathrm{n}' }
+  - kind: use
+    text: The DC formula on the AC angle difference.
+    eq: dc-power-flow
+    solveFor: activePower
+    bind: { voltageRms: Un, reactance: X, loadAngle: d }
+    as: { name: Pdc1, symbol: activePower, sub: '\mathrm{DC1}' }
+  - kind: use
+    text: The DC formula on the DC power flow's angles.
+    eq: dc-power-flow
+    solveFor: activePower
+    bind: { voltageRms: Un, reactance: X, loadAngle: ddc }
+    as: { name: Pdc2, symbol: activePower, sub: '\mathrm{DC2}' }
+checks:
+  - 'About 38.1 Ω, then 75.6 MW, 72.5 MW and 76.0 MW, against 76.4 MW for the full AC calculation (which also counts the resistance and the line charging).'
+  - "The DC approximation errs twice, and the errors partly cancel: it ignores the voltages above 1 per unit (−4 %), and its own angles come out a little larger because it ignores the losses and reactive power. That is why its flows are good to a few percent, and why it is trusted for flows but never for voltages."

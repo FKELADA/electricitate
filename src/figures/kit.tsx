@@ -151,6 +151,26 @@ export function DcSource(p: Two) {
   )
 }
 
+/** Diode (IEC 60617): conducts from (x1, y1) to (x2, y2), the bar on the cathode side. */
+export function Diode(p: Two) {
+  return (
+    <TwoTerminal {...p} body={24}>
+      <polygon className="fig-element" points="-12,-12 -12,12 10,0" />
+      <line className="fig-element-line" x1={12} y1={-12} x2={12} y2={12} />
+    </TwoTerminal>
+  )
+}
+
+/** Current source (IEC 60617): circle with a line across, the arrow giving the direction from (x1, y1) to (x2, y2). */
+export function CurrentSource(p: Two) {
+  return (
+    <TwoTerminal {...p} body={32}>
+      <circle className="fig-element" r={16} />
+      <line className="fig-element-line" x1={0} y1={-16} x2={0} y2={16} />
+    </TwoTerminal>
+  )
+}
+
 /** Voltage source of any waveform (circle with a sine). */
 export function AcSource(p: Two) {
   return (

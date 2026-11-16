@@ -1,0 +1,47 @@
+id: battery-duration
+title: How long can a grid battery run?
+kind: multi-law
+difficulty: 2
+minutes: 7
+part: modern
+statement: >-
+  A container battery has a nominal DC voltage of {{U}} and a usable capacity of {{q}}. It discharges at {{P}}. How much energy
+  does it hold, how long does it last, and with a round-trip efficiency of {{eta}}, how much energy must be bought to refill it?
+given:
+  - { name: U, symbol: voltageRms, value: 1300, random: [800, 1500, 50] }
+  - { name: q, symbol: charge, value: 1.08e7, show: Ah, random: [3.6e6, 1.44e7, 3.6e5] }
+  - { name: P, symbol: power, value: 1.0e6, show: MW, random: [5.0e5, 4.0e6, 1.0e5] }
+  - { name: eta, symbol: efficiency, value: 0.88, show: '%', random: [0.8, 0.92, 0.01] }
+questions:
+  - label: (a)
+    ask: the stored energy
+    answer: W
+  - label: (b)
+    ask: the duration at the given power
+    answer: t
+  - label: (c)
+    ask: the energy needed to recharge it
+    answer: Win
+    mistakes:
+      - { expr: 'Win * eta^2', message: 'Divide by the efficiency: the losses are paid on the way in and out.' }
+steps:
+  - kind: use
+    text: Average voltage times charge.
+    eq: battery-energy
+    solveFor: energy
+    bind: { voltageRms: U, charge: q }
+    as: { name: W, symbol: energy }
+  - kind: use
+    text: Energy at constant power.
+    eq: energy-constant-power
+    solveFor: time
+    bind: { energy: W, power: P }
+    as: { name: t, symbol: time }
+  - kind: use
+    text: What must go in for what comes out.
+    eq: round-trip-efficiency
+    solveFor: energy_in
+    bind: { efficiency: eta, energy_out: W }
+    as: { name: Win, symbol: energy, sub: '\mathrm{in}' }
+checks:
+  - 'About 3.9 MW h, 3.9 h and 4.4 MW h. Grid batteries are sized by power (inverter) and energy (cells) separately; one to four hours is typical.'

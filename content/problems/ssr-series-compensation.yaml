@@ -1,0 +1,50 @@
+id: ssr-series-compensation
+title: Where does series compensation resonate?
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: modern
+statement: >-
+  A generator, its transformer and a long line have a total series reactance of {{XL}} at {{f}}. The line is compensated by a
+  series capacitor of {{XC}}. Find the electrical resonance, the frequency the rotor sees, and the capacitor that would put the
+  rotor's frequency at {{fr}}, away from a torsional mode near 15 Hz.
+given:
+  - { name: XL, symbol: inductiveReactance, value: 100, random: [50, 200, 5] }
+  - { name: f, symbol: frequency, value: 50 }
+  - { name: XC, symbol: capacitiveReactance, value: 50, random: [20, 80, 5] }
+  - { name: fr, symbol: frequency, sub: '\mathrm{r}', value: 20 }
+questions:
+  - label: (a)
+    ask: the electrical resonance frequency
+    answer: fer
+  - label: (b)
+    ask: the frequency it induces in the rotor
+    answer: frot
+  - label: (c)
+    ask: the series capacitor that moves the rotor frequency to the given value
+    answer: XC2
+steps:
+  - kind: use
+    text: The LC resonance of the series circuit.
+    eq: series-compensation-resonance
+    solveFor: frequency_er
+    bind: { frequency: f, capacitiveReactance: XC, inductiveReactance: XL }
+    as: { name: fer, symbol: frequency, sub: '\mathrm{er}' }
+  - kind: define
+    text: The rotor turns at f; a stator current at f_er appears to it at the difference.
+    expr: 'f - fer'
+    latex: 'f_\mathrm{rot} = f - f_\mathrm{er}'
+    as: { name: frot, symbol: frequency, sub: '\mathrm{rot}' }
+  - kind: define
+    text: The resonance that gives the wanted rotor frequency.
+    expr: 'f - fr'
+    latex: 'f_\mathrm{er,2} = f - f_\mathrm{r}'
+    as: { name: fer2, symbol: frequency, sub: '\mathrm{er},2' }
+  - kind: use
+    text: The capacitor for that resonance.
+    eq: series-compensation-resonance
+    solveFor: capacitiveReactance
+    bind: { frequency_er: fer2, frequency: f, inductiveReactance: XL }
+    as: { name: XC2, symbol: capacitiveReactance, sub: '2' }
+checks:
+  - 'About 35.4 Hz, 14.6 Hz (dangerously close to a 15 Hz shaft mode), and 36 Ω, that is 36 % compensation instead of 50 %.'

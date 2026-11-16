@@ -65,6 +65,20 @@ export const LABS: LabMeta[] = [
     summary: 'A load fed through a reactance: raise the load or trip a line and watch the operating point slide to the tip of the P–V curve, and beyond.',
     uses: ['nose-curve', 'maximum-loadability'],
   },
+  {
+    id: 'power-flow-9bus',
+    title: 'Solve a real network four ways',
+    tier: 'instant',
+    summary: 'The WSCC 9-bus system solved by Gauss–Seidel, Newton–Raphson, fast decoupled and DC power flow: iterations, convergence and the error of the DC approximation.',
+    uses: ['power-flow-equations', 'gauss-seidel-power-flow', 'newton-raphson-power-flow', 'fast-decoupled-power-flow', 'dc-power-flow', 'base-impedance'],
+  },
+  {
+    id: 'power-flow-notebook',
+    title: 'Newton–Raphson in Python',
+    tier: 'notebook',
+    summary: 'Build the admittance matrix of the 9-bus system, form the Jacobian and iterate, in editable Python that runs in your browser.',
+    uses: ['power-flow-equations', 'newton-raphson-power-flow'],
+  },
 ]
 
 export const LAB = new Map(LABS.map((l) => [l.id, l]))

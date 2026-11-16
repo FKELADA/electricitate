@@ -1,0 +1,37 @@
+id: capacitor-bank-step
+title: Switching a capacitor bank
+kind: multi-law
+difficulty: 1
+minutes: 6
+part: modern
+statement: >-
+  At a {{UL}} substation the grid's impedance, seen from the bus, is {{Z}}. The operator switches in a capacitor bank of {{Q}}.
+  What is the short-circuit power of the bus, and how much does the voltage rise?
+given:
+  - { name: UL, symbol: lineVoltage, value: 225000, show: kV }
+  - { name: Z, symbol: impedance, value: 10, random: [3, 30, 1] }
+  - { name: Q, symbol: reactivePower, value: 1.0e8, show: Mvar, random: [2.0e7, 2.0e8, 1.0e7] }
+questions:
+  - label: (a)
+    ask: the short-circuit power
+    answer: Ssc
+  - label: (b)
+    ask: the voltage step
+    answer: dU
+    mistakes:
+      - { expr: 'dU / sqrt(3)', message: 'This ΔU is a line-to-line voltage, like U_L.' }
+steps:
+  - kind: use
+    text: Grid strength at the bus.
+    eq: short-circuit-power
+    solveFor: apparentPower_sc
+    bind: { lineVoltage: UL, impedance: Z }
+    as: { name: Ssc, symbol: apparentPower, sub: '\mathrm{sc}' }
+  - kind: use
+    text: The step is the bank's share of the short-circuit power.
+    eq: shunt-voltage-step
+    solveFor: voltageDrop
+    bind: { lineVoltage: UL, reactivePower: Q, apparentPower_sc: Ssc }
+    as: { name: dU, symbol: voltageDrop }
+checks:
+  - 'About 5.1 GVA and 4.4 kV (2 %). On a weak bus of 1 GVA the same bank would move the voltage by 10 %, far beyond what grid codes allow.'

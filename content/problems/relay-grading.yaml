@@ -1,0 +1,47 @@
+id: relay-grading
+figure: fig-idmt-curves
+title: Grading two overcurrent relays
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: modern
+statement: >-
+  On a radial feeder, the relay closest to a fault has a pick-up of {{Is1}} and a time multiplier of {{TMS1}}; the next relay
+  upstream has a pick-up of {{Is2}}. Both see a fault current of {{I}}. The upstream relay must wait a grading margin of {{m}}
+  after the downstream one. Find the downstream operating time and the upstream time multiplier.
+given:
+  - { name: Is1, symbol: currentRms, sub: '\mathrm{s1}', value: 400, random: [200, 600, 50] }
+  - { name: TMS1, symbol: timeMultiplierSetting, sub: '1', value: 0.1, random: [0.05, 0.3, 0.05] }
+  - { name: Is2, symbol: currentRms, sub: '\mathrm{s2}', value: 600, random: [600, 900, 50] }
+  - { name: I, symbol: currentRms, value: 4000, show: kA, random: [2000, 8000, 500] }
+  - { name: m, symbol: time, sub: '\mathrm{m}', value: 0.4 }
+questions:
+  - label: (a)
+    ask: the downstream relay's operating time
+    answer: t1
+  - label: (b)
+    ask: the upstream relay's required operating time
+    answer: t2
+  - label: (c)
+    ask: the upstream time multiplier
+    answer: TMS2
+steps:
+  - kind: use
+    text: The standard inverse curve at this current.
+    eq: idmt-standard-inverse
+    solveFor: time
+    bind: { timeMultiplierSetting: TMS1, currentRms: I, currentRms_s: Is1 }
+    as: { name: t1, symbol: time, sub: '1' }
+  - kind: define
+    text: Add the grading margin (breaker opening time, relay overshoot, errors).
+    expr: 't1 + m'
+    latex: 't_2 = t_1 + t_\mathrm{m}'
+    as: { name: t2, symbol: time, sub: '2' }
+  - kind: use
+    text: The time multiplier that gives that time.
+    eq: idmt-standard-inverse
+    solveFor: timeMultiplierSetting
+    bind: { time: t2, currentRms: I, currentRms_s: Is2 }
+    as: { name: TMS2, symbol: timeMultiplierSetting, sub: '2' }
+checks:
+  - 'About 0.30 s, 0.70 s and a TMS of 0.19. Each step upstream adds 0.4 s: on a long feeder the relay at the source becomes slow, which is why distance and differential protection exist.'
