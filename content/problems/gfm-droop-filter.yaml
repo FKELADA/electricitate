@@ -1,0 +1,40 @@
+id: gfm-droop-filter
+figure: thesis-gfm-droop
+title: Giving a droop-controlled battery an inertia
+kind: inverse
+difficulty: 2
+minutes: 6
+part: modern
+statement: >-
+  A grid-forming battery uses droop control with a droop of {{R}}. The grid operator asks for an equivalent inertia
+  constant of {{H}}. Using the identification of the filtered droop with the swing equation, what cut-off must the
+  power-measurement filter have, in rad/s and in hertz?
+given:
+  - { name: R, symbol: droop, value: 0.05, show: '%', random: [0.02, 0.08, 0.01] }
+  - { name: H, symbol: inertiaConstant, value: 5, random: [1, 10, 0.5] }
+questions:
+  - label: (a)
+    ask: the filter cut-off in rad/s
+    answer: wf
+    mistakes:
+      - { expr: '1 / (R * H)', message: 'The swing equation has 2H in front of the derivative: 2H = 1/(R_p ω_f).' }
+  - label: (b)
+    ask: the same cut-off in hertz
+    answer: ff
+    mistakes:
+      - { expr: 'wf', message: 'That is the angular frequency; divide by 2π.' }
+steps:
+  - kind: use
+    text: Identify the filtered droop with the swing equation and solve for the filter.
+    eq: virtual-inertia-droop
+    solveFor: angularSpeed_f
+    bind: { inertiaConstant: H, droop: R }
+    as: { name: wf, symbol: angularSpeed, sub: '\mathrm{f}' }
+  - kind: use
+    text: Convert to hertz.
+    eq: angular-frequency
+    solveFor: frequency
+    bind: { angularSpeed: wf }
+    as: { name: ff, symbol: frequency, sub: '\mathrm{f}' }
+checks:
+  - 'With 5 % and 5 s: 2 rad/s, about 0.32 Hz. The damping of the equivalent swing equation is D = 1/R_p = 20 per unit, the same steady-state response as the droop itself. A filter of tens of hertz, common for measurement smoothing, would leave an inertia of a few hundredths of a second: the unit would respond to frequency changes at once, as a pure droop, with no inertia worth the name.'

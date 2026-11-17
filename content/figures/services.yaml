@@ -1,0 +1,135 @@
+# Part III drawings, second batch (src/figures/services.tsx).
+
+- id: fig-boost-converter
+  title: A boost converter
+  kind: schematic
+  component: BoostConverter
+  symbols: [voltageRms, inductance, dutyCycle, capacitance]
+  equations: [boost-converter]
+  alt: A DC source and an inductor in series; at the inductor's end a switch goes down to the return rail and a diode goes on to the output, where a capacitor and the load sit in parallel.
+  caption: >-
+    The buck converter's twin. The switch, closed for a fraction {{sym:dutyCycle}} of each period, lets the inductor
+    store energy from the input; when it opens, the inductor's current is forced through the diode and adds to the
+    input voltage, {{eq:boost-converter}}. This is the stage that tracks the maximum power point of a solar string.
+
+- id: fig-compensated-power-angle
+  title: Series compensation raises the power–angle curve
+  kind: computed
+  component: CompensatedPowerAngle
+  symbols: [activePower, loadAngle]
+  equations: [series-compensated-transfer, power-transfer]
+  alt: Three sine-shaped curves of power against angle for a 400 kV line, with peaks at 1600, 2286 and 3200 MW for 0, 30 and 50 percent compensation; a horizontal line at 1200 MW crosses them at smaller and smaller angles.
+  caption: >-
+    From {{eq:series-compensated-transfer}}. Cancelling part of the line's reactance makes the curve taller: the
+    maximum transfer rises, and a given power (here 1200 MW, dots) is carried at a smaller angle, with a larger
+    margin to the 90° limit.
+
+- id: fig-shunt-capability
+  title: STATCOM versus capacitor bank at low voltage
+  kind: computed
+  component: ShuntCapability
+  symbols: [reactivePower, voltageRms]
+  equations: [reactive-power, phasor-ohm, statcom-reactive-power]
+  alt: Two curves of maximum reactive power against voltage, both 1 per unit at 1 per unit voltage; a straight line for the STATCOM and a parabola for the capacitor bank; at half voltage, 0.5 against 0.25.
+  caption: >-
+    Why a STATCOM is worth more when the voltage sags. A capacitor bank, or an SVC at its capacitive limit, is an
+    admittance: its current falls with the voltage, so its reactive power falls with the square. A STATCOM is
+    limited by its current, which it can hold at rating, so its reactive power falls only in proportion. Per-unit
+    values, both rated 1 at 1.
+
+- id: fig-facts-placement
+  title: Where FACTS devices act on a line
+  kind: schematic
+  component: FactsPlacement
+  symbols: [voltageRms, inductiveReactance, capacitiveReactance]
+  equations: [power-transfer, series-compensated-transfer]
+  alt: Two buses joined by a line drawn as two inductors with a series capacitor between them; a shunt device box (SVC or STATCOM) hangs from the middle of the line; a dashed box marks the UPFC, which combines a shunt and a series converter on one DC link; a note marks phase shifters acting on the angle.
+  caption: >-
+    The three levers of {{eq:power-transfer}}, on one drawing: a *shunt* device holds the voltage at the middle of the
+    line, a *series* device changes its reactance, and a phase shifter or a UPFC changes the angle. Mechanically
+    switched versions of each existed long before the thyristor.
+
+- id: fig-harmonic-synthesis
+  title: The harmonics of a six-pulse converter
+  kind: computed
+  component: HarmonicSynthesis
+  symbols: [current, harmonicOrder]
+  equations: [characteristic-harmonics, thd-definition]
+  alt: Left, one period of a rectangular-block current and a red curve that approaches it as more harmonics are added with a slider. Right, a bar spectrum with bars only at orders 1, 5, 7, 11, 13, 17, 19 and so on, decreasing as one over the order.
+  caption: >-
+    The ideal phase current of a six-pulse bridge is a block of 120° in each direction. Its Fourier series, computed
+    here numerically, has only the orders of {{eq:characteristic-harmonics}}, with amplitudes falling as 1/h: a
+    {{sym:totalHarmonicDistortion}} near 30 %. Move the slider to rebuild the block from its harmonics.
+
+- id: fig-harmonic-resonance
+  title: A capacitor bank creates a parallel resonance
+  kind: computed
+  component: HarmonicResonance
+  symbols: [impedance, harmonicOrder]
+  equations: [harmonic-resonance-order, short-circuit-power, inductive-reactance, capacitive-reactance]
+  alt: Impedance seen from a 20 kV bus against harmonic order on a logarithmic scale; a dashed straight rising line for the grid alone and a red curve with a sharp peak, which a slider moves by changing the size of the capacitor bank; vertical lines at orders 5, 7, 11 and 13.
+  caption: >-
+    The grid's inductance and the bank's capacitance form a parallel resonant circuit; the harmonic currents of the
+    loads see a very high impedance at {{eq:harmonic-resonance-order}}. A 6 Mvar bank on 150 MVA puts the peak on the
+    5th harmonic. Change the bank's size and watch the peak move across the characteristic harmonics.
+
+- id: fig-residual-load-day
+  title: The residual load on a sunny day
+  kind: computed
+  component: ResidualLoadDay
+  symbols: [activePower, time]
+  equations: [residual-load]
+  alt: Curves over 24 hours; the load with morning and evening peaks, solar as a bell around midday, wind nearly flat, and the residual load in bold red sinking to a deep trough at noon and climbing steeply in the late afternoon.
+  caption: >-
+    Illustrative profiles, not data: {{eq:residual-load}} on a sunny spring day with a large solar fleet. What the
+    other resources must follow is the red curve, with its midday belly and its steep evening ramp, the shape known
+    as the duck curve.
+
+- id: fig-gfm-inertia-response
+  title: The filter is the inertia
+  kind: computed
+  component: GfmInertiaResponse
+  symbols: [frequencyDeviation, time]
+  equations: [droop-low-pass, virtual-inertia-droop, governor-droop]
+  alt: Three curves of frequency deviation after a load step, all ending at minus 0.25 hertz; with a 20 rad/s filter the drop is almost instantaneous, with 2 and 0.5 rad/s it is progressively slower, corresponding to inertias of 0.5, 5 and 20 seconds.
+  caption: >-
+    One grid-forming unit with a 5 % droop feeds an island; the load steps up by 10 %. The final deviation is set by
+    the droop alone, {{eq:governor-droop}}. How fast the frequency gets there is set by the power filter, and by
+    {{eq:virtual-inertia-droop}} that is an inertia: a slow filter gives a gentle rate of change of frequency, as a
+    heavy rotor would.
+
+- id: fig-turbine-selection
+  title: Which water turbine for which site
+  kind: computed
+  component: TurbineSelection
+  symbols: [hydraulicHead, volumeFlowRate]
+  equations: [hydro-power]
+  alt: Head against flow on logarithmic axes; a shaded zone for Kaplan turbines at low heads and large flows, Francis in the middle, Pelton at high heads and small flows; dashed diagonal lines of equal power at 1, 10, 100 MW and 1 GW.
+  caption: >-
+    The same power, {{eq:hydro-power}}, can come from a little water falling far or a lot of water falling a little.
+    The turbine type follows: Pelton wheels for high heads, Francis turbines in the middle, Kaplan propellers for low
+    heads and large flows. Shaded ranges are approximate and overlap in practice.
+
+- id: fig-carnot-technologies
+  title: How close thermal plants come to Carnot
+  kind: computed
+  component: CarnotTechnologies
+  symbols: [efficiency, temperature]
+  equations: [carnot-efficiency]
+  alt: A rising curve, the Carnot efficiency for heat rejected at 30 degrees Celsius, against the hot temperature from 30 to 1500 degrees; dots below it for geothermal at about 12 percent, nuclear at 34, solar-thermal troughs and towers at 37 and 42, ultra-supercritical coal at 46, a gas turbine at 39 and a combined cycle at 60.
+  caption: >-
+    {{eq:carnot-efficiency}} with heat rejected at 30 °C, and typical net efficiencies of real plants (orders of
+    magnitude; see each technology's page). The hotter the source, the higher the ceiling, which is why combined
+    cycles lead and geothermal and nuclear plants, limited by their temperatures, trail.
+
+- id: fig-tidal-vs-wind
+  title: Water carries more power than air
+  kind: computed
+  component: TidalVsWind
+  symbols: [velocity]
+  equations: [wind-turbine-power]
+  alt: Kinetic power per square metre against speed; a steep curve for sea water and a flat one for air; a horizontal line joins sea water at 2 metres per second, about 4.1 kilowatts per square metre, to air at about 19 metres per second.
+  caption: >-
+    The same cube law as for wind, {{eq:wind-turbine-power}} with the whole kinetic power (C_P = 1): sea water is
+    about 840 times denser than air, so a modest tidal current carries the power of a gale. Tidal turbines are
+    therefore small for their rating, and reach it at 2 to 3 m/s.

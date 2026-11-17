@@ -1,0 +1,300 @@
+# Part III, second batch: converter control (GFL, GFM), FACTS, harmonics, generation technologies, flexibility.
+
+# ---------- converters ----------
+- id: boost-converter
+  title: Output voltage of a boost converter
+  form: derived
+  latex: 'U_2 = \frac{U_1}{1 - D_\mathrm{c}}'
+  symbols: [voltageRms_2, voltageRms_1, dutyCycle]
+  derivedFrom: [inductor-voltage]
+  assumptions: [continuous inductor current, steady state, ideal switch and diode, U_1 and U_2 the average input and output voltages]
+  derivation:
+    - latex: 'U_1\,D_\mathrm{c}\,T_\mathrm{sw} + (U_1 - U_2)(1 - D_\mathrm{c})\,T_\mathrm{sw} = 0'
+      why: Volt-second balance on the inductor. With the switch closed the inductor sees the input U_1 and stores energy; with it open, it discharges into the output through the diode and sees U_1 − U_2.
+      uses: [inductor-voltage]
+    - latex: 'U_2 = \frac{U_1}{1 - D_\mathrm{c}}'
+      why: Solve for the output.
+  note: The stage that sits between a string of solar modules and the inverter. Varying D_c moves the modules' operating voltage, which is how the maximum power point tracker works, while the inverter holds the DC link.
+  page: converters
+  relation: { lhs: voltageRms_2, rhs: 'voltageRms_1 / (1 - dutyCycle)' }
+  solve:
+    voltageRms_2: 'voltageRms_1 / (1 - dutyCycle)'
+    voltageRms_1: 'voltageRms_2 * (1 - dutyCycle)'
+    dutyCycle: '1 - voltageRms_1 / voltageRms_2'
+
+- id: dc-link-time-constant
+  title: Energy time constant of a DC link
+  form: derived
+  latex: '\tau_\mathrm{dc} = \frac{C\,U_\mathrm{dc}^2}{2\,S}'
+  symbols: [timeConstant_dc, capacitance, voltageRms_dc, apparentPower]
+  derivedFrom: [capacitor-energy]
+  assumptions: [C the DC-link capacitance, U_dc its rated voltage, S the converter's rating]
+  derivation:
+    - latex: 'W = \tfrac{1}{2}\,C\,U_\mathrm{dc}^2'
+      why: Energy stored in the capacitor at rated voltage.
+      uses: [capacitor-energy]
+    - latex: '\tau_\mathrm{dc} = \frac{W}{S} = \frac{C\,U_\mathrm{dc}^2}{2\,S}'
+      why: Express it, like the inertia constant H of a machine, in seconds of rated power.
+  note: >-
+    A few milliseconds for a typical converter (for example 10 mF at 1100 V for 2 MVA gives 3 ms), against 2 to 9 s for
+    the rotor of a synchronous machine. A converter's own energy buffer is a thousand times smaller; any inertia it shows
+    must come from the source behind the DC link.
+  page: converters
+  relation: { lhs: timeConstant_dc, rhs: 'capacitance * voltageRms_dc^2 / (2 * apparentPower)' }
+  solve:
+    timeConstant_dc: 'capacitance * voltageRms_dc^2 / (2 * apparentPower)'
+    capacitance: '2 * apparentPower * timeConstant_dc / voltageRms_dc^2'
+
+- id: dq-active-power
+  title: Active power in the dq frame
+  form: derived
+  latex: 'p = \tfrac{3}{2}\left(u_d\,i_d + u_q\,i_q\right)'
+  symbols: [power, voltage_d, current_d, voltage_q, current_q]
+  derivedFrom: [electric-power, park-space-vector]
+  assumptions: [balanced three-phase quantities without zero sequence, amplitude-invariant Park transform (factor 2/3)]
+  derivation:
+    - latex: 'p = u_a i_a + u_b i_b + u_c i_c'
+      why: The power of the three phases adds.
+      uses: [electric-power]
+    - latex: 'p = \tfrac{3}{2}\,\mathrm{Re}\left(\underline{u}\,\underline{i}^*\right),\quad \underline{u} = u_d + \mathrm{j}u_q,\ \underline{i} = i_d + \mathrm{j}i_q'
+      why: Written with space vectors; the factor 3/2 compensates the 2/3 of the amplitude-invariant transform. The rotation e^{-jθ} cancels in the product of a vector and a conjugate.
+      uses: [park-space-vector]
+    - latex: 'p = \tfrac{3}{2}\left(u_d\,i_d + u_q\,i_q\right)'
+      why: Expand the real part.
+  note: When the d axis is aligned with the voltage (u_q = 0, the job of a PLL), the active power is set by i_d alone and the reactive power by i_q alone. That is the decoupling on which grid-following control rests.
+  page: grid-following
+  relation: { lhs: power, rhs: '1.5 * (voltage_d * current_d + voltage_q * current_q)' }
+  solve:
+    power: '1.5 * (voltage_d * current_d + voltage_q * current_q)'
+    current_d: '(power / 1.5 - voltage_q * current_q) / voltage_d'
+
+- id: dq-reactive-power
+  title: Reactive power in the dq frame
+  form: derived
+  latex: 'Q = \tfrac{3}{2}\left(u_q\,i_d - u_d\,i_q\right)'
+  symbols: [reactivePower, voltage_q, current_d, voltage_d, current_q]
+  derivedFrom: [reactive-power, park-space-vector]
+  assumptions: [balanced three-phase quantities without zero sequence, amplitude-invariant Park transform, Q positive when delivered (generator convention), steady state]
+  derivation:
+    - latex: 'Q = \tfrac{3}{2}\,\mathrm{Im}\left(\underline{u}\,\underline{i}^*\right)'
+      why: The imaginary part of the complex power, written with space vectors as for the active power.
+      uses: [reactive-power, park-space-vector]
+    - latex: 'Q = \tfrac{3}{2}\left(u_q\,i_d - u_d\,i_q\right)'
+      why: Expand the imaginary part.
+  note: With u_q = 0, Q = −(3/2) u_d i_q; a negative i_q (current lagging the voltage) delivers reactive power. Sign conventions differ between texts; check the one in use.
+  page: grid-following
+  relation: { lhs: reactivePower, rhs: '1.5 * (voltage_q * current_d - voltage_d * current_q)' }
+  solve:
+    reactivePower: '1.5 * (voltage_q * current_d - voltage_d * current_q)'
+    current_q: '(voltage_q * current_d - reactivePower / 1.5) / voltage_d'
+
+# ---------- grid-forming ----------
+- id: droop-low-pass
+  title: Droop control with a filtered power measurement
+  form: model
+  latex: '\frac{1}{R_\mathrm{p}\,\omega_\mathrm{f}}\,\frac{\mathrm{d}\Delta\bar\omega}{\mathrm{d}t} = \frac{P^\ast - P}{S} - \frac{\Delta\bar\omega}{R_\mathrm{p}}'
+  symbols: [droop, angularSpeed, activePower, apparentPower]
+  derivedFrom: [governor-droop]
+  assumptions: [Δω̄ the frequency deviation in per unit, P* the power set point, P the measured power, S the rating, the measurement passes a first-order low-pass filter of cut-off ω_f]
+  derivation:
+    - latex: '\Delta\bar\omega = R_\mathrm{p}\,\frac{P^\ast - P_\mathrm{m}}{S}'
+      why: The droop law with the roles of a governor reversed; the converter sets its frequency from its (filtered) power instead of reading a speed.
+      uses: [governor-droop]
+    - latex: 'P_\mathrm{m} = \frac{\omega_\mathrm{f}}{s + \omega_\mathrm{f}}\,P \;\Leftrightarrow\; \frac{1}{\omega_\mathrm{f}}\frac{\mathrm{d}P_\mathrm{m}}{\mathrm{d}t} = P - P_\mathrm{m}'
+      why: The low-pass filter on the measured power.
+    - latex: '\frac{1}{R_\mathrm{p}\,\omega_\mathrm{f}}\,\frac{\mathrm{d}\Delta\bar\omega}{\mathrm{d}t} = \frac{P^\ast - P}{S} - \frac{\Delta\bar\omega}{R_\mathrm{p}}'
+      why: Eliminate P_m between the two.
+  note: The voltage droop has the same form with Q, the voltage magnitude and the coefficient n_q.
+  page: grid-forming
+
+- id: virtual-inertia-droop
+  title: Equivalent inertia of a filtered droop
+  form: derived
+  latex: 'H = \frac{1}{2\,R_\mathrm{p}\,\omega_\mathrm{f}}'
+  symbols: [inertiaConstant, droop, angularSpeed_f]
+  derivedFrom: [droop-low-pass, swing-equation-pu]
+  assumptions: [per-unit frequency, ω_f the cut-off of the power filter in rad/s, damping of the swing equation identified with 1/R_p]
+  derivation:
+    - latex: '2H\,\frac{\mathrm{d}\Delta\bar\omega}{\mathrm{d}t} = \frac{P_\mathrm{m} - P_\mathrm{e}}{S} - D\,\Delta\bar\omega'
+      why: The swing equation in per unit, written for the speed deviation and with a damping term.
+      uses: [swing-equation-pu]
+    - latex: '2H = \frac{1}{R_\mathrm{p}\,\omega_\mathrm{f}},\qquad D = \frac{1}{R_\mathrm{p}}'
+      why: The filtered droop has exactly this form; identify the coefficients term by term.
+      uses: [droop-low-pass]
+  note: >-
+    The filter is the inertia. With a 5 % droop, an inertia constant of 5 s needs ω_f = 2 rad/s, a filter of about 0.3 Hz;
+    a fast filter (tens of Hz) leaves almost no inertia. The same identification gives the equivalent H and D of a
+    virtual synchronous machine, of dVOC and of matching control (Kelada et al., 2023).
+  page: grid-forming
+  relation: { lhs: inertiaConstant, rhs: '1 / (2 * droop * angularSpeed_f)' }
+  solve:
+    inertiaConstant: '1 / (2 * droop * angularSpeed_f)'
+    angularSpeed_f: '1 / (2 * droop * inertiaConstant)'
+    droop: '1 / (2 * inertiaConstant * angularSpeed_f)'
+
+# ---------- FACTS ----------
+- id: statcom-reactive-power
+  title: Reactive power of a STATCOM
+  form: derived
+  latex: 'Q = \frac{3\,U\,(U_\mathrm{c} - U)}{X}'
+  symbols: [reactivePower, voltageRms, voltageRms_c, reactance]
+  derivedFrom: [phasor-ohm, reactive-power]
+  assumptions: [balanced three-phase, U the grid's phase voltage, U_c the converter's internal phase voltage in phase with it, X the coupling reactance, losses neglected, Q positive when delivered to the grid]
+  derivation:
+    - latex: '\underline{I} = \frac{U_\mathrm{c} - U}{\mathrm{j}X}'
+      why: Ohm's law across the coupling reactance, both voltages on the same axis.
+      uses: [phasor-ohm]
+    - latex: 'Q = 3\,\mathrm{Im}\left(U\,\underline{I}^*\right) = \frac{3\,U\,(U_\mathrm{c} - U)}{X}'
+      why: The current is 90° out of phase with the voltage, so the exchange is purely reactive; three phases.
+      uses: [reactive-power]
+  note: Raise U_c above U and the STATCOM delivers reactive power (it acts as a capacitor); lower it and it absorbs (a reactor). At low grid voltage it can still deliver its rated current, so its output falls only in proportion to U, where that of a capacitor bank or an SVC falls with U².
+  page: facts
+  relation: { lhs: reactivePower, rhs: '3 * voltageRms * (voltageRms_c - voltageRms) / reactance' }
+  solve:
+    reactivePower: '3 * voltageRms * (voltageRms_c - voltageRms) / reactance'
+    voltageRms_c: 'voltageRms + reactivePower * reactance / (3 * voltageRms)'
+    reactance: '3 * voltageRms * (voltageRms_c - voltageRms) / reactivePower'
+
+- id: series-compensated-transfer
+  title: Power transfer over a series-compensated line
+  form: derived
+  latex: 'P = \frac{3\,U_1\,U_2}{X_L - X_C}\,\sin\delta'
+  symbols: [activePower, voltageRms_1, voltageRms_2, inductiveReactance, capacitiveReactance, loadAngle]
+  derivedFrom: [power-transfer, series-impedance]
+  assumptions: [balanced three-phase, phase-to-neutral voltages, resistance neglected, X_L the line's series reactance, X_C that of the series capacitor (X_C < X_L)]
+  derivation:
+    - latex: 'X = X_L - X_C'
+      why: Reactances in series add, with opposite signs for an inductor and a capacitor.
+      uses: [series-impedance]
+    - latex: 'P = \frac{3\,U_1\,U_2}{X_L - X_C}\,\sin\delta'
+      why: The power transfer through the net reactance.
+      uses: [power-transfer]
+  note: Compensating 50 % of the reactance doubles the maximum power of the line at the same angle. A thyristor-controlled series capacitor (TCSC) varies X_C in operation, which also lets it damp power oscillations.
+  page: facts
+  relation: { lhs: activePower, rhs: '3 * voltageRms_1 * voltageRms_2 * sin(loadAngle) / (inductiveReactance - capacitiveReactance)' }
+  solve:
+    activePower: '3 * voltageRms_1 * voltageRms_2 * sin(loadAngle) / (inductiveReactance - capacitiveReactance)'
+    capacitiveReactance: 'inductiveReactance - 3 * voltageRms_1 * voltageRms_2 * sin(loadAngle) / activePower'
+    loadAngle: 'asin(activePower * (inductiveReactance - capacitiveReactance) / (3 * voltageRms_1 * voltageRms_2))'
+
+# ---------- harmonics ----------
+- id: thd-definition
+  title: Total harmonic distortion
+  form: definition
+  latex: '\mathrm{THD} = \frac{\sqrt{\sum_{h \ge 2} I_h^2}}{I_1}'
+  symbols: [totalHarmonicDistortion, harmonicOrder, currentRms]
+  assumptions: [I_h the RMS of the harmonic of order h, I_1 that of the fundamental, usually summed up to h = 40 or 50]
+  note: The same definition applies to a voltage. IEEE 519 and the IEC 61000 series limit it at the point of connection; a voltage THD of 8 % is the usual limit on public low- and medium-voltage networks (EN 50160).
+  page: harmonics
+
+- id: characteristic-harmonics
+  title: Characteristic harmonics of a line-commutated converter
+  form: model
+  latex: 'h = k\,n_\mathrm{p} \pm 1'
+  symbols: [harmonicOrder, pulseNumber]
+  derivedFrom: [six-pulse-converter]
+  assumptions: [ideal converter, smooth DC current, balanced supply, k = 1, 2, 3 …, AC-side current harmonics]
+  derivation:
+    - latex: 'i_a(t)\ \text{is a train of rectangular blocks of } 120^\circ'
+      why: In the six-pulse bridge each phase conducts the constant DC current for a third of a period in each direction.
+      uses: [six-pulse-converter]
+    - latex: 'I_h = \frac{I_1}{h},\qquad h = 6k \pm 1'
+      why: The Fourier series of that waveform has no even harmonics (half-wave symmetry) and no multiples of three (the three phases are 120° apart); the amplitudes fall as 1/h.
+  note: A six-pulse bridge makes the 5th, 7th, 11th, 13th… A twelve-pulse arrangement cancels the 5th and 7th (and the 17th, 19th…), leaving 11, 13, 23, 25. Real converters also make smaller non-characteristic harmonics.
+  page: harmonics
+
+- id: harmonic-resonance-order
+  title: Parallel resonance of a capacitor bank with the grid
+  form: derived
+  latex: 'h_\mathrm{r} = \sqrt{\frac{S_\mathrm{sc}}{Q_\mathrm{c}}}'
+  symbols: [harmonicOrder_r, apparentPower_sc, reactivePower_c]
+  derivedFrom: [rlc-natural-frequency, inductive-reactance, capacitive-reactance, short-circuit-power]
+  assumptions: [grid seen from the bus as a pure inductance (its short-circuit reactance), capacitor bank of rated reactive power Q_c at the nominal voltage, resistance and loads neglected]
+  derivation:
+    - latex: 'X_L = \frac{U_\mathrm{L}^2}{S_\mathrm{sc}},\qquad X_C = \frac{U_\mathrm{L}^2}{Q_\mathrm{c}}'
+      why: The grid's reactance from the short-circuit power, the capacitor's from its rating, both at the fundamental frequency.
+      uses: [short-circuit-power]
+    - latex: 'h_\mathrm{r} = \frac{f_\mathrm{r}}{f} = \sqrt{\frac{X_C}{X_L}}'
+      why: Resonance where h X_L = X_C / h, since the inductive reactance grows with frequency and the capacitive one falls.
+      uses: [rlc-natural-frequency, inductive-reactance, capacitive-reactance]
+    - latex: 'h_\mathrm{r} = \sqrt{\frac{S_\mathrm{sc}}{Q_\mathrm{c}}}'
+      why: Substitute.
+  note: A 6 Mvar bank on a bus of 150 MVA short-circuit power resonates at h = 5, exactly the strongest harmonic of six-pulse loads. Harmonic currents near h_r are amplified many times. The cure is to detune the bank with a series reactor (to about h = 4.7 or 4.2) or to turn it into a filter.
+  page: harmonics
+  relation: { lhs: harmonicOrder_r, rhs: 'sqrt(apparentPower_sc / reactivePower_c)' }
+  solve:
+    harmonicOrder_r: 'sqrt(apparentPower_sc / reactivePower_c)'
+    reactivePower_c: 'apparentPower_sc / harmonicOrder_r^2'
+    apparentPower_sc: 'reactivePower_c * harmonicOrder_r^2'
+
+# ---------- generation technologies ----------
+- id: hydro-power
+  title: Power of a hydro plant
+  form: derived
+  latex: 'P = \eta\,\rho_\mathrm{m}\,g\,q_V\,H_\mathrm{n}'
+  symbols: [activePower, efficiency, massDensity, g, volumeFlowRate, hydraulicHead]
+  derivedFrom: [weight, mechanical-power]
+  assumptions: [ρ_m the density of water (1000 kg/m³), q_V the flow through the turbines, H_n the net head, η the efficiency of turbine and generator together]
+  derivation:
+    - latex: 'F = \rho_\mathrm{m}\,q_V\,g\ \text{per second of flow}'
+      why: Each second a mass ρ_m q_V of water passes; its weight is that mass times g.
+      uses: [weight]
+    - latex: 'P_\text{water} = \rho_\mathrm{m}\,g\,q_V\,H_\mathrm{n}'
+      why: That weight falls through the head H_n each second; work per second is power.
+      uses: [mechanical-power]
+    - latex: 'P = \eta\,\rho_\mathrm{m}\,g\,q_V\,H_\mathrm{n}'
+      why: Turbine and generator convert about 90 % of it.
+  note: About 9 kW per cubic metre per second and per metre of head at η = 0.9. A high-head plant needs little water, a run-of-river plant on a low head needs a great deal. Pumped storage runs the same equation in reverse.
+  page: hydropower
+  relation: { lhs: activePower, rhs: 'efficiency * massDensity * g * volumeFlowRate * hydraulicHead' }
+  solve:
+    activePower: 'efficiency * massDensity * g * volumeFlowRate * hydraulicHead'
+    volumeFlowRate: 'activePower / (efficiency * massDensity * g * hydraulicHead)'
+    hydraulicHead: 'activePower / (efficiency * massDensity * g * volumeFlowRate)'
+
+- id: carnot-efficiency
+  title: Carnot limit of a heat engine
+  form: canonical
+  latex: '\eta_\mathrm{C} = 1 - \frac{\Theta_\mathrm{c}}{\Theta_\mathrm{h}}'
+  symbols: [efficiency_C, temperature_c, temperature_h]
+  assumptions: [reversible engine, heat taken in at the hot temperature Θ_h and rejected at the cold temperature Θ_c (both absolute)]
+  note: >-
+    From the second law of thermodynamics (Sadi Carnot, 1824), which this encyclopedia takes as given. It is the reason
+    every thermal plant (coal, gas, nuclear, geothermal, solar-thermal) wants a hot source as hot as possible: a steam
+    cycle at 600 °C rejecting heat at 30 °C is limited to 65 %, and real plants reach 40 to 47 %; a geothermal plant at
+    180 °C is limited to 33 % and reaches 10 to 15 %. Combined cycles stack a gas turbine (above 1300 °C) on a steam
+    cycle and exceed 60 %.
+  page: thermal-power-plants
+  relation: { lhs: efficiency_C, rhs: '1 - temperature_c / temperature_h' }
+  solve:
+    efficiency_C: '1 - temperature_c / temperature_h'
+    temperature_c: 'temperature_h * (1 - efficiency_C)'
+    temperature_h: 'temperature_c / (1 - efficiency_C)'
+
+- id: mass-energy
+  title: Mass–energy equivalence
+  form: canonical
+  latex: 'W = m\,c^2'
+  symbols: [energy, mass, speedOfLight]
+  assumptions: [W the energy released when a mass m disappears, as in a nuclear reaction]
+  note: Einstein, 1905. The fission of a uranium-235 nucleus releases about 200 MeV, and the products are lighter than the original nucleus and neutron by about 0.1 % of their mass; a gram of fuel fully fissioned gives about 1 MWd of heat, as much as some 3 tonnes of coal.
+  page: nuclear-power
+  relation: { lhs: energy, rhs: 'mass * speedOfLight^2' }
+  solve:
+    energy: 'mass * speedOfLight^2'
+    mass: 'energy / speedOfLight^2'
+
+# ---------- flexibility ----------
+- id: residual-load
+  title: Residual (net) load
+  form: definition
+  latex: 'P_\mathrm{res} = P_\mathrm{load} - P_\mathrm{wind} - P_\mathrm{pv}'
+  symbols: [activePower_res, activePower_load, activePower_wind, activePower_pv]
+  assumptions: [all at the same instant, over the same area, P_wind and P_pv the variable renewable output that cannot be dispatched]
+  note: What the dispatchable plants, storage, imports and flexible demand have to cover. Its swings, not those of the load, set the need for flexibility; its daily shape on a sunny spring day is the "duck curve".
+  page: flexibility
+  relation: { lhs: activePower_res, rhs: 'activePower_load - activePower_wind - activePower_pv' }
+  solve:
+    activePower_res: 'activePower_load - activePower_wind - activePower_pv'
+    activePower_load: 'activePower_res + activePower_wind + activePower_pv'
+    activePower_pv: 'activePower_load - activePower_wind - activePower_res'

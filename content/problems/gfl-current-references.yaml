@@ -1,0 +1,57 @@
+id: gfl-current-references
+figure: thesis-gfl-control
+title: Current references of a solar inverter
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: modern
+statement: >-
+  A grid-following solar inverter is connected to a {{UL}} bus (line-to-line, RMS). Its PLL has locked, so the d axis is
+  aligned with the voltage. The plant must deliver {{P}} of active power and {{Q}} of reactive power. What current
+  references i_d and i_q does the outer control send to the current loop (amplitude-invariant Park transform)?
+given:
+  - { name: UL, symbol: lineVoltage, value: 690, random: [400, 800, 10] }
+  - { name: P, symbol: activePower, value: 2.0e6, show: MW, random: [5.0e5, 3.0e6, 1.0e5] }
+  - { name: Q, symbol: reactivePower, value: 6.0e5, show: Mvar, random: [-1.0e6, 1.0e6, 1.0e5] }
+questions:
+  - label: (a)
+    ask: the d-axis voltage (the peak of the phase voltage)
+    answer: ud
+  - label: (b)
+    ask: the d-axis current reference
+    answer: id
+    mistakes:
+      - { expr: 'P / ud', message: 'With the amplitude-invariant transform the power is (3/2) u_d i_d, not u_d i_d.' }
+      - { expr: 'P / (3 * U)', message: 'That is the RMS phase current. In the dq frame the amplitude-invariant current is its peak value.' }
+  - label: (c)
+    ask: the q-axis current reference
+    answer: iq
+    mistakes:
+      - { expr: '-iq', message: 'Check the sign convention: with u_q = 0, Q = −(3/2) u_d i_q, so delivering reactive power needs a negative i_q.' }
+steps:
+  - kind: use
+    text: Phase voltage from the line voltage.
+    eq: line-voltage-star
+    solveFor: voltageRms
+    bind: { lineVoltage: UL }
+    as: { name: U, symbol: voltageRms }
+  - kind: use
+    text: With the amplitude-invariant transform and u_q = 0, u_d is the peak of the phase voltage.
+    eq: rms-sine
+    solveFor: voltagePeak
+    bind: { voltageRms: U }
+    as: { name: ud, symbol: voltagePeak }
+  - kind: use
+    text: Active power in the dq frame, with u_q = 0 after locking.
+    eq: dq-active-power
+    solveFor: current_d
+    bind: { power: P, voltage_d: ud, voltage_q: '0', current_q: '0' }
+    as: { name: id, symbol: current, sub: 'd' }
+  - kind: use
+    text: Reactive power in the dq frame, with u_q = 0.
+    eq: dq-reactive-power
+    solveFor: current_q
+    bind: { reactivePower: Q, voltage_d: ud, voltage_q: '0', current_d: id }
+    as: { name: iq, symbol: current, sub: 'q' }
+checks:
+  - 'About 563 V, 2370 A and −711 A for the default values. The current magnitude is √(i_d² + i_q²) ≈ 2470 A peak, which the inverter must be rated for; if it were not, the outer loop would clip the references, usually keeping i_d first in normal operation and i_q first during a fault.'

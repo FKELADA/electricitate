@@ -1,0 +1,46 @@
+# Part III, second batch: power quality, FACTS, generation technologies, flexibility.
+
+- id: totalHarmonicDistortion
+  latex: '\mathrm{THD}'
+  name: total harmonic distortion
+  unit: ''
+  description: RMS of all the harmonics of a waveform divided by the RMS of its fundamental. Often given in percent.
+  aliases: [{ latex: '\mathrm{THD}_I', where: 'for a current' }, { latex: '\mathrm{THD}_U', where: 'for a voltage' }]
+  sample: [0.005, 0.3]
+  page: harmonics
+
+- id: harmonicOrder
+  latex: 'h'
+  name: harmonic order
+  unit: ''
+  description: Ratio of a harmonic's frequency to the fundamental frequency. The 5th harmonic of a 50 Hz grid is at 250 Hz.
+  aliases: [{ latex: 'n', where: 'some texts' }]
+  sample: [2, 50]
+  page: harmonics
+
+- id: pulseNumber
+  latex: 'n_\mathrm{p}'
+  name: pulse number of a converter
+  unit: ''
+  description: Number of pulses per fundamental period in the DC voltage of a line-commutated converter; 6 for a three-phase bridge, 12 for two bridges with a 30° phase shift.
+  aliases: [{ latex: 'p', where: 'most texts (here p is a power)' }]
+  sample: [6, 24]
+  page: harmonics
+
+- id: volumeFlowRate
+  latex: 'q_V'
+  name: volume flow rate
+  unit: m^3/s
+  description: Volume of water passing through a turbine per second. ISO 80000-4 notation.
+  aliases: [{ latex: 'Q', where: 'hydraulics texts (here Q is the reactive power)' }]
+  sample: [1, 1000]
+  page: hydropower
+
+- id: hydraulicHead
+  latex: 'H_\mathrm{n}'
+  name: net head of a hydro plant
+  unit: m
+  description: Height difference between the water levels upstream and downstream of the turbine, less the losses in the conduits.
+  aliases: [{ latex: 'H', where: 'IEC 60193 and hydraulics texts (here H is the inertia constant)' }, { latex: 'h', where: 'some texts' }]
+  sample: [2, 1000]
+  page: hydropower

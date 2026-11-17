@@ -1,0 +1,250 @@
+# Figures reproduced from Fadi Kelada's PhD thesis, "Study of dynamics and stability in low inertia power systems with
+# high penetration of inverter-based resources", Université Grenoble Alpes, 2024 (https://theses.fr/2024GRALT065).
+# Rendered from the thesis's own PDF figures, with the same crops. They keep the thesis notation (v for a voltage,
+# * for a set point, subscript e for a measured quantity); each caption says how it maps onto this site's notation.
+
+- id: thesis-vsc-generic
+  title: Anatomy of a grid-connected voltage-source converter
+  kind: photo
+  file: figures/thesis/vsc-generic.png
+  alt: Block diagram in two layers. Physical layer, left to right; a DC source, the DC-link capacitor, the converter bridge, an LC filter (R_f, L_f, C_f), a transformer or line impedance (R_t, L_t) and the grid. Control layer above; measured currents and voltages go through abc-to-dq0 transforms into a control block in the dq0 frame, which receives P*, Q*, v*, ω* and returns modulation signals through a dq0-to-abc transform and the PWM.
+  caption: >-
+    The three parts of every grid-connected converter: the DC source and its capacitor, the switching bridge with its
+    filter, and the control, written in the rotating dq frame of the [[park-transform]]. The control decides the angle
+    θ used for the transforms; how it decides is the whole difference between [[grid-following]] and [[grid-forming]]
+    control. Thesis notation: v is a voltage ({{sym:voltage}} here), m the modulation signal, * a set point.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-dynamics-timescales
+  title: Time scales of power-system dynamics
+  kind: photo
+  file: figures/thesis/dynamics-timescales.png
+  alt: Chart on a logarithmic time axis from 10 microseconds to 10 seconds. Converter phenomena (PWM switching, harmonics, filter resonance, current loop) sit at the left, network dynamics around a millisecond, PLL, voltage loop, DC-side dynamics and outer loops between 10 ms and 1 s, and synchronous-machine phenomena (stator flux, excitation, AVR, PSS, governor, turbine, swing equation) from 50 ms to 10 s. Bands above mark converter-driven, voltage, and frequency or rotor-angle stability.
+  caption: >-
+    Where each dynamic lives. Converter controls (green and blue) now occupy the same time range as the
+    electromechanical dynamics of synchronous machines (orange), from tens of milliseconds to a second, so the two
+    can interact. That overlap is the reason for the new class of [[converter-driven-stability]].
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-gfl-gfm-sources
+  title: Grid-following as a current source, grid-forming as a voltage source
+  kind: photo
+  file: figures/thesis/gfl-gfm-sources.png
+  alt: Two circuits. Left; set points P* and Q* enter a controller C_p that commands a current source i*, in parallel with an admittance Y(s). Right; set points ω* and E* enter a controller C_v that commands a voltage source v*, in series with an impedance Z(s).
+  caption: >-
+    The two behaviours seen from the grid during a transient. A [[grid-following]] converter holds its current
+    phasor: it is a Norton equivalent, a controlled current source with an admittance in parallel. A
+    [[grid-forming]] converter holds its voltage phasor: a Thévenin equivalent, a controlled voltage source behind an
+    impedance. In steady state the two pictures are interchangeable.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes), after Rocabert et al. (2012)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-gfl-vs-gfm-table
+  title: Grid-following and grid-forming compared
+  kind: photo
+  file: figures/thesis/gfl-vs-gfm-table.png
+  alt: Table with two columns, grid-following and grid-forming, and four rows; transient behaviour (constant current phasor versus constant internal voltage phasor and frequency), steady state (interchangeable), assumptions (stiff AC side and a synchronisation method versus stiff DC side with energy headroom), and control objectives (MPPT, state of charge, droop support versus synchronisation, voltage and frequency stabilisation, black start and weak grids).
+  caption: >-
+    What each mode assumes and what it is for. Note the footnote: a grid-forming converter that hits its current or
+    energy limit falls back to grid-following behaviour and must then track the grid's phase like any other.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes), after ESIG (2022) and UNIFI (2022)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-gfl-control
+  title: Grid-following control structure
+  kind: photo
+  file: figures/thesis/gfl-control.png
+  alt: Block diagram. An outer d-axis controller takes the DC-link voltage reference and measurement and gives a d-axis current reference; an outer q-axis controller takes Q* and the measured q and gives a q-axis current reference; both are limited, then enter an inner current control loop whose output passes a dq0-to-abc transform into the physical layer. A synchronisation unit (a PLL measuring the voltage, or a virtual induction machine measuring the current) supplies the angle θ.
+  caption: >-
+    A grid-following converter in three blocks: outer loops that turn the DC-link voltage and the reactive power set
+    point into current references (with a limiter), an inner current loop, and a synchronisation unit that measures
+    the grid's angle θ. Thesis notation: i_s the converter current ({{sym:current}} here), v_dc the DC-link voltage.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-gfl-current-loop
+  title: Decoupled current control in the dq frame
+  kind: photo
+  file: figures/thesis/gfl-current-loop.png
+  alt: Two PI controllers, one per axis, each acting on the error between the current reference and the measured current; cross-coupling terms ω times L_f times the other axis's current are subtracted or added, and the measured filter voltage is fed forward, to give the modulation voltage references on the d and q axes.
+  caption: >-
+    The inner current loop. A PI controller on each axis, plus two corrections: the filter's cross-coupling
+    (ω L_f times the current of the other axis) is cancelled, and the grid voltage is fed forward, so that each axis
+    sees a simple first-order plant. The same loop sits at the core of grid-forming control.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-srf-pll
+  title: The synchronous-reference-frame PLL
+  kind: photo
+  file: figures/thesis/srf-pll.png
+  alt: A phase detector (abc to dq0 transform of the measured voltage, giving its q component), a loop filter (proportional gain plus integral gain and an integrator), a feed-forward of the nominal frequency, and a voltage-controlled oscillator (an integrator giving θ_PLL), whose output is fed back to the transform.
+  caption: >-
+    A phase-locked loop in three parts. The *phase detector* expresses the measured voltage in the dq frame at the
+    PLL's own angle; the *loop filter*, a PI controller, turns its q component into a frequency correction; the
+    *oscillator* integrates the frequency into the angle. Locked, the q component is zero and θ_PLL is the grid's
+    phase.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes), after Milano et al. (2018)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-gfl-frequency-support
+  title: Frequency support by a grid-following plant
+  kind: photo
+  file: figures/thesis/gfl-frequency-support.png
+  alt: The PLL frequency is subtracted from the reference, low-pass filtered, compared with a dead-band threshold Δf_min over f_b, and when exceeded multiplied by a reserve ΔP_FPR, which is added to the MPPT power set point to give the plant's power reference.
+  caption: >-
+    How a grid-following plant can still help the frequency: it reads the frequency from its PLL, filters it, and
+    outside a dead band adds a reserve to the power set point given by its maximum power point tracker. The response
+    comes after the measurement, so it is fast but not instantaneous, and it needs a margin kept below the available
+    power.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-gfm-control
+  title: Grid-forming control structure
+  kind: photo
+  file: figures/thesis/gfm-control.png
+  alt: Block diagram. An outer controller (Q and q, or the voltage magnitude) gives a voltage reference, corrected by an optional tertiary function such as a virtual impedance; an inner voltage loop gives current references to an inner current loop, then a dq0-to-abc transform, PWM and the physical layer. A synchronisation unit fed by P* and p, or by the DC-link voltage, gives the angle θ_g; an optional grid-angle measurement can supply ω*.
+  caption: >-
+    A grid-forming converter: the angle θ_g comes out of a power balance (droop, virtual machine, oscillator) or of the
+    DC-link voltage (matching control), not from a measurement of the grid. Below it, the cascade of an inner voltage
+    loop and an inner current loop holds the filter's capacitor voltage at the reference; the optional tertiary
+    function shapes the voltage during faults (virtual impedance, current limitation).
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-gfm-droop
+  title: Droop control with filtered power
+  kind: photo
+  file: figures/thesis/gfm-droop.png
+  alt: Two chains. Top; the measured power p_e passes a first-order low-pass filter, is subtracted from P*, multiplied by m_p to give Δω, added to ω*, and integrated (ω_b/s) into the angle. Bottom; the measured q_e passes the same filter, is subtracted from Q*, multiplied by n_q to give Δv, and added to the voltage magnitude reference to give the d-axis voltage reference, with the q-axis reference zero.
+  caption: >-
+    Droop control: the frequency falls in proportion to the active power, the voltage in proportion to the reactive
+    power, each after a low-pass filter of cut-off $\omega_\mathrm{f}$. The filter is what gives the droop its
+    inertia, {{eq:virtual-inertia-droop}}. Thesis notation: m_p is the droop {{sym:droop}} in per unit.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-synchronverter
+  title: The synchronverter
+  kind: photo
+  file: figures/thesis/synchronverter.png
+  alt: Top chain; P* minus p_e divided by ω* gives a torque difference; minus D_p times Δω, it is integrated by 1/(J s) into Δω, added to ω*, integrated into θ. Bottom chain; Q* minus q_e plus D_q times the voltage error is integrated by 1/(K s) into the excitation φ. A highlighted box computes the three-phase EMF φ ω sin θ and transforms it to dq, which reduces to v_d* equal to φ ω.
+  caption: >-
+    A virtual synchronous machine, in the synchronverter version of Zhong and Weiss: the upper chain is the
+    [[swing-equation]] with a virtual inertia J and damping D_p, the lower one an excitation that integrates the
+    reactive-power error. The highlighted box shows that, in the dq frame, the machine's EMF reduces to a single
+    d-axis voltage reference.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-dvoc
+  title: Dispatchable virtual oscillator control
+  kind: photo
+  file: figures/thesis/dvoc.png
+  alt: Block diagram. The frequency deviation is η times the difference between P* over the squared reference voltage and the filtered power over the squared voltage; the voltage amplitude is integrated from η times the same difference for Q plus a term ηα over the squared reference times the difference of the squared voltages.
+  caption: >-
+    dVOC written in polar form for inductive lines: the frequency follows the error in power normalised by the
+    squared voltage, and the voltage amplitude has its own regulator (gain α). Near the operating point it behaves
+    like a droop, which is why the four laws can be tuned to the same response.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes), after Colombino et al. (2019)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-matching-control
+  title: Matching control
+  kind: photo
+  file: figures/thesis/matching-control.png
+  alt: The DC-link voltage is low-pass filtered, its reference is subtracted, the result multiplied by K_θ gives Δω, added to ω*, integrated into θ.
+  caption: >-
+    Matching control: the converter's frequency follows its DC-link voltage. A sagging DC voltage, a sign that the
+    DC side lacks energy, slows the converter down, as a falling rotor speed does in a machine.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes), after Arghir et al. (2018)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-gfm-equivalence
+  title: Four grid-forming laws in one form
+  kind: photo
+  file: figures/thesis/gfm-equivalence.png
+  alt: Table with rows droop, VSM, dVOC and matching, and columns for the P-f and Q-V dynamics. Each row has the form (a coefficient) times dΔω/dt equals P* minus p_e minus (another coefficient) times Δω, and similarly for the voltage.
+  caption: >-
+    The central observation of the thesis's tuning framework: once a measurement filter is placed where needed, all
+    four laws take the form of the [[swing-equation]] with damping. Identifying the coefficients gives each law's
+    equivalent inertia and damping, for example {{eq:virtual-inertia-droop}} for the droop, so that different
+    controllers can be tuned to the same response.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes); Kelada, Buire, HadjSaid, IEEE PES GM 2023
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-generation-technologies
+  title: Generation technologies, by how they connect
+  kind: photo
+  file: figures/thesis/generation-technologies.png
+  alt: Venn diagram. A large green ellipse, carbon-free technologies, contains inverter-based resources (batteries, fuel cells, flywheels, SVC and STATCOM, HVDC) and renewable sources; renewable sources overlap with inverter-based (variable-speed pumped hydro, PV, wind) and with synchronous-machine based (pumped hydro, hydro, geothermal, biomass, solar-thermal). A red ellipse, synchronous-machine based, also holds nuclear, compressed-air storage and synchronous condensers, and, outside the carbon-free set, steam, gas and diesel plants.
+  caption: >-
+    Two classifications that are often confused. *Renewable* or not is about the energy source; *inverter-based* or
+    *synchronous* is about how the plant meets the grid, and that is what decides its dynamics. Hydro, geothermal,
+    biomass and solar-thermal plants are renewable but turn synchronous machines; batteries and HVDC are not sources
+    at all but connect through converters.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-frequency-control-timescales
+  title: The sequence of frequency control
+  kind: photo
+  file: figures/thesis/frequency-control-timescales.png
+  alt: Time line after an imbalance. Inertial response of machines in the first seconds, with emulated inertia from converters alongside; primary control (FCR) from about 2 to 9 s up to 30 s and beyond; secondary control (FRR) from 30 s to about 15 min; tertiary control (RR) from 15 min onward; generator rescheduling from about 75 min.
+  caption: >-
+    Who acts when after a loss of generation, in the European terms: inertia, then the frequency containment
+    reserve (FCR), the frequency restoration reserves (FRR) and the replacement reserves (RR), then a new schedule.
+    Converters can act in the first band, as emulated inertia, if their control and energy allow it.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
