@@ -41,3 +41,47 @@
     date: '1600'
     license: Public domain
     source: https://commons.wikimedia.org/wiki/File:Gilbert_De_Magnete_Illo040.jpg
+
+- id: gilbert-versorium
+  title: "Gilbert's versorium"
+  kind: photo
+  file: figures/historical/gilbert-versorium.jpg
+  alt: Woodcut of a long horizontal needle with an arrowhead at one end, balanced at its middle on the point of a slender stand with a round base.
+  caption: >-
+    The *versorium*, as drawn in William Gilbert's De Magnete (1600): a light metal needle, not magnetised, pivoted
+    on a point. A rubbed piece of amber, glass or sulphur brought close makes it turn, which is how Gilbert sorted
+    the bodies he called *electrica* from the rest. It was the first instrument made to detect electric attraction.
+  credit:
+    artist: William Gilbert, De Magnete
+    date: '1600'
+    license: Public domain
+    source: https://commons.wikimedia.org/wiki/File:Gilbert_De_Magnete_Illo032.jpg
+
+- id: amber-baltic
+  title: Raw Baltic amber
+  kind: photo
+  file: figures/historical/amber-baltic.jpg
+  alt: Two rough pieces of raw amber side by side; the left one translucent and golden orange, the right one opaque with a crusty yellow-brown surface.
+  caption: >-
+    Raw amber from the Baltic coast, fossil tree resin, about 3 cm across. The Baltic was the main source of the
+    amber traded around the ancient Mediterranean, the *elektron* of the Greeks. Rubbed with fur or cloth, it picks
+    up dust and straw.
+  credit:
+    artist: James St. John
+    date: '2014'
+    license: CC BY 2.0
+    source: https://commons.wikimedia.org/wiki/File:Amber_(resinite)_(Baltics).jpg
+
+- id: lodestone-nails
+  title: A lodestone holding iron nails
+  kind: photo
+  file: figures/historical/lodestone-nails.png
+  alt: Black-and-white photograph of a dark, irregular lump of rock bristling with dozens of iron nails stuck to it at all angles.
+  caption: >-
+    A lodestone, a natural magnet of magnetite, covered in the iron nails it has picked up. Photograph from
+    F. A. Annett, *Electrical Machinery* (McGraw-Hill, 1921), captioned "Natural magnet attracting iron nails".
+  credit:
+    artist: Fred Anzley Annett, Electrical Machinery
+    date: '1921'
+    license: Public domain
+    source: https://commons.wikimedia.org/wiki/File:Lodestone_attracting_nails.png

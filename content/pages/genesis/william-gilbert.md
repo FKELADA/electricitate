@@ -24,6 +24,8 @@ His central device was the *terrella*, "little Earth", a lodestone ground into a
 
 Gilbert also built the first instrument for detecting electric attraction: the *versorium*, a light metal needle balanced on a point, like a compass needle, but needing no magnetism. Bring a rubbed body near and the needle turns toward it. With it he tested amber, but also glass, sulphur, sealing wax, rock crystal and many other bodies, and found that a long list of them attracted light objects when rubbed. These he called, from the Greek for amber, *electrica*. The English adjective "electric" and, later, the word *electricity* descend from it. <!-- verify: Gilbert coined the Neo-Latin electricus/electrica in De magnete; the English word "electricity" appears later (Thomas Browne, 1646); check -->
 
+:::figure gilbert-versorium
+
 The contrast he drew was sharp. Electric attraction needs rubbing, works on many substances and is spoiled by damp air; magnetic attraction needs no rubbing and belongs to the lodestone and to iron. A screen placed between a magnet and iron hardly matters, while a screen can block an electric attraction. <!-- verify: Gilbert's observations on screens and on damp (east) winds; check De magnete book II --> The two curiosities of [[amber-and-lodestone|antiquity]] were thereby separated into two subjects.
 
 Gilbert was wrong about some things. He thought that electric bodies give off an *effluvium*, a kind of vapour that draws small objects in, and he gave magnets a "virtue" that spreads around them like a soul. Yet his two lasting contributions were methods: build a model you can measure, and keep apart things that look alike.
