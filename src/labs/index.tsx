@@ -9,6 +9,7 @@ import { PowerFlowNotebook } from './PowerFlowNotebook'
 import { RlcExplorer } from './RlcExplorer'
 import { RlNotebook } from './RlNotebook'
 import { ThreePhaseField } from './ThreePhaseField'
+import { WirelessLink } from './WirelessLink'
 
 export const LAB_COMPONENTS: Record<string, ComponentType> = {
   'charges-field': ChargesField,
@@ -21,6 +22,7 @@ export const LAB_COMPONENTS: Record<string, ComponentType> = {
   'pv-curve': PvCurve,
   'power-flow-9bus': PowerFlow9Bus,
   'power-flow-notebook': PowerFlowNotebook,
+  'wireless-link': WirelessLink,
 }
 
 export function Lab({ id }: { id: string }) {

@@ -1,0 +1,61 @@
+id: hts-cable-cooling
+title: The price of cold
+kind: multi-law
+difficulty: 2
+minutes: 10
+part: future
+statement: >-
+  A 1 km superconducting cable is kept at {{Tc}} by liquid nitrogen; the heat that leaks through its cryostat and its AC losses
+  together amount to {{Pth}}, rejected at an ambient {{Th}}. Its cryogenic plant reaches {{x}} of the Carnot limit. What
+  electrical power does the cooling need? Compare with the Joule losses of a copper cable carrying the same {{I}} per phase,
+  with a resistance of {{R}} per phase.
+given:
+  - { name: Tc, symbol: temperature, sub: '\mathrm{c}', value: 77, random: [65, 80, 1] }
+  - { name: Th, symbol: temperature, sub: '\mathrm{h}', value: 300 }
+  - { name: Pth, symbol: activePower, sub: '\mathrm{th}', value: 3000, show: kW, random: [1000, 8000, 500] }
+  - { name: x, symbol: efficiency, sub: '\mathrm{C}', value: 0.15, show: '%', random: [0.08, 0.3, 0.01] }
+  - { name: I, symbol: currentRms, value: 2300, show: kA }
+  - { name: R, symbol: resistance, value: 0.018 }
+questions:
+  - label: (a)
+    ask: the Carnot limit of the refrigerator
+    answer: COPc
+    mistakes:
+      - { expr: 'Th / (Th - Tc)', message: 'That is the limit of a heat pump, counting the heat delivered; a refrigerator counts the heat removed.' }
+  - label: (b)
+    ask: the electrical power of the cooling plant
+    answer: Pel
+  - label: (c)
+    ask: the Joule losses of the copper cable (three phases)
+    answer: P3
+steps:
+  - kind: use
+    text: The best any refrigerator can do between these temperatures.
+    eq: carnot-refrigerator
+    solveFor: coefficientOfPerformance_c
+    bind: { temperature_c: Tc, temperature_h: Th }
+    as: { name: COPc, symbol: coefficientOfPerformance, sub: '\mathrm{c}' }
+  - kind: define
+    text: The real plant reaches a fraction of the limit.
+    expr: 'x * COPc'
+    latex: '\mathrm{COP} = \eta_\mathrm{C}\,\mathrm{COP}_\mathrm{c}'
+    as: { name: COP, symbol: coefficientOfPerformance }
+  - kind: use
+    text: Electrical power to remove the heat.
+    eq: cop-definition
+    solveFor: activePower_el
+    bind: { coefficientOfPerformance: COP, activePower_th: Pth }
+    as: { name: Pel, symbol: activePower, sub: '\mathrm{el}' }
+  - kind: use
+    text: Joule losses in one copper conductor.
+    eq: joule-power
+    solveFor: power
+    bind: { resistance: R, current: I }
+    as: { name: P1, symbol: power, sub: '1' }
+  - kind: define
+    text: Three phases.
+    expr: '3 * P1'
+    latex: 'P_3 = 3\,p_1'
+    as: { name: P3, symbol: power, sub: '3' }
+checks:
+  - 'COP_c ≈ 0.35; about 58 kW for the cooling, against some 290 kW of Joule losses in copper. The superconductor wins at high current, but only if the cryostat is good: the heat leak, not the current, sets the cost.'

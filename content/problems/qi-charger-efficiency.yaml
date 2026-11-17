@@ -1,0 +1,49 @@
+id: qi-charger-efficiency
+title: How efficient is a charging pad?
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: future
+statement: >-
+  A charging pad has a transmitting coil of {{L1}} and the phone a receiving coil of {{L2}}. With the phone in place the mutual
+  inductance is {{M}}. Both coils, tuned with capacitors, have a quality factor of {{Q}}. What is the coupling coefficient, and the
+  best efficiency the link can reach? What quality factor would give {{eta2}} with the same coupling?
+given:
+  - { name: L1, symbol: inductance, sub: '1', value: 2.4e-5, show: uH, random: [6.0e-6, 3.0e-5, 1.0e-6] }
+  - { name: L2, symbol: inductance, sub: '2', value: 1.0e-5, show: uH, random: [5.0e-6, 2.0e-5, 1.0e-6] }
+  - { name: M, symbol: mutualInductance, value: 3.1e-6, show: uH, random: [5.0e-7, 5.0e-6, 1.0e-7] }
+  - { name: Q, symbol: qualityFactor, value: 50, random: [20, 200, 10] }
+  - { name: eta2, symbol: efficiency, sub: '2', value: 0.95, show: '%' }
+questions:
+  - label: (a)
+    ask: the coupling coefficient
+    answer: k
+  - label: (b)
+    ask: the maximum efficiency of the link
+    answer: eta
+    mistakes:
+      - { expr: 'k', message: 'The coupling alone does not set the efficiency: the figure of merit is k times Q_f.' }
+  - label: (c)
+    ask: the quality factor needed for the target efficiency
+    answer: Q2
+steps:
+  - kind: use
+    text: The share of the flux that links both coils.
+    eq: coupling-coefficient
+    solveFor: couplingCoefficient
+    bind: { mutualInductance: M, inductance_1: L1, inductance_2: L2 }
+    as: { name: k, symbol: couplingCoefficient }
+  - kind: use
+    text: At resonance and with the best load, the efficiency depends only on k Q_f.
+    eq: resonant-link-efficiency
+    solveFor: efficiency
+    bind: { couplingCoefficient: k, qualityFactor: Q }
+    as: { name: eta, symbol: efficiency }
+  - kind: use
+    text: The same relation solved for the quality factor.
+    eq: resonant-link-efficiency
+    solveFor: qualityFactor
+    bind: { efficiency: eta2, couplingCoefficient: k }
+    as: { name: Q2, symbol: qualityFactor, sub: '2' }
+checks:
+  - 'k = 0.2 and about 82 %; a quality factor near 195 for 95 %. Real chargers lose more in the rectifier, the converter and in eddy currents in the phone, which is why measured wall-to-battery efficiencies are lower than this coil-to-coil limit.'

@@ -1,0 +1,207 @@
+# Part IV drawings (src/figures/future.tsx).
+
+- id: fig-ai-grid-map
+  title: Where machine learning meets the grid
+  kind: schematic
+  component: AiGridMap
+  symbols: []
+  alt: The grid and its physical equations in the centre, surrounded by four uses of machine learning, forecasting, surrogate models, estimation and detection, and decision support.
+  caption: >-
+    Four uses of machine learning around a grid whose physics is known. Forecasts feed the inputs; surrogates trained on simulations
+    replace slow calculations; measurements are turned into a state and screened for anomalies; and learned policies advise an operator,
+    who keeps the decision.
+
+- id: fig-data-centre-chain
+  title: The power chain of a data centre
+  kind: schematic
+  component: DataCentreChain
+  symbols: [activePower, powerUsageEffectiveness]
+  equations: [power-usage-effectiveness]
+  alt: Grid, transformers, UPS with batteries, distribution and IT equipment in a chain, with a branch to the cooling, which removes the heat of the IT equipment.
+  caption: >-
+    Almost all the power that reaches the servers ends as heat, which the cooling must remove with more power. The ratio of the facility's
+    power to the IT power is the {{sym:powerUsageEffectiveness}}, {{eq:power-usage-effectiveness}}.
+
+- id: fig-attack-surface
+  title: The attack surface of a grid
+  kind: schematic
+  component: AttackSurface
+  symbols: []
+  alt: Five layers from the control centre to customer loads, each with what it contains and an example of attack from public reports or research.
+  caption: >-
+    Each layer that became digital and connected added a way in. The examples are those of public incident reports (Ukraine, 2015 and
+    2016) and of published research (false data injection, coordinated loads), described here only at that level.
+
+- id: fig-resonant-link
+  title: Efficiency of a resonant inductive link
+  kind: computed
+  component: ResonantLink
+  symbols: [efficiency, couplingCoefficient, qualityFactor]
+  equations: [resonant-link-efficiency]
+  alt: Three S-shaped curves of maximum efficiency against the coupling coefficient on a logarithmic axis, for quality factors 10, 100 and 1000, shifting to weaker coupling as the quality factor grows.
+  caption: >-
+    From {{eq:resonant-link-efficiency}}. The efficiency depends only on the product {{sym:couplingCoefficient}} {{sym:qualityFactor}}:
+    coils a thousand times better can work a thousand times more weakly coupled. This is the whole trick of resonant wireless power.
+
+- id: fig-ssp-beam
+  title: Catching a beam from orbit
+  kind: computed
+  component: SspBeam
+  symbols: [efficiency, goubauParameter, distance, area]
+  equations: [beam-collection-efficiency, goubau-parameter]
+  alt: Left, a transmitter in orbit and a wider beam reaching a large rectenna on the ground; right, the collected fraction rising with the Goubau parameter, 63 percent at 1 and 98 percent at 2.
+  caption: >-
+    The fraction of the beam that a receiver collects, {{eq:beam-collection-efficiency}}, depends only on {{sym:goubauParameter}}, which
+    grows with the two apertures and shrinks with the wavelength and the distance ({{eq:goubau-parameter}}). From geostationary orbit
+    that means apertures of kilometres.
+
+- id: fig-quantum-workflow
+  title: A hybrid quantum–classical optimisation loop
+  kind: schematic
+  component: QuantumWorkflow
+  symbols: []
+  alt: A grid problem written in binary variables, a quantum processor that returns sampled bit strings, a classical optimiser that adjusts the circuit's parameters in a loop, and a final classical check.
+  caption: >-
+    How variational algorithms such as QAOA are used on optimisation problems. Only the sampling step runs on quantum hardware; the
+    formulation, the optimisation of the parameters and the check of the answer against the full constraints are classical.
+
+- id: fig-hts-cable
+  title: Inside a superconducting cable
+  kind: schematic
+  component: HtsCable
+  symbols: [temperature]
+  equations: [carnot-refrigerator]
+  alt: Concentric layers of a superconducting cable, from a cooled former and superconducting tapes at the centre, through the insulation and a superconducting screen, to liquid nitrogen and a vacuum-insulated cryostat.
+  caption: >-
+    A cold-dielectric design, simplified. Everything inside the cryostat is held near 70–77 K; the heat that leaks through the vacuum
+    and the AC losses in the tapes must be pumped out to ambient, at a cost set by {{eq:carnot-refrigerator}}. Layer thicknesses are not to scale.
+
+- id: fig-kalman-fusion
+  title: Fusing a prediction and a measurement
+  kind: computed
+  component: KalmanFusion
+  symbols: [voltageRms, predictionUncertainty, measurementUncertainty, estimateUncertainty]
+  equations: [kalman-gain, state-update, estimate-uncertainty]
+  alt: Three bell curves on a voltage axis, a wide prediction at 401 kV, a narrower measurement at 404 kV, and the narrowest estimate at 403.4 kV.
+  caption: >-
+    The numbers of the problem below: a prediction with {{sym:predictionUncertainty}} = 2 kV and a measurement with
+    {{sym:measurementUncertainty}} = 1 kV. The gain {{eq:kalman-gain}} places the estimate nearer the measurement, and its spread
+    {{sym:estimateUncertainty}} is smaller than either.
+
+- id: fig-twin-loop
+  title: The loop of a digital twin
+  kind: schematic
+  component: TwinLoop
+  symbols: []
+  alt: A loop of four boxes, physical grid, measurements, the twin, operator, with arrows labelled sensors, state estimation, what-if and forecasts, switching and redispatch.
+  caption: >-
+    A model becomes a twin when measurements keep it in step with the real grid and its results feed back into decisions. Each arrow has a
+    delay; the loop is useful only if it closes faster than the grid changes.
+
+- id: fig-heat-pump-cop
+  title: Heat pump performance and the weather
+  kind: computed
+  component: HeatPumpCop
+  symbols: [coefficientOfPerformance, temperature]
+  equations: [carnot-heat-pump]
+  alt: Four falling curves of coefficient of performance against outdoor temperature, the Carnot limit and a real machine at 45 percent of it, for water at 35 and at 55 degrees Celsius.
+  caption: >-
+    From {{eq:carnot-heat-pump}}, with a real machine assumed at 45 % of the limit (an illustrative value). The colder the air outside and
+    the hotter the water inside, the lower the {{sym:coefficientOfPerformance}}, which is why the grid's peak with heat pumps comes on the
+    coldest days.
+
+- id: fig-near-far-field
+  title: Near field and far field
+  kind: computed
+  component: NearFarField
+  symbols: [distance, wavelength]
+  alt: Log–log plot of the magnetic field of a small coil against distance in wavelengths, falling as the cube of the distance up to about a sixth of a wavelength, then as the distance.
+  caption: >-
+    The magnetic field of a small current loop, with constant factors dropped. Close to the coil (shaded) the stored field dominates
+    and falls as 1/{{sym:distance}}³; beyond about {{sym:wavelength}}/2π the radiated field takes over and falls only as 1/{{sym:distance}}.
+    Inductive chargers live deep in the shaded zone; power beams live far to the right.
+
+- id: fig-wpt-circuit
+  title: A resonant inductive link
+  kind: schematic
+  component: WptCircuit
+  symbols: [mutualInductance, couplingCoefficient, inductance, capacitance, resistance]
+  equations: [coupling-coefficient, resonant-link-efficiency]
+  alt: An inverter, a series capacitor, a resistance and the transmitting coil on the left; the receiving coil, a resistance, a series capacitor and the load on the right; dashed field lines between the coils.
+  caption: >-
+    Series–series compensation, the simplest of the usual topologies. At resonance each capacitor cancels its coil's reactance, so the
+    driving voltage only has to overcome resistances, and the coupled secondary appears in the primary as a resistance. The coil losses
+    {{sym:resistance}} set the quality factors, and with {{sym:couplingCoefficient}} they set the efficiency.
+
+- id: fig-ev-pad
+  title: A wireless charger under a car
+  kind: schematic
+  component: EvPad
+  symbols: [axialPosition]
+  alt: Side view of a ground pad and a vehicle pad, each a flat coil on ferrite, the vehicle pad with an aluminium shield, field lines looping across an air gap of 10 to 25 cm.
+  caption: >-
+    The ferrite plates guide the flux between the coils and the aluminium shield keeps it out of the car body. The gap
+    {{sym:axialPosition}} is set by the ground clearance, which is why vehicle chargers work at couplings of a few tenths, much lower
+    than a phone's.
+
+- id: fig-false-data-injection
+  title: Why bad-data checks miss a structured attack
+  kind: schematic
+  component: FalseDataInjection
+  symbols: []
+  alt: Two lanes; a random error on one meter gives a large residual and is flagged; consistent changes on many meters give a different state with a small residual and are accepted.
+  caption: >-
+    The state estimator's test asks whether the measurements are consistent with some state of the network. A random error is not; a set
+    of changes built from the network's own equations is, and so passes the test. Defences add what the attacker cannot forge: protected
+    meters, time-stamped PMU data, comparison with independent models.
+
+- id: fig-ssp-chain
+  title: The chain of efficiencies of space solar power
+  kind: computed
+  component: SspChain
+  symbols: [efficiency]
+  alt: Five shrinking bars from 100 percent of the sunlight to about 25, 20, 18, 15 and 14.5 percent after each stage.
+  caption: >-
+    Illustrative values of the order given in system studies: the overall {{sym:efficiency}} is the product of the stages. It is no
+    worse than a solar plant on the ground; the argument for space is the hours of sunlight, not the efficiency.
+
+- id: fig-sfcl-current
+  title: A superconducting fault-current limiter at work
+  kind: schematic
+  component: SfclCurrent
+  symbols: []
+  alt: A load current sine wave, then after a fault a dashed prospective current about ten times larger with an offset, and a solid limited current about two to three times the load current until the breaker opens.
+  caption: >-
+    Illustrative waveforms. The superconducting element carries the load current without resistance; when the fault current passes its
+    critical current it quenches within about a millisecond and inserts a resistance, so the first peak never reaches the prospective value.
+    The breaker then interrupts a current it was designed for.
+
+- id: fig-energy-service
+  title: The same service with less energy
+  kind: schematic
+  component: EnergyService
+  symbols: []
+  alt: Bars comparing 55 kWh of petrol with 18 kWh of electricity for 100 km, and 11 MWh of gas with 3.3 MWh of electricity for a year of heat.
+  caption: >-
+    Illustrative round numbers. Electrification replaces a fuel by a smaller amount of electricity, because motors waste less than engines
+    and heat pumps move heat instead of making it. The grid must supply more energy, but the economy uses less.
+
+- id: fig-load-loss-event
+  title: A sudden loss of data-centre load
+  kind: schematic
+  component: LoadLossEvent
+  symbols: []
+  alt: A load trace stepping down sharply just after a line fault, and below it a frequency trace that rises and then returns.
+  caption: >-
+    Schematic of the kind of event NERC reviewed in Northern Virginia in 2024: a short voltage dip makes many data centres switch to their
+    own supplies at once. For the grid it is the mirror image of losing a power plant: generation exceeds load and the frequency rises.
+
+- id: fig-surrogate-flow
+  title: Training and using a surrogate
+  kind: schematic
+  component: SurrogateFlow
+  symbols: []
+  alt: Offline, scenarios solved by a physics solver form a training set for a neural network; online, a new case goes through the network to an answer, with a dashed path back to the solver for unusual cases.
+  caption: >-
+    The cost moves from the moment of use to the moment of training. A surrogate is only as good as the cases it has seen, so a robust
+    design sends unfamiliar cases, and cases close to a limit, back to the physics.

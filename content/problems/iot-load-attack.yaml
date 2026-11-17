@@ -1,0 +1,66 @@
+id: iot-load-attack
+lab: frequency-event
+title: A botnet of water heaters
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: future
+statement: >-
+  Suppose an attacker controls {{N}} connected appliances of {{p}} each and switches them all on at the same instant. The synchronous
+  area runs at {{f}} with {{S}} of rotating machines of average inertia constant {{H}}, and its power–frequency characteristic is
+  {{Kf}}. Estimate the sudden imbalance, the initial rate of change of frequency and the quasi-steady frequency deviation. How many
+  appliances would be needed to push the frequency down by {{dfmax}}, where under-frequency load shedding begins?
+given:
+  - { name: N, symbol: deviceCount, value: 2.0e5, random: [5.0e4, 1.0e6, 5.0e4] }
+  - { name: p, symbol: activePower, sub: '\mathrm{d}', value: 3000, show: kW, random: [1000, 5000, 500] }
+  - { name: f, symbol: frequency, value: 50 }
+  - { name: S, symbol: apparentPower, value: 6.0e10, show: GVA, random: [3.0e10, 3.0e11, 1.0e10] }
+  - { name: H, symbol: inertiaConstant, value: 4, random: [2, 6, 0.5] }
+  - { name: Kf, symbol: powerFrequencyCharacteristic, value: 3.0e9, show: GW/Hz, random: [1.0e9, 2.0e10, 1.0e9] }
+  - { name: dfmax, symbol: frequencyDeviation, sub: '\mathrm{max}', value: -0.8, show: mHz }
+questions:
+  - label: (a)
+    ask: the power imbalance
+    answer: dP
+    mistakes:
+      - { expr: '-dP', message: 'Extra load is a deficit of generation: the imbalance is negative and the frequency falls.' }
+  - label: (b)
+    ask: the initial rate of change of frequency
+    answer: rocof
+  - label: (c)
+    ask: the quasi-steady frequency deviation
+    answer: df
+  - label: (d)
+    ask: the number of appliances that would bring the frequency to the load-shedding threshold
+    answer: Nmax
+steps:
+  - kind: define
+    text: All the appliances switch on together.
+    expr: '-N * p'
+    latex: '\Delta P = -N_\mathrm{d}\,P_\mathrm{d}'
+    as: { name: dP, symbol: powerImbalance }
+  - kind: use
+    text: In the first instants only inertia answers.
+    eq: rocof
+    solveFor: frequencyRate
+    bind: { frequency: f, powerImbalance: dP, inertiaConstant: H, apparentPower: S }
+    as: { name: rocof, symbol: frequencyRate }
+  - kind: use
+    text: Once the governors have acted, the deviation is set by the characteristic.
+    eq: steady-state-frequency-deviation
+    solveFor: frequencyDeviation
+    bind: { powerImbalance: dP, powerFrequencyCharacteristic: Kf }
+    as: { name: df, symbol: frequencyDeviation }
+  - kind: use
+    text: The imbalance that would reach the threshold.
+    eq: steady-state-frequency-deviation
+    solveFor: powerImbalance
+    bind: { frequencyDeviation: dfmax, powerFrequencyCharacteristic: Kf }
+    as: { name: dPmax, symbol: powerImbalance, sub: '\mathrm{max}' }
+  - kind: define
+    text: Divide by the power of one appliance.
+    expr: '-dPmax / p'
+    latex: 'N_\mathrm{d,max} = -\Delta P_\mathrm{max} / P_\mathrm{d}'
+    as: { name: Nmax, symbol: deviceCount, sub: '\mathrm{max}' }
+checks:
+  - 'About −600 MW, −0.06 Hz/s and −0.2 Hz; some 800 000 appliances for −0.8 Hz. The nadir is deeper than the settled value, so fewer would trip the first stage. This is why operators treat coordinated control of many small loads as a risk of the same order as the loss of a large plant.'

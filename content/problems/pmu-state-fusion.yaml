@@ -1,0 +1,48 @@
+id: pmu-state-fusion
+title: The model and the measurement disagree
+kind: multi-law
+difficulty: 2
+minutes: 6
+part: future
+statement: >-
+  The digital twin of a transmission grid predicts {{Up}} at a 400 kV busbar, with a standard deviation of {{sp}}. A PMU at that
+  busbar reads {{Um}}, with a standard deviation of {{sm}}. What weight should the measurement get, what is the updated
+  estimate, and how uncertain is it?
+given:
+  - { name: Up, symbol: voltageRms, sub: '\mathrm{p}', value: 401000, show: kV, random: [395000, 410000, 500] }
+  - { name: sp, symbol: predictionUncertainty, value: 2000, show: kV, random: [500, 5000, 100] }
+  - { name: Um, symbol: voltageRms, sub: '\mathrm{m}', value: 404000, show: kV, random: [395000, 410000, 500] }
+  - { name: sm, symbol: measurementUncertainty, value: 1000, show: kV, random: [200, 3000, 100] }
+questions:
+  - label: (a)
+    ask: the gain
+    answer: K
+    mistakes:
+      - { expr: 'sp / (sp + sm)', message: 'The weights come from the variances, the squares of the standard deviations.' }
+  - label: (b)
+    ask: the updated estimate
+    answer: Ue
+  - label: (c)
+    ask: the standard deviation of the estimate
+    answer: se
+steps:
+  - kind: use
+    text: The more precise source gets the larger weight.
+    eq: kalman-gain
+    solveFor: kalmanGain
+    bind: { predictionUncertainty: sp, measurementUncertainty: sm }
+    as: { name: K, symbol: kalmanGain }
+  - kind: use
+    text: Move the prediction toward the measurement by that fraction of the difference.
+    eq: state-update
+    solveFor: voltageRms_e
+    bind: { voltageRms_p: Up, voltageRms_m: Um, kalmanGain: K }
+    as: { name: Ue, symbol: voltageRms, sub: '\mathrm{e}' }
+  - kind: use
+    text: The combined estimate is more certain than either source.
+    eq: estimate-uncertainty
+    solveFor: estimateUncertainty
+    bind: { kalmanGain: K, predictionUncertainty: sp }
+    as: { name: se, symbol: estimateUncertainty }
+checks:
+  - 'K = 0.8, 403.4 kV and about 0.9 kV. A difference of many standard deviations would instead suggest a faulty instrument, a wrong model, or a falsified value.'

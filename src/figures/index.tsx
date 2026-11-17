@@ -17,6 +17,7 @@ import { FluxThroughSurface } from './FluxThroughSurface'
 import { AppliancePowers, DistributionFeeder, TransmissionMesh, VoltageLevels } from './grid'
 import { DqFrame, EnergyWell, NetworkGraphFig, PiLineModel, PowerAngleCurve, SequencePhasors } from './stability'
 import { AvrPssLoop, EigenvaluePlane, InductionCircuit, LoadCharacteristics, ModelOrders, NoseCurve, SmShortCircuit, StabilityTree, TimeScales, TorqueSlip, TransformerEquivalent } from './models'
+import { AiGridMap, AttackSurface, DataCentreChain, EnergyService, EvPad, FalseDataInjection, HeatPumpCop, HtsCable, KalmanFusion, LoadLossEvent, NearFarField, QuantumWorkflow, ResonantLink, SfclCurrent, SspBeam, SspChain, SurrogateFlow, TwinLoop, WptCircuit } from './future'
 import { BuckConverter, GflGfm, IdmtCurves, PvIvCurve, ReserveTimeline, WindPowerCurve } from './modern'
 import { BlackoutTimeline, DistanceZones, EmtVsRms, FerrantiProfile, FrequencyDip, HvdcBipole, ImpedanceView, InertiaShare, ModeShapes, PerUnitZones, PmuArchitecture, SmDqCircuits, SsrSystem, StorageMap, SubstationBuses, SwitchingWaveforms, ThreePhaseBridge, TveCircle, TwoBusLoad, VoltageHierarchy, WindTurbineTypes, Wscc9OneLine } from './clarity'
 import { IberiaRestoration, IberiaSequence, IberiaSpiral, IberiaSystem } from './iberia'
@@ -36,6 +37,25 @@ import {
 
 /** Drawn figures, by component id (referenced from content/figures/*.yaml). */
 export const FIGURE_COMPONENTS: Record<string, ComponentType> = {
+  AiGridMap,
+  EnergyService,
+  EvPad,
+  FalseDataInjection,
+  LoadLossEvent,
+  NearFarField,
+  SfclCurrent,
+  SspChain,
+  SurrogateFlow,
+  WptCircuit,
+  AttackSurface,
+  DataCentreChain,
+  HeatPumpCop,
+  HtsCable,
+  KalmanFusion,
+  QuantumWorkflow,
+  ResonantLink,
+  SspBeam,
+  TwinLoop,
   DqFrame,
   EnergyWell,
   NetworkGraphFig,

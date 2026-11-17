@@ -1,0 +1,252 @@
+# Part IV: data centres, wireless and beamed power, heat pumps and cryogenics, state estimation.
+
+# ---------- data centres ----------
+- id: power-usage-effectiveness
+  title: Power usage effectiveness of a data centre
+  form: definition
+  latex: '\mathrm{PUE} = \frac{P_\mathrm{fac}}{P_\mathrm{IT}}'
+  symbols: [powerUsageEffectiveness, activePower_fac, activePower_IT]
+  assumptions: [P_fac the power drawn by the whole facility (IT, cooling, power conversion, lighting), P_IT the power reaching the servers, storage and network equipment, both averaged over a year in the standard definition]
+  note: Defined by The Green Grid in 2007 and standardised as ISO/IEC 30134-2. A PUE of 1.2 means that for every 100 W of computing, 20 W go to cooling and conversion.
+  page: ai-electricity-demand
+  relation: { lhs: powerUsageEffectiveness, rhs: 'activePower_fac / activePower_IT' }
+  solve:
+    powerUsageEffectiveness: 'activePower_fac / activePower_IT'
+    activePower_fac: 'powerUsageEffectiveness * activePower_IT'
+    activePower_IT: 'activePower_fac / powerUsageEffectiveness'
+
+# ---------- near-field (inductive) power transfer ----------
+- id: coupling-coefficient
+  title: Coupling coefficient of two coils
+  form: definition
+  latex: 'k = \frac{M}{\sqrt{L_1\,L_2}}'
+  symbols: [couplingCoefficient, mutualInductance, inductance_1, inductance_2]
+  note: k = 1 would mean that all the flux of each coil links the other, as in an ideal transformer. Two coils of a phone charger a few millimetres apart reach a few tenths; across tens of centimetres it falls to a few hundredths.
+  page: wireless-power
+  relation: { lhs: couplingCoefficient, rhs: 'mutualInductance / sqrt(inductance_1 * inductance_2)' }
+  solve:
+    couplingCoefficient: 'mutualInductance / sqrt(inductance_1 * inductance_2)'
+    mutualInductance: 'couplingCoefficient * sqrt(inductance_1 * inductance_2)'
+    inductance_1: '(mutualInductance / couplingCoefficient)^2 / inductance_2'
+
+- id: resonant-link-efficiency
+  title: Maximum efficiency of a resonant inductive link
+  form: model
+  latex: '\eta_\mathrm{max} = \frac{k^2 Q_\mathrm{f}^2}{\left(1 + \sqrt{1 + k^2 Q_\mathrm{f}^2}\right)^2}'
+  symbols: [efficiency, couplingCoefficient, qualityFactor]
+  derivedFrom: [coupling-coefficient, series-quality-factor, joule-power]
+  assumptions: [two coils tuned by capacitors to the same resonant frequency, both with the same quality factor Q_f (in general Q_f² is the product Q_1 Q_2), the load resistance chosen for maximum efficiency, losses only in the coils' resistances]
+  derivation:
+    - latex: 'Z_\mathrm{refl} = \frac{(\omega M)^2}{R_2 + R_\mathrm{L}}'
+      why: At resonance the secondary circuit is purely resistive; seen from the primary, the coupled secondary appears as a resistance (ωM)²/(R₂ + R_L) in series with R₁.
+      uses: [coupling-coefficient]
+    - latex: '\eta = \frac{Z_\mathrm{refl}}{R_1 + Z_\mathrm{refl}}\cdot\frac{R_\mathrm{L}}{R_2 + R_\mathrm{L}}'
+      why: The power splits between the primary's own loss R₁ and the reflected resistance, then between the secondary's loss R₂ and the load, each in proportion to the resistances (same current, Joule losses).
+      uses: [joule-power]
+    - latex: '\frac{(\omega M)^2}{R_1 R_2} = k^2\,\frac{\omega L_1}{R_1}\,\frac{\omega L_2}{R_2} = k^2 Q_\mathrm{f}^2'
+      why: Choose R_L = R₂√(1 + k²Q_f²), which maximises η; the result depends only on the figure of merit k Q_f, written with the quality factors ωL/R of the coils.
+      uses: [coupling-coefficient, series-quality-factor]
+  note: Weak coupling can be made up for by high quality factors. With k = 0.1 and Q_f = 100 the link can reach 98 %; with k = 0.01 and the same coils, about 82 %. This is the idea of "strongly coupled magnetic resonance".
+  page: wireless-power
+  relation: { lhs: efficiency, rhs: 'couplingCoefficient^2 * qualityFactor^2 / (1 + sqrt(1 + couplingCoefficient^2 * qualityFactor^2))^2' }
+  solve:
+    efficiency: 'couplingCoefficient^2 * qualityFactor^2 / (1 + sqrt(1 + couplingCoefficient^2 * qualityFactor^2))^2'
+    couplingCoefficient: 'sqrt(((1 + efficiency) / (1 - efficiency))^2 - 1) / qualityFactor'
+    qualityFactor: 'sqrt(((1 + efficiency) / (1 - efficiency))^2 - 1) / couplingCoefficient'
+
+# ---------- far-field (beamed) power transfer ----------
+- id: friis-transmission
+  title: Friis transmission formula (aperture form)
+  form: derived
+  latex: 'P_\mathrm{r} = P_\mathrm{t}\,\frac{A_\mathrm{t}\,A_\mathrm{r}}{\lambda^2\,r^2}'
+  symbols: [activePower_r, activePower_t, area_t, area_r, wavelength, distance]
+  derivedFrom: [poynting-def]
+  assumptions: [far field (r much larger than the apertures' size squared over the wavelength), A_t and A_r the effective areas of the transmitting and receiving antennas, no loss in the medium, antennas pointed at each other]
+  derivation:
+    - latex: 'S = \frac{P_\mathrm{t}}{4\pi r^2}\cdot\frac{4\pi A_\mathrm{t}}{\lambda^2}'
+      why: An isotropic source spreads its power over a sphere; an aperture A_t concentrates it by its gain 4πA_t/λ², the ratio of the sphere's solid angle to the beam's (diffraction gives a beam about λ/√A_t wide).
+      uses: [poynting-def]
+    - latex: 'P_\mathrm{r} = S\,A_\mathrm{r} = P_\mathrm{t}\,\frac{A_\mathrm{t}\,A_\mathrm{r}}{\lambda^2\,r^2}'
+      why: The receiving aperture collects the power flux density over its effective area.
+  note: Harald Friis, Bell Labs, 1946. The received fraction falls as 1/r² however good the antennas, which is why beamed power needs apertures that grow with the distance. When the formula gives a fraction near or above 1, the far-field assumption has failed and the beam-collection efficiency must be used instead.
+  page: wireless-power
+  relation: { lhs: activePower_r, rhs: 'activePower_t * area_t * area_r / (wavelength^2 * distance^2)' }
+  solve:
+    activePower_r: 'activePower_t * area_t * area_r / (wavelength^2 * distance^2)'
+    activePower_t: 'activePower_r * wavelength^2 * distance^2 / (area_t * area_r)'
+    area_r: 'activePower_r * wavelength^2 * distance^2 / (activePower_t * area_t)'
+    distance: 'sqrt(activePower_t * area_t * area_r / activePower_r) / wavelength'
+
+- id: goubau-parameter
+  title: Goubau parameter of a beam link
+  form: definition
+  latex: '\tau_\mathrm{G}^2 = \frac{A_\mathrm{t}\,A_\mathrm{r}}{\lambda^2\,r^2}'
+  symbols: [goubauParameter, area_t, area_r, wavelength, distance]
+  assumptions: [A_t and A_r the areas of the transmitting and receiving apertures, r the distance between them]
+  note: Introduced by Georg Goubau and colleagues around 1970 for microwave beams. τ_G² is the Friis ratio; small τ_G means far field, τ_G above about 2 means the receiver can catch almost the whole beam.
+  page: space-solar-power
+  relation: { lhs: goubauParameter, rhs: 'sqrt(area_t * area_r) / (wavelength * distance)' }
+  solve:
+    goubauParameter: 'sqrt(area_t * area_r) / (wavelength * distance)'
+    area_r: 'goubauParameter^2 * wavelength^2 * distance^2 / area_t'
+    area_t: 'goubauParameter^2 * wavelength^2 * distance^2 / area_r'
+    distance: 'sqrt(area_t * area_r) / (goubauParameter * wavelength)'
+
+- id: beam-collection-efficiency
+  title: Beam-collection efficiency of a microwave link
+  form: model
+  latex: '\eta = 1 - \mathrm{e}^{-\tau_\mathrm{G}^2}'
+  symbols: [efficiency, goubauParameter]
+  derivedFrom: [goubau-parameter, friis-transmission]
+  assumptions: [transmitting aperture illuminated with the optimum (close to Gaussian) taper, η the fraction of the transmitted power that falls on the receiving aperture]
+  derivation:
+    - latex: '\eta \approx \tau_\mathrm{G}^2 \quad (\tau_\mathrm{G} \ll 1)'
+      why: In the far field the collected fraction must reduce to the Friis ratio, which is τ_G².
+      uses: [friis-transmission, goubau-parameter]
+    - latex: '\eta = 1 - \mathrm{e}^{-\tau_\mathrm{G}^2}'
+      why: For an optimally tapered aperture the exact collection efficiency (Goubau, Borgiotti) is closely approximated by this curve, which tends to 1 as the receiver grows to catch the whole main beam.
+  note: τ_G = 1 collects 63 %, τ_G = 2 collects 98 %. The approximation is the one used in system studies of space-based solar power; it is a model, not an exact law.
+  page: space-solar-power
+  relation: { lhs: efficiency, rhs: '1 - exp(-goubauParameter^2)' }
+  solve:
+    efficiency: '1 - exp(-goubauParameter^2)'
+    goubauParameter: 'sqrt(-log(1 - efficiency))'
+
+# ---------- heat pumps and cryogenics ----------
+- id: cop-definition
+  title: Coefficient of performance
+  form: definition
+  latex: '\mathrm{COP} = \frac{P_\mathrm{th}}{P_\mathrm{el}}'
+  symbols: [coefficientOfPerformance, activePower_th, activePower_el]
+  assumptions: [P_th the heat flow delivered (heat pump) or removed (refrigerator), P_el the electrical power drawn]
+  note: A heat pump with COP = 3 delivers 3 kW of heat for 1 kW of electricity; the other 2 kW are taken from the outside air, the ground or water. Averaged over a heating season the value is called the seasonal performance factor.
+  page: all-electric-world
+  relation: { lhs: coefficientOfPerformance, rhs: 'activePower_th / activePower_el' }
+  solve:
+    coefficientOfPerformance: 'activePower_th / activePower_el'
+    activePower_th: 'coefficientOfPerformance * activePower_el'
+    activePower_el: 'activePower_th / coefficientOfPerformance'
+
+- id: carnot-heat-pump
+  title: Carnot limit of a heat pump
+  form: canonical
+  latex: '\mathrm{COP}_\mathrm{h} = \frac{\Theta_\mathrm{h}}{\Theta_\mathrm{h} - \Theta_\mathrm{c}}'
+  symbols: [coefficientOfPerformance_h, temperature_h, temperature_c]
+  assumptions: [reversible machine, heat taken at the cold temperature Θ_c and delivered at the hot temperature Θ_h (both absolute), COP_h the highest coefficient of performance any heat pump can reach between them]
+  note: From the second law of thermodynamics (Sadi Carnot, 1824; Rudolf Clausius and William Thomson in the 1850s), which this encyclopedia takes as given. Real heat pumps reach about half of this limit. The smaller the lift Θ_h − Θ_c, the higher the limit, which is why heat pumps prefer low-temperature radiators and suffer in very cold weather.
+  page: all-electric-world
+  relation: { lhs: coefficientOfPerformance_h, rhs: 'temperature_h / (temperature_h - temperature_c)' }
+  solve:
+    coefficientOfPerformance_h: 'temperature_h / (temperature_h - temperature_c)'
+    temperature_c: 'temperature_h * (1 - 1 / coefficientOfPerformance_h)'
+    temperature_h: 'temperature_c / (1 - 1 / coefficientOfPerformance_h)'
+
+- id: carnot-refrigerator
+  title: Carnot limit of a refrigerator
+  form: canonical
+  latex: '\mathrm{COP}_\mathrm{c} = \frac{\Theta_\mathrm{c}}{\Theta_\mathrm{h} - \Theta_\mathrm{c}}'
+  symbols: [coefficientOfPerformance_c, temperature_c, temperature_h]
+  assumptions: [reversible machine, heat removed at the cold temperature Θ_c and rejected at the ambient temperature Θ_h (both absolute), COP_c the highest coefficient of performance any refrigerator can reach between them]
+  note: The same second law as the heat pump's limit, counting the heat removed instead of the heat delivered. At 77 K with rejection at 300 K the limit is 0.35, so each watt of heat leaking into a superconducting cable costs at least 2.9 W of electricity; real cryocoolers need several times more.
+  page: superconducting-grids
+  relation: { lhs: coefficientOfPerformance_c, rhs: 'temperature_c / (temperature_h - temperature_c)' }
+  solve:
+    coefficientOfPerformance_c: 'temperature_c / (temperature_h - temperature_c)'
+    temperature_c: 'temperature_h * coefficientOfPerformance_c / (1 + coefficientOfPerformance_c)'
+    temperature_h: 'temperature_c * (1 + coefficientOfPerformance_c) / coefficientOfPerformance_c'
+
+# ---------- estimation (digital twins) ----------
+- id: state-update
+  title: Linear update of an estimate by a measurement
+  form: definition
+  latex: 'U_\mathrm{e} = U_\mathrm{p} + K_\mathrm{g}\,(U_\mathrm{m} - U_\mathrm{p})'
+  symbols: [voltageRms_e, voltageRms_p, voltageRms_m, kalmanGain]
+  assumptions: [U_p the model's prediction of a voltage magnitude, U_m a measurement of the same quantity, U_e the updated estimate, K_g a weight between 0 and 1]
+  note: The difference U_m − U_p is called the innovation (or residual). A large innovation, larger than the uncertainties allow, is the sign of a bad measurement, a wrong model, or a falsified value.
+  page: digital-twins
+  relation: { lhs: voltageRms_e, rhs: 'voltageRms_p + kalmanGain * (voltageRms_m - voltageRms_p)' }
+  solve:
+    voltageRms_e: 'voltageRms_p + kalmanGain * (voltageRms_m - voltageRms_p)'
+    kalmanGain: '(voltageRms_e - voltageRms_p) / (voltageRms_m - voltageRms_p)'
+    voltageRms_m: 'voltageRms_p + (voltageRms_e - voltageRms_p) / kalmanGain'
+
+- id: kalman-gain
+  title: Optimal gain of a scalar Kalman update
+  form: derived
+  latex: 'K_\mathrm{g} = \frac{\sigma_\mathrm{p}^2}{\sigma_\mathrm{p}^2 + \sigma_\mathrm{m}^2}'
+  symbols: [kalmanGain, predictionUncertainty, measurementUncertainty]
+  derivedFrom: [state-update]
+  assumptions: [prediction and measurement errors independent, unbiased, with standard deviations σ_p and σ_m]
+  derivation:
+    - latex: '\sigma_\mathrm{e}^2 = (1 - K_\mathrm{g})^2\,\sigma_\mathrm{p}^2 + K_\mathrm{g}^2\,\sigma_\mathrm{m}^2'
+      why: The error of the update is (1 − K_g) times the prediction's error plus K_g times the measurement's; for independent errors the variances add with the squares of the weights.
+      uses: [state-update]
+    - latex: '\frac{\mathrm{d}\sigma_\mathrm{e}^2}{\mathrm{d}K_\mathrm{g}} = 0 \;\Rightarrow\; K_\mathrm{g} = \frac{\sigma_\mathrm{p}^2}{\sigma_\mathrm{p}^2 + \sigma_\mathrm{m}^2}'
+      why: Choose the weight that makes the variance of the estimate smallest.
+  note: The scalar, one-step case of the filter Rudolf Kálmán published in 1960. A precise measurement (small σ_m) gets a gain near 1; a precise model gets a gain near 0.
+  page: digital-twins
+  relation: { lhs: kalmanGain, rhs: 'predictionUncertainty^2 / (predictionUncertainty^2 + measurementUncertainty^2)' }
+  solve:
+    kalmanGain: 'predictionUncertainty^2 / (predictionUncertainty^2 + measurementUncertainty^2)'
+    measurementUncertainty: 'predictionUncertainty * sqrt(1 / kalmanGain - 1)'
+    predictionUncertainty: 'measurementUncertainty / sqrt(1 / kalmanGain - 1)'
+
+- id: estimate-uncertainty
+  title: Uncertainty after a Kalman update
+  form: derived
+  latex: '\sigma_\mathrm{e}^2 = (1 - K_\mathrm{g})\,\sigma_\mathrm{p}^2'
+  symbols: [estimateUncertainty, kalmanGain, predictionUncertainty]
+  derivedFrom: [state-update, kalman-gain]
+  assumptions: [the optimal gain is used]
+  derivation:
+    - latex: '\sigma_\mathrm{e}^2 = (1 - K_\mathrm{g})^2\,\sigma_\mathrm{p}^2 + K_\mathrm{g}^2\,\sigma_\mathrm{m}^2 = (1 - K_\mathrm{g})\,\sigma_\mathrm{p}^2'
+      why: Put the optimal gain into the variance of the update; K_g σ_m² = (1 − K_g) σ_p² simplifies the sum.
+      uses: [state-update, kalman-gain]
+  note: 'Equivalently 1/σ_e² = 1/σ_p² + 1/σ_m²: precisions add. Combining two sources always gives a better estimate than either alone.'
+  page: digital-twins
+  relation: { lhs: estimateUncertainty, rhs: 'sqrt(1 - kalmanGain) * predictionUncertainty' }
+  solve:
+    estimateUncertainty: 'sqrt(1 - kalmanGain) * predictionUncertainty'
+    predictionUncertainty: 'estimateUncertainty / sqrt(1 - kalmanGain)'
+    kalmanGain: '1 - (estimateUncertainty / predictionUncertainty)^2'
+
+# ---------- coils for inductive links ----------
+- id: coaxial-coils-mutual-inductance
+  title: Mutual inductance of two coaxial coils
+  form: model
+  latex: 'M = \frac{\mu_0\,\pi\,N_1 N_2\,a_1^2\,a_2^2}{2\left(a_2^2 + z^2\right)^{3/2}}'
+  symbols: [mutualInductance, mu0, turns_1, turns_2, radius_1, radius_2, axialPosition]
+  derivedFrom: [dipole-axial-flux, inductance-def]
+  assumptions: [two flat circular coils on the same axis, at distance z, coil 1 small compared with coil 2 or with z (treated as a magnetic dipole), thin windings, no iron or ferrite]
+  derivation:
+    - latex: '\Phi_2 = \frac{\mu_0\,\mathfrak{m}_1\,a_2^2}{2\left(a_2^2+z^2\right)^{3/2}}, \quad \mathfrak{m}_1 = N_1\,i_1\,\pi a_1^2'
+      why: Coil 1 carrying i₁ is a dipole of moment N₁ i₁ π a₁²; its flux through one turn of coil 2 is that of a dipole through a coaxial ring.
+      uses: [dipole-axial-flux]
+    - latex: 'M = \frac{N_2\,\Phi_2}{i_1}'
+      why: The mutual inductance is the flux linkage of coil 2 per unit current in coil 1, as an inductance is for a single coil.
+      uses: [inductance-def]
+  note: Far from the coils (z much larger than a₂) M falls as 1/z³, and so does the coupling coefficient. For two equal coils close together the dipole model overestimates M; the exact result uses elliptic integrals (Maxwell, 1873).
+  page: wireless-power
+  relation: { lhs: mutualInductance, rhs: 'mu0 * pi * turns_1 * turns_2 * radius_1^2 * radius_2^2 / (2 * (radius_2^2 + axialPosition^2)^(3/2))' }
+  solve:
+    mutualInductance: 'mu0 * pi * turns_1 * turns_2 * radius_1^2 * radius_2^2 / (2 * (radius_2^2 + axialPosition^2)^(3/2))'
+    turns_1: '2 * mutualInductance * (radius_2^2 + axialPosition^2)^(3/2) / (mu0 * pi * turns_2 * radius_1^2 * radius_2^2)'
+
+- id: loop-inductance
+  title: Self-inductance of a circular coil
+  form: model
+  latex: 'L = \mu_0\,N^2\,a\left(\ln\frac{8a}{a_\mathrm{w}} - 2\right)'
+  symbols: [inductance, mu0, turns, radius, radius_w]
+  derivedFrom: [inductance-def, magnetic-flux-def]
+  assumptions: [N turns bunched into a ring of radius a, wire (or bundle) radius a_w much smaller than a, uniform current, no iron]
+  derivation:
+    - latex: 'L = \frac{N\,\Phi}{i}, \quad \Phi = \int_\text{inside the loop} B\,\mathrm{d}A'
+      why: The inductance is the flux linkage per unit current; the flux is that of the loop's own field through its area, which diverges at the wire and is cut off at the wire's radius.
+      uses: [inductance-def, magnetic-flux-def]
+    - latex: 'L \approx \mu_0\,N^2\,a\left(\ln\frac{8a}{a_\mathrm{w}} - 2\right)'
+      why: The classical result of the integration for a thin ring (Kirchhoff and Maxwell); the field of each turn links all N turns, hence N².
+  note: A single loop of 30 cm radius in 1 mm wire has about 2 µH; ten turns, about 100 times more. Real coils for wireless chargers are flat spirals on ferrite, whose inductance is computed numerically, but the scaling with N² and a is the same.
+  page: wireless-power
+  relation: { lhs: inductance, rhs: 'mu0 * turns^2 * radius * (log(8 * radius / radius_w) - 2)' }
+  solve:
+    inductance: 'mu0 * turns^2 * radius * (log(8 * radius / radius_w) - 2)'

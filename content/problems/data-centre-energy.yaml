@@ -1,0 +1,40 @@
+id: data-centre-energy
+title: The energy of an AI campus
+kind: estimation
+difficulty: 1
+minutes: 5
+part: future
+statement: >-
+  A data-centre campus is planned with {{PIT}} of IT equipment (servers, accelerators, storage and network), and its designers expect a
+  power usage effectiveness of {{PUE}}. What power must the grid deliver, and how much energy does the campus use in a year of
+  {{t}} if it runs at that power all the time?
+given:
+  - { name: PIT, symbol: activePower, sub: '\mathrm{IT}', value: 3.0e8, show: MW, random: [5.0e7, 1.0e9, 5.0e7] }
+  - { name: PUE, symbol: powerUsageEffectiveness, value: 1.2, random: [1.08, 1.6, 0.02] }
+  - { name: t, symbol: time, value: 3.1536e7, show: h }
+questions:
+  - label: (a)
+    ask: the power drawn from the grid
+    answer: Pfac
+    mistakes:
+      - { expr: 'PIT', message: 'The cooling and the power conversion also draw from the grid: multiply by the PUE.' }
+  - label: (b)
+    ask: the energy used in a year
+    answer: W
+    mistakes:
+      - { expr: 'PIT * t', message: 'That is the energy of the IT equipment alone.' }
+steps:
+  - kind: use
+    text: The PUE is the ratio of the facility's power to the IT power.
+    eq: power-usage-effectiveness
+    solveFor: activePower_fac
+    bind: { powerUsageEffectiveness: PUE, activePower_IT: PIT }
+    as: { name: Pfac, symbol: activePower, sub: '\mathrm{fac}' }
+  - kind: use
+    text: At constant power the energy is the power times the time.
+    eq: energy-constant-power
+    solveFor: energy
+    bind: { power: Pfac, time: t }
+    as: { name: W, symbol: energy }
+checks:
+  - 'About 360 MW and 3.2 TW h, some 3 % of a country using 30 TW h a year: one campus is the size of a large power plant. Real campuses run below full power on average, so the yearly energy is lower; the grid connection must still be sized for the peak.'

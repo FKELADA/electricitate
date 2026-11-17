@@ -79,6 +79,13 @@ export const LABS: LabMeta[] = [
     summary: 'Build the admittance matrix of the 9-bus system, form the Jacobian and iterate, in editable Python that runs in your browser.',
     uses: ['power-flow-equations', 'newton-raphson-power-flow'],
   },
+  {
+    id: 'wireless-link',
+    title: 'How far can a coil send power?',
+    tier: 'instant',
+    summary: 'Two resonant coils: change their size, turns, spacing and quality factor, and watch the coupling fall as the cube of the distance and the efficiency follow k·Q.',
+    uses: ['loop-inductance', 'coaxial-coils-mutual-inductance', 'coupling-coefficient', 'resonant-link-efficiency'],
+  },
 ]
 
 export const LAB = new Map(LABS.map((l) => [l.id, l]))

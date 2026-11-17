@@ -1,0 +1,56 @@
+id: ssp-rectenna
+title: How large a rectenna for a satellite in geostationary orbit?
+kind: multi-law
+difficulty: 3
+minutes: 10
+part: future
+statement: >-
+  A solar power satellite {{r}} above the equator beams microwaves at {{f}} from a circular antenna {{Dt}} across. What diameter must
+  the circular receiving antenna (rectenna) on the ground have to collect {{eta}} of the beam?
+given:
+  - { name: r, symbol: distance, value: 3.5786e7, show: km }
+  - { name: f, symbol: frequency, value: 5.8e9, show: GHz, random: [2.45e9, 1.0e10, 5.0e8] }
+  - { name: c, symbol: speedOfLight, value: 2.998e8 }
+  - { name: Dt, symbol: length, sub: '\mathrm{t}', value: 1000, show: km, random: [500, 2000, 100] }
+  - { name: eta, symbol: efficiency, value: 0.95, show: '%', random: [0.6, 0.98, 0.01] }
+questions:
+  - label: (a)
+    ask: the wavelength
+    answer: lam
+  - label: (b)
+    ask: the Goubau parameter needed
+    answer: tau
+  - label: (c)
+    ask: the diameter of the rectenna
+    answer: Dr
+steps:
+  - kind: use
+    text: Wavelength of the beam.
+    eq: wave-relation
+    solveFor: wavelength
+    bind: { speedOfLight: c, frequency: f }
+    as: { name: lam, symbol: wavelength }
+  - kind: define
+    text: Area of the transmitting disc.
+    expr: 'pi * Dt^2 / 4'
+    latex: 'A_\mathrm{t} = \pi\,\ell_\mathrm{t}^2 / 4'
+    as: { name: At, symbol: area, sub: '\mathrm{t}' }
+  - kind: use
+    text: The parameter that collects the required fraction.
+    eq: beam-collection-efficiency
+    solveFor: goubauParameter
+    bind: { efficiency: eta }
+    as: { name: tau, symbol: goubauParameter }
+  - kind: use
+    text: The receiving area that gives this parameter.
+    eq: goubau-parameter
+    solveFor: area_r
+    bind: { goubauParameter: tau, area_t: At, wavelength: lam, distance: r }
+    as: { name: Ar, symbol: area, sub: '\mathrm{r}' }
+  - kind: define
+    text: Diameter of a disc of that area.
+    expr: 'sqrt(4 * Ar / pi)'
+    latex: '\ell_\mathrm{r} = \sqrt{4 A_\mathrm{r} / \pi}'
+    as: { name: Dr, symbol: length, sub: '\mathrm{r}' }
+checks:
+  - 'About 5.2 cm, τ_G ≈ 1.73 and a rectenna about 4 km across, for a transmitter 1 km across. Doubling the frequency halves the rectenna area for the same transmitter, but rain absorbs more above about 10 GHz.'

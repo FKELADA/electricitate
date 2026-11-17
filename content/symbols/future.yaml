@@ -1,0 +1,90 @@
+# Part IV: data centres, wireless power, superconductors, digital twins, electrification of heat.
+
+- id: temperature
+  latex: '\Theta'
+  name: thermodynamic (absolute) temperature
+  unit: K
+  description: Temperature measured from absolute zero, in kelvin. 0 °C is 273.15 K; liquid nitrogen boils at 77 K.
+  aliases: [{ latex: 'T', where: 'most texts (here T is a torque); Θ is the alternative symbol of ISO 80000-5' }]
+  sample: [50, 400]
+  page: superconducting-grids
+
+- id: coefficientOfPerformance
+  latex: '\mathrm{COP}'
+  name: coefficient of performance
+  unit: ''
+  description: Heat delivered (heat pump) or removed (refrigerator) per unit of electrical energy used. Can exceed 1, because the machine moves heat rather than making it.
+  sample: [0.2, 8]
+  page: all-electric-world
+
+- id: powerUsageEffectiveness
+  latex: '\mathrm{PUE}'
+  name: power usage effectiveness
+  unit: ''
+  description: Total power drawn by a data centre divided by the power reaching its IT equipment. 1 would mean no cooling or conversion losses.
+  sample: [1.05, 2]
+  page: ai-electricity-demand
+
+- id: mutualInductance
+  latex: 'M'
+  name: mutual inductance
+  unit: H
+  description: Flux linkage in one coil per unit current in another. Also written L₁₂.
+  aliases: [{ latex: 'L_{12}', where: 'some texts' }]
+  sample: [1e-7, 1e-3]
+  page: wireless-power
+
+- id: couplingCoefficient
+  latex: 'k'
+  name: coupling coefficient
+  unit: ''
+  description: Fraction of the flux of one coil that links the other, between 0 and 1. Near 1 in a transformer, a few per cent to a few tens of per cent across an air gap.
+  sample: [0.01, 0.95]
+  page: wireless-power
+
+- id: goubauParameter
+  latex: '\tau_\mathrm{G}'
+  name: Goubau parameter of a beam link
+  unit: ''
+  description: Dimensionless measure of how well a receiving aperture can capture a beam from a transmitting aperture at a given distance and wavelength. Above about 2, almost all the beam is collected.
+  sample: [0.05, 3]
+  page: space-solar-power
+
+- id: kalmanGain
+  latex: 'K_\mathrm{g}'
+  name: gain of a Kalman update
+  unit: ''
+  description: Weight given to a new measurement against the model's prediction, between 0 (ignore the measurement) and 1 (trust only the measurement).
+  sample: [0.05, 0.95]
+  page: digital-twins
+
+- id: predictionUncertainty
+  latex: '\sigma_\mathrm{p}'
+  name: standard deviation of the predicted value
+  unit: V
+  description: Uncertainty of a model's prediction of a voltage magnitude, before the measurement is taken into account.
+  sample: [0.1, 1000]
+  page: digital-twins
+
+- id: measurementUncertainty
+  latex: '\sigma_\mathrm{m}'
+  name: standard deviation of the measurement
+  unit: V
+  description: Uncertainty of a measured voltage magnitude (instrument transformer plus meter or PMU).
+  sample: [0.1, 1000]
+  page: digital-twins
+
+- id: estimateUncertainty
+  latex: '\sigma_\mathrm{e}'
+  name: standard deviation of the estimate
+  unit: V
+  description: Uncertainty left after combining the prediction and the measurement. Always smaller than either.
+  sample: [0.1, 1000]
+  page: digital-twins
+
+- id: deviceCount
+  latex: 'N_\mathrm{d}'
+  name: number of devices
+  unit: ''
+  sample: [1, 1e7]
+  page: grid-cybersecurity

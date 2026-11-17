@@ -1,0 +1,68 @@
+id: heat-pump-electricity
+title: A heat pump on a cold day
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: future
+statement: >-
+  On a design day at {{Tc}} outside, a house needs {{Pth}} of heat. Its heat pump feeds underfloor heating at {{Th}} and reaches
+  {{x}} of the Carnot limit. What is that limit, the heat pump's actual coefficient of performance and its electrical power? With
+  old radiators that need water at {{Th2}}, what electrical power would it draw instead?
+given:
+  - { name: Tc, symbol: temperature, sub: '\mathrm{c}', value: 263, random: [248, 283, 1] }
+  - { name: Th, symbol: temperature, sub: '\mathrm{h}', value: 308, random: [303, 318, 1] }
+  - { name: Th2, symbol: temperature, sub: '\mathrm{h},2', value: 328 }
+  - { name: Pth, symbol: activePower, sub: '\mathrm{th}', value: 8000, show: kW, random: [3000, 15000, 500] }
+  - { name: x, symbol: efficiency, sub: '\mathrm{C}', value: 0.45, show: '%', random: [0.3, 0.55, 0.01] }
+questions:
+  - label: (a)
+    ask: the Carnot limit
+    answer: COPh
+    mistakes:
+      - { expr: '(Th - 273.15) / ((Th - 273.15) - (Tc - 273.15))', message: 'Use absolute temperatures, in kelvin, not degrees Celsius.' }
+  - label: (b)
+    ask: the actual coefficient of performance
+    answer: COP
+  - label: (c)
+    ask: the electrical power
+    answer: Pel
+  - label: (d)
+    ask: the electrical power with the hotter radiators
+    answer: Pel2
+steps:
+  - kind: use
+    text: The best any heat pump can do across this lift.
+    eq: carnot-heat-pump
+    solveFor: coefficientOfPerformance_h
+    bind: { temperature_h: Th, temperature_c: Tc }
+    as: { name: COPh, symbol: coefficientOfPerformance, sub: '\mathrm{h}' }
+  - kind: define
+    text: The real machine reaches a fraction of it.
+    expr: 'x * COPh'
+    latex: '\mathrm{COP} = \eta_\mathrm{C}\,\mathrm{COP}_\mathrm{h}'
+    as: { name: COP, symbol: coefficientOfPerformance }
+  - kind: use
+    text: Electricity for the heat needed.
+    eq: cop-definition
+    solveFor: activePower_el
+    bind: { coefficientOfPerformance: COP, activePower_th: Pth }
+    as: { name: Pel, symbol: activePower, sub: '\mathrm{el}' }
+  - kind: use
+    text: The limit with the hotter water.
+    eq: carnot-heat-pump
+    solveFor: coefficientOfPerformance_h
+    bind: { temperature_h: Th2, temperature_c: Tc }
+    as: { name: COPh2, symbol: coefficientOfPerformance, sub: '\mathrm{h},2' }
+  - kind: define
+    text: Same fraction of the limit.
+    expr: 'x * COPh2'
+    latex: '\mathrm{COP}_2 = \eta_\mathrm{C}\,\mathrm{COP}_\mathrm{h,2}'
+    as: { name: COP2, symbol: coefficientOfPerformance, sub: '2' }
+  - kind: use
+    text: Electricity with the radiators.
+    eq: cop-definition
+    solveFor: activePower_el
+    bind: { coefficientOfPerformance: COP2, activePower_th: Pth }
+    as: { name: Pel2, symbol: activePower, sub: '\mathrm{el},2' }
+checks:
+  - 'Carnot limit about 6.8, a real COP about 3.1 and 2.6 kW; with water at 55 °C, about 3.5 kW. On the coldest days the heat pumps of a whole country draw together, which sets the new winter peak the grid must meet.'
