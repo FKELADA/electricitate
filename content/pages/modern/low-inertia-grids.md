@@ -38,6 +38,8 @@ A converter-connected plant adds to the rating in the denominator but nothing to
 
 **RoCoF.** The rate of change of frequency after a loss of power $\Delta P$ is, from the swing equation of the whole area, {{eq:rocof}}. The inertia constant appears in the denominator, so the rate is inversely proportional to it. With the same loss, a fall of $H$ from 5 s to 2 s multiplies the initial rate by 2.5. In the example above and for a loss of 1 % of the rating, the initial rate is $50 \times 0.01 / (2 \times 2) = 0.125$ Hz/s, instead of 0.05 Hz/s. The numbers are illustrative.
 
+:::figure fig-inertia-share
+
 **What a faster RoCoF costs.** There are three consequences.
 
 1. **Less time.** The frequency reaches its limits sooner. The governors of [[frequency-stability]] need seconds to deliver their power, the steam or water has to move, and the drop continues until they catch up. With less inertia the same governors catch up later, relative to the fall, and the *nadir* (the lowest frequency) is lower. The lab below makes this concrete: reduce $H$ and watch the nadir.

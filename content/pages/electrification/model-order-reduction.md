@@ -44,6 +44,8 @@ A lightning surge lasts microseconds, a switching surge milliseconds; the electr
 - *Electromagnetic-transient (EMT) simulation* keeps the electrical states of the network (the L of lines and the C of cables, as in the programs derived from Dommel's EMTP, 1969) and of the units (stator flux, converter filters). Its time step must resolve them: tens of microseconds. It is the tool for switching surges, converter interactions and the fast, sub-cycle phenomena. <!-- verify: Dommel, IEEE Trans. PAS 88 (1969), as the origin of EMTP-type simulation; typical EMT time steps 10-100 us -->
 - *Electromechanical or RMS (phasor) simulation* treats the network and the stator as algebraic and works with phasors that change slowly: the time step is milliseconds (a quarter to a half of a cycle is typical) and a network of thousands of buses runs faster than real time. It shows the swings, the controls, the slow voltage and frequency dynamics.
 
+:::figure fig-emt-vs-rms
+
 **Consistency.** The two sides must go together. A phasor network goes with an algebraic stator flux; a dynamic network goes with machines whose stator flux is a state. A phasor network with a machine that has its own stator dynamics (or the reverse) is allowed by the programs, but its modes are an artefact of the mix, not the physics of either model. The same holds for converters: a converter model with fast inner loops belongs with an EMT network, while one with ideal current sources belongs with phasors, which is why the converter-driven phenomena of the [[low-inertia-grids]] of today often need an EMT study.
 
 ### Reducing the network

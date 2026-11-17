@@ -77,6 +77,8 @@ For a 400 kV overhead line this is about 0.6 Mvar per kilometre, so 100 km produ
 
 **The Ferranti effect.** In the extreme case of a lossless line open at the receiving end, the exact model gives
 
+:::figure fig-ferranti-profile
+
 :::equation ferranti-effect
 
 with $U_1$ at the sending end, $U_2$ at the open end. With $\beta\ell$ equal to 18° (300 km at 50 Hz) the ratio is about 1.05, a 5 % rise. Long lines of this kind are equipped with *shunt reactors*, which absorb the charging power, and operators energise lines with care to avoid overvoltages. The effect is the greater the longer and the lighter loaded the line, and the closer to resonance, which would come at $\beta\ell = 90°$, a quarter wavelength (about 1500 km at 50 Hz).

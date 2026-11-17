@@ -63,6 +63,8 @@ About 85 to 90 % for lithium-ion systems, including their converters; 70 to 80 %
 
 **Compared with pumped hydro and hydrogen.** Pumped hydro stores energy as water lifted to a reservoir: very large (GW h to tens of GW h), long-lived (decades), with synchronous machines that bring inertia, but needing geography. Hydrogen stores energy for weeks or seasons, at a low round-trip efficiency. Batteries sit in between: short to medium duration, any site, modular, and fast. They complement the other two rather than replace them, as the storage need grows with the share of wind and solar.
 
+:::figure fig-storage-map
+
 ## Problems
 
 :::problem battery-duration

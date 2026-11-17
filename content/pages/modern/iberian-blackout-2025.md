@@ -3,67 +3,93 @@ title: The Iberian blackout, 28 April 2025
 type: event
 part: modern
 year: 2025
-summary: "On 28 April 2025 mainland Spain and Portugal lost supply within seconds, after overvoltages and generation disconnections. What the official reports establish, and what they leave open."
-prerequisites: [major-blackouts]
+summary: "At 12:33 on 28 April 2025 mainland Spain and Portugal went dark in about 25 seconds. Not a lack of power but an excess of voltage: an overvoltage spiral, as reconstructed by the ENTSO-E Expert Panel."
+prerequisites: [major-blackouts, voltage-control]
 links:
   - { to: major-blackouts, type: special-case-of }
-  - { to: voltage-control, type: related, note: voltage plan and dynamic voltage control }
-  - { to: low-inertia-grids, type: related }
+  - { to: voltage-control, type: related, note: the failure of dynamic voltage control }
+  - { to: low-inertia-grids, type: related, note: inertia was not the cause, according to the report }
   - { to: frequency-stability, type: related }
   - { to: voltage-stability, type: related }
-  - { to: pmu-wams, type: related, note: recorded data used in the analysis }
-  - { to: interconnection, type: related, note: the link with France }
+  - { to: converter-driven-stability, type: related, note: the 0.63 Hz forced oscillation }
+  - { to: modal-analysis, type: related, note: the 0.2 Hz inter-area mode }
+  - { to: pmu-wams, type: related, note: PMU data reconstructed the sequence }
+  - { to: interconnection, type: related, note: the links with France and Morocco }
   - { to: grid-following-forming, type: related }
+  - { to: protection, type: related, note: overvoltage protection settings }
 equations: [shunt-voltage-step, rocof]
 ---
 
-> **Caution on this page.** The event is recent, the investigations were still producing documents when this page was written, and the facts below are given as *the reports describe them*. Every figure and every claim is flagged for checking against the primary sources before publication. Where the reports do not say, this page says so.
+## Story
+
+**A sunny Monday.** 28 April 2025 was, in the words of the ENTSO-E Expert Panel, a typical spring day in Spain: mild, mostly sunny, with solar output similar to the days before. Renewable production rose through the morning, prices fell, and Spain's exports reached about 5 GW. At 12:33 mainland Spain and Portugal lost their entire supply, the largest blackout in Europe in two decades. A few minutes later only a handful of loads in France had noticed (about 7 MW, and one nuclear plant tripped).
+
+**Two reports.** The Spanish government's analysis committee published its report on 17 June 2025; Red Eléctrica published its own on 18 June. The Expert Panel of ENTSO-E, the European association of transmission operators, published a factual report on 3 October 2025 and its final report, with the root causes and recommendations, on 20 March 2026. This page follows the final report, which collected data from the operators of Spain, Portugal and France, from distribution operators, more than forty generating companies and two inverter manufacturers. All times are Central European Summer Time.
+
+**What it was not.** It was not a shortage of power: Spain was exporting. It was not a cyber attack: the government committee's working group found no evidence of one. And, according to the Expert Panel's simulations, it would not have been prevented by more inertia. It was a voltage problem, the opposite of the classic collapse of [[voltage-stability]]: voltages that rose until the plants protected themselves by tripping.
 
 ## What happened
 
-**The system that morning.** The Iberian peninsula is a quasi-island: it is joined to the rest of the European synchronous area mainly through France, with limited capacity compared with its size <!-- verify: capacity of the Spain–France interconnection, low relative to demand; the figure in the reports or ENTSO-E --> (including the HVDC INELFE link, see [[hvdc]]). On 28 April 2025, a spring day, according to the reports, demand was low and the share of solar power was high, so that a small number of conventional plants were on-line <!-- verify: demand level, solar share (percent), number of synchronous units connected at 12:00 and 12:30, per the Spanish government report (June 2025) -->. Fewer synchronous machines means less inertia (see {{eq:rocof}}) and fewer sources of voltage control that respond by themselves, which is the topic of [[low-inertia-grids]] and [[voltage-control]].
+### The system that morning
 
-Spain's grid operator, Red Eléctrica (REE), and Portugal's, REN, run the voltage by a plan: some plants are scheduled to absorb or produce reactive power, with a target for the voltage at the nodes <!-- verify: Spanish voltage control procedure (P.O. 7.4) and the "reinforced" mode, per REE communications -->.
+:::figure fig-iberia-system
 
-**The sequence, according to the reports.** The following is a summary of what the reports describe, not a derivation. All times are CEST.
+**A south-west full of sun.** At 12:32 the south-west of Spain produced 18.7 GW for a local demand of 8.3 GW, 12.9 GW of it from solar PV. The surplus flowed north and to the borders over long 400 kV lines: the angle between Carmona, near Seville, and S. Llogaia, near the French border, was about 80°. Two cross-border lines were out for planned maintenance, among them the Brovales–Alqueva 400 kV tie between Spain and Portugal.
 
-1. *Oscillations earlier in the day.* According to the reports, oscillations of power and frequency were observed in the morning, with a frequency of the order of a hertz, and a slower one near 0.2 Hz, an inter-area mode of the kind described in [[small-signal-stability]] <!-- verify: oscillation frequencies and times (e.g. about 0.6 Hz local mode and 0.2 Hz inter-area mode) in the Spanish report and the ENTSO-E factual report -->. The operator took measures to reduce them, which, according to the reports, included changes to the operating configuration <!-- verify: what REE did before 12:00 (modes of operation, coupling of lines, reduced exchange) -->.
-2. *Voltage rise.* Shortly before 12:33, voltages in the south of Spain rose, according to the reports <!-- verify: location and size of the voltage rise before the collapse -->. A rise of voltage is what happens when there is more reactive power produced or less absorbed than needed, and lightly loaded lines produce reactive power, the effect of the line capacitance (see [[transmission-lines]]).
-3. *Disconnections.* Generating plants disconnected one after the other, some on overvoltage protection, and the loss of generation caused still higher voltage at some nodes, as the reports describe a cascade of disconnections <!-- verify: sequence, number and type of plants (solar, wind, conventional) and the MW lost in the seconds before the collapse -->. Each disconnection changes the reactive balance, and the change of voltage for a given reactive power is the step in {{eq:shunt-voltage-step}}: the weaker the grid (the lower its short-circuit power), the bigger the step.
+**A wide voltage band, few units to hold it.** Spain operated its 400 kV grid with an upper limit of 435 kV, wider than its neighbours (Portugal kept 380–420 kV). From about 10:30 the voltage became more variable and briefly approached 435 kV. The government committee noted that ten synchronous plants were scheduled for voltage control that day, and that the number connected was the lowest of the year. The renewable plants, under the rules then in force, ran at a **fixed power factor**: they absorbed reactive power in proportion to their active power, and did not respond to the voltage.
+
+**Two oscillations.** Between 12:03 and 12:08 the Iberian system swung at 0.63 Hz. The Expert Panel classifies it as a *forced oscillation* from converter-driven instability ([[converter-driven-stability]]), with its largest amplitude between Carmona and Almaraz, next to an inverter-based plant. Between 12:19 and 12:22 came a classic inter-area oscillation at 0.2 Hz, the east–centre–west mode of Continental Europe ([[modal-analysis]]), which the first may have helped to excite. To damp them, the operators reduced exports to France, coupled lines in the south of Spain and changed the operating mode of the HVDC link with France. It worked, but each of these measures raised the voltage: coupling lines adds their charging capacitance, and lighter flows leave lines below their natural load, where they produce reactive power (see [[line-models]]). Some shunt reactors had also been switched out earlier, during low-voltage spells of the oscillations. At 12:32:00 the 400 kV voltages were below 420 kV and the oscillations had died down.
+
+### The last 85 seconds
+
+:::figure fig-iberia-sequence
+
+1. **12:32:00 to 12:32:57: a slow drift.** Voltages at many nodes rose. Large renewable plants in Spain reduced their output by about 500 MW in total; because they held a fixed power factor, they also absorbed less reactive power. The net load seen from the transmission grid rose by about 317 MW, partly from small rooftop PV inverters disconnecting on overvoltage and partly from loads that draw more at higher voltage ([[load-models]]). Another 208 MW of wind and solar units dropped or tripped, for reasons not established.
+2. **12:32:57: Granada.** A 400/220 kV transformer near Granada tripped on overvoltage protection on its 220 kV side, disconnecting 355 MW of PV, wind and solar-thermal plants that were also absorbing 165 Mvar. The 400 kV voltage there was 417.9 kV, below the limit. Its loss added a step to the voltage.
+3. **12:33:16: Badajoz.** Two sets of trips at two 400 kV substations near Badajoz removed 727 MW of PV and solar thermal, on overvoltage protection, at an estimated 432.4 kV.
+4. **12:33:17 to 12:33:18: everywhere in the south and west.** 928 MW of wind and solar tripped in Segovia, Huelva, Badajoz, Sevilla and Cáceres. Most trip causes could not be established; the Panel found that some plants' overvoltage settings were below the voltages they were required to withstand. In all, more than 2.5 GW had been lost since 12:32:00, and the voltage in the south was rising sharply, dragging up Portugal's too.
+5. **12:33:19: loss of synchronism.** With generation falling, the frequency fell and the angle to the rest of Europe grew. Spain and Portugal began to lose synchronism with the Continent. Load shedding and the defence plans of both countries operated as designed between 12:33:19 and 12:33:22, but could not save the system.
+6. **12:33:20.473** the link to Morocco tripped on underfrequency; **12:33:21.535** the AC lines between France and Spain opened on loss-of-synchronism protection, which kept the disturbance out of the rest of Europe. The peninsula was an island, still losing generation. The RoCoF stayed within 1 Hz/s until 12:33:20.56, by which time the frequency was already near 49 Hz.
+7. **12:33:23.960** the HVDC link to France, still exporting in constant-power mode, tripped. Voltage and frequency collapsed in both countries.
+
+### Why the voltage ran away
+
+:::figure fig-iberia-spiral
+
+The mechanism is a positive feedback. A plant that trips on overvoltage takes with it the reactive power it was absorbing; the voltage at the plants nearby rises; more of them trip. The size of each step is the ratio of reactive power to grid strength:
 
 :::equation shunt-voltage-step
 
-4. *Loss of synchronism with France.* As the generation fell and the imports from France increased, the interconnection tripped, according to the reports, and the peninsula lost synchronism with the continent <!-- verify: tripping of the interconnection lines with France and the time; exact order versus the generation loss -->.
-5. *Collapse.* The frequency of the peninsula fell, and the under-frequency load shedding did not prevent the collapse. Within seconds, mainland Spain and Portugal were without power, at about 12:33 <!-- verify: time of collapse about 12:33 CEST; duration in seconds from the first disconnection -->.
+The loss of 165 Mvar of absorption at Granada, or of the larger amounts in the next twenty seconds, was a large fraction of what a lightly loaded southern grid could take. Nothing reacted fast enough to stop it. The Panel's root cause tree lists, without ranking them:
+
+- the reactive power of several conventional units, under the rule (Operational Procedure 7.4) that asked them to follow a reference, reached that reference in less than 75 % of the hourly samples; the rule set no requirement on dynamic behaviour and no penalty;
+- the renewable plants' fixed power factor, by which they did not respond to voltage, and by which any drop in their output also cut their reactive absorption;
+- shunt reactors switched by hand, which takes minutes; in the last episode the dispatchers had no time to act;
+- protection settings at some plants below the required withstand voltages, and the small margin, in Spain's wide voltage band, between the operating limit and the voltage at which generators may disconnect;
+- the design of voltage control in some shared local generation networks, behind the transmission connection point, not aligned with system needs;
+- the two oscillations and the measures taken against them, which raised the voltage.
+
+Simulations by the Panel show that larger reactive margins could have let the system run at lower voltage and survive. The analysis of inertia shows that even a much higher inertia would not have avoided the loss of synchronism, because the cascade of generator trips removed the synchronising torque too fast. The frequency is how the collapse ended, not how it began:
 
 :::equation rocof
 
-**Restoration.** The restoration began with the black-start units and with the interconnections with France and with Morocco, which helped to energise the grid <!-- verify: sources of restoration (black start hydro and gas, interconnections with France and Morocco) per REE/REN communications -->. The power came back in stages, and, according to REE and REN, most of the supply was back during the following day, with the last customers reconnected a little later <!-- verify: time of 100 % supply restoration in Spain and Portugal, per REE and REN press communications -->.
+## Restoration
 
-## Why: what is established, and what is not
+:::figure fig-iberia-restoration
 
-**The documents.** The Spanish government published a report in June 2025 <!-- verify: title, authors and date of the Spanish government's report on the 28 April 2025 blackout (June 2025) -->. The ENTSO-E expert panel published a factual report in October 2025 <!-- verify: title and date of the ENTSO-E expert panel factual report, October 2025; a final report may follow --> . REE and REN published their communications <!-- verify: titles and dates of the REE and REN communications -->.
+Both operators started their restoration plans at once. The grid was rebuilt from two directions: *top-down*, by energising lines from France (Argia–Hernani at 12:43, Baixas–Vic at 13:35) and from Morocco (from 13:04, resynchronised at 14:34 after a trip), and *bottom-up*, from hydro and gas plants able to start without external supply. Several black-start attempts failed, or their islands did not hold; those areas were re-energised later from a neighbouring zone. By 15:07 all Spanish nuclear plants had external supply for their auxiliaries. At 18:36 a 220 kV line from Spain brought continental frequency back to Portugal; at 19:32 the southern zone, connected with Morocco, was synchronised with the northern one. The Portuguese transmission grid was fully restored at 00:22 on 29 April, the Spanish one at about 04:00: about 12 and 16 hours. The Panel noted problems with voice communication at several distribution operators and generators, and poor observability of the distribution grids used in bottom-up restoration.
 
-**What the reports agree on.** Both documents point, as public summaries describe them, to a lack of *dynamic voltage control*: the system had too little capacity to absorb reactive power, and plants that were meant to control voltage did not do it enough or in time <!-- verify: this central conclusion, as formulated in the Spanish government report and in the ENTSO-E factual report; check the exact wording -->. The ENTSO-E report is described as *factual*: it sets out the sequence and the measurements, and its conclusions on causes are more cautious than a causal analysis <!-- verify: scope of the ENTSO-E factual report versus the final report with recommendations -->.
+## Lessons
 
-**Causes that were discussed.** In public discussions, and in the reports, one finds the following explanations. For each, whether it is *established* is for the primary sources.
+**Voltage control must be dynamic, and everyone's job.** A grid where most of the generation sits behind converters running at a fixed power factor has lost most of its automatic voltage control. Since the incident Spain has moved to a reinforced operating mode with more synchronous units scheduled, and the procedure that lets renewable plants control voltage (PO 7.4 for asynchronous plants) has been brought into force; the Panel's recommendations go further, to automatic switching of reactive devices, requirements on dynamic reactive behaviour, and protection settings coordinated with withstand requirements across Europe. These are the themes of [[voltage-control]] and [[grid-following-forming]].
 
-- *Insufficient voltage control*, because of too few synchronous units scheduled to control voltage, and because renewable plants did not provide the required control <!-- verify: share of the responsibility between the operator's scheduling and the plants' behaviour, as in the reports -->.
-- *Oscillations*, which may have changed the operating state of the system and interacted with control <!-- verify: whether the oscillations are linked to the final sequence in the reports -->.
-- *Protection settings*, with plants tripping at voltages inside what the grid code asks them to ride through <!-- verify: any finding that plants tripped below the required overvoltage withstand -->.
-- *Low inertia*, which sets how fast the frequency moves, but which, according to our reading, is not the initiating cause: the sequence started with the voltage <!-- verify: statements in the reports about the role of inertia -->.
-- *Cyber attack*. According to the investigations, no evidence of a cyber attack was found <!-- verify: statements of the Spanish government report and ENTSO-E about the exclusion of cyber attack; do not state without source -->. 
+**A grid can fail upwards.** Textbooks teach voltage collapse; Iberia showed the opposite, a cascade of overvoltages at light load in a grid rich in cables, long unloaded lines and converters. The margin that mattered was the reactive power the system could still absorb.
 
-**What is not established on this page.** The exact order of the first events, the number and type of plants that disconnected first and why, and the share of each factor in the collapse, are for the primary reports. This page does not infer more than they do. If a number or a causal claim is not in them, it is not here.
-
-**What was changed.** According to the communications, the operator moved to a stronger voltage-control mode, with more synchronous units scheduled, and the regulator and ministries proposed rules to make renewable plants take part in voltage control <!-- verify: reinforced operation mode by REE after the blackout; the Spanish royal decree-law/regulatory changes on voltage control by renewables; ENTSO-E recommendations --> . The longer-term themes are the grid-forming capability of converters ([[grid-following-forming]]), the voltage plan ([[voltage-control]]) and the interconnection capacity.
-
-## Toward the grid
-
-**A voltage story more than a frequency story.** The earlier events of the list on [[major-blackouts]] were mostly about overloads and frequency. This one, in the way the reports describe it, was about voltage, in a system where the units that traditionally hold it were few. The two lessons of the page on voltage are therefore central: the operating margin of a weak, lightly loaded grid is the reactive power it can absorb, and the control must be fast, since the step of a switched element is large (see {{eq:shunt-voltage-step}}) and the protection of the plants acts in a fraction of a second.
+**Data.** Without PMUs across Europe ([[pmu-wams]]) the sequence could not have been reconstructed to the millisecond; without fault recorders at many plants, the cause of most trips could not be established at all.
 
 ## Sources
 
-- Spanish Government, report on the electricity blackout of 28 April 2025, June 2025 (title to be checked).
-- ENTSO-E Expert Panel, *Iberian Peninsula blackout of 28 April 2025: factual report*, October 2025 (title to be checked).
-- Red Eléctrica (REE) and REN, communications and operational reports on the incident, 2025 (titles to be checked).
+- ENTSO-E Expert Panel, *Grid Incident in Spain and Portugal on 28 April 2025: Final Report*, 20 March 2026; chapter 1 (summary), sections 1.2–1.5, figures 1-4, 1-7, 1-12, 1-15, 1-16.
+- ENTSO-E Expert Panel, *Factual report* on the grid incident in Spain and Portugal on 28 April 2025, 3 October 2025.
+- Government of Spain, Comité para el análisis de las circunstancias que concurrieron en la crisis de electricidad del 28 de abril de 2025, report (non-confidential version), 17 June 2025; summary in the press release of the Ministry for the Ecological Transition (MITECO), 17 June 2025.
+- Red Eléctrica, report under Operational Procedure 9, 18 June 2025.

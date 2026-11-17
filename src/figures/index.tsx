@@ -18,6 +18,8 @@ import { AppliancePowers, DistributionFeeder, TransmissionMesh, VoltageLevels } 
 import { DqFrame, EnergyWell, NetworkGraphFig, PiLineModel, PowerAngleCurve, SequencePhasors } from './stability'
 import { AvrPssLoop, EigenvaluePlane, InductionCircuit, LoadCharacteristics, ModelOrders, NoseCurve, SmShortCircuit, StabilityTree, TimeScales, TorqueSlip, TransformerEquivalent } from './models'
 import { BuckConverter, GflGfm, IdmtCurves, PvIvCurve, ReserveTimeline, WindPowerCurve } from './modern'
+import { BlackoutTimeline, DistanceZones, EmtVsRms, FerrantiProfile, FrequencyDip, HvdcBipole, ImpedanceView, InertiaShare, ModeShapes, PerUnitZones, PmuArchitecture, SmDqCircuits, SsrSystem, StorageMap, SubstationBuses, SwitchingWaveforms, ThreePhaseBridge, TveCircle, TwoBusLoad, VoltageHierarchy, WindTurbineTypes, Wscc9OneLine } from './clarity'
+import { IberiaRestoration, IberiaSequence, IberiaSpiral, IberiaSystem } from './iberia'
 import { KirchhoffNodeLoop, LeydenJarDrawing, LineLadder, PhasorDiagram, PoyntingWire, RotatingCoil, RotatingFieldFig, TransformerCore } from './machines'
 import {
   BarMagnetField,
@@ -97,4 +99,30 @@ export const FIGURE_COMPONENTS: Record<string, ComponentType> = {
   PvIvCurve,
   ReserveTimeline,
   WindPowerCurve,
+  BlackoutTimeline,
+  DistanceZones,
+  EmtVsRms,
+  FerrantiProfile,
+  FrequencyDip,
+  HvdcBipole,
+  ImpedanceView,
+  InertiaShare,
+  ModeShapes,
+  PerUnitZones,
+  PmuArchitecture,
+  SmDqCircuits,
+  SsrSystem,
+  StorageMap,
+  SubstationBuses,
+  SwitchingWaveforms,
+  ThreePhaseBridge,
+  TveCircle,
+  TwoBusLoad,
+  VoltageHierarchy,
+  WindTurbineTypes,
+  Wscc9OneLine,
+  IberiaRestoration,
+  IberiaSequence,
+  IberiaSpiral,
+  IberiaSystem,
 }

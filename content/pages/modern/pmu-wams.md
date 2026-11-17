@@ -34,6 +34,8 @@ problems: [pmu-gps-error]
 
 **How accurate must it be?** The standard measures the error by the *total vector error*, which combines both parts of the error into one figure:
 
+:::figure fig-tve-circle
+
 :::equation tve-definition
 
 If only the angle is wrong, the error is the chord between two points of a circle:
@@ -53,6 +55,8 @@ The consequence is that a limit of 1 % of TVE, which is the steady-state limit o
 **Reporting rates.** SCADA gives one value every 2 to 10 seconds <!-- verify: typical SCADA scan period 2–10 s -->. A PMU reports at a rate locked to the nominal frequency: in 50 Hz systems at 10, 25 or 50 frames per second, and in the 2018 standard up to 100 frames per second <!-- verify: reporting rates at 50 Hz (10, 25, 50 and 100 frames/s) and at 60 Hz (up to 120) in C37.118.1a / 60255-118-1 -->. At these rates, an electromechanical oscillation of 0.2 to 2 Hz, which is invisible to SCADA, is directly visible.
 
 **The data chain.** PMUs send their frames over IP networks to a *phasor data concentrator* (PDC), which aligns the frames of many PMUs by their time stamps, handles the missing or late data, and passes the aligned set on to applications. PDCs are often arranged in tiers: substation or utility level, then regional or national, then wide-area. Latency from the measurement to the control room is of the order of a hundred milliseconds to a second, which is adequate for monitoring and for slow control, not for protection <!-- verify: typical PMU-to-control-room latency 50 ms to 1 s -->.
+
+:::figure fig-pmu-architecture
 
 **Applications.**
 

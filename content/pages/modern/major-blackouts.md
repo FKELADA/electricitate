@@ -24,6 +24,8 @@ labs: [fault-clearing, pv-curve]
 
 **How a grid collapses.** The classification of [[stability-classification]] gives the vocabulary, and each type has a lab and a page here.
 
+:::figure fig-blackout-timeline
+
 :::figure fig-stability-tree
 
 - **Cascading overloads.** One line trips, its flow moves to the neighbours, one of them overloads and trips in turn, and so on. The mechanism is thermal and slow at first (minutes), and fast at the end. Protection does what it was told to do, and that is the problem.

@@ -191,6 +191,8 @@ The rule of thumb that follows: use Newton–Raphson when the question is exact 
 
 The WSCC 9-bus system is the standard small test case: three generators, nine buses and three loads of 125 + j50, 90 + j30 and 100 + j35 MVA. It was published by P. M. Anderson and A. A. Fouad in 1977, <!-- verify: Anderson and Fouad, Power System Control and Stability, Iowa State University Press, 1977, as the original source of the 9-bus case; the system is named after the Western Systems Coordinating Council --> and became the reference case of the Western Systems Coordinating Council (WSCC), the regional reliability council for western North America of the time. It is small enough to follow by hand and meshed enough to show the differences between the methods.
 
+:::figure fig-wscc9
+
 :::lab power-flow-9bus
 
 The lab solves the system with Gauss–Seidel, Newton–Raphson, fast decoupled and DC, and plots the largest mismatch against the iteration number. What to look for:

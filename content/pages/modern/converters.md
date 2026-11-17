@@ -44,6 +44,8 @@ The converter is a switched, non-linear circuit, but, as seen from the output at
 
 **From a buck to an inverter.** A leg of an inverter is two switches in a half-bridge, one connecting the output to the positive DC rail and the other to the negative. If the duty cycle follows a sine wave, $D_\mathrm{c}(t) = \tfrac{1}{2}(1 + m_\mathrm{a}\sin\omega t)$, then the average output is a sine wave too. In sine–triangle PWM the duty cycle is found by comparing a sine reference of relative amplitude $m_\mathrm{a}$ with a triangular carrier at $f_\mathrm{sw}$. The result:
 
+:::figure fig-three-phase-bridge
+
 :::equation pwm-inverter-voltage
 
 The fundamental peak is proportional to the modulation index and to half of the DC voltage $U_\mathrm{dc}$. The index is at most 1 in the linear range, which fixes the **DC-link voltage** needed for a given AC voltage: a three-phase 400 V (line-to-line, RMS) grid needs a DC link of about 650 V with plain sine–triangle PWM, since the peak per phase is $400\sqrt{2/3} \approx 327$ V and $U_\mathrm{dc} \ge 2\cdot 327 = 653$ V. Adding a third harmonic to the reference, or using space-vector modulation, gains about 15 %. This is the reasoning of the problem below.

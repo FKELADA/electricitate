@@ -36,6 +36,8 @@ problems: [igbt-switching-loss]
 
 **The switching-loss model.** If the voltage and current cross linearly and overlap, the energy lost in one on–off cycle is about half of $U\,I\,t_\mathrm{sw}$, and there are $f_\mathrm{sw}$ cycles per second:
 
+:::figure fig-switching-waveforms
+
 :::equation switching-loss
 
 The model is for *hard switching*, where the switch has to take the full voltage and current at once. Real datasheets give the turn-on and turn-off energies as curves, measured at a given voltage, current and temperature, and the model should be read as an order of magnitude with $t_\mathrm{sw}$ an effective value. A kilovolt IGBT module switching 1 kA with an effective $t_\mathrm{sw}$ of 1 µs, at 1 kHz, loses about 0.5 kW from switching, to which conduction losses add of the order of a kilowatt <!-- verify: order of magnitude, derived from the model; no source needed beyond the equation -->.

@@ -35,6 +35,8 @@ The fluxes are linear combinations of currents. In words: the d-axis stator flux
 
 **Counting the states.** One flux for each stator axis (2), the field (1), the d-axis damper (1), and one or two q-axis dampers (1 or 2), make five or six flux states. Add the speed deviation and the rotor angle, the two states of the [[swing-equation]], and the model has seven or eight states. The usual full model, eight states, has a field winding, one d damper and two q dampers (one for the round rotor's deep eddy currents, one for the surface ones). The torque that couples the electrical part to the mechanical one is
 
+:::figure fig-sm-dq-circuits
+
 :::equation electromagnetic-torque-dq
 
 the product of a flux in one axis and the current in the other. <!-- verify: the exact damper circuits (one d, two q) in the "full" model follow IEEE 1110 model 2.2 for round-rotor and 2.1 for salient-pole machines -->

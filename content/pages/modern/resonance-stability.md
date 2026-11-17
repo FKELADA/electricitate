@@ -36,6 +36,8 @@ with {{sym:inductiveReactance}} the total series reactance of generator, transfo
 
 **What the rotor sees.** A current at $f_\mathrm{er}$ in the stator winding, in a three-phase machine, produces a magnetic field that turns at that frequency relative to the stator. Seen from the rotor, which turns at synchronous speed, the field has a frequency of $f - f_\mathrm{er}$: a *complementary* frequency, 23 Hz for $f_\mathrm{er} = 27$ Hz at 50 Hz. <!-- verify: the complementary frequency f − f_er seen by the rotor and the corresponding torque pulsation; standard in Anderson, Agrawal, Van Ness, Subsynchronous Resonance in Power Systems, 1990 --> The result is a pulsating electrical torque on the rotor at that frequency.
 
+:::figure fig-ssr-system
+
 **The shaft.** A turbine-generator is a long shaft with several masses (high-pressure, intermediate-pressure and low-pressure turbine sections, generator, exciter), joined by elastic shaft sections. Such a chain of masses has *torsional* modes, each with its own frequency, usually from about 10 to 50 Hz for large steam units. <!-- verify: typical torsional mode frequencies of a large steam turbine-generator (about 10 to 50 Hz, several modes) --> The modes are lightly damped, since the steel has little internal friction and the mechanical damping is small. If the torque pulsation has a frequency close to one of them, the shaft is excited like a swing pushed in rhythm.
 
 Three mechanisms are distinguished, in the usual taxonomy. <!-- verify: taxonomy from IEEE Subsynchronous Resonance Working Group: "Terms, definitions and symbols for subsynchronous oscillations", IEEE Trans. PAS 104(6), 1985 -->

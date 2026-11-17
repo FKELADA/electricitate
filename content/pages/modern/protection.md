@@ -51,6 +51,8 @@ Because a relay can fail, protection is *redundant*: a main protection and a bac
 
 **Distance protection.** A line's impedance is proportional to its length, so a relay can estimate the distance to the fault by dividing the measured voltage by the measured current. The relay computes the *impedance seen*, and compares it with *zones*: zone 1 covers about 80 to 85 % of the line and is instantaneous; zone 2 covers the whole line and part of the next, with a delay of a few tenths of a second; zone 3 reaches further and serves as a remote backup, with a longer delay <!-- verify: typical zone reaches 80–85 % (zone 1), line plus 50 % of the next (zone 2), and delays of ~0.3 s and ~1 s -->. The 80 % reach leaves a margin because the measurement is not perfect. The remaining 20 % of the line is cleared at both ends by a communication scheme between the relays, called a *teleprotection* scheme.
 
+:::figure fig-distance-zones
+
 A weakness of the distance relay is that a heavily loaded line, or a voltage collapse, also lowers the impedance seen: the relay mistakes a stressed system for a fault. This matters for zone 3, as the blackouts below show.
 
 **Directional and earth-fault elements.** On a meshed network, the current of a fault can come from either side, so overcurrent relays are given a *directional* element that compares the phase of the current with a voltage reference. *Earth-fault* relays use the zero-sequence current and are set much lower than the phase relays, since an earth-fault current may be smaller than the load current, particularly in systems earthed through an impedance.

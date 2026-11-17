@@ -36,6 +36,8 @@ This is the impedance that, in each phase of a star, draws the base power at the
 
 **A single base power, a base voltage per zone.** The base power is chosen once for the whole network, 100 MVA being a common choice. The base voltage is chosen per voltage zone, usually the nominal line voltage of that zone. Across a transformer it changes in the ratio of the turns: a transformer with a 400/20 kV ratio links a zone with base 400 kV to one with base 20 kV. That is the whole trick, and it has a consequence: with such bases, the ideal transformer has a ratio of 1 in per unit and disappears from the diagram. The factor $(N_1/N_2)^2$ of [[transformer-model|the referred impedance]] is absorbed in the base impedances.
 
+:::figure fig-per-unit-zones
+
 **The impedance in per unit.** An impedance {{sym:impedance}} in ohms becomes
 
 :::equation per-unit-impedance

@@ -13,7 +13,7 @@ const PL = 3.0e11 // load, W
 const PG = 3.5e10 // rating of the units under droop control, W
 const D = 1
 
-function simulate(H: number, Rp: number, Tg: number, loss: number) {
+export function simulateFrequencyEvent(H: number, Rp: number, Tg: number, loss: number) {
   // Load self-regulation alone: the characteristic with no governors.
   const kLoad = solveEquation(eq('power-frequency-characteristic'), 'powerFrequencyCharacteristic', { frequency: F, activePower_g: 0, droop: 1, loadDamping: D, activePower_L: PL })
   const dt = 0.02
@@ -52,7 +52,7 @@ export function FrequencyEvent() {
   const [rp, setRp] = useState(0.05)
   const [tg, setTg] = useState(6)
   const [loss, setLoss] = useState(3e9)
-  const run = useMemo(() => simulate(H, rp, tg, loss), [H, rp, tg, loss])
+  const run = useMemo(() => simulateFrequencyEvent(H, rp, tg, loss), [H, rp, tg, loss])
   const bad = F + run.nadir < 49.2
   return (
     <LabFrame meta={LAB.get('frequency-event')!}>

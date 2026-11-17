@@ -1,0 +1,287 @@
+# Drawings added in the clarity review (src/figures/clarity.tsx) and for the Iberian blackout (src/figures/iberia.tsx).
+
+- id: fig-per-unit-zones
+  title: Voltage zones and one power base
+  kind: schematic
+  component: PerUnitZones
+  symbols: [baseVoltage, basePower]
+  equations: [base-impedance]
+  alt: A generator at 20 kV, a transformer to a 400 kV line, a transformer to a 63 kV load; three zones, each with its own base voltage, and one base power.
+  caption: >-
+    Each transformer starts a new voltage zone with its own {{sym:baseVoltage}}, chosen in the ratio of the turns; {{sym:basePower}} is
+    the same everywhere. With that choice the ideal transformers disappear from the per-unit diagram.
+
+- id: fig-ferranti-profile
+  title: Voltage along an open line
+  kind: computed
+  component: FerrantiProfile
+  symbols: [voltageRms, length]
+  equations: [ferranti-effect, phase-constant]
+  alt: Voltage profiles along 400 kV lines of 200, 400, 600 and 800 km open at the far end, rising from the sending end to the open end.
+  caption: >-
+    A 400 kV overhead line energised from one end, computed with {{eq:ferranti-effect}} at every point. The rise grows with the square of
+    the length at first, then faster: 2 % at 200 km, 10 % at 400 km, 52 % at 800 km.
+
+- id: fig-sm-dq-circuits
+  title: Equivalent circuits of a synchronous machine
+  kind: schematic
+  component: SmDqCircuits
+  symbols: [resistance, inductance, fieldVoltage]
+  equations: [park-voltage-equations]
+  alt: The d-axis circuit with stator leakage, magnetising inductance, d-axis damper and field winding with its voltage; the q-axis circuit with stator leakage, magnetising inductance and two dampers.
+  caption: >-
+    The machine in the rotor frame, one circuit per axis. The field winding, fed by {{sym:fieldVoltage}}, sits only on the d axis; the
+    dampers are short-circuited windings. Each inductance and resistance here is behind one of the reactances and time constants of the page.
+
+- id: fig-emt-vs-rms
+  title: EMT and RMS views of the same current
+  kind: computed
+  component: EmtVsRms
+  symbols: [current, currentRms, time]
+  equations: [sudden-short-circuit, rms-sine]
+  alt: The instantaneous current after a short circuit oscillates at 50 Hz inside a decaying envelope; the RMS value is a smooth decaying curve.
+  caption: >-
+    The same fault current two ways. An electromagnetic-transient model resolves every cycle, so it needs time steps of microseconds; a
+    phasor model computes only the RMS value {{sym:currentRms}}, which changes slowly and can be stepped in milliseconds.
+
+- id: fig-frequency-dip
+  title: Anatomy of a frequency dip
+  kind: computed
+  component: FrequencyDip
+  symbols: [frequency, time, frequencyRate]
+  equations: [rocof, steady-state-frequency-deviation]
+  alt: The frequency after the loss of 3 GW falls along a straight line at first, reaches its lowest point after several seconds and settles below 50 Hz.
+  caption: >-
+    The loss of 3 GW in an area like Continental Europe, from the simulation of the lab below. The initial slope {{sym:frequencyRate}} is
+    set by inertia, the nadir by the race with the governors, the settled value by droop and load.
+
+- id: fig-two-bus-load
+  title: The system behind the P–V curve
+  kind: schematic
+  component: TwoBusLoad
+  symbols: [voltageRms, reactance, activePower]
+  equations: [nose-curve]
+  alt: A source of fixed voltage behind a reactance feeding a load.
+  caption: >-
+    The simplest voltage-stability problem: a strong source, a reactance {{sym:reactance}} for the lines and transformers, and a load that
+    tries to keep drawing {{sym:activePower}} whatever the voltage at its terminals.
+
+- id: fig-mode-shapes
+  title: Mode shapes
+  kind: schematic
+  component: ModeShapes
+  symbols: []
+  equations: [mode-eigenvalue]
+  alt: Two compass plots; in a local mode one generator swings against the rest, in an inter-area mode one group of generators swings against another.
+  caption: >-
+    The right eigenvector of a mode, read on the rotor speeds. A local mode is one plant against its neighbours; an inter-area mode splits
+    the grid in two groups swinging against each other, and its frequency is low because each group is heavy.
+
+- id: fig-wscc9
+  title: The WSCC 9-bus system and its power flow
+  kind: computed
+  component: Wscc9OneLine
+  symbols: []
+  equations: [power-flow-equations, newton-raphson-power-flow]
+  alt: Three generator buses connected through transformers to a ring of six buses with three loads, labelled with the voltage magnitudes and angles of the solution.
+  caption: >-
+    Anderson and Fouad's 9-bus system, the voltages computed by the Newton–Raphson method of the lab: bus 1 is the slack, buses 2 and 3
+    hold their voltage (PV), the others are loads or junctions (PQ).
+
+- id: fig-switching-waveforms
+  title: Switching losses
+  kind: schematic
+  component: SwitchingWaveforms
+  symbols: [voltage, current, power]
+  equations: [switching-loss]
+  alt: Voltage falls while current rises at turn-on, and the reverse at turn-off; their product is a triangle of lost power at each transition.
+  caption: >-
+    At each transition the switch carries current while it still has voltage across it. The two triangles are the switching losses, paid
+    at every period; between them only the small conduction loss remains.
+
+- id: fig-three-phase-bridge
+  title: The two-level three-phase converter
+  kind: schematic
+  component: ThreePhaseBridge
+  symbols: [voltageRms]
+  equations: [pwm-inverter-voltage]
+  alt: A DC link with a capacitor and three legs of two switches each, the midpoint of each leg feeding one phase through an inductor.
+  caption: >-
+    Six switches make three half-bridges. Each leg's midpoint is connected to one rail or the other; pulse-width modulation makes its
+    average follow a sine wave, and the inductors smooth the current.
+
+- id: fig-hvdc-bipole
+  title: A bipolar HVDC link
+  kind: schematic
+  component: HvdcBipole
+  symbols: []
+  equations: [six-pulse-converter]
+  alt: Two AC grids, each with a converter station of two poles, a positive and a negative conductor between them, and earth electrodes.
+  caption: >-
+    The usual configuration for overhead links: two poles at plus and minus the DC voltage. In normal operation the currents cancel in
+    the neutral; if one pole is lost the other keeps half the power.
+
+- id: fig-wind-turbine-types
+  title: Four ways to connect a wind turbine
+  kind: schematic
+  component: WindTurbineTypes
+  symbols: []
+  equations: []
+  alt: Fixed-speed squirrel-cage generator, wound rotor with variable resistance, doubly-fed induction generator with a partial converter, and a generator behind a full converter.
+  caption: >-
+    From the direct-on-line induction generator of the first Danish turbines to the full converter of today's offshore machines, the
+    converter took over more of the power, and with it the turbine's behaviour on the grid.
+
+- id: fig-storage-map
+  title: Storage by power and duration
+  kind: schematic
+  component: StorageMap
+  symbols: [activePower]
+  equations: [battery-energy]
+  alt: Storage technologies placed by power and discharge duration on logarithmic axes, from supercapacitors to hydrogen.
+  caption: >-
+    Indicative ranges. The power is set by the converter or the turbine, the duration by the energy store; batteries fill the minutes to
+    hours, pumped hydro the hours to a day, hydrogen the days to seasons.
+
+- id: fig-inertia-share
+  title: RoCoF and the share of converters
+  kind: computed
+  component: InertiaShare
+  symbols: [frequencyRate]
+  equations: [system-inertia, rocof]
+  alt: The initial rate of change of frequency after losing 3 GW grows slowly with the share of converter generation, then steeply above about 60 percent.
+  caption: >-
+    A 300 GVA area losing 3 GW, the synchronous machines at H = 5 s, the converters at none. The RoCoF goes as one over the share of
+    machines: it doubles at 50 % and grows tenfold at 90 %.
+
+- id: fig-voltage-hierarchy
+  title: The hierarchy of voltage control
+  kind: schematic
+  component: VoltageHierarchy
+  symbols: []
+  equations: []
+  alt: Primary voltage control at each unit within a second, secondary control in a region within about a minute, tertiary set by the operator over longer times.
+  caption: >-
+    Three levels, separated in time so that they do not fight: each unit holds its own voltage, a regional controller shares the reactive
+    power among units, and the operator sets the targets.
+
+- id: fig-distance-zones
+  title: Zones of distance protection
+  kind: schematic
+  component: DistanceZones
+  symbols: []
+  equations: []
+  alt: Zone 1 covers about 80 percent of the protected line, zone 2 reaches beyond the next station with a delay, zone 3 covers the next line as back-up.
+  caption: >-
+    The relay measures the impedance to the fault. Zone 1 stops short of the far end, where measurement errors could make it overreach;
+    zone 2 covers the rest with a delay; zone 3 backs up the next line.
+
+- id: fig-pmu-architecture
+  title: A synchrophasor system
+  kind: schematic
+  component: PmuArchitecture
+  symbols: []
+  equations: []
+  alt: PMUs in three substations, timed by satellites, sending time-stamped phasors to a phasor data concentrator that feeds control-centre applications.
+  caption: >-
+    The common clock is what makes phasors from distant substations comparable: their angles are measured against the same time
+    reference, so their difference is the real angle across the grid.
+
+- id: fig-tve-circle
+  title: Total vector error
+  kind: schematic
+  component: TveCircle
+  symbols: [phaseAngle, totalVectorError]
+  equations: [tve-definition, tve-phase-error]
+  alt: The true phasor with a small circle around its tip; a measured phasor rotated by a small angle whose tip stays inside the circle.
+  caption: >-
+    The standard asks the measured phasor's tip to stay within a circle of radius 1 % of the true phasor's length. A phase error
+    {{sym:phaseAngle}} alone uses the whole budget at 0.57°.
+
+- id: fig-substation-buses
+  title: Station bus and process bus
+  kind: schematic
+  component: SubstationBuses
+  symbols: []
+  equations: []
+  alt: Station level with operator interface and gateway, the station bus, bay-level protection and control devices, the process bus, and merging units and breaker interfaces next to the equipment.
+  caption: >-
+    In a digital substation the copper between the yard and the relays is replaced by fibre: merging units digitise the currents and
+    voltages next to the equipment and publish them on the process bus.
+
+- id: fig-impedance-view
+  title: A converter against the grid
+  kind: schematic
+  component: ImpedanceView
+  symbols: [impedance]
+  equations: [short-circuit-ratio]
+  alt: A converter drawn as a current source with its own impedance in parallel, connected to the grid drawn as a voltage source behind its impedance.
+  caption: >-
+    The impedance-based view of converter-driven stability: two impedances {{sym:impedance}}, the converter's (set by its controls) and
+    the grid's (large when the grid is weak), and a stability criterion on their ratio at every frequency.
+
+- id: fig-ssr-system
+  title: Sub-synchronous resonance
+  kind: computed
+  component: SsrSystem
+  symbols: [inductiveReactance, capacitiveReactance]
+  equations: [series-compensation-resonance]
+  alt: A generator connected through a series-compensated line, and a frequency axis showing the electrical resonance, its complement seen by the rotor and the shaft's torsional modes.
+  caption: >-
+    With 50 % series compensation the line resonates at about 35 Hz; the rotor sees it at about 15 Hz, close to a torsional mode of the
+    shaft. The torsional frequencies here are illustrative.
+
+- id: fig-blackout-timeline
+  title: Major blackouts since 1965
+  kind: schematic
+  component: BlackoutTimeline
+  symbols: []
+  equations: []
+  alt: Twelve major blackouts from 1965 to 2025 on a timeline, coloured by their dominant mechanism.
+  caption: >-
+    The dominant mechanism of each event, simplified: most started as cascades of overloads, some as voltage or frequency problems, one as
+    an oscillation. The colours are a reading aid, not a classification of record.
+
+- id: fig-iberia-system
+  title: The Iberian system at 12:32, 28 April 2025
+  kind: schematic
+  component: IberiaSystem
+  symbols: []
+  equations: []
+  alt: Portugal, Spain divided into a south-west region producing 18.7 GW for 8.3 GW of demand and the rest of Spain, France linked by AC lines and HVDC, Morocco by AC.
+  caption: >-
+    Figures of the ENTSO-E Expert Panel's final report (figure 1-4 and chapter 1): a south-west dominated by solar power, sending its
+    surplus north; Spain exporting about 5 GW in total; a transmission angle of about 80° across the country.
+
+- id: fig-iberia-sequence
+  title: The last 85 seconds
+  kind: schematic
+  component: IberiaSequence
+  symbols: []
+  equations: []
+  alt: Cumulative generation lost in Spain from 12:32:00, in steps, reaching more than 2.5 GW by 12:33:18, followed by the separation from Morocco and France and the collapse.
+  caption: >-
+    From the final report's timeline (section 1.3). The losses are not drawn to the exact shape of their ramps, only their totals and
+    times; the voltage at the 400 kV level rose throughout.
+
+- id: fig-iberia-spiral
+  title: The overvoltage spiral
+  kind: schematic
+  component: IberiaSpiral
+  symbols: []
+  equations: [shunt-voltage-step]
+  alt: A loop in which plants trip on overvoltage, the reactive power they absorbed disappears, and the voltage rises further, with the factors that fed it.
+  caption: >-
+    The mechanism at the heart of the report's root cause tree, simplified: each plant that tripped had been absorbing reactive power, so
+    its loss raised the voltage at the others. The factors on the left are among those the Expert Panel lists.
+
+- id: fig-iberia-restoration
+  title: Restoration milestones
+  kind: schematic
+  component: IberiaRestoration
+  symbols: []
+  equations: []
+  alt: Restoration milestones from 12:43 on 28 April to about 04:00 on 29 April.
+  caption: >-
+    From the final report (section 1.5). The grid was rebuilt top-down from France and Morocco and bottom-up from black-start plants,
+    several of which failed to start or to hold their island.

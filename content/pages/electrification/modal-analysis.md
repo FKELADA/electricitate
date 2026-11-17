@@ -45,6 +45,8 @@ The figure shows the usual picture: a few modes lie to the left of the 5 % line,
 
 **Step 3: eigenvectors and mode shapes.** For each eigenvalue $\underline{\lambda}_i$ there is a right eigenvector $\mathbf{v}_i$, with $\mathbf{A}\mathbf{v}_i = \underline{\lambda}_i\mathbf{v}_i$, and a left eigenvector $\mathbf{w}_i$, with $\mathbf{w}_i^{\mathsf T}\mathbf{A} = \underline{\lambda}_i\mathbf{w}_i^{\mathsf T}$. The free response is a sum of modes, each along its right eigenvector. The right eigenvector is the **mode shape**: it says *how* the states move in that mode. For the speed states of the machines, the shape tells which machines swing against which, and with what relative amplitude and phase. In an inter-area mode, machines in one region have shapes of opposite sign to the machines in another. The left eigenvector says how much each state *excites* the mode (observability or controllability, in a control language).
 
+:::figure fig-mode-shapes
+
 **Step 4: participation factors.** Because the mode shape depends on the units of the states, a large entry may only mean a state is measured in small units. Participation factors fix this by combining both vectors:
 
 :::equation participation-factor

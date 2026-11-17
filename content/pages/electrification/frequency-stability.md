@@ -30,6 +30,8 @@ labs: [frequency-event]
 
 1. **Inertia (first seconds).** Before any control acts, the missing power $\Delta P$ is taken from the kinetic energy of the rotors. The rate of change of frequency (RoCoF) is
 
+:::figure fig-frequency-dip
+
 :::equation rocof
 
 where $H$ and $S$ are the inertia constant and rated power of the machines in the area, summed. As an illustration (assumed numbers, not a measured case): a loss of 1 % of the synchronised power in an area with an average $H$ of 5 s gives $50 \times 0.01 / (2 \times 5) = 0.05$ Hz/s at the start. The RoCoF is at its steepest in the first instants and is read by the grid's protection in some countries as a sign of islanding.

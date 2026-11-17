@@ -57,6 +57,8 @@ For air at 1.225 kg/m³, a rotor of 150 m diameter (17 700 m²) at 12 m/s with $
 3. **Doubly-fed induction generator (DFIG)**: a wound-rotor induction machine whose stator is connected to the grid and whose rotor is fed through a partial-rated converter (about 30 % of the rating). The speed range is around ±30 % of synchronous, the converter handles only the *slip power*, and the turbine controls active and reactive power independently. The stator is directly coupled to the grid, so its currents rise in a fault; the converter must be protected, usually by a *crowbar* that short-circuits the rotor.
 4. **Full converter**: a synchronous (often permanent-magnet) or induction generator whose whole output goes through a back-to-back converter. The generator is decoupled from the grid, the speed range is wide, and the grid sees only the converter (see [[converters]]). A gearless direct-drive version suits large offshore turbines.
 
+:::figure fig-wind-turbine-types
+
 Types 3 and 4 dominate new installations <!-- verify: DFIG and full-converter turbines make up nearly all new large turbines since the 2000s -->. In types 3 and 4 the inertia of the rotor is *hidden* behind the converter: the machine keeps its kinetic energy but the grid does not feel it, unless the control is designed to release it (see [[low-inertia-grids]]).
 
 **Wake effects.** A turbine extracts energy, and behind it the wind is slower and more turbulent. A downstream turbine in the wake produces less, and suffers more mechanical stress. In a farm, wake losses cost typically 5 to 15 % of the energy, depending on the spacing and layout <!-- verify: typical wake losses of 5–15 % in large offshore wind farms -->. Spacing between turbines of five to ten rotor diameters is common.

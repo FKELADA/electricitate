@@ -30,6 +30,8 @@ labs: [pv-curve]
 
 **The mechanism in one circuit.** Take the simplest picture: a source of fixed phase voltage $U_1$ behind a reactance $X$ feeding a load of power $P$ at unity power factor. The voltage $U_2$ at the load is found from
 
+:::figure fig-two-bus-load
+
 :::equation nose-curve
 
 Plot $U_2$ against $P$ and you get a curve shaped like a nose: for a small load there are two solutions, a high voltage (the normal operating point) and a low one (a theoretical solution at huge current that no one wants); as the load grows they approach and merge at the tip. Beyond the tip there is no solution at all: the network cannot deliver that power at any voltage.
