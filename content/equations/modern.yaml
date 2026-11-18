@@ -7,13 +7,13 @@
   latex: 'P_\mathrm{sw} = \tfrac{1}{2}\,U\,I\,t_\mathrm{sw}\,f_\mathrm{sw}'
   symbols: [activePower_sw, voltageRms, currentRms, time_sw, frequency_sw]
   derivedFrom: [electric-power, energy-power]
-  assumptions: [hard switching, voltage and current change linearly and overlap during each transition, t_sw the sum of the turn-on and turn-off times, U the DC voltage and I the switched current]
+  assumptions: [hard switching of an inductive (clamped) load, current and voltage change linearly and one after the other during each transition, t_sw the sum of the turn-on and turn-off times, U the DC voltage and I the switched current]
   derivation:
-    - latex: 'W_\text{transition} = \int u\,i\,\mathrm{d}t \approx \tfrac{1}{4}\,U\,I\,t_\text{on} + \tfrac{1}{4}\,U\,I\,t_\text{off}\ \text{(simplest overlap)}'
-      why: During a transition the voltage falls while the current rises (or the reverse); the energy lost is the integral of their product.
+    - latex: 'W_\text{on} = \int_{t_\text{on}} u\,i\,\mathrm{d}t = \tfrac{1}{2}\,U\,I\,t_\text{on},\qquad W_\text{off} = \tfrac{1}{2}\,U\,I\,t_\text{off}'
+      why: With an inductive load the switch must take the whole current before its voltage can fall (at turn-on), and hold the whole voltage before its current can fall (at turn-off). The power u i therefore rises linearly to U I and back to zero over each transition, a triangle of area ½ U I t.
       uses: [electric-power, energy-power]
-    - latex: 'P_\mathrm{sw} \approx \tfrac{1}{2}\,U\,I\,t_\mathrm{sw}\,f_\mathrm{sw}'
-      why: With the usual triangular overlap the energy per on–off cycle is ½ U I t_sw; there are f_sw cycles per second.
+    - latex: 'P_\mathrm{sw} = (W_\text{on} + W_\text{off})\,f_\mathrm{sw} = \tfrac{1}{2}\,U\,I\,t_\mathrm{sw}\,f_\mathrm{sw}'
+      why: One turn-on and one turn-off per period, f_sw periods per second, with t_sw = t_on + t_off. (With a resistive load both would change at once and the energy would be only U I t / 6 per transition.)
   note: Losses grow with the switching frequency, which is why the faster silicon carbide devices, with t_sw of tens of nanoseconds instead of hundreds, allow higher frequencies and smaller filters.
   page: power-semiconductors
   relation: { lhs: activePower_sw, rhs: '0.5 * voltageRms * currentRms * time_sw * frequency_sw' }

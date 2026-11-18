@@ -33,6 +33,8 @@ problems: [droop-sharing]
 
 With {{sym:avrGain}} of 100 to 400 and a time constant of a few hundredths of a second, the terminal voltage stays within a fraction of a percent of the reference. The model has limits that are not drawn: the exciter's ceiling voltage (a few times rated), which a large disturbance reaches at once, and the minimum, which bounds the field voltage below.
 
+:::figure thesis-sm-avr
+
 **Synchronising and damping torque.** After a small disturbance the electrical power of a machine changes by a component in phase with the angle, which pulls the rotor back, and a component in phase with the speed, which damps it. This is the view of Heffron and Phillips and of deMello and Concordia:
 
 :::equation damping-torque
@@ -43,6 +45,8 @@ The synchronising coefficient {{sym:synchronizingCoefficient}} sets the frequenc
 
 **The stabiliser.** The PSS takes a measure of the rotor's speed (or of the accelerating power, or of the frequency), passes it through a *washout* filter (a high-pass that removes the steady value, so that the stabiliser acts only on oscillations), then through one or two *phase-lead* stages that compensate the lag of the exciter and the field, and a gain. The output is added to the AVR's input. It thus creates an electrical torque in phase with the speed, positive damping, at the frequency of the modes of interest, 0.2 to 2 Hz. The standard multi-band model of IEEE Std 421.5, the PSS2B, uses two inputs (speed and power) and several filter bands to cover local and inter-area modes. <!-- verify: PSS2B structure, its two inputs and its filter bands, in IEEE 421.5-2005 --> Setting the lead needs a model of the machine, the exciter and the network at the mode's frequency, or a field test, and a badly tuned stabiliser can do harm: too little lead gives no damping, too much lag hurts the synchronising torque.
 
+:::figure thesis-sm-pss
+
 **Limiters.** A regulator that kept the voltage whatever happened would burn the field winding or push the machine out of step. *Over-excitation limiters* reduce the field current after a delay, when it exceeds the thermal limit of the winding. *Under-excitation limiters* stop the field from being reduced beyond the point at which the machine would lose synchronism or its end region would overheat. They act in the seconds to minutes after a disturbance and are central to the voltage-stability studies, in which the over-excitation limiter, by taking away the machine's voltage support, is often the event that triggers a collapse. <!-- verify: over-excitation limiter action as a trigger of voltage instability (Van Cutsem & Vournas 1998; Kundur ch. 14) -->
 
 ### Governors
@@ -52,6 +56,8 @@ The synchronising coefficient {{sym:synchronizingCoefficient}} sets the frequenc
 :::equation governor-droop
 
 A droop of 5 % means that a 5 % fall in frequency, 2.5 Hz at 50 Hz, would take the unit from no load to full load. Every unit under droop control shares a change of load in proportion to its rating divided by its droop, with no communication between them: this is *primary control*, and the sum of these droops, with the load's own response, is the network characteristic of [[frequency-stability]]. After primary control, the frequency has not returned to its nominal value; secondary control, a slower loop from the operator, does that, see [[frequency-control]].
+
+:::figure thesis-sm-governor
 
 **Steam, hydro, gas.** The turbine dictates the speed at which the governor can act.
 

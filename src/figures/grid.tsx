@@ -1,5 +1,6 @@
 // Part III drawings: appliance powers, voltage levels, a transmission grid, a distribution feeder.
 import { AcSource, Inductor, L, MidArrow, Svg, T, Wire } from './kit'
+import { OneLine } from './oneline'
 
 /** Typical power of household appliances, on a logarithmic scale. */
 export function AppliancePowers() {
@@ -118,65 +119,42 @@ export function VoltageLevels() {
   )
 }
 
-/** A meshed transmission grid: substations, lines, plants, an interconnector. */
+/** A meshed transmission grid: substations, lines, plants, an interconnector, laid out with oneline.tsx. */
 export function TransmissionMesh() {
-  const subs: Record<string, [number, number]> = {
-    A: [110, 80],
-    B: [270, 60],
-    C: [440, 90],
-    D: [150, 220],
-    E: [320, 200],
-    F: [480, 240],
-  }
-  const lines: [string, string][] = [
-    ['A', 'B'], ['B', 'C'], ['A', 'D'], ['B', 'E'], ['C', 'F'], ['D', 'E'], ['E', 'F'], ['A', 'E'],
-  ]
   return (
-    <Svg w={620} h={345} label="A meshed transmission grid: six substations connected by lines forming loops, two power plants, a link to a neighbouring country and transformers to the distribution networks">
-      {lines.map(([a, b]) => (
-        <line key={a + b} className="fig-wire" x1={subs[a][0]} y1={subs[a][1]} x2={subs[b][0]} y2={subs[b][1]} strokeWidth={2.5} />
-      ))}
-      <line className="fig-wire" x1={440} y1={90} x2={590} y2={50} strokeDasharray="7 5" strokeWidth={2.5} />
-      <T x={585} y={36} anchor="end" cls="fig-small">
-        interconnector to a neighbour
-      </T>
-      {Object.entries(subs).map(([k, [x, y]]) => (
-        <g key={k}>
-          <rect x={x - 12} y={y - 12} width={24} height={24} rx={4} className="fig-element" />
-          <T x={x} y={y}>
-            {k}
-          </T>
-        </g>
-      ))}
-      {[
-        [110, 80, 40, 40],
-        [480, 240, 560, 290],
-      ].map(([x, y, gx, gy], k) => (
-        <g key={k}>
-          <line className="fig-wire" x1={x} y1={y} x2={gx} y2={gy} />
-          <circle cx={gx} cy={gy} r={14} className="fig-element" />
-          <T x={gx} y={gy}>
-            G
-          </T>
-        </g>
-      ))}
-      {[
-        [150, 220],
-        [320, 200],
-      ].map(([x, y], k) => (
-        <g key={k}>
-          <line className="fig-wire" x1={x} y1={y + 12} x2={x} y2={y + 42} />
-          <Tx x={x} y={y + 54} />
-          <MidArrow x={x} y={y + 80} angle={Math.PI / 2} cls="fig-current" size={7} />
-          <T x={x} y={y + 98} cls="fig-small">
-            to distribution
-          </T>
-        </g>
-      ))}
-      <T x={300} y={14} cls="fig-small">
-        loops: if one line trips, the power finds another path (the N−1 rule)
-      </T>
-    </Svg>
+    <OneLine
+      w={640}
+      h={460}
+      label="A meshed transmission grid: six substations connected by lines forming loops, two power plants, a link to a neighbouring country and transformers to the distribution networks"
+      buses={[
+        { id: 'A', at: [110, 110], name: 'A' },
+        { id: 'B', at: [320, 110], name: 'B' },
+        { id: 'C', at: [520, 110], name: 'C' },
+        { id: 'D', at: [110, 250], name: 'D' },
+        { id: 'E', at: [320, 250], name: 'E' },
+        { id: 'F', at: [520, 250], name: 'F' },
+        { id: 'd1', at: [110, 360], len: 44 },
+        { id: 'd2', at: [320, 360], len: 44 },
+      ]}
+      elements={[
+        { kind: 'line', from: 'A', to: 'B' },
+        { kind: 'line', from: 'B', to: 'C' },
+        { kind: 'line', from: 'A', to: 'D' },
+        { kind: 'line', from: 'B', to: 'E' },
+        { kind: 'line', from: 'C', to: 'F' },
+        { kind: 'line', from: 'D', to: 'E' },
+        { kind: 'line', from: 'E', to: 'F' },
+        { kind: 'line', from: 'A', to: 'E' },
+        { kind: 'gen', bus: 'A', side: 'n', label: 'power plant' },
+        { kind: 'gen', bus: 'F', side: 's', label: 'power plant' },
+        { kind: 'grid', bus: 'C', side: 'n', label: 'interconnector to a neighbour' },
+        { kind: 'trafo', from: 'D', to: 'd1' },
+        { kind: 'trafo', from: 'E', to: 'd2' },
+        { kind: 'load', bus: 'd1', side: 's', label: 'to distribution' },
+        { kind: 'load', bus: 'd2', side: 's', label: 'to distribution' },
+      ]}
+      note="loops: if one line trips, the power finds another path (the N−1 rule)"
+    />
   )
 }
 

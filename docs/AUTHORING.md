@@ -86,6 +86,14 @@ Every image or drawing is a registry entry: `id` (prefix `fig-` for drawings, `p
 
 Drawings use only the kit in `src/figures/kit.tsx`: `Svg`, `Wire`, `Resistor`, `Inductor`, `Capacitor`, `DcSource`, `AcSource`, `Switch`, `Meter`, `Magnet`, `Coil`, `Arrow`, `MidArrow`, `FieldDot`, `Dim`, field lines (`trace`, `FieldLine`, `barMagnetField`), and labels `L` (a registered symbol, typeset) or `T` (plain words). Colours have fixed meanings: blue = field, red = current, green = motion, violet = force, copper and iron for materials; north pole red, south pole blue. Circuit symbols follow IEC 60617. Directions must be physically right (Lenz, right-hand rules): write the reasoning in a comment.
 
+**Describe, don't place.** Hand-placed coordinates are what make drawings misaligned and labels collide, so new drawings use the layout components, and hand placement is kept for what they cannot express (field lines, machines, maps):
+
+- **Charts** (`src/figures/chart.tsx`, any `computed` plot): `<Chart x={{ min, max, log?, ticks?, format?, sym, unit }} y={…} series={[{ fn | pts, tone, dash?, legend? | label? }]} marks hrules vrules bands note />`. It draws the axes with nice ticks and a grid, cuts curves at the plot's edge, puts the legend in the emptiest corner (or in a row above the plot when no corner is free), and places every label (marks, rules, bands, direct labels) at the candidate position that crosses the fewest curves and labels. `children` receives the scales, for extra marks such as bars. Examples: `src/figures/services-charts.tsx`.
+- **Block diagrams** (`src/figures/blocks.tsx`, control loops and signal chains): `<BlockDiagram nodes={[{ id, at: [col, row], kind: 'block' | 'sum' | 'point', text?, sym? }]} edges={[{ from, to, fromSide?, toSide?, lane?, sign?, text? | sym? }]} />`. Blocks size themselves to their words, wires are orthogonal, feedback paths run in a `lane` row, branch points get dots. Example: `AvrPssLoop` in `src/figures/models.tsx`.
+- **Images from Fadi's thesis** (`content/figures/thesis.yaml`) are preferred to a new drawing when the thesis already has the schematic: render the PDF figure with the thesis's own crop (`pdftocairo`, 150 dpi), credit it to the thesis on theses.fr, and say in the caption how its notation maps onto the registry.
+
+**Check the layout** with `npm run figures:check` (dev server running): it opens every drawing alone at `#/figure/<id>` in headless Chrome and reports labels that overlap, leave the drawing, or have a line through them; `-- --shots` also saves a PNG of each, and `-- fig-a fig-b` checks only those. Mark decorative strokes that may cross labels (grid lines, outlines) with `data-qa="ignore"`. A new or changed drawing should come out clean.
+
 Equations and problems take an optional `figure:` id.
 
 ## Labs (`src/labs/`)

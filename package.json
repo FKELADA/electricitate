@@ -10,7 +10,8 @@
     "typecheck": "tsc -b",
     "lint": "oxlint",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "figures:check": "node scripts/check-figures.mjs"
   },
   "engines": {
     "node": ">=20"

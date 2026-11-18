@@ -19,6 +19,36 @@ import {
   Wire,
 } from './kit'
 
+/** A traced field line cut wherever `hole` is true (inside a charge, under a label); the arrowhead stays on one piece. */
+export function CutFieldLine({ pts, holes, arrow = 0.35, cls = 'fig-field' }: { pts: [number, number][]; holes: (x: number, y: number) => boolean; arrow?: number; cls?: string }) {
+  const pieces: { from: number; pts: [number, number][] }[] = []
+  pts.forEach((p, i) => {
+    if (holes(p[0], p[1])) return
+    const last = pieces[pieces.length - 1]
+    if (last && last.from + last.pts.length === i) last.pts.push(p)
+    else pieces.push({ from: i, pts: [p] })
+  })
+  const usable = pieces.filter((p) => p.pts.length > 8)
+  const at = Math.round(arrow * (pts.length - 1))
+  // the arrow goes on the piece that holds the original arrow position, else on the longest piece
+  const owner = usable.find((p) => at >= p.from && at < p.from + p.pts.length)
+  const home = owner ?? usable.reduce<(typeof usable)[number] | undefined>((a, b) => (!a || b.pts.length > a.pts.length ? b : a), undefined)
+  return (
+    <>
+      {usable.map((p, i) => (
+        <FieldLine key={i} pts={p.pts} cls={cls} arrows={p !== home ? [] : owner ? [(at - p.from) / (p.pts.length - 1)] : [0.5]} />
+      ))}
+    </>
+  )
+}
+
+/** Boxes (x, y, w, h) around the symbols of ChargeFieldLines, in drawing units. */
+const labelBoxes: [number, number, number, number][] = [
+  [176, 104, 28, 26],
+  [336, 104, 28, 26],
+  [476, 26, 28, 28],
+]
+
 /** Field lines of two point charges, opposite or alike. */
 export function ChargeFieldLines() {
   const [like, setLike] = useState(false)
@@ -31,6 +61,9 @@ export function ChargeFieldLines() {
     [like],
   )
   const lines = useMemo(() => chargeFieldLines(charges, [-100, -100, 640, 400], 14), [charges])
+  // Lines stop at the edge of each charge and leave a gap around the labels, so nothing runs through a symbol.
+  const holes = (x: number, y: number) =>
+    charges.some((c) => Math.hypot(x - c.x, y - c.y) < 12) || labelBoxes.some(([bx, by, bw, bh]) => x > bx && x < bx + bw && y > by && y < by + bh)
   return (
     <div className="fig-interactive">
       <Svg w={540} h={300} label={like ? 'Field lines of two equal positive charges, pushing each other apart' : 'Field lines from a positive charge ending on an equal negative charge'}>
@@ -41,7 +74,7 @@ export function ChargeFieldLines() {
         </defs>
         <g clipPath={`url(#${clip})`}>
           {lines.map((pts, i) => (
-            <FieldLine key={i} pts={pts} arrows={[0.35]} />
+            <CutFieldLine key={i} pts={pts} holes={holes} />
           ))}
         </g>
         {charges.map((c, i) => (
@@ -83,7 +116,7 @@ export function TorsionBalance() {
       <circle className="fig-ball" cx={232} cy={250} r={8} />
       <path className="fig-dim" d="M150 262 Q280 290 410 262" strokeDasharray="4 3" />
       <Arrow x1={182} y1={250} x2={140} y2={250} cls="fig-force" />
-      <L x={150} y={232} sym="force" />
+      <L x={118} y={228} sym="force" />
       <Dim x1={190} y1={250} x2={232} y2={250} sym="distance" offset={26} />
       <T x={300} y={32} anchor="start" cls="fig-small">
         torsion head (angle read here)
@@ -116,7 +149,7 @@ export function GaussSphere() {
         return <Arrow key={k} x1={cx + 30 * Math.cos(a)} y1={cy + 30 * Math.sin(a)} x2={cx + 140 * Math.cos(a)} y2={cy + 140 * Math.sin(a)} cls="fig-field-arrow" head={7} />
       })}
       <ChargeDot x={cx} y={cy} q={1} />
-      <L x={cx + 26} y={cy + 24} sym="charge" anchor="start" />
+      <L x={cx - 21} y={cy} sym="charge" />
       <L x={cx + 150} y={cy - 70} sym="Evec" anchor="start" />
       <Dim x1={cx} y1={cy} x2={cx - 74} y2={cy + 74} sym="distance" offset={-12} />
       <T x={cx + 112} y={cy + 100} anchor="start" cls="fig-small">
@@ -262,7 +295,7 @@ export function WireField() {
       ))}
       <FieldDot x={cx} y={cy} out r={11} cls="fig-current" />
       <L x={cx + 24} y={cy - 18} sym="current" anchor="start" />
-      <L x={cx + 92} y={cy - 92} sym="B" />
+      <L x={cx + 74} y={cy - 74} sym="B" />
       <Dim x1={cx} y1={cy} x2={cx + 125} y2={cy} sym="distance" offset={12} />
       <T x={cx} y={306} cls="fig-small">
         current out of the page (⊙)
@@ -416,7 +449,7 @@ export function EmWave() {
         <L x={x0 + len + 30} y={y0 - 22} sym="speedOfLight" />
         <L x={x0 + 20} y={y0 - 90} sym="Evec" />
         <L x={x0 - 30} y={y0 + 46} sym="Bvec" />
-        <Dim x1={x0 + lamPx * 0.25} y1={y0 + 95} x2={x0 + lamPx * 1.25} y2={y0 + 95} sym="wavelength" offset={0} />
+        <Dim x1={x0 + lamPx * 0.25} y1={y0 + 85} x2={x0 + lamPx * 1.25} y2={y0 + 85} sym="wavelength" offset={12} />
       </Svg>
       <div className="fig-controls">
         <button className="btn small ghost" onClick={() => setPlaying(!playing)}>

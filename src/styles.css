@@ -483,6 +483,25 @@ a.sym:hover, a.eqref:hover { color: var(--accent); text-decoration: none; }
 .fig-svg text { font-family: var(--sans); }
 .fig-text { fill: var(--fig-ink); font-size: 14px; }
 .fig-small { font-size: 12px; fill: var(--muted); }
+/* charts (src/figures/chart.tsx) */
+.fig-chart-grid { stroke: var(--line); stroke-width: 1; }
+.fig-chart-axis line { stroke: var(--fig-ink); stroke-width: 1.2; opacity: 0.75; }
+.fig-chart-rule { stroke-width: 1.3; stroke-dasharray: 5 4; fill: none; }
+.fig-chart-legend rect { fill: var(--surface); stroke: var(--line); stroke-width: 1; opacity: 0.94; }
+.fig-chart-label { fill: var(--fig-ink); }
+.fig-chart-band-label { fill: var(--fig-ink); font-weight: 600; }
+/* block diagrams (src/figures/blocks.tsx) */
+.fig-signal { stroke-width: 1.6; }
+.fig-signal-head { fill: var(--fig-ink); }
+.fig-block { stroke-width: 1.6; }
+.fig-sign { fill: var(--fig-ink); font-weight: 600; }
+/* one-line diagrams (src/figures/oneline.tsx) */
+.fig-busbar { fill: var(--fig-ink); }
+.fig-bus-name { font-weight: 600; fill: var(--fig-ink); font-size: 13px; }
+.figure-check { max-width: 760px; }
+.fig-row { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+.fig-row .fig-svg { max-width: 340px; flex: 1 1 300px; }
+.fig-check-report { font-size: 0.75rem; white-space: pre-wrap; color: var(--muted); }
 .fig-big { font-size: 22px; font-weight: 600; font-family: var(--serif); }
 .fig-label { overflow: visible; }
 .fig-label-box { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--fig-ink); font-size: 15px; line-height: 1; }

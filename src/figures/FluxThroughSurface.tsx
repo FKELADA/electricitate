@@ -21,28 +21,32 @@ export function FluxThroughSurface() {
   const nLen = 70
   const nx = cx + Math.sin(th) * nLen
   const ny = cy - Math.cos(th) * nLen
+  // The surface is perpendicular to the normal n = (sin θ, −cos θ), so it runs along (cos θ, sin θ) on screen.
+  // label "normal": beyond the arrow head, pushed away from the surface
+  const lx = nx + Math.sin(th) * 28
+  const ly = ny - Math.cos(th) * 12 - 2
   return (
     <div className="fig-interactive">
       <Svg w={520} h={300} label={`Uniform vertical field lines through a flat surface tilted by ${thetaDeg} degrees; ${crossing} lines cross it`}>
-        {xs.map((x) => (
-          <FieldLine
-            key={x}
-            pts={[
-              [x, 285],
-              [x, 15],
-            ]}
-            arrows={[0.12]}
-            cls={`fig-field ${Math.abs(x - cx) <= reach + 1e-9 ? 'hot' : 'faint'}`}
-          />
-        ))}
-        <line className="fig-surface" x1={cx - px} y1={cy + py} x2={cx + px} y2={cy - py} />
+        {xs.map((x) => {
+          const cls = `fig-field ${Math.abs(x - cx) <= reach + 1e-9 ? 'hot' : 'faint'}`
+          // A line is cut where the "normal" label sits, so that no stroke runs through the word.
+          if (Math.abs(x - lx) > 28) return <FieldLine key={x} pts={[[x, 285], [x, 15]]} arrows={[0.12]} cls={cls} />
+          return (
+            <g key={x}>
+              <FieldLine pts={[[x, 285], [x, ly + 10]]} arrows={[]} cls={cls} />
+              <FieldLine pts={[[x, ly - 10], [x, 15]]} arrows={[0.12]} cls={cls} />
+            </g>
+          )
+        })}
+        <line className="fig-surface" x1={cx - px} y1={cy - py} x2={cx + px} y2={cy + py} />
         <Arrow x1={cx} y1={cy} x2={nx} y2={ny} cls="fig-normal" />
         <path className="fig-dim" d={`M${cx} ${cy - 45}A45 45 0 0 1 ${cx + 45 * Math.sin(th)} ${cy - 45 * Math.cos(th)}`} fill="none" />
         {thetaDeg > 8 && <L x={cx + 58 * Math.sin(th / 2)} y={cy - 58 * Math.cos(th / 2)} sym="angle" />}
-        <T x={nx + 10} y={ny - 8} anchor="start" cls="fig-small">
+        <T x={lx} y={ly} cls="fig-small">
           normal
         </T>
-        <L x={cx + px + 18} y={cy - py + 16} sym="area" anchor="start" />
+        <L x={cx + px + 18} y={cy + py} sym="area" anchor="start" />
         <L x={40} y={30} sym="Bvec" />
       </Svg>
       <div className="fig-controls">

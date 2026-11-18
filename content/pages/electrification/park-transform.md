@@ -42,6 +42,8 @@ Here $\theta$ is the angle of the d axis from the axis of phase a. This is what 
 
 :::figure dq-frame
 
+:::figure thesis-sm-cross-section
+
 **What it buys.**
 
 - *Constants.* If $\theta$ turns at the same speed as the balanced set, the vector does not move in the new frame. The d and q components are constants (DC quantities) in steady state, where the phase quantities are sinusoids. Linear controllers, such as the PI regulators used in drives, can drive a DC error to zero. They cannot do this for a sinusoid without a steady error.

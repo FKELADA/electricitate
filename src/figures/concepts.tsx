@@ -4,9 +4,9 @@ import { Tex } from '../components/Tex'
 import { content } from '../lib/content'
 import { formatPlain, solveEquation } from '../lib/math'
 import { AcSource, Arrow, DcSource, FieldDot, Inductor, L, MidArrow, Svg, T, Wire } from './kit'
+import { Chart } from './chart'
 
 const eq = (id: string) => content.equation.get(id)!
-const path = (pts: [number, number][]) => `M${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`
 
 /** Charges crossing a section of a wire: the current is the charge per unit time through the section. */
 export function CurrentSection() {
@@ -91,45 +91,43 @@ export function ComplexPlane() {
 
 /** Three phase voltages: their waveforms over one period and their phasors, with one line voltage. */
 export function ThreePhaseWaves() {
-  const W = 300
-  const y0 = 150
-  const A = 70
   const lags = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3]
-  const wave = (lag: number) =>
-    path(Array.from({ length: 121 }, (_, k): [number, number] => [30 + (k / 120) * W, y0 - A * Math.cos((k / 120) * 2 * Math.PI - lag)]))
-  const cx = 470
-  const cy = 150
+  const tones = ['current', 'motion', 'field'] as const
+  const cx = 170
+  const cy = 135
   const R = 80
   // Phasors at angle −lag (lagging = clockwise; drawn with y up).
   const tip = (lag: number): [number, number] => [cx + R * Math.cos(-lag), cy - R * Math.sin(-lag)]
   const [ax, ay] = tip(0)
   const [bx, by] = tip(lags[1])
   return (
-    <Svg w={600} h={300} label="Left: three sine waves a third of a period apart. Right: three equal phasors 120 degrees apart, and the line voltage between two phases, longer by the square root of three">
-      <line className="fig-axis" x1={30} y1={y0} x2={30 + W} y2={y0} />
-      {lags.map((lag, k) => (
-        <g key={k} className={`phase-traces ${['ph-a', 'ph-b', 'ph-c'][k]}`}>
-          <path d={wave(lag)} />
-        </g>
-      ))}
-      <T x={30 + W / 2} y={y0 + A + 34} cls="fig-small">
-        one period: the three voltages peak in turn
-      </T>
-      {lags.map((lag, k) => {
-        const [x, y] = tip(lag)
-        return (
-          <g key={k}>
-            <Arrow x1={cx} y1={cy} x2={x} y2={y} cls={`fig-phase ${['ph-a', 'ph-b', 'ph-c'][k]}`} head={9} />
-            <L x={cx + (R + 22) * Math.cos(-lag)} y={cy - (R + 22) * Math.sin(-lag)} sym="voltageRms" sub={'abc'[k]} />
-          </g>
-        )
-      })}
-      <Arrow x1={bx} y1={by} x2={ax} y2={ay} cls="fig-arrow" head={9} />
-      <L x={(ax + bx) / 2 + 26} y={(ay + by) / 2 + 4} sym="lineVoltage" anchor="start" />
-      <T x={cx} y={275} cls="fig-small">
-        phasors 120° apart
-      </T>
-    </Svg>
+    <div className="fig-row">
+      <Chart
+        w={340}
+        h={290}
+        label="Three sine waves a third of a period apart, over one period: the three voltages peak in turn"
+        x={{ min: 0, max: 360, ticks: [0, 120, 240, 360], format: (v) => `${v}°`, unit: 'one period' }}
+        y={{ min: -1.2, max: 1.2, ticks: [-1, 0, 1], unit: 'per unit of the peak' }}
+        // waveforms of unit amplitude (mathematics: a cosine shifted by the lag)
+        series={lags.map((lag, k) => ({ fn: (t: number) => Math.cos((t * Math.PI) / 180 - lag), tone: tones[k], legend: `phase ${'abc'[k]}` }))}
+      />
+      <Svg w={340} h={290} label="Three equal phasors 120 degrees apart, and the line voltage between two phases, longer by the square root of three">
+        {lags.map((lag, k) => {
+          const [x, y] = tip(lag)
+          return (
+            <g key={k} style={{ ['--ph' as string]: `var(--fig-${tones[k]})` }}>
+              <Arrow x1={cx} y1={cy} x2={x} y2={y} cls="fig-phase" head={9} />
+              <L x={cx + (R + 22) * Math.cos(-lag)} y={cy - (R + 22) * Math.sin(-lag)} sym="voltageRms" sub={'abc'[k]} />
+            </g>
+          )
+        })}
+        <Arrow x1={bx} y1={by} x2={ax} y2={ay} cls="fig-arrow" head={9} />
+        <L x={(ax + bx) / 2 + 26} y={(ay + by) / 2 + 4} sym="lineVoltage" anchor="start" />
+        <T x={cx} y={270} cls="fig-small">
+          phasors 120° apart
+        </T>
+      </Svg>
+    </div>
   )
 }
 
@@ -149,34 +147,17 @@ export function ResonanceCurve() {
     const Z = solveEquation(eq('series-impedance'), 'impedance', { resistance: R, inductiveReactance: XL, capacitiveReactance: XC })
     return solveEquation(eq('phasor-ohm'), 'currentRms', { voltageRms: U, impedance: Z })
   }
-  const x0 = 60
-  const x1 = 520
-  const yb = 250
-  const H = 200
   const Imax = U / R // the peak: at resonance only the resistance is left
   const span = 0.05 // ±5 % around the resonant frequency
-  const fs = Array.from({ length: 241 }, (_, k) => f0 * (1 - span + (2 * span * k) / 240))
-  const pts = fs.map((f, k): [number, number] => [x0 + ((x1 - x0) * k) / 240, yb - (H * Math.min(current(f), Imax)) / Imax])
-  const fx = (f: number) => x0 + ((x1 - x0) * (f / f0 - 1 + span)) / (2 * span)
   return (
     <div className="fig-interactive">
-      <Svg w={560} h={300} label="Current in a series RLC circuit against frequency: a peak at the resonant frequency, sharper when the resistance is small">
-        <line className="fig-axis" x1={x0} y1={yb} x2={x1 + 10} y2={yb} strokeDasharray="none" />
-        <line className="fig-axis" x1={x0} y1={yb} x2={x0} y2={yb - H - 20} strokeDasharray="none" />
-        <line className="fig-dim" x1={fx(f0)} y1={yb} x2={fx(f0)} y2={yb - H - 10} strokeDasharray="4 4" />
-        <path d={path(pts)} fill="none" stroke="var(--fig-current)" strokeWidth={2.5} />
-        <L x={x0 - 14} y={yb - H - 12} sym="currentRms" anchor="end" />
-        <L x={x1 + 14} y={yb + 14} sym="frequency" anchor="start" />
-        <T x={fx(f0)} y={yb + 18} cls="fig-small">
-          f₀ = {formatPlain(f0, 'Hz')}
-        </T>
-        <T x={fx(f0 * (1 - span))} y={yb + 18} anchor="start" cls="fig-small">
-          0.95 f₀
-        </T>
-        <T x={fx(f0 * (1 + span))} y={yb + 18} anchor="end" cls="fig-small">
-          1.05 f₀
-        </T>
-      </Svg>
+      <Chart
+        label="Current in a series RLC circuit against frequency: a peak at the resonant frequency, sharper when the resistance is small"
+        x={{ min: f0 * (1 - span), max: f0 * (1 + span), ticks: [0.95, 0.975, 1, 1.025, 1.05].map((k) => k * f0), format: (v) => (v / 1e6).toFixed(3), sym: 'frequency', unit: 'MHz' }}
+        y={{ min: 0, max: Imax * 1.1, ticks: [0, 0.25, 0.5, 0.75, 1].map((k) => k * Imax), format: (v) => String(Number(v.toPrecision(3))), sym: 'currentRms', unit: 'A' }}
+        series={[{ fn: (f: number) => Math.min(current(f), Imax), tone: 'current', samples: 240 }]}
+        vrules={[{ at: f0, label: `f₀ = ${formatPlain(f0, 'Hz')}` }]}
+      />
       <div className="fig-controls">
         <label>
           <Tex>R</Tex> = {R} Ω
@@ -210,7 +191,7 @@ export function SquirrelCage() {
       ))}
       <circle cx={cx} cy={cy} r={10} fill="var(--fig-ink)" />
       <Arrow x1={cx - 60} y1={cy + 40} x2={cx + 60} y2={cy - 40} cls="fig-arrow fig-field-sum" head={12} />
-      <L x={cx + 74} y={cy - 56} sym="Bvec" anchor="start" />
+      <L x={cx + 10} y={cy - 40} sym="Bvec" />
       <path className="fig-motion" d={`M${cx + 160} ${cy + 40} A165 165 0 0 0 ${cx + 120} ${cy - 110}`} />
       <MidArrow x={cx + 120} y={cy - 110} angle={-2.2} cls="fig-motion" size={8} />
       <L x={cx + 168} y={cy - 70} sym="synchronousSpeed" anchor="start" />

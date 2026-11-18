@@ -19,8 +19,9 @@ import { DqFrame, EnergyWell, NetworkGraphFig, PiLineModel, PowerAngleCurve, Seq
 import { AvrPssLoop, EigenvaluePlane, InductionCircuit, LoadCharacteristics, ModelOrders, NoseCurve, SmShortCircuit, StabilityTree, TimeScales, TorqueSlip, TransformerEquivalent } from './models'
 import { AiGridMap, AttackSurface, DataCentreChain, EnergyService, EvPad, FalseDataInjection, HeatPumpCop, HtsCable, KalmanFusion, LoadLossEvent, NearFarField, QuantumWorkflow, ResonantLink, SfclCurrent, SspBeam, SspChain, SurrogateFlow, TwinLoop, WptCircuit } from './future'
 import { BuckConverter, GflGfm, IdmtCurves, PvIvCurve, ReserveTimeline, WindPowerCurve } from './modern'
-import { BoostConverter, CarnotTechnologies, CompensatedPowerAngle, FactsPlacement, GfmInertiaResponse, HarmonicResonance, HarmonicSynthesis, ResidualLoadDay, ShuntCapability, TidalVsWind, TurbineSelection } from './services'
-import { BlackoutTimeline, DistanceZones, EmtVsRms, FerrantiProfile, FrequencyDip, HvdcBipole, ImpedanceView, InertiaShare, ModeShapes, PerUnitZones, PmuArchitecture, SmDqCircuits, SsrSystem, StorageMap, SubstationBuses, SwitchingWaveforms, ThreePhaseBridge, TveCircle, TwoBusLoad, VoltageHierarchy, WindTurbineTypes, Wscc9OneLine } from './clarity'
+import { BoostConverter, FactsPlacement } from './services'
+import { CarnotTechnologies, CompensatedPowerAngle, GfmInertiaResponse, HarmonicResonance, HarmonicSynthesis, ResidualLoadDay, ShuntCapability, TidalVsWind, TurbineSelection } from './services-charts'
+import { BlackoutTimeline, DistanceZones, EmtVsRms, FerrantiProfile, FrequencyDip, HvdcBipole, ImpedanceView, InertiaShare, ModeShapes, PerUnitZones, PmuArchitecture, SsrSystem, StorageMap, SubstationBuses, SwitchingWaveforms, ThreePhaseBridge, TveCircle, TwoBusLoad, VoltageHierarchy, WindTurbineTypes, Wscc9OneLine } from './clarity'
 import { IberiaRestoration, IberiaSequence, IberiaSpiral, IberiaSystem } from './iberia'
 import { KirchhoffNodeLoop, LeydenJarDrawing, LineLadder, PhasorDiagram, PoyntingWire, RotatingCoil, RotatingFieldFig, TransformerCore } from './machines'
 import {
@@ -142,7 +143,7 @@ export const FIGURE_COMPONENTS: Record<string, ComponentType> = {
   ModeShapes,
   PerUnitZones,
   PmuArchitecture,
-  SmDqCircuits,
+ 
   SsrSystem,
   StorageMap,
   SubstationBuses,

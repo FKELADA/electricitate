@@ -5,18 +5,10 @@ import { solveEquation } from '../lib/math'
 import { simulateFrequencyEvent } from '../labs/FrequencyEvent'
 import { WSCC9, angleOf, magnitudeOf, newtonRaphson } from '../labs/powerFlow'
 import { AcSource, Arrow, Capacitor, CurrentSource, DcSource, Inductor, L, Resistor, Svg, Switch, T, Wire } from './kit'
+import { Chart, type Tone } from './chart'
+import { OneLine } from './oneline'
 
 const eq = (id: string) => content.equation.get(id)!
-const path = (pts: [number, number][]) => `M${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`
-
-function Axes({ x0, y0, x1, y1 }: { x0: number; y0: number; x1: number; y1: number }) {
-  return (
-    <>
-      <line className="fig-axis" x1={x0} y1={y0} x2={x1} y2={y0} strokeDasharray="none" />
-      <line className="fig-axis" x1={x0} y1={y0} x2={x0} y2={y1} strokeDasharray="none" />
-    </>
-  )
-}
 
 function Box({ x, y, w = 120, h = 40, children, dashed = false, fill }: { x: number; y: number; w?: number; h?: number; children: ReactNode; dashed?: boolean; fill?: string }) {
   return (
@@ -95,107 +87,31 @@ export function PerUnitZones() {
   )
 }
 
-/** Voltage along an open-ended line, for three lengths (Ferranti effect). */
+/** Voltage along an open-ended line, for four lengths (Ferranti effect). */
 export function FerrantiProfile() {
   const beta = solveEquation(eq('phase-constant'), 'phaseConstant', { angularSpeed: 2 * Math.PI * 50, inductancePerLength: 0.9e-6, capacitancePerLength: 12.5e-12 })
-  const x0 = 70
-  const x1 = 560
-  const yb = 220
-  const xs = (km: number) => x0 + ((x1 - x0) * km) / 800
-  const ys = (r: number) => yb - (180 * (r - 1)) / 0.6
   const lengths = [200, 400, 600, 800]
+  const tones = ['motion', 'field', 'current', 'force'] as const
+  const curves = lengths.map((len) => {
+    // The voltage at a distance x from the sending end is that of the open end times cos(β(ℓ − x)).
+    const u2 = solveEquation(eq('ferranti-effect'), 'voltageRms_2', { voltageRms_1: 1, phaseConstant: beta, length: len * 1e3 })
+    const pts: [number, number][] = Array.from({ length: 41 }, (_, i) => {
+      const x = (len * i) / 40
+      return [x, solveEquation(eq('ferranti-effect'), 'voltageRms_1', { voltageRms_2: u2, phaseConstant: beta, length: (len - x) * 1e3 })]
+    })
+    return { len, u2, pts }
+  })
   return (
-    <Svg w={600} h={260} label="Voltage along lines of 200, 400, 600 and 800 km open at the far end, as a fraction of the sending-end voltage: it rises towards the open end, by 2, 10, 23 and 52 percent">
-      <Axes x0={x0} y0={yb} x1={x1 + 10} y1={20} />
-      {lengths.map((len, k) => {
-        // The voltage at a distance x from the sending end is that of the open end times cos(β(ℓ − x)).
-        const u2 = solveEquation(eq('ferranti-effect'), 'voltageRms_2', { voltageRms_1: 1, phaseConstant: beta, length: len * 1e3 })
-        const pts: [number, number][] = Array.from({ length: 41 }, (_, i) => {
-          const x = (len * i) / 40
-          const u = solveEquation(eq('ferranti-effect'), 'voltageRms_1', { voltageRms_2: u2, phaseConstant: beta, length: (len - x) * 1e3 })
-          return [xs(x), ys(u)]
-        })
-        return (
-          <g key={len}>
-            <path d={path(pts)} fill="none" stroke={['var(--fig-motion)', 'var(--fig-field)', 'var(--fig-current)', 'var(--fig-force)'][k]} strokeWidth={2.5} />
-            <T x={xs(len) + 4} y={ys(u2) - 6} anchor={len === 800 ? 'end' : 'start'} cls="fig-small">
-              {`${len} km: +${Math.round((u2 - 1) * 100)} %`}
-            </T>
-          </g>
-        )
-      })}
-      <L x={x0 - 12} y={30} sym="voltageRms" anchor="end" />
-      <T x={x0 - 10} y={yb} anchor="end" cls="fig-small">
-        1
-      </T>
-      <T x={x0 - 10} y={ys(1.2) + 4} anchor="end" cls="fig-small">
-        1.2
-      </T>
-      <L x={x1 + 14} y={yb + 14} sym="length" anchor="start" />
-      <T x={x0} y={yb + 18} anchor="start" cls="fig-small">
-        sending end (energised)
-      </T>
-      <T x={x1} y={yb + 18} anchor="end" cls="fig-small">
-        distance (km), 400 kV line open at its far end
-      </T>
-    </Svg>
-  )
-}
-
-/** d- and q-axis equivalent circuits of a synchronous machine. */
-export function SmDqCircuits() {
-  return (
-    <Svg w={640} h={330} label="Equivalent circuits of a synchronous machine in the rotor frame. On the d axis, the stator leakage inductance in series, then in parallel the magnetising inductance, the d-axis damper and the field winding with its voltage. On the q axis, the stator leakage, the magnetising inductance and two damper circuits">
-      <T x={20} y={22} anchor="start">
-        d axis
-      </T>
-      <Wire d="M30 60 H60" />
-      <Resistor x1={60} y1={60} x2={130} y2={60} />
-      <Inductor x1={130} y1={60} x2={200} y2={60} />
-      <Wire d="M200 60 H560 M200 140 H560 M30 140 H200" />
-      <Inductor x1={240} y1={60} x2={240} y2={140} />
-      <Resistor x1={360} y1={60} x2={360} y2={100} />
-      <Inductor x1={360} y1={100} x2={360} y2={140} />
-      <Inductor x1={480} y1={60} x2={480} y2={92} />
-      <Resistor x1={480} y1={92} x2={480} y2={116} />
-      <DcSource x1={480} y1={140} x2={480} y2={118} />
-      <Wire d="M480 116 V118" />
-      <L x={95} y={36} sym="resistance" />
-      <L x={165} y={36} sym="inductance" sub="\ell" />
-      <L x={256} y={102} sym="inductance" sub="\mathrm{md}" anchor="start" />
-      <T x={376} y={84} anchor="start" cls="fig-small">
-        damper 1d
-      </T>
-      <T x={498} y={80} anchor="start" cls="fig-small">
-        field
-      </T>
-      <L x={496} y={124} sym="fieldVoltage" anchor="start" />
-      <T x={28} y={100} anchor="start" cls="fig-small">
-        stator
-      </T>
-      <T x={20} y={190} anchor="start">
-        q axis
-      </T>
-      <Wire d="M30 230 H60" />
-      <Resistor x1={60} y1={230} x2={130} y2={230} />
-      <Inductor x1={130} y1={230} x2={200} y2={230} />
-      <Wire d="M200 230 H500 M200 310 H500 M30 310 H200" />
-      <Inductor x1={240} y1={230} x2={240} y2={310} />
-      <Resistor x1={360} y1={230} x2={360} y2={270} />
-      <Inductor x1={360} y1={270} x2={360} y2={310} />
-      <Resistor x1={480} y1={230} x2={480} y2={270} />
-      <Inductor x1={480} y1={270} x2={480} y2={310} />
-      <L x={256} y={272} sym="inductance" sub="\mathrm{mq}" anchor="start" />
-      <T x={376} y={254} anchor="start" cls="fig-small">
-        damper 1q
-      </T>
-      <T x={496} y={254} anchor="start" cls="fig-small">
-        damper 2q
-      </T>
-      <T x={330} y={200} cls="fig-small">
-        speed voltages ωΨ couple the two axes (not drawn)
-      </T>
-    </Svg>
+    <Chart
+      w={600}
+      h={280}
+      label="Voltage along lines of 200, 400, 600 and 800 km open at the far end, as a fraction of the sending-end voltage: it rises towards the open end, by 2, 10, 23 and 52 percent"
+      x={{ min: 0, max: 800, ticks: [0, 200, 400, 600, 800], sym: 'length', unit: 'km' }}
+      y={{ min: 0.98, max: 1.6, ticks: [1, 1.1, 1.2, 1.3, 1.4, 1.5], sym: 'voltageRms', unit: 'per unit of the sending end' }}
+      series={curves.map((c, k) => ({ pts: c.pts, tone: tones[k], legend: `${c.len} km: +${Math.round((c.u2 - 1) * 100)} %` }))}
+      marks={curves.map((c, k) => ({ x: c.len, y: c.u2, tone: tones[k] }))}
+      note="400 kV line open at its far end; the sending end is energised"
+    />
   )
 }
 
@@ -204,102 +120,67 @@ export function EmtVsRms() {
   const p = { voltageRms: 20000 / Math.sqrt(3), subtransientReactance: 0.16, transientReactance: 0.24, synchronousReactance: 1.44, subtransientTimeConstant: 0.03, transientTimeConstant: 1.17 }
   const I = (t: number) => solveEquation(eq('sudden-short-circuit'), 'currentRms', { ...p, time: t })
   const peak = (t: number) => solveEquation(eq('rms-sine'), 'voltagePeak', { voltageRms: I(t) })
-  const x0 = 60
-  const x1 = 580
-  const y0 = 130
-  const tMax = 0.3
   const pk0 = peak(0)
-  const xs = (t: number) => x0 + ((x1 - x0) * t) / tMax
-  const ys = (v: number) => y0 - (100 * v) / pk0
-  const wave: [number, number][] = []
-  const env: [number, number][] = []
-  const rms: [number, number][] = []
-  for (let k = 0; k <= 1200; k++) {
-    const t = (k * tMax) / 1200
-    wave.push([xs(t), ys(peak(t) * Math.sin(2 * Math.PI * 50 * t))])
-  }
-  for (let k = 0; k <= 120; k++) {
-    const t = (k * tMax) / 120
-    env.push([xs(t), ys(peak(t))])
-    rms.push([xs(t), ys(I(t))])
-  }
   return (
-    <Svg w={620} h={270} label="The instantaneous current after a short circuit oscillates at 50 hertz inside a decaying envelope; a phasor (RMS) model computes only the slowly decaying RMS value, one number per time step">
-      <line className="fig-axis" x1={x0} y1={y0} x2={x1 + 10} y2={y0} strokeDasharray="none" />
-      <line className="fig-axis" x1={x0} y1={20} x2={x0} y2={240} strokeDasharray="none" />
-      <path d={path(wave)} fill="none" stroke="var(--fig-current)" strokeWidth={1.2} opacity={0.8} />
-      <path d={path(env)} fill="none" stroke="var(--fig-ink)" strokeWidth={1} strokeDasharray="4 3" />
-      <path d={path(rms)} fill="none" stroke="var(--fig-field)" strokeWidth={3} />
-      <T x={x1} y={16} anchor="end" cls="fig-small">
-        thick blue: the RMS value, what a phasor (RMS) model computes
-      </T>
-      <T x={x1} y={258} anchor="end" cls="fig-small">
-        thin red: the instantaneous current: what an EMT model computes (symmetrical part only)
-      </T>
-      <L x={x0 - 10} y={30} sym="current" anchor="end" />
-      <L x={x0 + 70} y={30} sym="currentRms" anchor="start" />
-      <L x={x1 + 14} y={y0 + 14} sym="time" anchor="start" />
-      <T x={xs(0.1)} y={236} cls="fig-small">
-        0.1 s
-      </T>
-      <T x={xs(0.2)} y={236} cls="fig-small">
-        0.2 s
-      </T>
-    </Svg>
+    <Chart
+      h={300}
+      label="The instantaneous current after a short circuit oscillates at 50 hertz inside a decaying envelope; a phasor (RMS) model computes only the slowly decaying RMS value, one number per time step"
+      x={{ min: 0, max: 0.3, ticks: [0, 0.1, 0.2, 0.3], sym: 'time', unit: 's' }}
+      y={{ min: -1.1 * pk0, max: 1.1 * pk0, ticks: [-pk0, 0, pk0], format: (v) => `${Math.round(v / 1e3)}`, sym: 'current', unit: 'kA' }}
+      series={[
+        { fn: (t) => peak(t) * Math.sin(2 * Math.PI * 50 * t), samples: 1200, tone: 'current', width: 1.2, legend: 'instantaneous: what an EMT model computes' },
+        { fn: peak, tone: 'ink', dash: 'dash', width: 1, legend: 'envelope (symmetrical part only)' },
+        { fn: I, tone: 'field', width: 3, legend: 'RMS value: what a phasor model computes' },
+      ]}
+      note="after a short circuit at the terminals of a 20 kV generator"
+    >
+      {(s) => <L x={s.left + 52} y={s.top - 16} sym="currentRms" anchor="start" />}
+    </Chart>
   )
 }
 
 /** The frequency after the loss of a plant, annotated. */
 export function FrequencyDip() {
   const run = simulateFrequencyEvent(4, 0.05, 6, 3e9)
-  const x0 = 70
-  const x1 = 580
-  const yb = 230
-  const fTop = 50.02
-  const fBot = 49.75
-  const xs = (t: number) => x0 + ((x1 - x0) * t) / 60
-  const ys = (f: number) => 20 + ((fTop - f) * 200) / (fTop - fBot)
-  const pts = run.t.map((t, i): [number, number] => [xs(t), ys(run.f[i])])
   const fN = 50 + run.nadir
   const fS = 50 + run.steady
   return (
-    <Svg w={620} h={270} label="Frequency after the loss of 3 GW in a large area: it falls at first along a straight line set by inertia, reaches its lowest point, the nadir, after several seconds, and recovers to a settled value below 50 hertz">
-      <Axes x0={x0} y0={yb} x1={x1 + 10} y1={10} />
-      <line className="fig-dim" x1={x0} y1={ys(50)} x2={x1} y2={ys(50)} strokeDasharray="4 4" />
-      <path d={path(pts)} fill="none" stroke="var(--fig-field)" strokeWidth={2.5} />
-      {/* tangent at t = 0: the initial RoCoF */}
-      <line x1={xs(0)} y1={ys(50)} x2={xs(2.5)} y2={ys(50 + run.rocof0 * 2.5)} stroke="var(--fig-current)" strokeWidth={2} />
-      <L x={xs(4)} y={ys(49.96)} sym="frequencyRate" anchor="start" />
-      <T x={xs(4) + 34} y={ys(49.96) + 4} anchor="start" cls="fig-small">
-        set by inertia
-      </T>
-      <circle cx={xs(run.tNadir)} cy={ys(fN)} r={5} fill="var(--fig-ink)" />
-      <T x={xs(run.tNadir) + 8} y={ys(fN) + 16} anchor="start" cls="fig-small">
-        {`nadir ${fN.toFixed(2)} Hz: governors catch up`}
-      </T>
-      <line className="fig-dim" x1={xs(30)} y1={ys(fS)} x2={x1} y2={ys(fS)} strokeDasharray="5 4" />
-      <T x={x1} y={ys(fS) - 8} anchor="end" cls="fig-small">
-        {`settles at ${fS.toFixed(2)} Hz: droop and load`}
-      </T>
-      <T x={x0 - 6} y={ys(50) + 4} anchor="end" cls="fig-small">
-        50
-      </T>
-      <T x={x0 - 6} y={ys(49.8) + 4} anchor="end" cls="fig-small">
-        49.8
-      </T>
-      <L x={x0 + 8} y={20} sym="frequency" anchor="start" />
-      <L x={x1 + 14} y={yb + 14} sym="time" anchor="start" />
-      <T x={xs(60)} y={yb + 18} anchor="end" cls="fig-small">
-        60 s
-      </T>
-    </Svg>
+    <Chart
+      h={300}
+      label="Frequency after the loss of 3 GW in a large area: it falls at first along a straight line set by inertia, reaches its lowest point, the nadir, after several seconds, and recovers to a settled value below 50 hertz"
+      x={{ min: 0, max: 60, ticks: [0, 10, 20, 30, 40, 50, 60], sym: 'time', unit: 's' }}
+      y={{ min: 49.7, max: 50.02, ticks: [49.7, 49.8, 49.9, 50], sym: 'frequency', unit: 'Hz' }}
+      series={[
+        { pts: run.t.map((t, i): [number, number] => [t, run.f[i]]), tone: 'field' },
+        // tangent at t = 0: the initial RoCoF
+        { pts: [[0, 50], [2.5, 50 + run.rocof0 * 2.5]], tone: 'current', width: 2 },
+      ]}
+      hrules={[
+        { at: 50, label: 'nominal' },
+        { at: fS, label: `settles at ${fS.toFixed(2)} Hz: droop and load` },
+      ]}
+      marks={[{ x: run.tNadir, y: fN, tone: 'ink', r: 5, label: `nadir ${fN.toFixed(2)} Hz`, side: 'below' }]}
+      legend="none"
+    >
+      {(s) => (
+        <>
+          <T x={s.x(run.tNadir)} y={s.y(fN) + 38} cls="fig-small">
+            governors catch up
+          </T>
+          <L x={s.x(4)} y={s.y(49.95)} sym="frequencyRate" anchor="start" />
+          <T x={s.x(4) + 34} y={s.y(49.95) + 4} anchor="start" cls="fig-small">
+            set by inertia
+          </T>
+        </>
+      )}
+    </Chart>
   )
 }
 
 /** The system behind the P–V curve. */
 export function TwoBusLoad() {
   return (
-    <Svg w={560} h={170} label="A source of fixed voltage behind a reactance, feeding a load whose voltage depends on the power it draws">
+    <Svg w={600} h={186} label="A source of fixed voltage behind a reactance, feeding a load whose voltage depends on the power it draws">
       <AcSource x1={60} y1={130} x2={60} y2={60} />
       <Wire d="M60 60 V40 H160" />
       <Inductor x1={160} y1={40} x2={300} y2={40} />
@@ -310,10 +191,10 @@ export function TwoBusLoad() {
       <L x={230} y={18} sym="reactance" />
       <L x={360} y={64} sym="voltageRms" sub="2" />
       <L x={440} y={95} sym="activePower" anchor="start" />
-      <T x={490} y={118} anchor="middle" cls="fig-small">
+      <T x={512} y={118} anchor="middle" cls="fig-small">
         load restores its power
       </T>
-      <T x={60} y={166} anchor="start" cls="fig-small">
+      <T x={60} y={174} anchor="start" cls="fig-small">
         strong source (fixed voltage)
       </T>
     </Svg>
@@ -322,19 +203,20 @@ export function TwoBusLoad() {
 
 /** Mode shapes: a local mode and an inter-area mode as compass plots of rotor speeds. */
 export function ModeShapes() {
+  const cy = 150
   const panel = (cx: number, title: string, arrows: { a: number; r: number; label: string; color: string }[]) => (
     <g>
-      <circle cx={cx} cy={130} r={80} fill="none" stroke="var(--line)" />
-      <T x={cx} y={30}>
+      <circle cx={cx} cy={cy} r={100} fill="none" stroke="var(--line)" />
+      <T x={cx} y={24}>
         {title}
       </T>
       {arrows.map((ar) => {
         const x = cx + ar.r * Math.cos(ar.a)
-        const y = 130 - ar.r * Math.sin(ar.a)
+        const y = cy - ar.r * Math.sin(ar.a)
         return (
           <g key={ar.label}>
-            <Arrow x1={cx} y1={130} x2={x} y2={y} cls={ar.color} />
-            <T x={cx + (ar.r + 16) * Math.cos(ar.a)} y={134 - (ar.r + 16) * Math.sin(ar.a)} cls="fig-small">
+            <Arrow x1={cx} y1={cy} x2={x} y2={y} cls={ar.color} />
+            <T x={cx + (ar.r + 16) * Math.cos(ar.a)} y={cy + 4 - (ar.r + 16) * Math.sin(ar.a)} cls="fig-small">
               {ar.label}
             </T>
           </g>
@@ -343,7 +225,7 @@ export function ModeShapes() {
     </g>
   )
   return (
-    <Svg w={620} h={250} label="Two compass plots of a mode's shape: in a local mode one generator swings against the others nearby; in an inter-area mode a whole group of generators swings against another group">
+    <Svg w={620} h={280} label="Two compass plots of a mode's shape: in a local mode one generator swings against the others nearby; in an inter-area mode a whole group of generators swings against another group">
       {panel(160, 'local mode (≈ 1–2 Hz)', [
         { a: 0.15, r: 70, label: 'G1', color: 'fig-current' },
         { a: Math.PI + 0.45, r: 20, label: 'G2', color: 'fig-field' },
@@ -355,102 +237,105 @@ export function ModeShapes() {
         { a: Math.PI + 0.1, r: 65, label: 'B1', color: 'fig-field' },
         { a: Math.PI - 0.12, r: 55, label: 'B2', color: 'fig-field' },
       ])}
-      <T x={310} y={238} cls="fig-small">
+      <T x={310} y={268} cls="fig-small">
         arrows: amplitude and phase of each rotor's speed in the mode (right eigenvector)
       </T>
     </Svg>
   )
 }
 
-const LAB_DX: Record<number, number> = { 7: -48, 9: 48, 4: 62, 1: -84 }
-const LAB_DY: Record<number, number> = { 8: -24, 7: 4, 9: 4, 4: 4, 1: 4 }
-
-/** One-line diagram of the WSCC 9-bus system with its power flow solution. */
+/** The WSCC 9-bus system as a one-line diagram, labelled with the Newton–Raphson solution of the lab. */
 export function Wscc9OneLine() {
   const r = newtonRaphson(WSCC9)
-  const pos: Record<number, [number, number]> = { 1: [320, 350], 4: [320, 280], 5: [200, 200], 6: [440, 200], 7: [140, 110], 9: [500, 110], 8: [320, 70], 2: [60, 110], 3: [580, 110] }
-  const lab = (b: number) => `${magnitudeOf(r.V[b - 1]).toFixed(3)}∠${((angleOf(r.V[b - 1]) * 180) / Math.PI).toFixed(1)}°`
-  const loads: Record<number, string> = { 5: '125 + j50', 6: '90 + j30', 8: '100 + j35' }
+  const v = (b: number) => `${magnitudeOf(r.V[b - 1]).toFixed(3)} ∠ ${((angleOf(r.V[b - 1]) * 180) / Math.PI).toFixed(1)}°`
+  const pg = (b: number) => WSCC9.buses.find((x) => x.id === b)!
+  // Classic arrangement: generators 2 and 3 at the ends of the top row, generator 1 at the bottom.
+  const at: Record<number, [number, number]> = { 2: [70, 70], 7: [200, 70], 8: [320, 70], 9: [440, 70], 3: [570, 70], 5: [200, 200], 6: [440, 200], 4: [320, 300], 1: [320, 400] }
   return (
-    <Svg w={640} h={410} label="One-line diagram of the WSCC 9-bus system: three generators at buses 1, 2 and 3 connected through transformers to a ring of six buses, with loads at buses 5, 6 and 8, and the voltages of the power flow solution">
-      {WSCC9.branches.map((b) => (
-        <line key={`${b.from}-${b.to}`} x1={pos[b.from][0]} y1={pos[b.from][1]} x2={pos[b.to][0]} y2={pos[b.to][1]} className="fig-wire" strokeDasharray={b.kind === 'transformer' ? '6 4' : undefined} strokeWidth={2.5} />
-      ))}
-      {WSCC9.buses.map((b) => {
-        const [x, y] = pos[b.id]
-        const gen = b.type !== 'PQ'
-        return (
-          <g key={b.id}>
-            <circle cx={x} cy={y} r={gen ? 17 : 12} className="fig-element" style={gen ? { fill: 'var(--accent-soft)' } : undefined} />
-            <T x={x} y={y + 1}>
-              {String(b.id)}
-            </T>
-            <T x={x + (LAB_DX[b.id] ?? 0)} y={y + (LAB_DY[b.id] ?? 30)} cls="fig-small">
-              {lab(b.id)}
-            </T>
-            {gen && (
-              <T x={x + (b.id === 1 ? 90 : 0)} y={y + (b.id === 1 ? 4 : -26)} cls="fig-small">
-                {b.type === 'slack' ? 'slack, 71.6 MW' : `PV, ${b.pg} MW`}
-              </T>
-            )}
-            {loads[b.id] && (
-              <T x={x} y={y + (b.id === 8 ? -38 : 44)} cls="fig-small">
-                {`load ${loads[b.id]} MVA`}
-              </T>
-            )}
-          </g>
-        )
-      })}
-      <T x={20} y={398} anchor="start" cls="fig-small">
-        dashed: transformers · voltages in per unit, angles from the Newton–Raphson solution · 230 kV ring, 100 MVA base
-      </T>
-    </Svg>
+    <OneLine
+      w={640}
+      h={520}
+      label="One-line diagram of the WSCC 9-bus system: three generators at buses 1, 2 and 3 connected through transformers to a ring of six buses, with loads at buses 5, 6 and 8, and the voltages of the power flow solution"
+      buses={WSCC9.buses.map((b) => ({ id: String(b.id), at: at[b.id], name: String(b.id), info: [v(b.id)], len: 56 }))}
+      elements={[
+        ...WSCC9.branches.map((b) => ({ kind: b.kind === 'transformer' ? ('trafo' as const) : ('line' as const), from: String(b.from), to: String(b.to) })),
+        { kind: 'gen', bus: '1', side: 's', label: 'G1, slack: 71.6 MW' },
+        { kind: 'gen', bus: '2', side: 'n', label: `G2, PV: ${pg(2).pg} MW` },
+        { kind: 'gen', bus: '3', side: 'n', label: `G3, PV: ${pg(3).pg} MW` },
+        { kind: 'load', bus: '5', side: 's', label: '125 + j50 MVA' },
+        { kind: 'load', bus: '6', side: 's', label: '90 + j30 MVA' },
+        { kind: 'load', bus: '8', side: 'n', label: '100 + j35 MVA' },
+      ]}
+      note="voltages in per unit with their angles, from the Newton–Raphson solution · 230 kV ring, 100 MVA base"
+    />
   )
 }
 
 // ---------------------------------------------------------------- Part III
 
-/** Voltage and current during the switching of a semiconductor, and the energy lost. */
+/** Voltage and current during the switching of a semiconductor, and the power lost. */
 export function SwitchingWaveforms() {
-  const x0 = 60
-  const x1 = 580
-  const on0 = 140
-  const on1 = 220
-  const off0 = 380
-  const off1 = 460
-  const yU = 40
-  const yI = 40
-  const y0 = 150
-  const u = `M${x0} ${yU} H${on0} L${on1} ${y0} H${off0} L${off1} ${yU} H${x1}`
-  const i = `M${x0} ${y0} H${on0} L${on1} ${yI} H${off0} L${off1} ${y0} H${x1}`
-  const ph = 230
-  const p = `M${x0} ${ph + 60} H${on0} L${(on0 + on1) / 2} ${ph} L${on1} ${ph + 60} H${off0} L${(off0 + off1) / 2} ${ph} L${off1} ${ph + 60} H${x1}`
+  // Idealised hard switching of an inductive (clamped) load, as assumed by the switching-loss equation;
+  // time in arbitrary units. At turn-on the current must rise fully before the voltage can fall; at
+  // turn-off the voltage must rise fully before the current can fall. Each quantity ramps linearly.
+  const on0 = 1.5
+  const on1 = 3
+  const off0 = 6
+  const off1 = 7.5
+  const onMid = (on0 + on1) / 2
+  const offMid = (off0 + off1) / 2
+  const ramp = (a: number, b: number, t: number) => Math.min(1, Math.max(0, (t - a) / (b - a)))
+  const iOf = (t: number) => ramp(on0, onMid, t) - ramp(offMid, off1, t)
+  const uOf = (t: number) => 1 - ramp(onMid, on1, t) + ramp(off0, offMid, t)
+  // instantaneous power = voltage times current: a triangle up to U I at each transition, nil while on or off
+  const pOf = (t: number) => uOf(t) * iOf(t)
+  const timeAxis = {
+    min: 0,
+    max: 9,
+    ticks: [(on0 + on1) / 2, (off0 + off1) / 2],
+    format: (v: number) => (v < 4 ? 'turn-on' : 'turn-off'),
+    unit: 'time',
+  }
   return (
-    <Svg w={620} h={320} label="During turn-on the voltage across the switch falls while the current rises; during turn-off the reverse. Their product, the power lost in the switch, is a triangle at each transition">
-      <line className="fig-axis" x1={x0} y1={y0} x2={x1} y2={y0} strokeDasharray="none" />
-      <path d={u} fill="none" stroke="var(--fig-field)" strokeWidth={2.5} />
-      <path d={i} fill="none" stroke="var(--fig-current)" strokeWidth={2.5} strokeDasharray="6 3" />
-      <L x={x0 - 8} y={yU + 4} sym="voltage" anchor="end" />
-      <L x={(on1 + off0) / 2} y={yI - 12} sym="current" />
-      <line className="fig-axis" x1={x0} y1={ph + 60} x2={x1} y2={ph + 60} strokeDasharray="none" />
-      <path d={p} fill="var(--fig-current)" fillOpacity={0.25} stroke="var(--fig-current)" strokeWidth={2} />
-      <L x={x0 - 8} y={ph + 30} sym="power" anchor="end" />
-      <T x={(on0 + on1) / 2} y={ph + 80} cls="fig-small">
-        turn-on loss
-      </T>
-      <T x={(off0 + off1) / 2} y={ph + 80} cls="fig-small">
-        turn-off loss
-      </T>
-      <T x={(on1 + off0) / 2} y={ph + 44} cls="fig-small">
-        conduction loss (small)
-      </T>
-      <T x={(on0 + on1) / 2} y={y0 + 18} cls="fig-small">
-        t on
-      </T>
-      <T x={(off0 + off1) / 2} y={y0 + 18} cls="fig-small">
-        t off
-      </T>
-    </Svg>
+    <div className="fig-interactive">
+      <Chart
+        w={620}
+        h={250}
+        label="During turn-on the voltage across the switch falls while the current rises; during turn-off the reverse"
+        x={timeAxis}
+        y={{ min: 0, max: 1.6, ticks: [0, 1], format: (v) => (v === 0 ? '0' : 'max'), sym: 'voltage' }}
+        series={[
+          { fn: uOf, samples: 360, tone: 'field', legend: 'voltage across the switch' },
+          { fn: iOf, samples: 360, tone: 'current', dash: 'dash', legend: 'current through it' },
+        ]}
+        legend="tr"
+      >
+        {(s) => <L x={s.x(4.5)} y={s.y(1.16)} sym="current" />}
+      </Chart>
+      <Chart
+        w={620}
+        h={230}
+        label="Their product, the power lost in the switch, is a triangle at each transition and almost nothing in between"
+        x={timeAxis}
+        y={{ min: 0, max: 1.35, ticks: [0, 1], format: (v) => (v === 0 ? '0' : 'peak'), sym: 'power' }}
+        series={[{ fn: pOf, samples: 360, tone: 'current', width: 2 }]}
+        marks={[
+          { x: onMid, y: 1, tone: 'current', label: 'turn-on loss', side: 'left' },
+          { x: offMid, y: 1, tone: 'current', label: 'turn-off loss', side: 'right' },
+          { x: 4.5, y: 0, tone: 'ink', r: 3, label: 'conduction loss (small)', side: 'above' },
+        ]}
+        legend="none"
+      >
+        {(s) => (
+          <path
+            data-qa="ignore"
+            d={`M${s.x(0)} ${s.y(0)}${Array.from({ length: 181 }, (_, k) => ` L${s.x((9 * k) / 180).toFixed(1)} ${s.y(pOf((9 * k) / 180)).toFixed(1)}`).join('')} L${s.x(9)} ${s.y(0)}Z`}
+            fill="var(--fig-current)"
+            fillOpacity={0.22}
+          />
+        )}
+      </Chart>
+    </div>
   )
 }
 
@@ -517,10 +402,10 @@ export function HvdcBipole() {
         − pole (−500 kV)
       </T>
       <Wire d="M180 85 V145 M460 85 V145 M180 115 H210 V130 M460 115 H430 V130" />
-      <T x={225} y={146} cls="fig-small">
+      <T x={218} y={127} anchor="start" cls="fig-small">
         electrode
       </T>
-      <T x={415} y={146} cls="fig-small">
+      <T x={422} y={127} anchor="end" cls="fig-small">
         electrode
       </T>
       <T x={320} y={218} cls="fig-small">
@@ -576,81 +461,63 @@ export function WindTurbineTypes() {
   )
 }
 
-const STORES: { name: string; p0: number; p1: number; t0: number; t1: number; color: string }[] = [
-  { name: 'supercapacitors', p0: 1e4, p1: 1e7, t0: 1, t1: 30, color: 'var(--fig-field)' },
-  { name: 'flywheels', p0: 1e5, p1: 2e7, t0: 10, t1: 900, color: 'var(--fig-field)' },
-  { name: 'batteries', p0: 1e3, p1: 1e9, t0: 600, t1: 4 * 3600, color: 'var(--fig-current)' },
-  { name: 'pumped hydro', p0: 1e8, p1: 3e9, t0: 4 * 3600, t1: 30 * 3600, color: 'var(--fig-motion)' },
-  { name: 'compressed air', p0: 1e7, p1: 1e8, t0: 2 * 3600, t1: 24 * 3600, color: 'var(--fig-force)' },
-  { name: 'hydrogen', p0: 1e6, p1: 1e9, t0: 24 * 3600, t1: 90 * 86400, color: 'var(--fig-ink)' },
+const STORES: { name: string; p0: number; p1: number; t0: number; t1: number; tone: Tone }[] = [
+  { name: 'supercapacitors', p0: 1e4, p1: 1e7, t0: 1, t1: 30, tone: 'field' },
+  { name: 'flywheels', p0: 1e5, p1: 2e7, t0: 10, t1: 900, tone: 'field' },
+  { name: 'batteries', p0: 1e3, p1: 1e9, t0: 600, t1: 4 * 3600, tone: 'current' },
+  { name: 'pumped hydro', p0: 1e8, p1: 3e9, t0: 4 * 3600, t1: 30 * 3600, tone: 'motion' },
+  { name: 'compressed air', p0: 1e7, p1: 1e8, t0: 2 * 3600, t1: 24 * 3600, tone: 'force' },
+  { name: 'hydrogen', p0: 1e6, p1: 1e9, t0: 24 * 3600, t1: 90 * 86400, tone: 'ink' },
 ]
 
 /** Storage technologies by power and duration (indicative). */
 export function StorageMap() {
-  const x0 = 80
-  const x1 = 600
-  const y0 = 250
-  const xs = (t: number) => x0 + ((x1 - x0) * (Math.log10(t) - 0)) / 7.2
-  const ys = (p: number) => y0 - ((y0 - 20) * (Math.log10(p) - 3)) / 7
+  const day = 86400
   return (
-    <Svg w={640} h={290} label="Storage technologies placed by power, from kilowatts to gigawatts, and by discharge duration, from seconds to months: supercapacitors and flywheels for seconds to minutes, batteries for minutes to hours, pumped hydro and compressed air for hours to a day, hydrogen for days to seasons">
-      <Axes x0={x0} y0={y0} x1={x1 + 10} y1={10} />
-      {STORES.map((s) => (
-        <g key={s.name}>
-          <rect x={xs(s.t0)} y={ys(s.p1)} width={xs(s.t1) - xs(s.t0)} height={ys(s.p0) - ys(s.p1)} rx={10} fill={s.color} opacity={0.18} stroke={s.color} />
-          <T x={(xs(s.t0) + xs(s.t1)) / 2} y={(ys(s.p0) + ys(s.p1)) / 2 + 4} cls="fig-small">
-            {s.name}
-          </T>
-        </g>
-      ))}
-      {([[1, '1 s'], [60, '1 min'], [3600, '1 h'], [86400, '1 day'], [30 * 86400, '1 month']] as [number, string][]).map(([t, s]) => (
-        <T key={s} x={xs(t)} y={y0 + 18} cls="fig-small">
-          {s}
-        </T>
-      ))}
-      {([[1e3, '1 kW'], [1e6, '1 MW'], [1e9, '1 GW']] as [number, string][]).map(([p, s]) => (
-        <T key={s} x={x0 - 6} y={ys(p) + 4} anchor="end" cls="fig-small">
-          {s}
-        </T>
-      ))}
-      <L x={x0 + 8} y={22} sym="activePower" anchor="start" />
-      <T x={x1} y={y0 + 34} anchor="end" cls="fig-small">
-        discharge duration at rated power (indicative ranges)
-      </T>
-    </Svg>
+    <Chart
+      w={640}
+      h={320}
+      label="Storage technologies placed by power, from kilowatts to gigawatts, and by discharge duration, from seconds to months: supercapacitors and flywheels for seconds to minutes, batteries for minutes to hours, pumped hydro and compressed air for hours to a day, hydrogen for days to seasons"
+      x={{
+        min: 1,
+        max: 1e7,
+        log: true,
+        ticks: [1, 60, 3600, day, 30 * day],
+        format: (v) => ({ 1: '1 s', 60: '1 min', 3600: '1 h', [day]: '1 day', [30 * day]: '1 month' })[v] ?? '',
+        unit: 'discharge duration at rated power (indicative ranges)',
+      }}
+      y={{ min: 1e3, max: 1e10, log: true, ticks: [1e3, 1e6, 1e9], format: (v) => ({ 1e3: '1 kW', 1e6: '1 MW', 1e9: '1 GW' })[v] ?? '', sym: 'activePower' }}
+      bands={STORES.map((s) => ({ x: [s.t0, s.t1], y: [s.p0, s.p1], tone: s.tone, label: s.name, opacity: 0.2 }))}
+      legend="none"
+    />
   )
 }
 
 /** RoCoF against the share of converter-connected generation. */
 export function InertiaShare() {
   const S = 3e11
-  const x0 = 70
-  const x1 = 560
-  const yb = 220
   const rocofAt = (share: number) => {
     const H = solveEquation(eq('system-inertia'), 'inertiaConstant', { inertiaConstant_1: 5, apparentPower_1: S * (1 - share), inertiaConstant_2: 0, apparentPower_2: S * share })
     return Math.abs(solveEquation(eq('rocof'), 'frequencyRate', { frequency: 50, powerImbalance: -3e9, inertiaConstant: H, apparentPower: S }))
   }
-  const xs = (s: number) => x0 + ((x1 - x0) * s) / 0.9
-  const ys = (r: number) => yb - (190 * r) / 0.6
-  const pts = Array.from({ length: 91 }, (_, k): [number, number] => [xs(k / 100), ys(rocofAt(k / 100))])
   return (
-    <Svg w={600} h={260} label="The initial rate of change of frequency after losing 3 gigawatts in a 300 gigavoltampere area grows slowly while converters supply less than half the power, then steeply: at 90 percent it is ten times its value with synchronous machines only">
-      <Axes x0={x0} y0={yb} x1={x1 + 10} y1={20} />
-      <path d={path(pts)} fill="none" stroke="var(--fig-current)" strokeWidth={2.5} />
-      {[0, 0.5, 0.8].map((s) => (
-        <g key={s}>
-          <circle cx={xs(s)} cy={ys(rocofAt(s))} r={4} fill="var(--fig-ink)" />
-          <T x={xs(s) + 6} y={ys(rocofAt(s)) - 8} anchor={s > 0.7 ? 'end' : 'start'} cls="fig-small">
-            {`${Math.round(s * 100)} %: ${rocofAt(s).toFixed(2)} Hz/s`}
-          </T>
-        </g>
-      ))}
-      <L x={x0 + 8} y={26} sym="frequencyRate" anchor="start" />
-      <T x={x1} y={yb + 18} anchor="end" cls="fig-small">
-        share of converter-connected generation (no inertia), H = 5 s for the machines, 3 GW lost
-      </T>
-    </Svg>
+    <Chart
+      w={600}
+      h={280}
+      label="The initial rate of change of frequency after losing 3 gigawatts in a 300 gigavoltampere area grows slowly while converters supply less than half the power, then steeply: at 90 percent it is ten times its value with synchronous machines only"
+      x={{ min: 0, max: 0.9, ticks: [0, 0.2, 0.4, 0.6, 0.8], format: (v) => `${Math.round(v * 100)} %`, unit: 'share of converter-connected generation (no inertia)' }}
+      y={{ min: 0, max: 0.7, ticks: [0, 0.2, 0.4, 0.6], sym: 'frequencyRate', unit: 'Hz/s' }}
+      series={[{ fn: rocofAt, samples: 90, tone: 'current' }]}
+      marks={[0, 0.5, 0.8].map((s) => ({ x: s, y: rocofAt(s), tone: 'ink' as const, label: s === 0 ? undefined : `${Math.round(s * 100)} %: ${rocofAt(s).toFixed(2)} Hz/s`, side: s > 0.7 ? ('left' as const) : ('above' as const) }))}
+      legend="none"
+      note="H = 5 s for the machines, 3 GW lost in a 300 GVA area"
+    >
+      {(s) => (
+        <T x={s.x(0) + 10} y={s.y(rocofAt(0)) - 14} anchor="start" cls="fig-small">
+          {`0 %: ${rocofAt(0).toFixed(2)} Hz/s`}
+        </T>
+      )}
+    </Chart>
   )
 }
 
@@ -662,17 +529,17 @@ export function VoltageHierarchy() {
     { y: 190, name: 'primary', what: 'each AVR, SVC, STATCOM or converter holds its own terminal', when: '< 1 s' },
   ]
   return (
-    <Svg w={640} h={240} label="Three levels of voltage control: primary at each unit within a second, secondary in a region within about a minute, tertiary set by the operator over a quarter of an hour or more">
+    <Svg w={700} h={240} label="Three levels of voltage control: primary at each unit within a second, secondary in a region within about a minute, tertiary set by the operator over a quarter of an hour or more">
       {levels.map((l, k) => (
         <g key={l.name}>
-          <rect x={30 + k * 30} y={l.y - 22} width={580 - k * 60} height={44} rx={8} className="fig-element" />
+          <rect x={30 + k * 30} y={l.y - 22} width={640 - k * 60} height={44} rx={8} className="fig-element" />
           <T x={45 + k * 30} y={l.y + 4} anchor="start">
             {l.name}
           </T>
           <T x={150 + k * 30} y={l.y + 4} anchor="start" cls="fig-small">
             {l.what}
           </T>
-          <T x={600 - k * 30} y={l.y + 4} anchor="end" cls="fig-small">
+          <T x={660 - k * 30} y={l.y + 4} anchor="end" cls="fig-small">
             {l.when}
           </T>
           {k < 2 && <Arrow x1={240} y1={l.y + 22} x2={240} y2={l.y + 48} />}
@@ -764,13 +631,13 @@ export function TveCircle() {
       <Arrow x1={cx} y1={cy} x2={meas[0]} y2={meas[1]} cls="fig-current" />
       <path d={`M${cx + 120} ${cy} A120 120 0 0 0 ${cx + 120 * Math.cos(phi)} ${cy - 120 * Math.sin(phi)}`} fill="none" stroke="var(--fig-ink)" />
       <L x={cx + 136} y={cy - 6} sym="phaseAngle" anchor="start" />
-      <T x={tip[0] + 6} y={cy + 20} anchor="start" cls="fig-small">
+      <T x={tip[0] + rc + 8} y={cy + 4} anchor="start" cls="fig-small">
         true phasor
       </T>
-      <T x={meas[0] - 10} y={meas[1] - 12} anchor="end" cls="fig-small">
+      <T x={cx + 230} y={cy - 38} cls="fig-small">
         measured
       </T>
-      <L x={tip[0] + rc - 10} y={cy - rc + 6} sym="totalVectorError" anchor="end" />
+      <L x={tip[0]} y={cy - rc - 14} sym="totalVectorError" />
       <T x={tip[0]} y={cy + rc + 18} cls="fig-small">
         tolerance circle (radius 1 %, drawn enlarged)
       </T>
@@ -781,7 +648,7 @@ export function TveCircle() {
 /** Station bus and process bus of a digital substation. */
 export function SubstationBuses() {
   return (
-    <Svg w={640} h={300} label="Three levels of a digital substation: at the top the station level with the operator interface and the gateway to the control centre; the station bus; the bay level with protection and control devices; the process bus; and the process level with merging units next to the instrument transformers and breaker interfaces">
+    <Svg w={760} h={300} label="Three levels of a digital substation: at the top the station level with the operator interface and the gateway to the control centre; the station bus; the bay level with protection and control devices; the process bus; and the process level with merging units next to the instrument transformers and breaker interfaces">
       <Box x={200} y={35} w={150}>
         operator interface
       </Box>
@@ -789,8 +656,11 @@ export function SubstationBuses() {
         gateway to control centre
       </Box>
       <line x1={60} y1={80} x2={600} y2={80} stroke="var(--fig-field)" strokeWidth={4} />
-      <T x={600} y={72} anchor="end" cls="fig-small">
-        station bus: MMS reports, GOOSE between bays
+      <T x={614} y={76} anchor="start" cls="fig-small">
+        station bus
+      </T>
+      <T x={614} y={92} anchor="start" cls="fig-small">
+        MMS reports, GOOSE
       </T>
       {[150, 320, 490].map((x, k) => (
         <g key={x}>
@@ -801,10 +671,16 @@ export function SubstationBuses() {
           <Wire d={`M${x} 145 V170`} />
         </g>
       ))}
-      <Wire d="M200 35 V55 M200 55 V80 M440 55 V80" />
+      <Wire d="M200 55 V80 M440 55 V80" />
       <line x1={60} y1={170} x2={600} y2={170} stroke="var(--fig-current)" strokeWidth={4} />
-      <T x={600} y={162} anchor="end" cls="fig-small">
-        process bus: sampled values (4 kHz at 50 Hz), GOOSE trips
+      <T x={614} y={166} anchor="start" cls="fig-small">
+        process bus
+      </T>
+      <T x={614} y={182} anchor="start" cls="fig-small">
+        sampled values (4 kHz
+      </T>
+      <T x={614} y={198} anchor="start" cls="fig-small">
+        at 50 Hz), GOOSE trips
       </T>
       {[150, 320, 490].map((x, k) => (
         <g key={`p${x}`}>
@@ -839,7 +715,7 @@ export function ImpedanceView() {
       <Inductor x1={320} y1={50} x2={440} y2={50} />
       <Wire d="M440 50 H520 V95 M520 145 V190 H200" />
       <AcSource x1={520} y1={145} x2={520} y2={95} />
-      <L x={222} y={124} sym="impedance" sub="\mathrm{c}" anchor="start" />
+      <L x={186} y={124} sym="impedance" sub="\mathrm{c}" anchor="end" />
       <L x={380} y={26} sym="impedance" sub="\mathrm{g}" />
       <T x={120} y={215} cls="fig-small">
         converter: current source with its control
@@ -847,10 +723,10 @@ export function ImpedanceView() {
       <T x={470} y={215} cls="fig-small">
         grid: Thévenin equivalent
       </T>
-      <T x={320} y={120} cls="fig-small">
+      <T x={345} y={120} cls="fig-small">
         stable if Z_g / Z_c meets the Nyquist criterion
       </T>
-      <T x={320} y={136} cls="fig-small">
+      <T x={345} y={136} cls="fig-small">
         (a weak grid has a large Z_g)
       </T>
     </Svg>
@@ -878,10 +754,10 @@ export function SsrSystem() {
       </T>
       <L x={160} y={48} sym="inductiveReactance" />
       <L x={280} y={48} sym="capacitiveReactance" />
-      <T x={160} y={70} cls="fig-small">
+      <T x={170} y={88} cls="fig-small">
         generator + transformer + line
       </T>
-      <T x={280} y={70} cls="fig-small">
+      <T x={335} y={88} cls="fig-small">
         series capacitor (50 %)
       </T>
       <Arrow x1={x0} y1={ya} x2={x1 + 20} y2={ya} />
@@ -899,8 +775,8 @@ export function SsrSystem() {
       <T x={xs(24)} y={ya - 38} cls="fig-small">
         shaft torsional modes
       </T>
-      <line x1={xs(fer)} y1={ya - 70} x2={xs(fer)} y2={ya} stroke="var(--fig-current)" strokeWidth={3} />
-      <T x={xs(fer) + 4} y={ya - 74} anchor="start" cls="fig-small">
+      <line x1={xs(fer)} y1={ya - 90} x2={xs(fer)} y2={ya} stroke="var(--fig-current)" strokeWidth={3} />
+      <T x={xs(fer) + 4} y={ya - 94} anchor="start" cls="fig-small">
         {`electrical resonance ${fer.toFixed(1)} Hz`}
       </T>
       <line x1={xs(50 - fer)} y1={ya - 55} x2={xs(50 - fer)} y2={ya} stroke="var(--fig-current)" strokeWidth={3} strokeDasharray="4 3" />
@@ -908,7 +784,7 @@ export function SsrSystem() {
         {`seen by the rotor ${(50 - fer).toFixed(1)} Hz`}
       </T>
       <line x1={xs(50)} y1={ya - 70} x2={xs(50)} y2={ya} stroke="var(--fig-ink)" strokeWidth={2} />
-      <T x={xs(50)} y={ya - 74} cls="fig-small">
+      <T x={xs(50)} y={ya - 78} cls="fig-small">
         50 Hz
       </T>
     </Svg>
@@ -935,30 +811,54 @@ const KIND_COLOR: Record<string, string> = { cascade: 'var(--fig-ink)', voltage:
 export function BlackoutTimeline() {
   const x0 = 40
   const x1 = 600
+  const ax = 150 // y of the time axis
   const xs = (y: number) => x0 + ((x1 - x0) * (y - 1960)) / 68
+  // Each label goes on the first level, above or below the axis (centred, or hanging to one side of its stem),
+  // where it crosses no stem and no other label.
+  const levels = [30, 60, 90, 120]
+  type Spot = { up: boolean; lv: number; anchor: 'start' | 'middle' | 'end' }
+  const placed: { span: [number, number]; x: number; up: boolean; lv: number }[] = []
+  const spots: Spot[] = BLACKOUTS.map((b, k) => {
+    const x = xs(b.year)
+    const w = b.label.length * 6.6
+    const spanOf = (a: Spot['anchor']): [number, number] => (a === 'start' ? [x - 3, x + w] : a === 'end' ? [x - w, x + 3] : [x - w / 2, x + w / 2])
+    const inside = (v: number, [a, b2]: [number, number]) => v > a - 3 && v < b2 + 3
+    const fits = (s: Spot) => {
+      const span = spanOf(s.anchor)
+      return placed.every((p) => p.up !== s.up || (!(p.lv === s.lv && span[0] < p.span[1] + 4 && span[1] > p.span[0] - 4) && !(s.lv >= p.lv && inside(x, p.span)) && !(p.lv >= s.lv && inside(p.x, span))))
+    }
+    const order: Spot['anchor'][] = ['middle', 'end', 'start']
+    const sides = k % 2 === 0 ? [true, false] : [false, true]
+    let pick: Spot | undefined
+    for (let lv = 0; lv < levels.length && !pick; lv++) for (const up of sides) for (const anchor of order) if (!pick && fits({ up, lv, anchor })) pick = { up, lv, anchor }
+    const spot = pick ?? { up: sides[0], lv: levels.length - 1, anchor: 'middle' as const }
+    placed.push({ span: spanOf(spot.anchor), x, up: spot.up, lv: spot.lv })
+    return spot
+  })
   return (
-    <Svg w={640} h={230} label="A timeline of major blackouts from 1965 to 2025, coloured by their dominant mechanism: cascading overloads, voltage collapse or overvoltage, oscillations, frequency collapse, and lack of supply in extreme weather">
-      <Arrow x1={x0} y1={120} x2={x1 + 20} y2={120} />
+    <Svg w={640} h={300} label="A timeline of major blackouts from 1965 to 2025, coloured by their dominant mechanism: cascading overloads, voltage collapse or overvoltage, oscillations, frequency collapse, and lack of supply in extreme weather">
+      <Arrow x1={x0} y1={ax} x2={x1 + 20} y2={ax} />
       {[1970, 1980, 1990, 2000, 2010, 2020].map((y) => (
-        <T key={y} x={xs(y)} y={138} cls="fig-small">
+        <T key={y} x={xs(y)} y={ax + 18} cls="fig-small">
           {String(y)}
         </T>
       ))}
       {BLACKOUTS.map((b, k) => {
-        const up = k % 2 === 0
-        const y = up ? 120 - 30 - (k % 4 === 0 ? 30 : 0) : 120 + 40 + (k % 4 === 1 ? 30 : 0)
+        const { up, lv, anchor } = spots[k]
+        // labels below the axis start under the year ticks
+        const y = up ? ax - levels[lv] : ax + 20 + levels[lv] + 8
         return (
           <g key={b.label}>
-            <line x1={xs(b.year)} y1={120} x2={xs(b.year)} y2={y + (up ? 6 : -12)} stroke={KIND_COLOR[b.kind]} />
-            <circle cx={xs(b.year)} cy={120} r={5} fill={KIND_COLOR[b.kind]} />
-            <T x={xs(b.year)} y={y} cls="fig-small">
+            <line x1={xs(b.year)} y1={ax} x2={xs(b.year)} y2={y + (up ? 6 : -12)} stroke={KIND_COLOR[b.kind]} />
+            <circle cx={xs(b.year)} cy={ax} r={5} fill={KIND_COLOR[b.kind]} />
+            <T x={xs(b.year) + (anchor === 'start' ? -3 : anchor === 'end' ? 3 : 0)} y={y} anchor={anchor} cls="fig-small">
               {b.label}
             </T>
           </g>
         )
       })}
       {Object.entries(KIND_COLOR).map(([k, c], i) => (
-        <T key={k} x={40 + i * 120} y={222} anchor="start" cls="fig-small">
+        <T key={k} x={40 + i * 120} y={290} anchor="start" cls="fig-small">
           <tspan fill={c}>● </tspan>
           {k}
         </T>

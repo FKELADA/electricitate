@@ -22,6 +22,8 @@ problems: [classical-model-power]
 
 **A naming scheme.** IEEE Std 1110 names the model structures by their order and by the number of damper circuits on each axis: "model 1.0" for one field winding and no damper, "2.1" and "2.2" for two circuits on the d axis and one or two on the q axis, and so on. <!-- verify: exact IEEE Std 1110 naming (model 1.0, 1.1, 2.1, 2.2, 3.3...) and what the two digits mean --> It is a way of saying, on a datasheet, which parameters the model needs.
 
+:::figure thesis-sm-full-model
+
 ## Formalisation
 
 **Two operations, not one.** To go from a model with $n$ states to one with fewer, you can do two different things to a state $x$ whose equation is $\mathrm{d}x/\mathrm{d}t = f$:

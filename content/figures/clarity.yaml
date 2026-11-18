@@ -22,17 +22,6 @@
     A 400 kV overhead line energised from one end, computed with {{eq:ferranti-effect}} at every point. The rise grows with the square of
     the length at first, then faster: 2 % at 200 km, 10 % at 400 km, 52 % at 800 km.
 
-- id: fig-sm-dq-circuits
-  title: Equivalent circuits of a synchronous machine
-  kind: schematic
-  component: SmDqCircuits
-  symbols: [resistance, inductance, fieldVoltage]
-  equations: [park-voltage-equations]
-  alt: The d-axis circuit with stator leakage, magnetising inductance, d-axis damper and field winding with its voltage; the q-axis circuit with stator leakage, magnetising inductance and two dampers.
-  caption: >-
-    The machine in the rotor frame, one circuit per axis. The field winding, fed by {{sym:fieldVoltage}}, sits only on the d axis; the
-    dampers are short-circuited windings. Each inductance and resistance here is behind one of the reactances and time constants of the page.
-
 - id: fig-emt-vs-rms
   title: EMT and RMS views of the same current
   kind: computed

@@ -5,6 +5,7 @@ import { content } from './lib/content'
 import { Article } from './views/Article'
 import { EquationPage, EquationsIndex } from './views/Equation'
 import { Home, PartView } from './views/Home'
+import { FigureCheck } from './views/FigureCheck'
 import { Constellation, FiguresIndex, LabPage, LabsIndex, Notation, ProblemPage, ProblemsIndex } from './views/Misc'
 
 function ScrollTop() {
@@ -129,6 +130,7 @@ export default function App() {
           <Route path="/graph" element={<Constellation />} />
           <Route path="/notation" element={<Notation />} />
           <Route path="/figures" element={<FiguresIndex />} />
+          <Route path="/figure/:id" element={<FigureCheck />} />
           <Route path="*" element={<Home />} />
         </PageRoutes>
       </main>

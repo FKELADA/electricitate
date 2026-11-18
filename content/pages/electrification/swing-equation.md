@@ -49,6 +49,8 @@ What we actually track is not the speed but an angle. Let {{sym:loadAngle}} be t
 :::equation swing-equation-pu
 Power is divided by {{sym:apparentPower}}, so the right-hand side is in per unit of the machine rating. With {{sym:loadAngle}} in radians and time in seconds, a larger {{sym:inertiaConstant}} means a smaller acceleration for the same power imbalance.
 
+:::figure thesis-sm-swing
+
 :::proof Why the approximation near synchronous speed is harmless
 Write $\omega = \omega_s + \mathrm{d}\delta/\mathrm{d}t$. In {{eq:swing-equation-si}} the factor $\omega$ multiplies $\mathrm{d}\omega/\mathrm{d}t = \mathrm{d}^2\delta/\mathrm{d}t^2$. Speed deviations in a stable power system stay within a few per cent of $\omega_s$, so $\omega \approx \omega_s$ to that accuracy. With $J = 2HS/\omega_s^2$ from {{eq:inertia-constant}} (evaluated at $\omega_s$), $J\omega_s\,\mathrm{d}^2\delta/\mathrm{d}t^2 = (2HS/\omega_s)\,\mathrm{d}^2\delta/\mathrm{d}t^2 = P_\mathrm{m} - P_\mathrm{e}$. Dividing by {{sym:apparentPower}} gives {{eq:swing-equation-pu}}.
 :::

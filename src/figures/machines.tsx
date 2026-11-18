@@ -204,7 +204,7 @@ export function LineLadder() {
 export function PoyntingWire() {
   const y0 = 150
   return (
-    <Svg w={520} h={300} label="A resistive wire carrying a current to the right; the electric field points along the wire, the magnetic field circles it, and the Poynting vector points into the wire from all sides">
+    <Svg w={520} h={320} label="A resistive wire carrying a current to the right; the electric field points along the wire, the magnetic field circles it, and the Poynting vector points into the wire from all sides">
       <rect className="fig-copper-fill" x={60} y={y0 - 16} width={400} height={32} rx={4} />
       <MidArrow x={260} y={y0} angle={0} cls="fig-current" size={9} />
       <L x={260} y={y0 + 32} sym="current" />
@@ -229,7 +229,7 @@ export function PoyntingWire() {
         </g>
       ))}
       <L x={360} y={y0 - 112} sym="poyntingVec" anchor="start" />
-      <T x={260} y={290} cls="fig-small">
+      <T x={260} y={308} cls="fig-small">
         ⊙ out of the page above the wire, ⊗ into it below
       </T>
     </Svg>
@@ -262,7 +262,7 @@ export function PhasorDiagram() {
         <Arrow x1={ox} y1={oy} x2={ux} y2={oy} cls="fig-arrow" head={10} />
         <L x={ux + 8} y={oy - 16} sym="voltageRms" anchor="start" />
         <Arrow x1={ox} y1={oy} x2={ox + Ilen * ix} y2={oy + Ilen * iy} cls="fig-current" head={10} />
-        <L x={ox + Ilen * ix + 6} y={oy + Ilen * iy + 14} sym="currentRms" anchor="start" />
+        <L x={ox + Ilen * ix - iy * 14} y={oy + Ilen * iy + ix * 14} sym="currentRms" />
         <line className="fig-dim" x1={ox} y1={oy} x2={ox + ur * ix} y2={oy + ur * iy} strokeDasharray="5 4" />
         <line className="fig-dim" x1={ox + ur * ix} y1={oy + ur * iy} x2={ux} y2={oy} strokeDasharray="5 4" />
         <T x={ox + (ur * ix) / 2 - 8} y={oy + (ur * iy) / 2 + 14} anchor="end" cls="fig-small">
@@ -316,7 +316,8 @@ export function RotatingFieldDrawing({ wt, swap = false, amps = [1, 1, 1] }: { w
         const [xb, yb] = pt(-1.95 * Math.cos(a), -1.95 * Math.sin(a))
         return (
           <g key={k}>
-            <line className="fig-axis" x1={xb} y1={yb} x2={x} y2={y} />
+            {/* the axis stops at the edge of the coil box, so the letter is not struck through */}
+            <line className="fig-axis" x1={xb} y1={yb} x2={pt(1.7 * Math.cos(a), 1.7 * Math.sin(a))[0]} y2={pt(1.7 * Math.cos(a), 1.7 * Math.sin(a))[1]} />
             <rect className={`fig-element ${PHASE_CLS[k]}`} x={x - 13} y={y - 13} width={26} height={26} rx={4} />
             <T x={x} y={y} cls="fig-small">
               {'abc'[k]}

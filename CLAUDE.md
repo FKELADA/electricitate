@@ -13,6 +13,7 @@ Fadi is the only author for now. Visitor contributions are planned for later: ke
 | `npm test` | Content rules (`tests/content.test.ts`) and a render smoke test of every route (`tests/render.test.tsx`) |
 | `npm run typecheck` / `npm run lint` | TypeScript / oxlint |
 | `npm run build` | Type-check and build to `dist/` |
+| `npm run figures:check` | Layout check of every drawing in headless Chrome (dev server running): overlapping labels, labels outside the frame, lines through labels; `-- --shots` saves PNGs. See "Figures" in `docs/AUTHORING.md` |
 
 Before committing: `npm run typecheck && npm run lint && npm test`. To look at a page without a browser extension: headless Chrome, `chrome.exe --headless=new --screenshot=out.png --window-size=1300,2000 --virtual-time-budget=10000 "http://localhost:5206/#/figures"`. On Windows run vitest from PowerShell: from Git Bash it can fail with "Cannot read properties of undefined (reading 'config')" (drive-letter casing).
 

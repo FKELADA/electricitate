@@ -25,9 +25,13 @@ One layout became universal for large machines: the field on the rotor and the p
 
 **What it is.** The *rotor* carries the field winding fed with DC, or, in smaller machines, permanent magnets. It is turned by a turbine or an engine. The *stator* carries three windings placed 120° apart (electrical), in which the rotating flux of the rotor induces three voltages, one per phase, shifted by a third of a period: a [[three-phase-systems|three-phase]] set. The word *synchronous* is the key property. Connected to a grid, the machine can only run at one speed, the one that matches the frequency of the grid.
 
+:::figure thesis-sm-cross-section
+
 **Why it locks.** The three stator currents create their own [[rotating-field]]. In steady operation, the rotor field and the stator field turn together at the same speed. If they did not, the angle between them would keep growing, and the torque would average to zero over a turn. So the machine produces a steady torque only at the *synchronous speed*, which is why a loaded generator cannot be run at another speed while connected.
 
 **Turbo-generators and hydro machines.** The synchronous speed depends on the frequency and on the number of pole pairs. Steam and gas turbines are efficient at high speed, so the large turbo-generators have one pole pair, and run at 3000 rpm in 50 Hz systems and 3600 rpm at 60 Hz. Large steam turbines of nuclear plants often use two pole pairs, at 1500 or 1800 rpm. Hydraulic turbines turn slowly, so hydro generators have many pole pairs, often tens, with large diameter and short length: a machine with 30 pole pairs turns at 100 rpm at 50 Hz. <!-- verify: nuclear turbo-generators of 1500 rpm in 50 Hz (four poles); hydro generators with several tens of pole pairs, typical speed range --> Whatever the machine, the electricity comes out at the same frequency.
+
+:::figure thesis-sm-plant
 
 ## Formalisation
 

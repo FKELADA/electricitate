@@ -4,18 +4,27 @@ import { Tex } from '../components/Tex'
 import { content } from '../lib/content'
 import { solveEquation } from '../lib/math'
 import { Arrow, Capacitor, Inductor, L, MidArrow, Resistor, Svg, T, Wire } from './kit'
+import { Chart } from './chart'
 
 const eq = (id: string) => content.equation.get(id)!
 const path = (pts: [number, number][]) => `M${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`
 
 /** Five buses and their branches, with currents injected at the buses. */
+/** A segment shortened by r at both ends, so that it meets two circles at their edges. */
+function trim([x1, y1]: [number, number], [x2, y2]: [number, number], r: number) {
+  const d = Math.hypot(x2 - x1, y2 - y1)
+  const [ux, uy] = [(x2 - x1) / d, (y2 - y1) / d]
+  return { x1: x1 + ux * r, y1: y1 + uy * r, x2: x2 - ux * r, y2: y2 - uy * r }
+}
+
 export function NetworkGraphFig() {
   const bus: Record<number, [number, number]> = { 1: [90, 80], 2: [260, 60], 3: [420, 110], 4: [170, 220], 5: [360, 240] }
   const branches: [number, number][] = [[1, 2], [2, 3], [1, 4], [2, 4], [4, 5], [3, 5], [2, 5]]
   return (
     <Svg w={520} h={300} label="Five buses joined by seven branches; currents are injected at some buses by generators and drawn at others by loads">
       {branches.map(([a, b]) => (
-        <line key={`${a}${b}`} className="fig-wire" x1={bus[a][0]} y1={bus[a][1]} x2={bus[b][0]} y2={bus[b][1]} strokeWidth={2.5} />
+        // edges stop at the circles: nothing runs under the bus numbers
+        <line key={`${a}${b}`} className="fig-wire" {...trim(bus[a], bus[b], 14)} strokeWidth={2.5} />
       ))}
       {Object.entries(bus).map(([k, [x, y]]) => (
         <g key={k}>
@@ -29,7 +38,7 @@ export function NetworkGraphFig() {
       <Arrow x1={470} y1={70} x2={436} y2={98} cls="fig-current" head={8} />
       <Arrow x1={170} y1={238} x2={170} y2={282} cls="fig-current" head={8} />
       <Arrow x1={360} y1={258} x2={360} y2={292} cls="fig-current" head={8} />
-      <L x={40} y={98} sym="nodeCurrents" />
+      <L x={60} y={40} sym="nodeCurrents" anchor="start" />
       <T x={485} y={56} anchor="end" cls="fig-small">
         generator injects
       </T>
@@ -80,44 +89,26 @@ export function PowerAngleCurve() {
   const [share, setShare] = useState(0.5) // transferred power as a fraction of the maximum
   const U = 230940 // 400 kV between phases
   const X = 60
-  const pmax = solveEquation(eq('power-transfer'), 'activePower', { voltageRms_1: U, voltageRms_2: U, reactance: X, loadAngle: Math.PI / 2 })
+  const par = { voltageRms_1: U, voltageRms_2: U, reactance: X }
+  const pmax = solveEquation(eq('power-transfer'), 'activePower', { ...par, loadAngle: Math.PI / 2 })
   const p = share * pmax
-  const d = solveEquation(eq('power-transfer'), 'loadAngle', { activePower: p, voltageRms_1: U, voltageRms_2: U, reactance: X })
-  const x0 = 60
-  const x1 = 500
-  const yb = 230
-  const H = 180
-  const xs = (dd: number) => x0 + ((x1 - x0) * dd) / Math.PI
-  const ys = (pp: number) => yb - (H * pp) / pmax
-  const curve = Array.from({ length: 181 }, (_, k): [number, number] => {
-    const dd = (k * Math.PI) / 180
-    return [xs(dd), ys(solveEquation(eq('power-transfer'), 'activePower', { voltageRms_1: U, voltageRms_2: U, reactance: X, loadAngle: dd }))]
-  })
+  const d = solveEquation(eq('power-transfer'), 'loadAngle', { activePower: p, ...par })
+  const deg = (v: number) => `${Math.round((v * 180) / Math.PI)}°`
   return (
     <div className="fig-interactive">
-      <Svg w={540} h={280} label="The power transferred through a reactance rises as the sine of the angle between the two voltages, up to a maximum at 90 degrees; the operating point moves along the curve as the power changes">
-        <line className="fig-axis" x1={x0} y1={yb} x2={x1 + 10} y2={yb} strokeDasharray="none" />
-        <line className="fig-axis" x1={x0} y1={yb} x2={x0} y2={yb - H - 20} strokeDasharray="none" />
-        <path d={path(curve)} fill="none" stroke="var(--fig-field)" strokeWidth={2.5} />
-        <line className="fig-dim" x1={x0} y1={ys(p)} x2={xs(Math.PI - d)} y2={ys(p)} strokeDasharray="5 4" />
-        <circle cx={xs(d)} cy={ys(p)} r={7} fill="var(--fig-current)" />
-        <circle cx={xs(Math.PI - d)} cy={ys(p)} r={6} fill="none" stroke="var(--fig-current)" strokeWidth={2} />
-        <T x={xs(d)} y={ys(p) + 22} cls="fig-small">
-          stable
-        </T>
-        <T x={xs(Math.PI - d)} y={ys(p) + 22} cls="fig-small">
-          unstable
-        </T>
-        <line className="fig-dim" x1={xs(Math.PI / 2)} y1={yb} x2={xs(Math.PI / 2)} y2={ys(pmax) - 6} strokeDasharray="4 4" />
-        <T x={xs(Math.PI / 2)} y={ys(pmax) - 16} cls="fig-small">
-          maximum at 90°
-        </T>
-        <L x={x0 - 12} y={yb - H - 18} sym="activePower" anchor="end" />
-        <L x={x1 + 16} y={yb + 14} sym="loadAngle" anchor="start" />
-        <T x={xs(Math.PI)} y={yb + 18} cls="fig-small">
-          180°
-        </T>
-      </Svg>
+      <Chart
+        label="The power transferred through a reactance rises as the sine of the angle between the two voltages, up to a maximum at 90 degrees; the operating point moves along the curve as the power changes"
+        x={{ min: 0, max: Math.PI, ticks: [0, Math.PI / 4, Math.PI / 2, (3 * Math.PI) / 4, Math.PI], format: deg, sym: 'loadAngle' }}
+        y={{ min: 0, max: pmax * 1.15, ticks: [0, 0.5e9, 1e9, 1.5e9, 2e9, 2.5e9], format: (v) => String(v / 1e9), sym: 'activePower', unit: 'GW' }}
+        series={[{ fn: (a: number) => solveEquation(eq('power-transfer'), 'activePower', { ...par, loadAngle: a }), tone: 'field', samples: 181 }]}
+        hrules={[{ at: p }]}
+        vrules={[{ at: Math.PI / 2, label: 'maximum at 90°' }]}
+        marks={[
+          { x: d, y: p, tone: 'current', r: 6, label: 'stable', side: 'below' },
+          { x: Math.PI - d, y: p, tone: 'muted', r: 6, label: 'unstable', side: 'below' },
+        ]}
+        note="400 kV line, reactance 60 Ω"
+      />
       <div className="fig-controls">
         <label>
           power = {Math.round(share * 100)} % of the maximum
@@ -148,7 +139,7 @@ export function SequencePhasors() {
           <g key={s.sub}>
             {s.angles.map((a, j) => {
               const r = 60
-              const off = s.sub === '0' ? (j - 1) * 9 : 0
+              const off = s.sub === '0' ? (j - 1) * 16 : 0 // the three equal phasors drawn apart, far enough for their labels
               const rad = (a * Math.PI) / 180
               return (
                 <g key={j}>
@@ -188,7 +179,9 @@ export function DqFrame() {
           return (
             <g key={a}>
               <line className="fig-axis" x1={cx} y1={cy} x2={x} y2={y} />
-              <T x={ax((a * Math.PI) / 180, R + 26)[0]} y={ax((a * Math.PI) / 180, R + 26)[1]} cls="fig-small">
+              {/* fixed-axis labels sit a little clockwise of their axis, rotating-axis labels a little anticlockwise,
+                  so that when q passes over b (at 30°) or d over a, the two letters stay apart */}
+              <T x={ax((a * Math.PI) / 180 - 0.12, R + 26)[0]} y={ax((a * Math.PI) / 180 - 0.12, R + 26)[1]} cls="fig-small">
                 {'abc'[k]}
               </T>
             </g>
@@ -196,10 +189,10 @@ export function DqFrame() {
         })}
         <Arrow x1={cx} y1={cy} x2={ax(th, R)[0]} y2={ax(th, R)[1]} cls="fig-arrow" head={9} />
         <Arrow x1={cx} y1={cy} x2={ax(th + Math.PI / 2, R)[0]} y2={ax(th + Math.PI / 2, R)[1]} cls="fig-arrow" head={9} />
-        <T x={ax(th, R + 16)[0]} y={ax(th, R + 16)[1]}>
+        <T x={ax(th + 0.14, R + 16)[0]} y={ax(th + 0.14, R + 16)[1]}>
           d
         </T>
-        <T x={ax(th + Math.PI / 2, R + 16)[0]} y={ax(th + Math.PI / 2, R + 16)[1]}>
+        <T x={ax(th + Math.PI / 2 + 0.14, R + 16)[0]} y={ax(th + Math.PI / 2 + 0.14, R + 16)[1]}>
           q
         </T>
         <Arrow x1={cx} y1={cy} x2={ax(v, 90)[0]} y2={ax(v, 90)[1]} cls="fig-force" head={10} />

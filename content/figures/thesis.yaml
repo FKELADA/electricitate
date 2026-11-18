@@ -248,3 +248,130 @@
     date: '2024'
     license: © the author, reproduced with his permission
     source: https://theses.fr/2024GRALT065
+
+# ---------- synchronous machine (thesis, chapter on the modelling of synchronous machines) ----------
+- id: thesis-sm-cross-section
+  title: Cross-section of a synchronous machine, with its axes
+  kind: photo
+  file: figures/thesis/sm-windings.png
+  alt: Cross-section of a two-pole salient-pole machine. The stator, grey, carries three windings a-a', b-b', c-c' with their magnetic axes a, b, c drawn 120 degrees apart. The rotor carries the field winding f-f' and turns at speed ω_r. In green, the rotor's direct axis d and quadrature axis q, turning with it at the synchronous speed ω_s, at an angle δ from the a axis.
+  caption: >-
+    The machine that the [[park-transform]] was made for. The stator windings a, b and c are fixed; the rotor, with
+    its field winding f, turns. Seen from the stator, every inductance varies with the rotor's position; seen from
+    axes d (along the field) and q (between the poles) turning with the rotor, they are constant. The angle
+    {{sym:loadAngle}} of the d axis is the one that appears in the [[swing-equation]].
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-sm-plant
+  title: A synchronous generator and its controls
+  kind: photo
+  file: figures/thesis/sm-structure.png
+  alt: Block diagram. A governor, fed by the speed deviation and a power set point P*, drives a turbine whose shaft turns the synchronous machine (SM); the machine feeds a load R_L and, through a transformer L_t, R_t, the grid bus. The terminal voltage magnitude goes to the AVR, which also receives the output of the PSS fed by the speed deviation; the AVR drives the excitation, which supplies the field voltage e_fd to the field winding.
+  caption: >-
+    Everything that makes a power plant behave as it does on the grid, in one picture: the turbine and its governor
+    act on the mechanical power (the [[swing-equation]]), the exciter and its automatic voltage regulator act on the
+    field (the voltage), and the power system stabiliser adds damping through the excitation. Each block has its
+    standard model on [[excitation-and-governors]].
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-sm-dq-circuits
+  title: The d-axis and q-axis equivalent circuits
+  kind: photo
+  file: figures/thesis/sm-dq-circuits.png
+  alt: Two equivalent circuits. Top, the d axis; stator resistance R_a, a speed-voltage source ω_r ψ_q, the leakage inductance L_l, then in parallel the mutual inductance L_ad, the d-axis damper branch L_1d, R_1d, and the field branch L_fd, R_fd with the field voltage source e_fd. Bottom, the q axis; the same stator branch with the source ω_r ψ_d, then L_aq in parallel with two damper branches L_1q, R_1q and L_2q, R_2q. Currents in green, flux-linkage derivatives in blue.
+  caption: >-
+    The full (eight-state) machine model drawn as circuits, one per axis. The field winding, fed by e_fd, sits only on
+    the d axis; the dampers are short-circuited rotor circuits, one on d and two on q. The two axes are coupled only
+    by the speed voltages ω_r ψ, drawn as sources. Each inductance and resistance here is behind one of the
+    reactances and time constants of this page. Thesis notation: v for voltages ({{sym:voltage}} here), ψ for flux
+    linkages ({{sym:fluxLinkage}} here), L_ad for the mutual inductance.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-sm-swing
+  title: The swing equation as a block diagram
+  kind: photo
+  file: figures/thesis/sm-swing.png
+  alt: The mechanical power divided by the speed gives the mechanical torque; the electrical torque ψ_d i_q minus ψ_q i_d and a damping term K_D times the speed deviation are subtracted; the result passes 1/(2H) and an integrator to give the speed deviation, which added to the nominal speed and integrated gives the rotor angle θ.
+  caption: >-
+    {{eq:swing-equation-pu}} drawn as a signal flow: torque imbalance, divided by twice the inertia constant
+    {{sym:inertiaConstant}}, integrated once into a speed and once more into an angle. The damping (K_D in the thesis)
+    closes a feedback around the first integrator, and the electrical torque comes from the machine's fluxes and
+    currents in the dq frame.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-sm-governor
+  title: Governor and turbine (simplified TGOV1)
+  kind: photo
+  file: figures/thesis/sm-governor.png
+  alt: The speed ω_r is compared with its reference ω*; the error passes the droop gain 1/m_p to give ΔP, the power set point P* is added, and a first-order lag 1/(T_G s + 1) models the turbine and gives the mechanical power P_m.
+  caption: >-
+    The simplest governor–turbine model: a droop gain (the inverse of the droop {{sym:droop}}) on the speed error, a
+    power set point, and a first-order lag for the turbine. Hydro and steam units need more detailed models; this one
+    captures the essential: the turbine responds in seconds, not instantly.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-sm-avr
+  title: Voltage regulator and exciter (IEEE type 1)
+  kind: photo
+  file: figures/thesis/sm-avr.png
+  alt: The terminal voltage E_t passes a sensor lag 1/(T_r s + 1); the result is subtracted from the reference v*, the stabiliser signal v_PSS is added, and a stabilising feedback e_3 is subtracted; the error goes through an amplifier K_a/(T_a s + 1) and the exciter 1/(T_e s + K_e) to give the field voltage e_fd, which feeds back through the stabilising feedback K_fd s/(T_fd s + 1).
+  caption: >-
+    The IEEE type 1 (IEEET1) model of a DC rotating exciter with its regulator: a voltage sensor, an amplifier, the
+    exciter itself, and a derivative feedback that stabilises the high-gain loop. The stabiliser's signal enters at
+    the summing point.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes), after F. Milano (2010)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-sm-pss
+  title: Power system stabiliser (PSS1A)
+  kind: photo
+  file: figures/thesis/sm-pss.png
+  alt: The speed deviation passes a sensor lag, a gain K_PSS, a washout T_HP s/(T_HP s + 1), and two lead-lag stages (1 + T_1n s)/(1 + T_1d s) and (1 + T_2n s)/(1 + T_2d s), giving the signal v_PSS.
+  caption: >-
+    The IEEE PSS1A structure: a gain, a washout that makes the stabiliser blind to steady speed deviations, and two
+    lead-lag stages that advance the phase to compensate the lag of the exciter and the field, so that the torque it
+    creates is in phase with the speed: damping.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-sm-full-model
+  title: A generator with all its controls, as one state-space model
+  kind: photo
+  file: figures/thesis/sm-full-model.png
+  alt: Combined block diagram. The IEEET1 voltage regulator, the IEEE PSS1A stabiliser, the simplified TGOV1 governor and turbine, and the mechanical model, wired to the machine's electrical model with six flux-linkage states; on the right, the resulting linear state-space model with 19 states, its inputs (voltage, power and speed set points, grid voltage in dq) and outputs (powers, speed, acceleration, terminal voltage, grid current in dq).
+  caption: >-
+    The full-order generator model of the thesis: six electrical states from the dq circuits, two mechanical states,
+    and the states of the regulator, stabiliser and governor, nineteen in all, linearised into matrices A, B, C, D
+    for [[small-signal-stability]]. Colours: states purple, algebraic variables red, inputs green, outputs blue. The
+    same machine is reduced to fewer states on [[machine-model-orders]].
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065

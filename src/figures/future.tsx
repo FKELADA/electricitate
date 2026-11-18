@@ -2,20 +2,10 @@
 import type { ReactNode } from 'react'
 import { content } from '../lib/content'
 import { solveEquation } from '../lib/math'
+import { Chart } from './chart'
 import { AcSource, Arrow, Capacitor, Dim, Inductor, L, Resistor, Svg, T, Wire } from './kit'
 
 const eq = (id: string) => content.equation.get(id)!
-const path = (pts: [number, number][]) => `M${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`
-
-function Axes({ x0, y0, x1, y1 }: { x0: number; y0: number; x1: number; y1: number }) {
-  return (
-    <>
-      <line className="fig-axis" x1={x0} y1={y0} x2={x1} y2={y0} strokeDasharray="none" />
-      <line className="fig-axis" x1={x0} y1={y0} x2={x0} y2={y1} strokeDasharray="none" />
-    </>
-  )
-}
-
 function Box({ x, y, w = 120, h = 40, children, dashed = false, fill }: { x: number; y: number; w?: number; h?: number; children: ReactNode; dashed?: boolean; fill?: string }) {
   return (
     <g>
@@ -156,113 +146,67 @@ export function AttackSurface() {
 
 /** Maximum efficiency of a resonant link against the coupling, for three quality factors. */
 export function ResonantLink() {
-  const x0 = 70
-  const x1 = 580
-  const yb = 220
-  const lk0 = -3
-  const lk1 = 0
-  const xs = (k: number) => x0 + ((x1 - x0) * (Math.log10(k) - lk0)) / (lk1 - lk0)
-  const ys = (e: number) => yb - 180 * e
-  const curves = [10, 100, 1000].map((Q) => {
-    const pts: [number, number][] = []
-    for (let i = 0; i <= 150; i++) {
-      const k = 10 ** (lk0 + ((lk1 - lk0) * i) / 150)
-      pts.push([xs(k), ys(solveEquation(eq('resonant-link-efficiency'), 'efficiency', { couplingCoefficient: k, qualityFactor: Q }))])
-    }
-    return { Q, pts }
-  })
-  const colors = ['var(--fig-current)', 'var(--fig-motion)', 'var(--fig-field)']
+  const Qs = [10, 100, 1000]
+  const tones = ['current', 'motion', 'field'] as const
+  const eff = (k: number, Q: number) => solveEquation(eq('resonant-link-efficiency'), 'efficiency', { couplingCoefficient: k, qualityFactor: Q })
   return (
-    <Svg w={640} h={270} label="Maximum efficiency of a resonant inductive link against the coupling coefficient, on a logarithmic axis from 0.001 to 1, for quality factors of 10, 100 and 1000: the higher the quality factor, the weaker the coupling at which the efficiency is still high">
-      <Axes x0={x0} y0={yb} x1={x1 + 10} y1={25} />
-      {[0, 0.5, 1].map((e) => (
-        <T key={e} x={x0 - 8} y={ys(e) + 4} anchor="end" cls="fig-small">
-          {`${e * 100} %`}
-        </T>
-      ))}
-      {[0.001, 0.01, 0.1, 1].map((k) => (
-        <T key={k} x={xs(k)} y={yb + 18} cls="fig-small">
-          {String(k)}
-        </T>
-      ))}
-      {curves.map((c, i) => (
-        <g key={c.Q}>
-          <path d={path(c.pts)} fill="none" stroke={colors[i]} strokeWidth={2.5} />
-          <L x={xs(2.83 / c.Q) + 14} y={ys(0.36)} sym="qualityFactor" anchor="start" />
-          <T x={xs(2.83 / c.Q) + 40} y={ys(0.36)} anchor="start" cls="fig-small">
-            {`= ${c.Q}`}
-          </T>
-        </g>
-      ))}
-      <T x={xs(0.2)} y={ys(1) - 8} cls="fig-small">
-        phone pad
-      </T>
-      <T x={xs(0.012)} y={ys(1) - 8} cls="fig-small">
-        tens of cm apart
-      </T>
-      <L x={x0 - 14} y={30} sym="efficiency" anchor="end" />
-      <L x={x1 + 16} y={yb + 4} sym="couplingCoefficient" anchor="start" />
-      <T x={x1} y={yb + 38} anchor="end" cls="fig-small">
-        half efficiency where their product is about 2.8
-      </T>
-    </Svg>
+    <Chart
+      label="Maximum efficiency of a resonant inductive link against the coupling coefficient, on a logarithmic axis from 0.001 to 1, for quality factors of 10, 100 and 1000: the higher the quality factor, the weaker the coupling at which the efficiency is still high"
+      x={{ min: 0.001, max: 1, log: true, ticks: [0.001, 0.01, 0.1, 1], sym: 'couplingCoefficient' }}
+      y={{ min: 0, max: 1.05, ticks: [0, 0.25, 0.5, 0.75, 1], format: (v) => `${Math.round(v * 100)} %`, sym: 'efficiency' }}
+      series={Qs.map((Q, i) => ({ fn: (k: number) => eff(k, Q), samples: 150, tone: tones[i] }))}
+      legend="none"
+      vrules={[
+        { at: 0.012, label: 'tens of cm apart' },
+        { at: 0.2, label: 'phone pad' },
+      ]}
+      note="half efficiency where their product is about 2.8"
+    >
+      {(s) =>
+        Qs.map((Q) => (
+          <g key={Q}>
+            <L x={s.x(2.83 / Q) + 14} y={s.y(0.36)} sym="qualityFactor" anchor="start" />
+            <T x={s.x(2.83 / Q) + 40} y={s.y(0.36)} anchor="start" cls="fig-small">
+              {`= ${Q}`}
+            </T>
+          </g>
+        ))
+      }
+    </Chart>
   )
 }
 
 /** Beam-collection efficiency against the Goubau parameter, with the geometry. */
 export function SspBeam() {
-  const x0 = 300
-  const x1 = 600
-  const yb = 210
-  const xs = (t: number) => x0 + ((x1 - x0) * t) / 3
-  const ys = (e: number) => yb - 170 * e
-  const pts: [number, number][] = []
-  for (let i = 0; i <= 120; i++) {
-    const t = (3 * i) / 120
-    pts.push([xs(t), ys(solveEquation(eq('beam-collection-efficiency'), 'efficiency', { goubauParameter: t }))])
-  }
-  const mark = (t: number) => {
-    const e = solveEquation(eq('beam-collection-efficiency'), 'efficiency', { goubauParameter: t })
-    return (
-      <g key={t}>
-        <circle cx={xs(t)} cy={ys(e)} r={4} fill="var(--fig-current)" />
-        <T x={xs(t) + 8} y={ys(e) + 16} anchor="start" cls="fig-small">
-          {`${Math.round(e * 100)} %`}
-        </T>
-      </g>
-    )
-  }
+  const eff = (t: number) => solveEquation(eq('beam-collection-efficiency'), 'efficiency', { goubauParameter: t })
   return (
-    <Svg w={640} h={260} label="Left: a transmitting antenna in orbit sends a beam that widens with distance to a much larger rectenna on the ground. Right: the fraction of the beam collected against the Goubau parameter: 63 percent at 1, 98 percent at 2">
-      {/* geometry */}
-      <rect x={70} y={22} width={60} height={8} className="fig-iron" />
-      <T x={100} y={16} cls="fig-small">
-        transmitter
-      </T>
-      <path d="M70 30 L20 200 L180 200 L130 30 Z" fill="var(--fig-field)" opacity={0.14} />
-      <line x1={10} y1={204} x2={190} y2={204} stroke="var(--fig-copper)" strokeWidth={6} />
-      <T x={100} y={226} cls="fig-small">
-        rectenna, km across
-      </T>
-      <L x={110} y={120} sym="distance" anchor="start" />
-      <L x={150} y={34} sym="area" sub="\mathrm{t}" anchor="start" />
-      <L x={196} y={198} sym="area" sub="\mathrm{r}" anchor="start" />
-      {/* curve */}
-      <Axes x0={x0} y0={yb} x1={x1 + 10} y1={25} />
-      <path d={path(pts)} fill="none" stroke="var(--fig-motion)" strokeWidth={2.5} />
-      {mark(1)}
-      {mark(2)}
-      {[0, 1, 2, 3].map((t) => (
-        <T key={t} x={xs(t)} y={yb + 18} cls="fig-small">
-          {String(t)}
-        </T>
-      ))}
-      <T x={x0 - 8} y={ys(1) + 4} anchor="end" cls="fig-small">
-        100 %
-      </T>
-      <L x={x0 + 8} y={26} sym="efficiency" anchor="start" />
-      <L x={x1 + 14} y={yb + 4} sym="goubauParameter" anchor="start" />
-    </Svg>
+    <div className="fig-interactive">
+      <div className="fig-row">
+        <Svg w={230} h={250} label="A transmitting antenna in orbit sends a beam that widens with distance to a much larger rectenna on the ground">
+          <rect x={70} y={22} width={60} height={8} className="fig-iron" />
+          <T x={100} y={16} cls="fig-small">
+            transmitter
+          </T>
+          <path d="M70 30 L20 200 L180 200 L130 30 Z" fill="var(--fig-field)" opacity={0.14} />
+          <line x1={10} y1={204} x2={190} y2={204} stroke="var(--fig-copper)" strokeWidth={6} />
+          <T x={100} y={226} cls="fig-small">
+            rectenna, km across
+          </T>
+          <L x={110} y={120} sym="distance" anchor="start" />
+          <L x={150} y={34} sym="area" sub="\mathrm{t}" anchor="start" />
+          <L x={196} y={198} sym="area" sub="\mathrm{r}" anchor="start" />
+        </Svg>
+        <Chart
+          w={340}
+          h={250}
+          label="The fraction of the beam collected against the Goubau parameter: 63 percent at 1, 98 percent at 2"
+          x={{ min: 0, max: 3, ticks: [0, 1, 2, 3], sym: 'goubauParameter' }}
+          y={{ min: 0, max: 1.05, ticks: [0, 0.25, 0.5, 0.75, 1], format: (v) => `${Math.round(v * 100)} %`, sym: 'efficiency' }}
+          series={[{ fn: eff, samples: 120, tone: 'motion' }]}
+          marks={[1, 2].map((t) => ({ x: t, y: eff(t), tone: 'current' as const, label: `${Math.round(eff(t) * 100)} %`, side: 'below' as const }))}
+        />
+      </div>
+    </div>
   )
 }
 
@@ -333,8 +277,6 @@ export function HtsCable() {
   )
 }
 
-const gauss = (x: number, m: number, s: number) => Math.exp(-0.5 * ((x - m) / s) ** 2) / s
-
 /** A prediction, a measurement and their fusion, as probability curves. */
 export function KalmanFusion() {
   const Up = 401e3
@@ -344,50 +286,30 @@ export function KalmanFusion() {
   const K = solveEquation(eq('kalman-gain'), 'kalmanGain', { predictionUncertainty: sp, measurementUncertainty: sm })
   const Ue = solveEquation(eq('state-update'), 'voltageRms_e', { voltageRms_p: Up, voltageRms_m: Um, kalmanGain: K })
   const se = solveEquation(eq('estimate-uncertainty'), 'estimateUncertainty', { kalmanGain: K, predictionUncertainty: sp })
-  const x0 = 50
-  const x1 = 600
-  const yb = 210
-  const u0 = 395e3
-  const u1 = 409e3
-  const xs = (u: number) => x0 + ((x1 - x0) * (u - u0)) / (u1 - u0)
+  // the bell curve itself is mathematics (a normal density), not a law of the registry
+  const gauss = (v: number, m: number, s: number) => Math.exp(-0.5 * ((v - m) / s) ** 2) / s
   const peak = gauss(Ue, Ue, se)
-  const ys = (g: number) => yb - (170 * g) / peak
-  const curve = (m: number, s: number) => {
-    const pts: [number, number][] = []
-    for (let i = 0; i <= 200; i++) {
-      const u = u0 + ((u1 - u0) * i) / 200
-      pts.push([xs(u), ys(gauss(u, m, s))])
-    }
-    return path(pts)
-  }
   return (
-    <Svg w={640} h={260} label="Three bell curves along the voltage axis: a wide one for the model's prediction at 401 kilovolts, a narrower one for the measurement at 404 kilovolts, and the narrowest, the combined estimate at 403.4 kilovolts, closer to the more precise measurement">
-      <Axes x0={x0} y0={yb} x1={x1 + 10} y1={20} />
-      <path d={curve(Up, sp)} fill="none" stroke="var(--fig-field)" strokeWidth={2.5} />
-      <path d={curve(Um, sm)} fill="none" stroke="var(--fig-current)" strokeWidth={2.5} />
-      <path d={curve(Ue, se)} fill="none" stroke="var(--fig-motion)" strokeWidth={3} />
-      <T x={xs(Up) - 50} y={ys(gauss(Up, Up, sp)) - 8} cls="fig-small">
-        prediction
-      </T>
-      <L x={xs(Up) - 130} y={ys(gauss(Up, Up, sp)) + 4} sym="predictionUncertainty" />
-      <T x={xs(Um) + 62} y={ys(gauss(Um, Um, sm)) + 4} anchor="start" cls="fig-small">
-        measurement
-      </T>
-      <L x={xs(Um) + 62} y={ys(gauss(Um, Um, sm)) + 26} sym="measurementUncertainty" anchor="start" />
-      <T x={xs(Ue) - 10} y={ys(peak) - 6} anchor="end" cls="fig-small">
-        estimate
-      </T>
-      <L x={xs(Ue) - 50} y={ys(peak) + 50} sym="estimateUncertainty" anchor="end" />
-      {[396e3, 400e3, 404e3, 408e3].map((u) => (
-        <T key={u} x={xs(u)} y={yb + 18} cls="fig-small">
-          {`${u / 1e3} kV`}
-        </T>
-      ))}
-      <L x={x1 + 14} y={yb + 4} sym="voltageRms" anchor="start" />
-      <T x={x0} y={248} anchor="start" cls="fig-small">
-        {`gain ${K.toFixed(2)}: the estimate moves 80 % of the way toward the more precise source`}
-      </T>
-    </Svg>
+    <Chart
+      label="Three bell curves along the voltage axis: a wide one for the model's prediction at 401 kilovolts, a narrower one for the measurement at 404 kilovolts, and the narrowest, the combined estimate at 403.4 kilovolts, closer to the more precise measurement"
+      x={{ min: 395e3, max: 409e3, ticks: [396e3, 398e3, 400e3, 402e3, 404e3, 406e3, 408e3], format: (v) => String(v / 1e3), sym: 'voltageRms', unit: 'kV' }}
+      y={{ min: 0, max: peak * 1.1, ticks: [], unit: 'probability density' }}
+      series={[
+        { fn: (v) => gauss(v, Up, sp), tone: 'field', legend: 'prediction' },
+        { fn: (v) => gauss(v, Um, sm), tone: 'current', legend: 'measurement' },
+        { fn: (v) => gauss(v, Ue, se), tone: 'motion', width: 3.2, legend: 'estimate' },
+      ]}
+      legend="tl"
+      note={`gain ${K.toFixed(2)}: the estimate moves 80 % of the way toward the more precise source`}
+    >
+      {(s) => (
+        <>
+          <L x={s.x(Up - 1.9 * sp)} y={s.y(gauss(Up - 1.9 * sp, Up, sp)) - 14} sym="predictionUncertainty" anchor="end" />
+          <L x={s.x(Um + 1.7 * sm)} y={s.y(gauss(Um + 1.7 * sm, Um, sm)) - 14} sym="measurementUncertainty" anchor="start" />
+          <L x={s.x(Ue - 1.3 * se)} y={s.y(gauss(Ue - 1.3 * se, Ue, se)) - 14} sym="estimateUncertainty" anchor="end" />
+        </>
+      )}
+    </Chart>
   )
 }
 
@@ -427,58 +349,20 @@ export function TwinLoop() {
 
 /** Carnot limit and a typical real heat pump against the outdoor temperature. */
 export function HeatPumpCop() {
-  const x0 = 70
-  const x1 = 560
-  const yb = 220
-  const t0 = -20
-  const t1 = 15
-  const xs = (t: number) => x0 + ((x1 - x0) * (t - t0)) / (t1 - t0)
-  const ys = (c: number) => yb - (180 * c) / 16
   const cop = (tOut: number, tSup: number) => solveEquation(eq('carnot-heat-pump'), 'coefficientOfPerformance_h', { temperature_h: tSup + 273.15, temperature_c: tOut + 273.15 })
-  const line = (tSup: number, frac: number) => {
-    const pts: [number, number][] = []
-    for (let i = 0; i <= 70; i++) {
-      const t = t0 + ((t1 - t0) * i) / 70
-      pts.push([xs(t), ys(frac * cop(t, tSup))])
-    }
-    return path(pts)
-  }
   return (
-    <Svg w={640} h={265} label="Coefficient of performance against the outdoor temperature from minus 20 to plus 15 degrees Celsius: the Carnot limit and a real heat pump at 45 percent of it, for water at 35 degrees (underfloor heating) and at 55 degrees (radiators). All fall as the outdoor air gets colder, and the hotter water costs about a third more electricity">
-      <Axes x0={x0} y0={yb} x1={x1 + 10} y1={20} />
-      <path d={line(35, 1)} fill="none" stroke="var(--fig-field)" strokeWidth={1.5} strokeDasharray="6 4" />
-      <path d={line(55, 1)} fill="none" stroke="var(--fig-current)" strokeWidth={1.5} strokeDasharray="6 4" />
-      <path d={line(35, 0.45)} fill="none" stroke="var(--fig-field)" strokeWidth={2.5} />
-      <path d={line(55, 0.45)} fill="none" stroke="var(--fig-current)" strokeWidth={2.5} />
-      {[
-        ['Carnot limit, water at 35 °C', 'var(--fig-field)', '6 4'],
-        ['Carnot limit, water at 55 °C', 'var(--fig-current)', '6 4'],
-        ['real machine (45 % of Carnot), 35 °C', 'var(--fig-field)', ''],
-        ['real machine, 55 °C', 'var(--fig-current)', ''],
-      ].map(([t, c, d], k) => (
-        <g key={t}>
-          <line x1={100} y1={34 + k * 18} x2={130} y2={34 + k * 18} stroke={c} strokeWidth={d ? 1.5 : 2.5} strokeDasharray={d || undefined} />
-          <T x={138} y={38 + k * 18} anchor="start" cls="fig-small">
-            {t}
-          </T>
-        </g>
-      ))}
-      {[0, 4, 8, 12, 16].map((c) => (
-        <T key={c} x={x0 - 8} y={ys(c) + 4} anchor="end" cls="fig-small">
-          {String(c)}
-        </T>
-      ))}
-      {[-20, -10, 0, 10].map((t) => (
-        <T key={t} x={xs(t)} y={yb + 18} cls="fig-small">
-          {`${t} °C`}
-        </T>
-      ))}
-      <L x={x0 - 14} y={30} sym="coefficientOfPerformance" anchor="end" />
-      <L x={x1 + 16} y={yb + 4} sym="temperature" sub="\mathrm{c}" anchor="start" />
-      <T x={x1} y={yb + 38} anchor="end" cls="fig-small">
-        outdoor air temperature
-      </T>
-    </Svg>
+    <Chart
+      label="Coefficient of performance against the outdoor temperature from minus 20 to plus 15 degrees Celsius: the Carnot limit and a real heat pump at 45 percent of it, for water at 35 degrees (underfloor heating) and at 55 degrees (radiators). All fall as the outdoor air gets colder, and the hotter water costs about a third more electricity"
+      x={{ min: -20, max: 15, ticks: [-20, -10, 0, 10], sym: 'temperature', sub: '\\mathrm{c}', unit: '°C, outdoor air' }}
+      y={{ min: 0, max: 17, ticks: [0, 4, 8, 12, 16], sym: 'coefficientOfPerformance' }}
+      series={[
+        { fn: (t) => cop(t, 35), tone: 'field', dash: 'dash', width: 1.6, legend: 'Carnot limit, water at 35 °C' },
+        { fn: (t) => cop(t, 55), tone: 'current', dash: 'dash', width: 1.6, legend: 'Carnot limit, water at 55 °C' },
+        // a real machine reaches an assumed 45 % of the Carnot limit (illustrative value)
+        { fn: (t) => 0.45 * cop(t, 35), tone: 'field', legend: 'real machine (45 % of Carnot), 35 °C' },
+        { fn: (t) => 0.45 * cop(t, 55), tone: 'current', legend: 'real machine, 55 °C' },
+      ]}
+    />
   )
 }
 
@@ -486,56 +370,27 @@ export function HeatPumpCop() {
 export function NearFarField() {
   // Magnitude of the loop's transverse magnetic field, normalised: |1/(kr)^3 + j/(kr)^2 - 1/(kr)| (constant factors dropped).
   const mag = (kr: number) => Math.hypot(1 / kr ** 3 - 1 / kr, 1 / kr ** 2)
-  const x0 = 70
-  const x1 = 580
-  const yb = 220
-  const l0 = -2
-  const l1 = 1 // log10(r / lambda)
-  const xs = (r: number) => x0 + ((x1 - x0) * (Math.log10(r) - l0)) / (l1 - l0)
-  const v0 = Math.log10(mag(2 * Math.PI * 10))
-  const v1 = Math.log10(mag(2 * Math.PI * 0.01))
-  const ys = (v: number) => yb - (180 * (Math.log10(v) - v0)) / (v1 - v0)
-  const series = (f: (kr: number) => number) => {
-    const pts: [number, number][] = []
-    for (let i = 0; i <= 150; i++) {
-      const r = 10 ** (l0 + ((l1 - l0) * i) / 150)
-      const y = ys(f(2 * Math.PI * r))
-      if (y > 15 && y < yb + 2) pts.push([xs(r), y])
-    }
-    return path(pts)
-  }
-  const xb = xs(1 / (2 * Math.PI))
+  const kr = (r: number) => 2 * Math.PI * r // r in wavelengths
+  const rb = 1 / (2 * Math.PI)
+  const lo = mag(kr(10))
+  const hi = mag(kr(0.01))
+  const note = 'logarithmic scales; distance in wavelengths'
   return (
-    <Svg w={640} h={265} label="Magnetic field of a small coil against distance, on logarithmic axes: close to the coil the field falls as the cube of the distance and is mostly stored; beyond about a sixth of a wavelength it falls only as the distance and is radiated">
-      <rect x={x0} y={15} width={xb - x0} height={yb - 15} fill="var(--fig-field)" opacity={0.08} />
-      <Axes x0={x0} y0={yb} x1={x1 + 10} y1={15} />
-      <path d={series((kr) => 1 / kr ** 3)} fill="none" stroke="var(--fig-field)" strokeWidth={1.5} strokeDasharray="6 4" />
-      <path d={series((kr) => 1 / kr)} fill="none" stroke="var(--fig-current)" strokeWidth={1.5} strokeDasharray="6 4" />
-      <path d={series(mag)} fill="none" stroke="var(--fig-motion)" strokeWidth={2.5} />
-      <line x1={xb} y1={15} x2={xb} y2={yb} stroke="var(--muted)" strokeDasharray="3 3" />
-      <T x={xb + 6} y={30} anchor="start" cls="fig-small">
-        one wavelength / 2π
-      </T>
-      <T x={x0 + 10} y={yb - 10} anchor="start" cls="fig-small">
-        near field: stored, falls as 1/r³
-      </T>
-      <T x={x1} y={60} anchor="end" cls="fig-small">
-        far field: radiated, falls as 1/r
-      </T>
-      {[0.01, 0.1, 1, 10].map((r) => (
-        <T key={r} x={xs(r)} y={yb + 18} cls="fig-small">
-          {`${r} λ`}
-        </T>
-      ))}
-      <T x={x0 - 8} y={24} anchor="end" cls="fig-small">
-        field
-      </T>
-      <L x={x1 + 16} y={yb + 4} sym="distance" anchor="start" />
-      <T x={x1 - 20} y={yb + 38} anchor="end" cls="fig-small">
-        logarithmic scales; distance in wavelengths
-      </T>
-      <L x={x1 - 6} y={yb + 38} sym="wavelength" anchor="start" />
-    </Svg>
+    <Chart
+      label="Magnetic field of a small coil against distance, on logarithmic axes: close to the coil the field falls as the cube of the distance and is mostly stored; beyond about a sixth of a wavelength it falls only as the distance and is radiated"
+      x={{ min: 0.01, max: 10, log: true, ticks: [0.01, 0.1, 1, 10], format: (v) => `${v} λ`, sym: 'distance' }}
+      y={{ min: lo, max: hi, log: true, ticks: [], unit: 'field (arbitrary units)' }}
+      bands={[{ x: [0.01, rb], y: [lo, hi], tone: 'field', label: 'near field: stored', opacity: 0.08 }]}
+      series={[
+        { fn: (r) => 1 / kr(r) ** 3, tone: 'field', dash: 'dash', width: 1.5, legend: 'near term alone, falls as 1/r³' },
+        { fn: (r) => 1 / kr(r), tone: 'current', dash: 'dash', width: 1.5, legend: 'far term alone, falls as 1/r' },
+        { fn: (r) => mag(kr(r)), tone: 'motion', legend: 'whole field' },
+      ]}
+      vrules={[{ at: rb, label: 'one wavelength / 2π' }]}
+      note={note}
+    >
+      {(s) => <L x={s.left + 5.4 * note.length + 6} y={s.bottom + 50} sym="wavelength" anchor="start" />}
+    </Chart>
   )
 }
 
@@ -615,7 +470,7 @@ export function EvPad() {
         <path key={h} d={`M${320 - h} 170 C${320 - h} ${130 - h / 3} ${320 + h} ${130 - h / 3} ${320 + h} 170 M${320 - h} 96 C${320 - h} ${136 + h / 3} ${320 + h} ${136 + h / 3} ${320 + h} 96`} fill="none" stroke="var(--fig-field)" strokeWidth={1.2} strokeDasharray="4 3" />
       ))}
       <Dim x1={470} y1={100} x2={470} y2={174} sym="axialPosition" offset={-16} />
-      <T x={500} y={150} anchor="start" cls="fig-small">
+      <T x={500} y={162} anchor="start" cls="fig-small">
         air gap, 10–25 cm
       </T>
       <Box x={100} y={240} w={150} h={34}>
@@ -710,51 +565,27 @@ export function SspChain() {
 
 /** Fault current with and without a superconducting limiter (illustrative). */
 export function SfclCurrent() {
-  const x0 = 60
-  const x1 = 600
-  const ym = 140
-  const T1 = 0.1
-  const xs = (t: number) => x0 + ((x1 - x0) * t) / T1
-  const ys = (i: number) => ym - 9 * i
+  // Illustrative waveforms in multiples of the normal peak current (arithmetic, not a law).
   const w = 2 * Math.PI * 50
   const tf = 0.02
   const tc = 0.08
   const prosp = (t: number) => (t < tf ? Math.sin(w * t) : t > tc ? 0 : 10 * (Math.exp(-(t - tf) / 0.03) - Math.cos(w * (t - tf))))
   const limited = (t: number) => (t < tf ? Math.sin(w * t) : t > tc ? 0 : 2.5 * Math.sin(w * (t - tf) + 0.6) * (1 - Math.exp(-(t - tf) / 0.0008)) + Math.exp(-(t - tf) / 0.0008))
-  const line = (f: (t: number) => number) => {
-    const pts: [number, number][] = []
-    for (let i = 0; i <= 500; i++) {
-      const t = (T1 * i) / 500
-      pts.push([xs(t), Math.max(46, Math.min(240, ys(f(t))))])
-    }
-    return path(pts)
-  }
   return (
-    <Svg w={640} h={268} label="Current against time: a normal load current, then at a fault the prospective current rises to about ten times with an offset, while a superconducting limiter quenches within a millisecond and holds the current to about two or three times the normal value until the breaker opens">
-      <Axes x0={x0} y0={ym} x1={x1 + 10} y1={25} />
-      <path d={line(prosp)} fill="none" stroke="var(--fig-current)" strokeWidth={1.5} strokeDasharray="6 4" />
-      <path d={line(limited)} fill="none" stroke="var(--fig-motion)" strokeWidth={2.5} />
-      <line x1={xs(tf)} y1={25} x2={xs(tf)} y2={245} stroke="var(--muted)" strokeDasharray="3 3" />
-      <line x1={xs(tc)} y1={25} x2={xs(tc)} y2={245} stroke="var(--muted)" strokeDasharray="3 3" />
-      <T x={xs(tf) + 4} y={258} anchor="start" cls="fig-small">
-        fault
-      </T>
-      <T x={xs(tc) + 4} y={258} anchor="start" cls="fig-small">
-        breaker opens
-      </T>
-      <T x={xs(0.05)} y={18} cls="fig-small">
-        without limiter (dashed): about 10 × normal, with an offset; clipped here
-      </T>
-      <T x={xs(0.05)} y={34} cls="fig-small">
-        solid, with limiter: quench in about 1 ms, current held to 2–3 ×
-      </T>
-      <T x={x0 + 4} y={ym - 16} anchor="start" cls="fig-small">
-        load
-      </T>
-      <T x={xs(0.077)} y={ym + 30} anchor="end" cls="fig-small">
-        time, 20 ms per cycle
-      </T>
-    </Svg>
+    <Chart
+      label="Current against time: a normal load current, then at a fault the prospective current rises to about ten times with an offset, while a superconducting limiter quenches within a millisecond and holds the current to about two or three times the normal value until the breaker opens"
+      x={{ min: 0, max: 0.1, ticks: [0, 0.02, 0.04, 0.06, 0.08, 0.1], format: (v) => String(Math.round(v * 1000)), unit: 'time, ms (20 ms per cycle)' }}
+      y={{ min: -4, max: 10, ticks: [-2.5, 0, 2.5, 5, 7.5, 10], unit: 'current, in multiples of the normal peak' }}
+      series={[
+        { fn: prosp, samples: 500, tone: 'current', dash: 'dash', width: 1.6, legend: 'without limiter: about 10 ×, with an offset (clipped)' },
+        { fn: limited, samples: 500, tone: 'motion', legend: 'with limiter: quench in about 1 ms, held to 2–3 ×' },
+      ]}
+      vrules={[
+        { at: tf, label: 'fault' },
+        { at: tc, label: 'breaker opens' },
+      ]}
+      note="illustrative waveforms; the load current before the fault is 1"
+    />
   )
 }
 
@@ -798,41 +629,29 @@ export function EnergyService() {
 
 /** A fault, a voltage dip and a sudden loss of data-centre load. */
 export function LoadLossEvent() {
-  const x0 = 60
-  const x1 = 600
-  const xs = (t: number) => x0 + ((x1 - x0) * t) / 10
-  const pts: [number, number][] = []
-  const fpts: [number, number][] = []
-  for (let i = 0; i <= 200; i++) {
-    const t = (10 * i) / 200
-    pts.push([xs(t), t < 3 ? 70 : 70 + 70 * (1 - Math.exp(-(t - 3) / 0.08))])
-    fpts.push([xs(t), t < 3 ? 225 : 225 - 35 * (t - 3 < 2 ? (t - 3) / 2 : Math.exp(-(t - 5) / 2.5))])
-  }
+  // Schematic traces (arithmetic, not a law): a fast first-order step of the load, a slow rise then decay of the frequency.
+  const load = (t: number) => (t < 3 ? 6000 : 6000 - 1500 * (1 - Math.exp(-(t - 3) / 0.08)))
+  const freq = (t: number) => (t < 3 ? 50 : 50 + 0.1 * (t - 3 < 2 ? (t - 3) / 2 : Math.exp(-(t - 5) / 2.5)))
   return (
-    <Svg w={640} h={268} label="Above, the load of many data centres in one area drops by a large step a fraction of a second after a line fault, when they all switch to their own supplies; below, the frequency rises because generation now exceeds load, until the governors reduce output">
-      <line x1={x0} y1={40} x2={x0} y2={160} className="fig-axis" strokeDasharray="none" />
-      <line x1={x0} y1={160} x2={x1} y2={160} className="fig-axis" strokeDasharray="none" />
-      <path d={path(pts)} fill="none" stroke="var(--fig-current)" strokeWidth={2.5} />
-      <T x={x0 + 8} y={60} anchor="start" cls="fig-small">
-        data-centre load in the area
-      </T>
-      <T x={xs(3.3)} y={130} anchor="start" cls="fig-small">
-        step of about 1,500 MW: UPS and generators take over
-      </T>
-      <line x1={xs(3)} y1={30} x2={xs(3)} y2={240} stroke="var(--muted)" strokeDasharray="3 3" />
-      <T x={xs(3)} y={22} cls="fig-small">
-        line fault, voltage dip
-      </T>
-      <line x1={x0} y1={175} x2={x0} y2={240} className="fig-axis" strokeDasharray="none" />
-      <line x1={x0} y1={240} x2={x1} y2={240} className="fig-axis" strokeDasharray="none" />
-      <path d={path(fpts)} fill="none" stroke="var(--fig-motion)" strokeWidth={2.5} />
-      <T x={x1} y={178} anchor="end" cls="fig-small">
-        frequency rises, then governors bring it back
-      </T>
-      <T x={x1} y={258} anchor="end" cls="fig-small">
-        time in seconds (schematic, not to scale)
-      </T>
-    </Svg>
+    <div className="fig-interactive">
+      <Chart
+        h={200}
+        label="The load of many data centres in one area drops by a large step a fraction of a second after a line fault, when they all switch to their own supplies"
+        x={{ min: 0, max: 10, ticks: [0, 2, 4, 6, 8, 10] }}
+        // schematic: no scale values (only the size of the step is from NERC's review of the July 2024 event)
+        y={{ min: 4000, max: 6500, ticks: [], unit: 'data-centre load in the area (schematic)' }}
+        series={[{ fn: load, samples: 400, tone: 'current', label: 'step of about 1,500 MW: UPS and generators take over', labelAt: 3.2, labelSide: 'above' }]}
+        vrules={[{ at: 3, label: 'line fault, voltage dip' }]}
+      />
+      <Chart
+        h={200}
+        label="The frequency rises after the loss of load because generation now exceeds load, until the governors reduce output"
+        x={{ min: 0, max: 10, ticks: [0, 2, 4, 6, 8, 10], unit: 'time, s (schematic, not to scale)' }}
+        y={{ min: 49.95, max: 50.15, ticks: [50], format: () => 'nominal', unit: 'frequency (schematic)' }}
+        series={[{ fn: freq, samples: 400, tone: 'motion', label: 'frequency rises, then governors bring it back', labelAt: 5 }]}
+        vrules={[{ at: 3 }]}
+      />
+    </div>
   )
 }
 

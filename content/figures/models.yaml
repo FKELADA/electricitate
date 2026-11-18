@@ -106,7 +106,7 @@
   title: P–V curves
   kind: computed
   component: NoseCurve
-  symbols: [voltageRms, activePower]
+  symbols: [voltageRms, activePower, reactance]
   equations: [nose-curve, maximum-loadability]
   alt: The receiving-end voltage against the load for three reactances; each curve bends back at a maximum power, which is smaller for a larger reactance.
   caption: >-

@@ -3,18 +3,9 @@ import { useState, type ReactNode } from 'react'
 import { content } from '../lib/content'
 import { solveEquation } from '../lib/math'
 import { AcSource, Arrow, Capacitor, CurrentSource, DcSource, Diode, Inductor, L, Resistor, Svg, Switch, T, Wire } from './kit'
+import { Chart } from './chart'
 
 const eq = (id: string) => content.equation.get(id)!
-const path = (pts: [number, number][]) => `M${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`
-
-function Axes({ x0, y0, x1, y1 }: { x0: number; y0: number; x1: number; y1: number }) {
-  return (
-    <>
-      <line className="fig-axis" x1={x0} y1={y0} x2={x1} y2={y0} strokeDasharray="none" />
-      <line className="fig-axis" x1={x0} y1={y0} x2={x0} y2={y1} strokeDasharray="none" />
-    </>
-  )
-}
 
 /** Buck converter: switch, freewheeling diode, LC filter, load. */
 export function BuckConverter() {
@@ -49,46 +40,28 @@ export function BuckConverter() {
 export function WindPowerCurve() {
   const A = Math.PI * 82 * 82
   const pRated = 8e6
-  const pOf = (v: number) => {
-    if (v < 3 || v > 25) return 0
-    return Math.min(pRated, solveEquation(eq('wind-turbine-power'), 'activePower', { massDensity: 1.225, area: A, velocity: v, powerCoefficient: 0.45 }))
-  }
-  const x0 = 60
-  const x1 = 560
-  const yb = 220
-  const xs = (v: number) => x0 + ((x1 - x0) * v) / 28
-  const ys = (p: number) => yb - (170 * p) / pRated
-  const pts: [number, number][] = []
-  for (let k = 0; k <= 280; k++) {
-    const v = k / 10
-    if (Math.abs(v - 25) < 0.05) pts.push([xs(25), ys(pRated)])
-    pts.push([xs(v), ys(pOf(v))])
-  }
+  const par = { massDensity: 1.225, area: A, powerCoefficient: 0.45 }
+  const cubic = (v: number) => solveEquation(eq('wind-turbine-power'), 'activePower', { ...par, velocity: v })
+  // the wind speed at which the cubic law reaches the rating: the same equation, solved for the speed
+  const vRated = solveEquation(eq('wind-turbine-power'), 'velocity', { ...par, activePower: pRated })
   return (
-    <Svg w={600} h={260} label="Power curve of a wind turbine: nothing below about 3 metres per second, then a cubic rise up to the rated power around 11 metres per second, a flat top held by pitching the blades, and a stop at 25 metres per second">
-      <Axes x0={x0} y0={yb} x1={x1 + 10} y1={20} />
-      <path d={path(pts)} fill="none" stroke="var(--fig-motion)" strokeWidth={2.5} />
-      <T x={xs(3)} y={yb + 18} cls="fig-small">
-        cut-in 3
-      </T>
-      <T x={xs(11.1)} y={yb + 18} cls="fig-small">
-        rated ≈ 11
-      </T>
-      <T x={xs(25)} y={yb + 18} cls="fig-small">
-        cut-out 25
-      </T>
-      <T x={xs(9.8)} y={ys(0.3 * pRated)} anchor="start" cls="fig-small">
-        cubic: the wind's power
-      </T>
-      <T x={xs(18)} y={ys(pRated) - 10} cls="fig-small">
-        blades pitched to hold the rating
-      </T>
-      <L x={x0 - 12} y={30} sym="activePower" anchor="end" />
-      <L x={x1 + 16} y={yb + 14} sym="velocity" anchor="start" />
-      <T x={x1} y={yb + 36} anchor="end" cls="fig-small">
-        m/s (rotor of 164 m, 8 MW)
-      </T>
-    </Svg>
+    <Chart
+      label="Power curve of a wind turbine: nothing below about 3 metres per second, then a cubic rise up to the rated power around 11 metres per second, a flat top held by pitching the blades, and a stop at 25 metres per second"
+      x={{ min: 0, max: 28, ticks: [0, 5, 10, 15, 20, 25], sym: 'velocity', unit: 'm/s' }}
+      y={{ min: 0, max: 9e6, ticks: [0, 2e6, 4e6, 6e6, 8e6], format: (v) => String(v / 1e6), sym: 'activePower', unit: 'MW' }}
+      series={[
+        { pts: [[0, 0], [3, 0]], tone: 'motion', width: 2.5 },
+        { fn: cubic, domain: [3, vRated], tone: 'motion', width: 2.5, label: "cubic: the wind's power", labelSide: 'below' },
+        { pts: [[vRated, pRated], [25, pRated], [25, 0], [28, 0]], tone: 'motion', width: 2.5 },
+      ]}
+      hrules={[{ at: pRated, label: 'blades pitched to hold the rating' }]}
+      marks={[
+        { x: 3, y: 0, tone: 'motion', label: 'cut-in 3', side: 'above' },
+        { x: vRated, y: pRated, tone: 'motion', label: `rated ≈ ${Math.round(vRated)}`, side: 'left' },
+        { x: 25, y: pRated, tone: 'motion', label: 'cut-out 25', side: 'left' },
+      ]}
+      note="rotor of 164 m, rated 8 MW, power coefficient 0.45"
+    />
   )
 }
 
@@ -100,11 +73,6 @@ export function PvIvCurve() {
   // Cell current = photocurrent minus diode current (KCL), the diode from Shockley's equation.
   const iOf = (u: number) => iph - solveEquation(eq('shockley-diode'), 'currentRms', { ...p, voltageRms: u })
   const uoc = solveEquation(eq('shockley-diode'), 'voltageRms', { ...p, currentRms: iph })
-  const x0 = 60
-  const x1 = 540
-  const yb = 230
-  const xs = (u: number) => x0 + ((x1 - x0) * u) / 0.75
-  const ys = (i: number) => yb - (180 * i) / 10.5
   const n = 150
   const ivPts: [number, number][] = []
   const pPts: [number, number][] = []
@@ -114,28 +82,22 @@ export function PvIvCurve() {
     const i = Math.max(0, iOf(u))
     const pw = solveEquation(eq('electric-power'), 'power', { voltage: u, current: i })
     if (pw > best.p) best = { u, p: pw }
-    ivPts.push([xs(u), ys(i)])
-    pPts.push([xs(u), ys((pw / 7) * 10)])
+    ivPts.push([u, i])
+    pPts.push([u, (pw / 7) * 10]) // power drawn on the current axis with an arbitrary scale (display only)
   }
   return (
     <div className="fig-interactive">
-      <Svg w={580} h={270} label="The current of a solar cell stays almost constant as the voltage rises, then collapses near the open-circuit voltage; the power peaks at the knee, the maximum power point">
-        <Axes x0={x0} y0={yb} x1={x1 + 10} y1={20} />
-        <path d={path(ivPts)} fill="none" stroke="var(--fig-current)" strokeWidth={2.5} />
-        <path d={path(pPts)} fill="none" stroke="var(--fig-motion)" strokeWidth={2} strokeDasharray="6 4" />
-        <circle cx={xs(best.u)} cy={ys(Math.max(0, iOf(best.u)))} r={6} fill="var(--fig-ink)" />
-        <T x={xs(best.u) - 12} y={ys(Math.max(0, iOf(best.u))) + 22} anchor="end" cls="fig-small">
-          maximum power point
-        </T>
-        <T x={xs(0.2)} y={ys((best.p / 7) * 10) + 30} cls="fig-small">
-          power (dashed)
-        </T>
-        <L x={x0 - 12} y={30} sym="currentRms" anchor="end" />
-        <L x={x1 + 16} y={yb + 14} sym="voltageRms" anchor="start" />
-        <T x={xs(uoc)} y={yb + 18} cls="fig-small">
-          {`open circuit ${uoc.toFixed(2)} V`}
-        </T>
-      </Svg>
+      <Chart
+        label="The current of a solar cell stays almost constant as the voltage rises, then collapses near the open-circuit voltage; the power peaks at the knee, the maximum power point"
+        x={{ min: 0, max: 0.75, ticks: [0, 0.15, 0.3, 0.45, 0.6, 0.75], sym: 'voltageRms', unit: 'V' }}
+        y={{ min: 0, max: 12, ticks: [0, 2, 4, 6, 8, 10], sym: 'currentRms', unit: 'A' }}
+        series={[
+          { pts: ivPts, tone: 'current', legend: 'current' },
+          { pts: pPts, tone: 'motion', dash: 'dash', width: 2, legend: 'power (arbitrary scale)' },
+        ]}
+        vrules={[{ at: uoc, label: `open circuit ${uoc.toFixed(2)} V` }]}
+        marks={[{ x: best.u, y: Math.max(0, iOf(best.u)), tone: 'ink', r: 6, label: 'maximum power point', side: 'left' }]}
+      />
       <div className="fig-controls">
         <label>
           irradiance = {G} W/m²
@@ -151,48 +113,25 @@ export function PvIvCurve() {
 
 /** Standard inverse overcurrent curves for several time multipliers. */
 export function IdmtCurves() {
-  const x0 = 70
-  const x1 = 560
-  const yb = 230
-  const xs = (m: number) => x0 + ((x1 - x0) * Math.log10(m)) / Math.log10(30)
-  const ys = (t: number) => yb - (200 * (Math.log10(t) + 1.3)) / 2.6
   const tms = [0.05, 0.1, 0.2, 0.5, 1]
+  const time = (k: number) => (m: number) => solveEquation(eq('idmt-standard-inverse'), 'time', { timeMultiplierSetting: k, relayCurveConstant: 0.14, currentRms: m, currentRms_s: 1 })
   return (
-    <Svg w={600} h={270} label="Operating time of a standard inverse relay against the fault current in multiples of the setting, on logarithmic axes, for five time multipliers: the curves are parallel, and larger multipliers are slower">
-      <Axes x0={x0} y0={yb} x1={x1 + 10} y1={20} />
-      {tms.map((k, j) => {
-        const pts: [number, number][] = []
-        for (let i = 0; i <= 100; i++) {
-          const m = 1.15 * Math.pow(30 / 1.15, i / 100)
-          const t = solveEquation(eq('idmt-standard-inverse'), 'time', { timeMultiplierSetting: k, relayCurveConstant: 0.14, currentRms: m, currentRms_s: 1 })
-          if (ys(t) >= 20) pts.push([xs(m), ys(t)])
-        }
-        return (
-          <g key={k}>
-            <path d={path(pts)} fill="none" stroke={j === 2 ? 'var(--fig-current)' : 'var(--fig-field)'} strokeWidth={j === 2 ? 2.5 : 1.6} />
-            <T x={x1 + 4} y={pts[pts.length - 1][1] + 4} anchor="start" cls="fig-small">
-              {String(k)}
-            </T>
-          </g>
-        )
-      })}
-      {[1, 2, 5, 10, 20].map((m) => (
-        <T key={m} x={xs(m)} y={yb + 18} cls="fig-small">
-          {`${m}×`}
-        </T>
-      ))}
-      {[0.1, 1, 10].map((t) => (
-        <T key={t} x={x0 - 8} y={ys(t) + 4} anchor="end" cls="fig-small">
-          {`${t} s`}
-        </T>
-      ))}
-      <L x={x0 + 8} y={30} sym="time" anchor="start" />
-      <L x={(x0 + x1) / 2 + 60} y={yb + 30} sym="currentRms" />
-      <L x={x1 + 4} y={30} sym="timeMultiplierSetting" anchor="start" />
-      <T x={(x0 + x1) / 2 + 76} y={yb + 36} anchor="start" cls="fig-small">
-        in multiples of the setting
-      </T>
-    </Svg>
+    <Chart
+      label="Operating time of a standard inverse relay against the fault current in multiples of the setting, on logarithmic axes, for five time multipliers: the curves are parallel, and larger multipliers are slower"
+      x={{ min: 1, max: 30, log: true, ticks: [1, 2, 5, 10, 20], format: (v) => `${v}×`, sym: 'currentRms', unit: 'in multiples of the setting' }}
+      y={{ min: 0.05, max: 20, log: true, ticks: [0.1, 1, 10], format: (v) => `${v} s`, sym: 'time' }}
+      series={tms.map((k, j) => ({ fn: time(k), domain: [1.15, 30] as [number, number], samples: 100, tone: j === 2 ? ('current' as const) : ('field' as const), width: j === 2 ? 2.5 : 1.6, label: String(k), labelAt: 24, labelSide: 'above' as const }))}
+      legend="none"
+    >
+      {(s) => (
+        <g>
+          <L x={s.right - 16} y={s.top + 14} sym="timeMultiplierSetting" anchor="start" />
+          <T x={s.right - 22} y={s.top + 14} anchor="end" cls="fig-small">
+            label on each curve:
+          </T>
+        </g>
+      )}
+    </Chart>
   )
 }
 

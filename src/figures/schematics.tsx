@@ -26,6 +26,9 @@ import {
 
 const deg = Math.PI / 180
 
+/** Drop the part of a traced line that runs inside a rectangle (a magnet drawn on top of it). */
+const outsideBox = (pts: [number, number][], x0: number, y0: number, x1: number, y1: number) => pts.filter(([x, y]) => x < x0 || x > x1 || y < y0 || y > y1)
+
 /** Lines of force of a bar magnet, traced from the field of its two poles. */
 export function BarMagnetField() {
   const lines = useMemo(() => {
@@ -43,7 +46,7 @@ export function BarMagnetField() {
         step: 2,
         max: 1500,
       })
-      out.push(pts)
+      out.push(outsideBox(pts, cx - 60, cy - 15, cx + 60, cy + 15))
     }
     return out
   }, [])
@@ -60,7 +63,7 @@ export function BarMagnetField() {
         ))}
       </g>
       <Magnet x={260} y={150} w={120} h={30} />
-      <L x={420} y={60} sym="Bvec" />
+      <L x={90} y={50} sym="Bvec" />
     </Svg>
   )
 }
@@ -130,7 +133,7 @@ export function MagnetIntoCoil() {
       </T>
       {/* Front half of the first turn: the current flows upwards, so this face of the coil is a north pole. */}
       <MidArrow x={x0 + 19} y={y} angle={-Math.PI / 2} cls="fig-current" size={8} />
-      <L x={x0 + 34} y={y - 14} sym="current" />
+      <L x={x0 - 12} y={y - 14} sym="current" anchor="end" />
       <Wire d={`M${x0 + 6} ${y + r}V215H305`} />
       <Meter x1={305} y1={215} x2={355} y2={215} />
       <Wire d={`M355 215H${x0 + len - 6}V${y + r}`} />
@@ -148,7 +151,7 @@ export function FaradayDisc() {
   const R = 110
   const dots: [number, number][] = []
   for (let x = cx - 100; x <= cx + 100; x += 40)
-    for (let y = cy - 100; y <= cy + 100; y += 40) if (Math.hypot(x - cx, y - cy) < R - 12 && !(Math.abs(y - cy) < 14 && x > cx)) dots.push([x, y])
+    for (let y = cy - 100; y <= cy + 100; y += 40) if (Math.hypot(x - cx, y - cy) < R - 12 && !(Math.abs(y - cy) < 25 && x > cx)) dots.push([x, y])
   const arc = (a: number, r = 132): [number, number] => [cx + r * Math.cos(a * deg), cy - r * Math.sin(a * deg)]
   const [ax, ay] = arc(125)
   const [bx, by] = arc(55)
@@ -275,7 +278,8 @@ export function FallingMagnetEddy() {
   const ax = 180
   return (
     <Svg w={360} h={390} label="Cross-section of a magnet falling down a copper tube; rings below the magnet and rings above carry eddy currents in opposite directions">
-      <line className="fig-axis" x1={ax} y1={10} x2={ax} y2={350} />
+      <line className="fig-axis" x1={ax} y1={10} x2={ax} y2={153} />
+      <line className="fig-axis" x1={ax} y1={227} x2={ax} y2={350} />
       <rect className="fig-copper-fill" x={110} y={20} width={12} height={320} />
       <rect className="fig-copper-fill" x={238} y={20} width={12} height={320} />
       <Magnet x={ax} y={190} w={72} h={34} angle={Math.PI / 2} />
@@ -300,7 +304,7 @@ export function FallingMagnetEddy() {
       <L x={318} y={195} sym="velocity" anchor="start" />
       <Arrow x1={60} y1={225} x2={60} y2={165} cls="fig-force" />
       <L x={46} y={195} sym="force" anchor="end" />
-      <L x={ax} y={140} sym="magneticMoment" />
+      <L x={ax + 16} y={140} sym="magneticMoment" anchor="start" />
       <Dim x1={ax} y1={340} x2={238} y2={340} sym="radius" offset={14} />
     </Svg>
   )
@@ -343,17 +347,24 @@ export function DipoleRing() {
     const field = barMagnetField(140, 160, 14)
     return Array.from({ length: 14 }, (_, k) => {
       const a = (-150 + (k * 300) / 13) * deg
-      return trace(field, 154 + 4 * Math.cos(a), 160 + 4 * Math.sin(a), {
-        box: [0, 0, 480, 320],
-        stop: (x, yy) => Math.hypot(x - 126, yy - 160) < 4,
-        step: 1.5,
-        max: 2000,
-      })
+      return outsideBox(
+        trace(field, 154 + 4 * Math.cos(a), 160 + 4 * Math.sin(a), {
+          box: [0, 0, 480, 320],
+          stop: (x, yy) => Math.hypot(x - 126, yy - 160) < 4,
+          step: 1.5,
+          max: 2000,
+        }),
+        117,
+        152,
+        163,
+        168,
+      )
     })
   }, [])
   return (
     <Svg w={480} h={330} label="A small magnet on the axis of a ring of radius a, at a distance z from the plane of the ring">
-      <line className="fig-axis" x1={20} y1={160} x2={460} y2={160} />
+      <line className="fig-axis" x1={20} y1={160} x2={117} y2={160} />
+      <line className="fig-axis" x1={163} y1={160} x2={460} y2={160} />
       {lines.map((pts, i) => (
         <FieldLine key={i} pts={pts} arrows={[0.25]} cls="fig-field faint" />
       ))}
