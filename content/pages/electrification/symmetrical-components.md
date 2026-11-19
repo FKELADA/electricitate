@@ -12,6 +12,9 @@ links:
   - { to: protection, type: prerequisite-for, note: fault currents set the relay settings }
   - { to: distribution-network, type: used-in, note: unbalance and earth faults }
   - { to: transmission-network, type: used-in }
+  - { to: fault-types, type: prerequisite-for, note: every type of fault as a connection of the sequence networks }
+  - { to: neutral-earthing, type: prerequisite-for, note: the zero-sequence impedance is set by the earthing }
+  - { to: earth-fault-protection, type: prerequisite-for, note: the residual current is three times the zero sequence }
 equations: [rotation-operator, fortescue, slg-fault-current]
 problems: [slg-fault]
 ---
@@ -50,9 +53,9 @@ In words: phase a is the sum of the three components. Phase b receives the posit
 
 :::equation slg-fault-current
 
-With the earthing impedance and the fault resistance, a term $3Z_f$ is added in the denominator. <!-- verify: that the fault impedance Z_f enters as 3 Z_f in series with X1 + X2 + X0 -->
+With the earthing impedance and the fault resistance, a term $3Z_f$ is added in the denominator. <!-- verify: that the fault impedance Z_f enters as 3 Z_f in series with X1 + X2 + X0 --> The other faults, three-phase, phase-to-phase and two-phase-to-earth, are other connections of the same three networks, and the voltage rise of the healthy phases follows from them: they are all worked out, with the fault impedance, on [[fault-types]].
 
-This shows why earth faults are different from phase faults. The denominator contains the zero-sequence reactance $X_0$, which is set by the earthing of the neutral points and by the transformer connections, not by the network between the machines. If the neutral is solidly earthed, $X_0$ is small and the earth fault current is of the order of the three-phase fault current, even greater when $X_0 < X_1$ <!-- verify: that SLG current can exceed the three-phase one when X0 < X1 (with X1 = X2) -->. If the neutral is earthed through a resistance or a reactance, or by a Petersen coil (a reactor tuned to the line capacitance), $X_0$ becomes large and the fault current is limited to a few tens or hundreds of amperes. If the neutral is isolated, the current closes only through the capacitances of the lines. Distribution networks choose among these according to the permitted touch voltages and the need to keep supplying during an earth fault; see [[distribution-network]].
+This shows why earth faults are different from phase faults. The denominator contains the zero-sequence reactance $X_0$, which is set by the earthing of the neutral points and by the transformer connections, not by the network between the machines. If the neutral is solidly earthed, $X_0$ is small and the earth fault current is of the order of the three-phase fault current, even greater when $X_0 < X_1$ <!-- verify: that SLG current can exceed the three-phase one when X0 < X1 (with X1 = X2) -->. If the neutral is earthed through a resistance or a reactance, or by a Petersen coil (a reactor tuned to the line capacitance), $X_0$ becomes large and the fault current is limited to a few tens or hundreds of amperes. If the neutral is isolated, the current closes only through the capacitances of the lines. Distribution networks choose among these according to the permitted touch voltages and the need to keep supplying during an earth fault; see [[distribution-network]], and [[neutral-earthing]] for the four choices and their consequences.
 
 **Negative sequence in machines.** A negative-sequence current in the stator creates a field that rotates in the opposite direction to the rotor. The rotor then sees a field of twice the supply frequency, which induces currents at double frequency in its iron and its wedges, and heats them. The rotor of a turbo-generator has a limited capacity for this, usually given as a constant for $I_2^2 t$. <!-- verify: I2^2 t limit as the standard way of stating the negative-sequence capability of generators (IEC 60034-1 / IEEE C50.13) --> Likewise, negative-sequence currents make a motor run hot and produce a pulsating torque at twice the frequency. Protection relays therefore measure the negative-sequence current, which is a sensitive indicator of an open phase or an unbalanced fault.
 

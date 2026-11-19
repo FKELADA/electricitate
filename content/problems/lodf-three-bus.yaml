@@ -1,0 +1,62 @@
+id: lodf-three-bus
+title: Losing a line of a three-bus triangle
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: modern
+statement: >-
+  Three buses are joined in a triangle by three lines of equal reactance. A generator at bus 1 supplies a load at bus 2 and a load at bus 3.
+  In normal operation line 1–3 carries {{P13}} and line 1–2 carries {{P12}} (both counted from bus 1), and line 2–3 carries {{P23}} from bus 2 to bus 3.
+  Line 2–3 is lost. A transfer between its terminals (bus 2 to bus 3) would be shared by the DC power flow as follows: line 2–3 itself
+  takes {{pself}}, line 1–3 takes {{p13}} and line 1–2 takes {{p12}} of it in the direction from bus 1 (negative: the opposite way, from bus 2 to bus 1).
+  What are the outage distribution factors, and what do lines 1–3 and 1–2 carry afterwards?
+given:
+  - { name: P13, symbol: lineFlowPre, sub: '13', value: 66.667e6, show: MW }
+  - { name: P12, symbol: lineFlowPre, sub: '12', value: 53.333e6, show: MW }
+  - { name: P23, symbol: outagedFlowPre, sub: '23', value: 13.333e6, show: MW }
+  - { name: pself, symbol: ptdfSelf, sub: '23', value: 0.66667 }
+  - { name: p13, symbol: ptdf, sub: '13', value: 0.33333 }
+  - { name: p12, symbol: ptdf, sub: '12', value: -0.33333 }
+questions:
+  - label: (a)
+    ask: the outage distribution factor of line 1–3 for the loss of line 2–3
+    answer: L13
+  - label: (b)
+    ask: the flow on line 1–3 after the outage
+    answer: C13
+    mistakes:
+      - { expr: 'P13 + p13 * P23', message: 'The PTDF is for a transfer across the terminals, not for the flow of the lost line. Divide by 1 minus the line''s own share first, which is the LODF.' }
+  - label: (c)
+    ask: the outage distribution factor of line 1–2 for the loss of line 2–3
+    answer: L12
+  - label: (d)
+    ask: the flow on line 1–2 after the outage
+    answer: C12
+steps:
+  - kind: use
+    text: Line 1–3 takes its share of what line 2–3 can no longer carry, scaled up because part of any transfer would have come back through line 2–3.
+    eq: lodf-from-ptdf
+    solveFor: lodf
+    bind: { ptdf: p13, ptdfSelf: pself }
+    as: { name: L13, symbol: lodf, sub: '13' }
+  - kind: use
+    text: The old flow of line 1–3 plus the LODF times the old flow of the lost line.
+    eq: post-contingency-flow
+    solveFor: lineFlowPost
+    bind: { lineFlowPre: P13, lodf: L13, outagedFlowPre: P23 }
+    as: { name: C13, symbol: lineFlowPost, sub: '13' }
+  - kind: use
+    text: The same for line 1–2, whose PTDF is negative.
+    eq: lodf-from-ptdf
+    solveFor: lodf
+    bind: { ptdf: p12, ptdfSelf: pself }
+    as: { name: L12, symbol: lodf, sub: '12' }
+  - kind: use
+    text: A negative LODF unloads the line.
+    eq: post-contingency-flow
+    solveFor: lineFlowPost
+    bind: { lineFlowPre: P12, lodf: L12, outagedFlowPre: P23 }
+    as: { name: C12, symbol: lineFlowPost, sub: '12' }
+checks:
+  - 'LODF of +1 for line 1–3 and −1 for line 1–2: the 13.3 MW that line 2–3 carried now goes by the only other route, from bus 1 to bus 3, so line 1–3 goes from 66.7 to 80.0 MW. Line 1–2 now feeds bus 2 alone and falls from 53.3 to 40.0 MW, exactly the load at bus 2, which is the first check of any answer.'
+  - 'If line 1–3 were rated 75 MW, it would be at 89 % before the outage and 107 % after: the network passes the N−1 test on every other line but not on this one, and needs a remedial action.'

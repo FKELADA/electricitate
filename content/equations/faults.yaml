@@ -1,0 +1,394 @@
+# Faults batch: the fault types in sequence components (phasor forms and their magnitude forms with a fault
+# resistance), healthy-phase voltages, residual quantities, isolated and compensated neutrals, and the
+# zero-sequence compensation of distance relays.
+# Convention: U is the pre-fault phase-to-neutral voltage of phase a (the Thevenin voltage at the fault), Z_1, Z_2, Z_0 the
+# sequence impedances seen from the fault, Z_f the fault impedance (in the earth path for earth faults, between the phases for
+# a phase-to-phase fault, in each phase for a three-phase fault). Phasor forms are general; the "rf" forms are their
+# magnitudes with purely reactive sequence impedances (X) and a purely resistive fault (R_f).
+
+# ---------- the four shunt faults, general (phasor) forms ----------
+- id: three-phase-fault-impedant
+  title: Three-phase fault through a fault impedance in each phase
+  form: derived
+  latex: '\underline{I}_a = \frac{\underline{U}}{\underline{Z}_1 + \underline{Z}_f}'
+  symbols: [currentRms, voltageRms, impedance]
+  derivedFrom: [fortescue, phasor-ohm]
+  assumptions:
+    - 'balanced fault, the same Z_f in the three phases, with or without a connection to earth'
+    - 'pre-fault no-load, the three phases at the Thevenin voltage U, 120° apart'
+  derivation:
+    - latex: '\underline{U}_a = \underline{Z}_f\,\underline{I}_a,\quad \underline{U}_b = \underline{Z}_f\,\underline{I}_b,\quad \underline{U}_c = \underline{Z}_f\,\underline{I}_c \;\Rightarrow\; \underline{I}_0 = \underline{I}_2 = 0'
+      why: The fault is symmetrical, so the currents and the voltages at the fault form a positive-sequence set; the inverse Fortescue transform gives no zero or negative component. The earth connection carries nothing.
+      uses: [fortescue]
+    - latex: '\underline{U}_1 = \underline{U} - \underline{Z}_1\,\underline{I}_1 = \underline{Z}_f\,\underline{I}_1 \;\Rightarrow\; \underline{I}_a = \underline{I}_1 = \frac{\underline{U}}{\underline{Z}_1 + \underline{Z}_f}'
+      why: Only the positive-sequence network is active, closed on Z_f. The same expression holds for phases b and c, turned by a² and a.
+      uses: [phasor-ohm]
+  note: Z_f = 0 gives the bolted three-phase fault, I = U/Z_1, the reference against which the other faults are compared.
+  page: fault-types
+
+- id: slg-fault-impedant
+  title: Single-line-to-ground fault through a fault impedance
+  form: derived
+  latex: '\underline{I}_a = \frac{3\,\underline{U}}{\underline{Z}_1 + \underline{Z}_2 + \underline{Z}_0 + 3\,\underline{Z}_f}'
+  symbols: [currentRms, voltageRms, impedance]
+  derivedFrom: [fortescue, slg-fault-current]
+  assumptions:
+    - 'phase a connected to earth through Z_f'
+    - 'pre-fault no-load, so that the phase voltage U is the Thevenin voltage and the sequence networks are passive apart from it'
+  derivation:
+    - latex: '\underline{I}_b = \underline{I}_c = 0 \;\Rightarrow\; \underline{I}_0 = \underline{I}_1 = \underline{I}_2 = \frac{\underline{I}_a}{3}'
+      why: Only phase a carries fault current, as in the solid fault.
+      uses: [fortescue]
+    - latex: '\underline{U}_a = \underline{U}_0 + \underline{U}_1 + \underline{U}_2 = \underline{Z}_f\,\underline{I}_a = 3\,\underline{Z}_f\,\underline{I}_1'
+      why: The voltage of phase a is no longer zero but the drop across the fault impedance; Z_f carries the whole current I_a = 3 I_1.
+      uses: [fortescue]
+    - latex: '\underline{U}_1 = \underline{U} - \underline{Z}_1\underline{I}_1,\;\; \underline{U}_2 = -\underline{Z}_2\underline{I}_1,\;\; \underline{U}_0 = -\underline{Z}_0\underline{I}_1 \;\Rightarrow\; \underline{U} - (\underline{Z}_1 + \underline{Z}_2 + \underline{Z}_0)\,\underline{I}_1 = 3\,\underline{Z}_f\,\underline{I}_1'
+      why: The sequence networks in series, as in the solid fault, but closed on 3 Z_f instead of a short circuit. Solving for I_1 and multiplying by 3 gives the result, which reduces to the solid-fault current when Z_f = 0.
+      uses: [slg-fault-current]
+  note: >-
+    The factor 3 multiplies Z_f because the zero-sequence network carries I_0 = I_a/3 while the real fault impedance carries I_a.
+    The fault impedance is therefore three times larger as seen by the sequence networks. A high Z_f makes the fault current almost
+    equal to U/Z_f, whatever the network.
+  page: fault-types
+
+- id: pp-fault-impedant
+  title: Phase-to-phase fault through a fault impedance
+  form: derived
+  latex: '\underline{I}_b = -\underline{I}_c = -\mathrm{j}\,\frac{\sqrt{3}\,\underline{U}}{\underline{Z}_1 + \underline{Z}_2 + \underline{Z}_f}'
+  symbols: [currentRms, voltageRms, impedance]
+  derivedFrom: [fortescue]
+  assumptions:
+    - 'phases b and c joined through Z_f, phase a open, no earth connection'
+    - 'pre-fault no-load, U the pre-fault voltage of phase a'
+  derivation:
+    - latex: '\underline{I}_a = 0,\quad \underline{I}_c = -\underline{I}_b \;\Rightarrow\; \underline{I}_0 = 0,\quad \underline{I}_2 = -\underline{I}_1,\quad \underline{I}_b = (\underline{a}^2 - \underline{a})\,\underline{I}_1 = -\mathrm{j}\sqrt{3}\,\underline{I}_1'
+      why: No zero-sequence current (nothing flows to earth). The inverse transform gives the sequence currents, and a² − a = −j√3.
+      uses: [fortescue]
+    - latex: '\underline{U}_b - \underline{U}_c = (\underline{a}^2 - \underline{a})(\underline{U}_1 - \underline{U}_2) = \underline{Z}_f\,\underline{I}_b \;\Rightarrow\; \underline{U}_1 - \underline{U}_2 = \underline{Z}_f\,\underline{I}_1'
+      why: Ohm's law across the fault impedance, written in sequence components, then divided by −j√3.
+      uses: [fortescue]
+    - latex: '\underline{U}_1 - \underline{U}_2 = \underline{U} - (\underline{Z}_1 + \underline{Z}_2)\,\underline{I}_1 \;\Rightarrow\; \underline{I}_1 = \frac{\underline{U}}{\underline{Z}_1 + \underline{Z}_2 + \underline{Z}_f}'
+      why: The positive and negative networks in series, closed on Z_f.
+  note: >-
+    The −j means that the current of phase b lags the phase-a voltage by 90°. For Z_1 = Z_2 and Z_f = 0, |I| = √3 U/(2 Z_1) = (√3/2)
+    times the three-phase current. Z_f here is the impedance between the two phases, not a value per phase.
+  page: fault-types
+
+- id: dlg-fault-impedant
+  title: Two-phase-to-earth fault through an earth impedance
+  form: derived
+  latex: '\underline{I}_1 = \frac{\underline{U}}{\underline{Z}_1 + \dfrac{\underline{Z}_2\,(\underline{Z}_0 + 3\underline{Z}_f)}{\underline{Z}_2 + \underline{Z}_0 + 3\underline{Z}_f}},\qquad 3\underline{I}_0 = -\frac{3\,\underline{Z}_2}{\underline{Z}_2 + \underline{Z}_0 + 3\underline{Z}_f}\,\underline{I}_1'
+  symbols: [currentRms, voltageRms, impedance]
+  derivedFrom: [fortescue]
+  assumptions:
+    - 'phases b and c joined and earthed through a common Z_f, phase a healthy'
+    - 'pre-fault no-load, I_0 counted positive into the fault'
+  derivation:
+    - latex: '\underline{I}_a = 0 \;\Rightarrow\; \underline{I}_0 + \underline{I}_1 + \underline{I}_2 = 0,\qquad \underline{I}_b + \underline{I}_c = 3\,\underline{I}_0'
+      why: The healthy phase carries no current; what leaves through phases b and c is the whole residual current.
+      uses: [fortescue]
+    - latex: '\underline{U}_b = \underline{U}_c = \underline{Z}_f(\underline{I}_b + \underline{I}_c) = 3\,\underline{Z}_f\,\underline{I}_0 \;\Rightarrow\; \underline{U}_1 = \underline{U}_2 = \underline{U}_0 - 3\,\underline{Z}_f\,\underline{I}_0 = -(\underline{Z}_0 + 3\underline{Z}_f)\,\underline{I}_0'
+      why: Equal voltages on b and c mean equal positive and negative sequence voltages. The positive and negative sequence voltages are then the voltage across Z_0 + 3 Z_f, so the zero network, with 3 Z_f in series, is in parallel with the negative one.
+      uses: [fortescue]
+    - latex: '\underline{I}_1 = \frac{\underline{U}}{\underline{Z}_1 + \underline{Z}_2 \parallel (\underline{Z}_0 + 3\underline{Z}_f)},\quad \underline{I}_0 = -\frac{\underline{Z}_2}{\underline{Z}_2 + \underline{Z}_0 + 3\underline{Z}_f}\,\underline{I}_1'
+      why: The positive network feeds the parallel of the other two; the current divides between them in inverse proportion to their impedances.
+  note: >-
+    The current in the earth is 3 I_0, the current in each faulted phase is I_b = I_0 + a² I_1 + a I_2 (and I_c with a and a² swapped).
+    For Z_1 = Z_2 the earth current is smaller than the single-phase one when X_0 > X_1 and tends to zero when the neutral is isolated.
+  page: fault-types
+
+# ---------- their magnitudes with a fault resistance ----------
+- id: three-phase-fault-current-rf
+  title: Three-phase fault current with a fault resistance
+  form: derived
+  latex: 'I_\mathrm{f} = \frac{U}{\sqrt{X_1^2 + R_\mathrm{f}^2}}'
+  symbols: [currentRms_f, voltageRms, reactance_1, resistance_f]
+  derivedFrom: [three-phase-fault-impedant]
+  assumptions:
+    - 'the positive-sequence impedance is a pure reactance jX_1 and the fault impedance a resistance R_f'
+  derivation:
+    - latex: 'I_\mathrm{f} = \left|\frac{\underline{U}}{\mathrm{j}X_1 + R_\mathrm{f}}\right| = \frac{U}{\sqrt{X_1^2 + R_\mathrm{f}^2}}'
+      why: The magnitude of a complex number with real part R_f and imaginary part X_1.
+      uses: [three-phase-fault-impedant]
+  note: With R_f = 0 this is U/X_1. A fault resistance equal to X_1 lowers the current by √2.
+  page: fault-types
+  relation: { lhs: currentRms_f, rhs: 'voltageRms / sqrt(reactance_1^2 + resistance_f^2)' }
+  solve:
+    currentRms_f: 'voltageRms / sqrt(reactance_1^2 + resistance_f^2)'
+    voltageRms: 'currentRms_f * sqrt(reactance_1^2 + resistance_f^2)'
+
+- id: slg-fault-current-rf
+  title: Single-line-to-ground fault current with a fault resistance
+  form: derived
+  latex: 'I_\mathrm{f} = \frac{3\,U}{\sqrt{(X_1 + X_2 + X_0)^2 + (3R_\mathrm{f})^2}}'
+  symbols: [currentRms_f, voltageRms, reactance_1, reactance_2, reactance_0, resistance_f]
+  derivedFrom: [slg-fault-impedant]
+  assumptions:
+    - 'sequence impedances purely reactive (jX_1, jX_2, jX_0, X_0 negative if capacitive) and the fault impedance a resistance R_f'
+  derivation:
+    - latex: 'I_\mathrm{f} = \left|\frac{3\,\underline{U}}{\mathrm{j}(X_1 + X_2 + X_0) + 3R_\mathrm{f}}\right| = \frac{3\,U}{\sqrt{(X_1 + X_2 + X_0)^2 + (3R_\mathrm{f})^2}}'
+      why: The magnitude of the denominator, a complex number with real part 3 R_f and imaginary part X_1 + X_2 + X_0.
+      uses: [slg-fault-impedant]
+  note: >-
+    With R_f = 0 it is the solid-fault current. When 3 R_f is much larger than the reactances, the current tends to U/R_f. A negative X_0
+    (an isolated or a compensated neutral, where the capacitances dominate) is allowed: only its square enters.
+  page: fault-types
+  relation: { lhs: currentRms_f, rhs: '3 * voltageRms / sqrt((reactance_1 + reactance_2 + reactance_0)^2 + (3 * resistance_f)^2)' }
+  solve:
+    currentRms_f: '3 * voltageRms / sqrt((reactance_1 + reactance_2 + reactance_0)^2 + (3 * resistance_f)^2)'
+    voltageRms: 'currentRms_f * sqrt((reactance_1 + reactance_2 + reactance_0)^2 + (3 * resistance_f)^2) / 3'
+
+- id: pp-fault-current-rf
+  title: Phase-to-phase fault current with a fault resistance
+  form: derived
+  latex: 'I_\mathrm{f} = \frac{\sqrt{3}\,U}{\sqrt{(X_1 + X_2)^2 + R_\mathrm{f}^2}}'
+  symbols: [currentRms_f, voltageRms, reactance_1, reactance_2, resistance_f]
+  derivedFrom: [pp-fault-impedant]
+  assumptions:
+    - 'sequence impedances purely reactive and the impedance between the two phases a resistance R_f'
+  derivation:
+    - latex: 'I_\mathrm{f} = \left|\frac{-\mathrm{j}\sqrt{3}\,\underline{U}}{\mathrm{j}(X_1 + X_2) + R_\mathrm{f}}\right| = \frac{\sqrt{3}\,U}{\sqrt{(X_1 + X_2)^2 + R_\mathrm{f}^2}}'
+      why: Take the magnitude of the phasor result; the factor −j has magnitude 1.
+      uses: [pp-fault-impedant]
+  note: With X_1 = X_2 and R_f = 0, I_f = (√3/2) U/X_1, the factor 0.866 of the three-phase current. √3 U is the line voltage.
+  page: fault-types
+  relation: { lhs: currentRms_f, rhs: 'sqrt(3) * voltageRms / sqrt((reactance_1 + reactance_2)^2 + resistance_f^2)' }
+  solve:
+    currentRms_f: 'sqrt(3) * voltageRms / sqrt((reactance_1 + reactance_2)^2 + resistance_f^2)'
+    voltageRms: 'currentRms_f * sqrt((reactance_1 + reactance_2)^2 + resistance_f^2) / sqrt(3)'
+
+- id: dlg-earth-current-rf
+  title: Earth current of a two-phase-to-earth fault with a fault resistance
+  form: derived
+  latex: 'I_\mathrm{E} = \frac{3\,U\,X_2}{\sqrt{\left(X_1X_2 + (X_1 + X_2)X_0\right)^2 + \left(3R_\mathrm{f}(X_1 + X_2)\right)^2}}'
+  symbols: [currentRms_E, voltageRms, reactance_1, reactance_2, reactance_0, resistance_f]
+  derivedFrom: [dlg-fault-impedant]
+  assumptions:
+    - 'sequence impedances purely reactive and the common earth impedance a resistance R_f'
+  derivation:
+    - latex: '3\,\underline{I}_0 = -\frac{3\,\underline{U}\,\underline{Z}_2}{\underline{Z}_1\underline{Z}_2 + (\underline{Z}_1 + \underline{Z}_2)(\underline{Z}_0 + 3\underline{Z}_f)}'
+      why: Substitute I_1 into the expression of 3 I_0 and multiply numerator and denominator by Z_2 + Z_0 + 3 Z_f.
+      uses: [dlg-fault-impedant]
+    - latex: 'Z_1Z_2 + (Z_1 + Z_2)(Z_0 + 3Z_f) = -\left[X_1X_2 + (X_1 + X_2)X_0\right] + \mathrm{j}\,3R_\mathrm{f}(X_1 + X_2)'
+      why: Put Z_i = jX_i and Z_f = R_f; the product of two j's is −1.
+    - latex: 'I_\mathrm{E} = |3\underline{I}_0| = \frac{3\,U\,X_2}{\sqrt{\left(X_1X_2 + (X_1 + X_2)X_0\right)^2 + \left(3R_\mathrm{f}(X_1 + X_2)\right)^2}}'
+      why: The magnitude; the numerator has the magnitude 3 U X_2.
+  note: >-
+    With R_f = 0 and X_1 = X_2 it reduces to 3U/(X_1 + 2X_0), the formula usually quoted. With X_0 large the earth current falls as
+    1/X_0, but the currents in the two faulted phases stay near the phase-to-phase value.
+  page: fault-types
+  relation: { lhs: currentRms_E, rhs: '3 * voltageRms * reactance_2 / sqrt((reactance_1 * reactance_2 + (reactance_1 + reactance_2) * reactance_0)^2 + (3 * resistance_f * (reactance_1 + reactance_2))^2)' }
+  solve:
+    currentRms_E: '3 * voltageRms * reactance_2 / sqrt((reactance_1 * reactance_2 + (reactance_1 + reactance_2) * reactance_0)^2 + (3 * resistance_f * (reactance_1 + reactance_2))^2)'
+    voltageRms: 'currentRms_E * sqrt((reactance_1 * reactance_2 + (reactance_1 + reactance_2) * reactance_0)^2 + (3 * resistance_f * (reactance_1 + reactance_2))^2) / (3 * reactance_2)'
+
+# ---------- healthy phases during an earth fault ----------
+- id: slg-healthy-phase-voltage
+  title: Voltage of a healthy phase during a single-phase earth fault
+  form: derived
+  latex: '\underline{U}_b = \underline{a}^2\,\underline{U} - \left(\underline{Z}_0 + \underline{a}^2\underline{Z}_1 + \underline{a}\,\underline{Z}_2\right)\frac{\underline{I}_a}{3}'
+  symbols: [voltageRms, rotationOperator, impedance, currentRms]
+  derivedFrom: [fortescue, slg-fault-impedant]
+  assumptions:
+    - 'single phase-to-earth fault on phase a, pre-fault no-load, I_a the fault current of the equation derived from the single-line-to-ground fault'
+  derivation:
+    - latex: '\underline{U}_b = \underline{U}_0 + \underline{a}^2\underline{U}_1 + \underline{a}\,\underline{U}_2'
+      why: Fortescue, row b, with the voltages.
+      uses: [fortescue]
+    - latex: '\underline{U}_b = -\underline{Z}_0\underline{I}_1 + \underline{a}^2(\underline{U} - \underline{Z}_1\underline{I}_1) - \underline{a}\,\underline{Z}_2\underline{I}_1,\qquad \underline{I}_1 = \frac{\underline{I}_a}{3}'
+      why: The sequence voltages at the fault from the three networks, with the same current I_1 = I_a/3 in all three. The fault impedance is already in I_a.
+      uses: [slg-fault-impedant]
+  note: >-
+    For phase c exchange a and a². With Z_f = 0 it becomes U_b = U[(a² − 1)Z_0 + (a² − a)Z_2]/(Z_0 + Z_1 + Z_2). The healthy phases
+    keep their pre-fault voltage when Z_0 = Z_1 = Z_2, they fall to 0.87 U when Z_0 = 0, and for an isolated neutral (Z_0 very large and
+    capacitive) they rise to √3 U, the line voltage.
+  page: fault-types
+
+- id: earth-fault-factor
+  title: Earth-fault factor
+  form: derived
+  latex: 'k_\mathrm{e} = \frac{\sqrt{3}\,\sqrt{X_0^2 + X_0X_1 + X_1^2}}{X_0 + 2X_1}'
+  symbols: [earthFaultFactor, reactance_0, reactance_1]
+  derivedFrom: [slg-healthy-phase-voltage]
+  assumptions:
+    - 'solid single-phase fault, Z_1 = Z_2 = jX_1 and Z_0 = jX_0, resistances neglected'
+    - 'pre-fault no-load; the factor is the same for the two healthy phases under these assumptions'
+  derivation:
+    - latex: '\frac{\underline{U}_b}{U} = \frac{(\underline{a}^2 - 1)X_0 + (\underline{a}^2 - \underline{a})X_1}{X_0 + 2X_1}\quad\text{with}\quad \underline{a}^2 - 1 = -\tfrac{3}{2} - \mathrm{j}\tfrac{\sqrt{3}}{2},\;\; \underline{a}^2 - \underline{a} = -\mathrm{j}\sqrt{3}'
+      why: The healthy-phase voltage at Z_f = 0 with the common factor j cancelled between numerator and denominator.
+      uses: [slg-healthy-phase-voltage]
+    - latex: 'k_\mathrm{e} = \left|\frac{\underline{U}_b}{U}\right| = \frac{\sqrt{\left(\tfrac{3}{2}X_0\right)^2 + \left(\tfrac{\sqrt{3}}{2}X_0 + \sqrt{3}X_1\right)^2}}{X_0 + 2X_1} = \frac{\sqrt{3}\sqrt{X_0^2 + X_0X_1 + X_1^2}}{X_0 + 2X_1}'
+      why: Magnitude of a complex number; the squares expand to 3(X_0² + X_0 X_1 + X_1²).
+  note: >-
+    It equals 1 at X_0 = X_1, 1.25 at X_0 = 3 X_1 and tends to √3 = 1.73 when X_0 grows without limit (isolated neutral). The
+    conventional limit of "effective earthing" is a factor of 1.4, which corresponds to X_0/X_1 of about 3 or less with a small
+    resistance.
+  page: fault-types
+  relation: { lhs: earthFaultFactor, rhs: 'sqrt(3) * sqrt(reactance_0^2 + reactance_0 * reactance_1 + reactance_1^2) / (reactance_0 + 2 * reactance_1)' }
+  solve:
+    earthFaultFactor: 'sqrt(3) * sqrt(reactance_0^2 + reactance_0 * reactance_1 + reactance_1^2) / (reactance_0 + 2 * reactance_1)'
+
+# ---------- residual quantities ----------
+- id: residual-current
+  title: Residual current
+  form: derived
+  latex: '3\,\underline{I}_0 = \underline{I}_a + \underline{I}_b + \underline{I}_c'
+  symbols: [currentRms]
+  derivedFrom: [fortescue, rotation-operator]
+  assumptions:
+    - 'any three phase currents, balanced or not'
+  derivation:
+    - latex: '\underline{I}_a + \underline{I}_b + \underline{I}_c = 3\,\underline{I}_0 + (1 + \underline{a}^2 + \underline{a})\,\underline{I}_1 + (1 + \underline{a} + \underline{a}^2)\,\underline{I}_2'
+      why: Add the three rows of the Fortescue matrix.
+      uses: [fortescue]
+    - latex: '1 + \underline{a} + \underline{a}^2 = 0 \;\Rightarrow\; \underline{I}_a + \underline{I}_b + \underline{I}_c = 3\,\underline{I}_0'
+      why: Three equal arrows at 120° from each other add to zero; only the zero-sequence part survives.
+      uses: [rotation-operator]
+  note: >-
+    Three times the zero-sequence current, which is what a relay or a core-balance transformer measures: the sum of the three phase
+    currents, equal to the current returning through the earth or the neutral (with the sign of the returning current taken as
+    positive). A balanced load, however large, gives zero.
+  page: earth-fault-protection
+
+- id: residual-voltage
+  title: Residual voltage
+  form: derived
+  latex: '3\,\underline{U}_0 = \underline{U}_a + \underline{U}_b + \underline{U}_c'
+  symbols: [voltageRms]
+  derivedFrom: [fortescue, rotation-operator]
+  assumptions:
+    - 'phase-to-earth voltages, balanced or not'
+  derivation:
+    - latex: '\underline{U}_a + \underline{U}_b + \underline{U}_c = 3\,\underline{U}_0 + (1 + \underline{a}^2 + \underline{a})\,\underline{U}_1 + (1 + \underline{a} + \underline{a}^2)\,\underline{U}_2 = 3\,\underline{U}_0'
+      why: The same sum of rows as for the currents, with 1 + a + a² = 0.
+      uses: [fortescue, rotation-operator]
+  note: >-
+    The voltage that an open-delta winding of voltage transformers gives. It is zero in a healthy network. For a solid earth fault
+    in an isolated network, 3U_0 has magnitude 3U: the neutral is displaced by the full phase voltage.
+  page: earth-fault-protection
+
+# ---------- isolated and compensated neutrals ----------
+- id: isolated-neutral-earth-current
+  title: Capacitive earth-fault current of an isolated-neutral network
+  form: derived
+  latex: 'I_\mathrm{f} = 3\,\omega\,C_0\,U'
+  symbols: [currentRms_f, angularSpeed, capacitance_0, voltageRms]
+  derivedFrom: [slg-fault-impedant, capacitive-reactance]
+  assumptions:
+    - 'neutral isolated, so that the zero-sequence network seen from the fault is the capacitance of the three phases to earth'
+    - 'C_0 the capacitance of one phase to earth, summed over every line and cable galvanically connected, the same in the three phases'
+    - 'Z_1 and Z_2 and the load currents negligible against the capacitive Z_0, solid fault, losses neglected'
+  derivation:
+    - latex: '\underline{Z}_0 = \frac{\underline{U}_0}{\underline{I}_0} = \frac{1}{\mathrm{j}\omega C_0} = -\mathrm{j}X_C,\qquad X_C = \frac{1}{\omega C_0}'
+      why: In zero sequence the three phases carry the same current and are at the same voltage to earth, so they are three equal capacitances C_0 in parallel, each carrying I_0 under U_0; the impedance of the sequence network is that of one of them.
+      uses: [capacitive-reactance]
+    - latex: '\underline{I}_a = \frac{3\,\underline{U}}{\underline{Z}_1 + \underline{Z}_2 + \underline{Z}_0} \approx \frac{3\,\underline{U}}{-\mathrm{j}X_C} \;\Rightarrow\; I_\mathrm{f} = 3\,\omega C_0\,U'
+      why: The single-phase fault current with Z_1 and Z_2 negligible against Z_0, and Z_f = 0.
+      uses: [slg-fault-impedant]
+  note: >-
+    Equal to the sum of the capacitive currents of the two healthy phases, which are driven by the line voltage √3 U and are 60° apart:
+    2 × √3 U ω C_0 × cos 30° = 3 U ω C_0. It leads the phase voltage by 90°. Of the order of 3 A per km of 20 kV cable (0.25 µF/km) and
+    0.05 A per km of 20 kV overhead line (5 nF/km).
+  page: neutral-earthing
+  relation: { lhs: currentRms_f, rhs: '3 * angularSpeed * capacitance_0 * voltageRms' }
+  solve:
+    currentRms_f: '3 * angularSpeed * capacitance_0 * voltageRms'
+    capacitance_0: 'currentRms_f / (3 * angularSpeed * voltageRms)'
+    voltageRms: 'currentRms_f / (3 * angularSpeed * capacitance_0)'
+
+- id: isolated-neutral-residual-voltage
+  title: Residual voltage of an isolated-neutral network with a fault resistance
+  form: derived
+  latex: 'U_0 = \frac{U}{\sqrt{1 + (3\,\omega\,C_0\,R_\mathrm{f})^2}}'
+  symbols: [voltageRms_0, voltageRms, angularSpeed, capacitance_0, resistance_f]
+  derivedFrom: [slg-fault-impedant, capacitive-reactance]
+  assumptions:
+    - 'neutral isolated, Z_1 and Z_2 negligible against Z_0, fault resistance R_f from phase a to earth, load currents neglected'
+  derivation:
+    - latex: '\underline{U}_0 = -\underline{Z}_0\,\underline{I}_0 = -\underline{Z}_0\,\frac{\underline{U}}{\underline{Z}_0 + 3\underline{Z}_f}'
+      why: Zero-sequence voltage at the fault, with I_0 = I_a/3 from the single-line-to-ground fault through Z_f, Z_1 and Z_2 neglected.
+      uses: [slg-fault-impedant]
+    - latex: '\underline{U}_0 = -\frac{\underline{U}}{1 + 3R_\mathrm{f}/\underline{Z}_0} = -\frac{\underline{U}}{1 + \mathrm{j}\,3\omega C_0R_\mathrm{f}},\qquad \frac{1}{\underline{Z}_0} = \mathrm{j}\omega C_0'
+      why: Divide numerator and denominator by Z_0, then use the capacitive zero-sequence impedance. The magnitude gives the result.
+      uses: [capacitive-reactance]
+  note: >-
+    A solid fault (R_f = 0) gives U_0 = U, the full neutral displacement. The voltage falls as the fault resistance grows, and with it the
+    margin of the relay that detects U_0. For C_0 = 15 µF (about 60 km of cable) the voltage is halved by R_f of about 120 Ω.
+  page: neutral-earthing
+  # The live form is the same function written with the capacitive reactance X_C = 1/(w C_0), so that every sum is of ohms:
+  # U / sqrt(1 + (3 w C_0 R_f)^2) = U X_C / sqrt(X_C^2 + (3 R_f)^2).
+  relation: { lhs: voltageRms_0, rhs: 'voltageRms * (1 / (angularSpeed * capacitance_0)) / sqrt((1 / (angularSpeed * capacitance_0))^2 + (3 * resistance_f)^2)' }
+  solve:
+    voltageRms_0: 'voltageRms * (1 / (angularSpeed * capacitance_0)) / sqrt((1 / (angularSpeed * capacitance_0))^2 + (3 * resistance_f)^2)'
+    voltageRms: 'voltageRms_0 * sqrt((1 / (angularSpeed * capacitance_0))^2 + (3 * resistance_f)^2) / (1 / (angularSpeed * capacitance_0))'
+
+- id: petersen-coil-inductance
+  title: Inductance of a Petersen coil that tunes the network
+  form: derived
+  latex: 'L_\mathrm{p} = \frac{1}{3\,\omega^2\,C_0}'
+  symbols: [inductance_p, angularSpeed, capacitance_0]
+  derivedFrom: [isolated-neutral-earth-current, inductive-reactance, phasor-ohm]
+  assumptions:
+    - 'coil connected between the neutral and earth, solid fault on one phase, losses of the coil and of the network neglected'
+    - 'the neutral takes the voltage U, as in the isolated network with a solid fault'
+  derivation:
+    - latex: 'I_\mathrm{L} = \frac{U}{X_L} = \frac{U}{\omega L_\mathrm{p}}'
+      why: With the fault, the neutral point is at the phase voltage U above earth, which puts the whole of U across the coil.
+      uses: [phasor-ohm, inductive-reactance]
+    - latex: 'I_\mathrm{L} = I_\mathrm{f} \;\Rightarrow\; \frac{U}{\omega L_\mathrm{p}} = 3\,\omega C_0\,U \;\Rightarrow\; L_\mathrm{p} = \frac{1}{3\omega^2 C_0}'
+      why: The coil current and the capacitive current are in opposition at the fault (inductive against capacitive, 180° apart); they cancel when their magnitudes are equal.
+      uses: [isolated-neutral-earth-current]
+  note: >-
+    The resonance of the coil with the three capacitances in parallel, seen from the neutral: 3 ω C_0 = 1/(ω L_p), ω² (L_p)(3C_0) = 1.
+    For C_0 = 15 µF at 50 Hz it is 0.225 H; the coil carries the same 163 A as the capacitive current at 20 kV.
+  page: neutral-earthing
+  relation: { lhs: inductance_p, rhs: '1 / (3 * angularSpeed^2 * capacitance_0)' }
+  solve:
+    inductance_p: '1 / (3 * angularSpeed^2 * capacitance_0)'
+    capacitance_0: '1 / (3 * angularSpeed^2 * inductance_p)'
+    angularSpeed: 'sqrt(1 / (3 * inductance_p * capacitance_0))'
+
+- id: compensated-residual-current
+  title: Residual reactive current of a compensated network
+  form: derived
+  latex: 'I_\mathrm{r} = U\left|\,3\,\omega\,C_0 - \frac{1}{\omega\,L_\mathrm{p}}\right|'
+  symbols: [currentRms_r, voltageRms, angularSpeed, capacitance_0, inductance_p]
+  derivedFrom: [isolated-neutral-earth-current, inductive-reactance, phasor-ohm]
+  assumptions:
+    - 'solid fault, coil and capacitances lossless: only the reactive part is counted'
+  derivation:
+    - latex: '\underline{I}_\mathrm{f} = \mathrm{j}\left(3\omega C_0 - \frac{1}{\omega L_\mathrm{p}}\right)\underline{U}'
+      why: The capacitive current leads U by 90° and the coil current lags it by 90°, so they subtract.
+      uses: [isolated-neutral-earth-current, inductive-reactance, phasor-ohm]
+  note: >-
+    The part that tuning cannot remove is the active one: the losses of the coil and of the network, and the harmonics, together 2 to 5 %
+    of the capacitive current in practice, so that the fault current of a compensated network never falls to zero even with perfect tuning.
+    A coil tuned too high or too low leaves this reactive current.
+  page: neutral-earthing
+  # |x| is written sqrt(x^2), which keeps the units.
+  relation: { lhs: currentRms_r, rhs: 'voltageRms * sqrt((3 * angularSpeed * capacitance_0 - 1 / (angularSpeed * inductance_p))^2)' }
+  solve:
+    currentRms_r: 'voltageRms * sqrt((3 * angularSpeed * capacitance_0 - 1 / (angularSpeed * inductance_p))^2)'
+    voltageRms: 'currentRms_r / sqrt((3 * angularSpeed * capacitance_0 - 1 / (angularSpeed * inductance_p))^2)'
+
+# ---------- distance protection ----------
+- id: earth-loop-compensation
+  title: Zero-sequence compensation of a distance relay
+  form: derived
+  latex: '\underline{Z}_1 = \frac{\underline{U}_a}{\underline{I}_a + k_0\,3\underline{I}_0},\qquad k_0 = \frac{\underline{Z}_0 - \underline{Z}_1}{3\,\underline{Z}_1}'
+  symbols: [impedance, voltageRms, currentRms, groundCompensation]
+  derivedFrom: [fortescue]
+  assumptions:
+    - 'Z_1 and Z_0 the positive and zero-sequence impedances of the line section from the relay to the fault, Z_2 = Z_1'
+    - 'bolted fault, or a fault resistance whose voltage drop is kept apart'
+  derivation:
+    - latex: '\underline{U}_a = \underline{U}_0 + \underline{U}_1 + \underline{U}_2 = \underline{Z}_0\underline{I}_0 + \underline{Z}_1\underline{I}_1 + \underline{Z}_2\underline{I}_2'
+      why: At the relay, the voltage of the faulted phase is the sum of the sequence drops along the line to the fault, where the voltage is zero.
+      uses: [fortescue]
+    - latex: '\underline{U}_a = \underline{Z}_1(\underline{I}_0 + \underline{I}_1 + \underline{I}_2) + (\underline{Z}_0 - \underline{Z}_1)\underline{I}_0 = \underline{Z}_1\left(\underline{I}_a + \frac{\underline{Z}_0 - \underline{Z}_1}{3\underline{Z}_1}\,3\underline{I}_0\right)'
+      why: Add and subtract Z_1 I_0, use Z_2 = Z_1 and I_a = I_0 + I_1 + I_2.
+  note: >-
+    A phase-to-earth relay must see the positive-sequence impedance of the line to the fault, so that its reach does not depend on the
+    type of fault. It does that by adding k_0 times the residual current 3I_0 to the phase current. Without the correction, the
+    relay would measure (Z_0 + 2Z_1)/3 and would over- or under-reach.
+  page: earth-fault-protection

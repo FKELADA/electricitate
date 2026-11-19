@@ -1,0 +1,74 @@
+id: oltc-tap-ldc
+figure: fig-feeder-tap-deadband
+title: How many tap steps does a feeder need?
+kind: multi-law
+difficulty: 3
+minutes: 10
+part: modern
+statement: >-
+  A {{Un}} medium-voltage feeder leaves a substation whose transformer has an on-load tap changer with steps of {{s}} of the
+  primary turns; at the neutral tap its busbar voltage is {{Un}}. At peak the feeder carries {{P}} and {{Q}}, and its
+  total series impedance up to the last customer is {{Rf}} and {{Xf}}. The voltage plan asks for at least {{Umin}} at the last
+  customer. (a) What is the voltage drop along the feeder at peak? (b) How many whole steps must the tap changer raise the
+  busbar? (c) With the busbar at that tap, the line-drop compensator is set to {{Rc}} and {{Xc}} (about 60 % of the feeder).
+  What compensated voltage does the regulator see?
+given:
+  - { name: Un, symbol: lineVoltage, value: 20000, show: kV, random: [15000, 24000, 1000] }
+  - { name: Umin, symbol: lineVoltage, sub: '\mathrm{min}', value: 19000, show: kV, random: [14000, 22800, 200] }
+  - { name: s, symbol: tapStep, value: 0.015, show: '%', random: [0.01, 0.025, 0.0025] }
+  - { name: P, symbol: activePower, value: 8.0e6, show: MW, random: [4.0e6, 12.0e6, 5.0e5] }
+  - { name: Q, symbol: reactivePower, value: 2.4e6, show: Mvar, random: [1.0e6, 4.0e6, 2.0e5] }
+  - { name: Rf, symbol: resistance, sub: '\mathrm{f}', value: 3.0, random: [1.0, 5.0, 0.2] }
+  - { name: Xf, symbol: reactance, sub: '\mathrm{f}', value: 4.0, random: [1.0, 6.0, 0.2] }
+  - { name: Rc, symbol: resistance, sub: '\mathrm{c}', value: 1.8, random: [0.5, 3.0, 0.1] }
+  - { name: Xc, symbol: reactance, sub: '\mathrm{c}', value: 2.4, random: [0.5, 3.6, 0.1] }
+questions:
+  - label: (a)
+    ask: the voltage drop along the feeder at peak
+    answer: dU
+  - label: (b)
+    ask: the number of whole steps to raise the busbar
+    answer: n
+    mistakes:
+      - { expr: 'floor(nRaw)', message: 'Round up: a tap changer moves in whole steps, and one step too few leaves the last customer below the limit.' }
+  - label: (c)
+    ask: the compensated voltage seen by the regulator
+    answer: Uc
+steps:
+  - kind: use
+    text: Voltage drop along the feeder at peak, from its total resistance and reactance.
+    eq: voltage-drop-approx
+    solveFor: voltageDrop
+    bind: { resistance: Rf, activePower: P, reactance: Xf, reactivePower: Q, lineVoltage: Un }
+    as: { name: dU, symbol: voltageDrop }
+  - kind: define
+    text: The busbar must be as high as the limit at the last customer plus the drop.
+    expr: 'Umin + dU'
+    latex: 'U_\mathrm{min} + \Delta U'
+    as: { name: Ureq, symbol: lineVoltage, sub: '\mathrm{req}' }
+  - kind: use
+    text: Steps needed to move the busbar from the neutral-tap voltage to the required one (not necessarily a whole number).
+    eq: oltc-tap-voltage
+    solveFor: tapPosition
+    bind: { voltageRms_2: Ureq, voltageRms_0: Un, tapStep: s }
+    as: { name: nRaw, symbol: tapPosition }
+  - kind: define
+    text: A tap changer moves in whole steps, so round up.
+    expr: 'ceil(nRaw)'
+    latex: '\lceil n_\mathrm{t} \rceil'
+    as: { name: n, symbol: tapPosition, sub: '\mathrm{int}' }
+  - kind: use
+    text: Busbar voltage at that tap.
+    eq: oltc-tap-voltage
+    solveFor: voltageRms_2
+    bind: { voltageRms_0: Un, tapPosition: n, tapStep: s }
+    as: { name: Ub, symbol: voltageRms, sub: '2' }
+  - kind: use
+    text: Voltage seen by the regulator after the line-drop compensator subtracts its estimate of the drop.
+    eq: line-drop-compensation
+    solveFor: lineVoltage_c
+    bind: { lineVoltage: Ub, resistance_c: Rc, activePower: P, reactance_c: Xc, reactivePower: Q }
+    as: { name: Uc, symbol: lineVoltage, sub: '\mathrm{c}' }
+checks:
+  - 'A drop of 1680 V (8.4 %); 2.19 steps, so 3 steps; a busbar at about 20.94 kV (the last customer then has about 19.26 kV); and a compensated voltage of about 19.98 kV, within a few volts of a 20 kV set-point.'
+  - 'The regulator therefore holds its set-point of 20 kV at the compensated point and lets the busbar rise to about 20.9 kV at peak. For a dead band, the total width must exceed one step (300 V here, 1.5 %), otherwise the regulator hunts between two taps.'

@@ -1,0 +1,146 @@
+# Drawings for the planning and distribution-operation pages (load-forecasting-scenarios,
+# distribution-voltage-regulation). Entries below are SPECS for the builder: each component still has to be
+# written in src/figures/ and added to src/figures/index.tsx. All numbers are illustrative, not data.
+
+# SPEC (for the builder): Chart. Load of a region against temperature, from thermosensitive-load plus a cooling branch.
+#   x axis: temperature in degrees Celsius (label with the registered symbol temperature, unit °C), linear, -5 to 35,
+#     ticks every 5.
+#   y axis: load in GW (registered symbol activePower, unit GW), linear, 40 to 100, ticks every 10.
+#   Series 1 (blue, solid, no legend, direct label "heating: 2.4 GW per K" near x = 3, placed by the Chart):
+#     y = 50 + 2.4 * max(0, 15 - x) + 0.4 * max(0, x - 25).
+#   Vertical rules: x = 15 labelled "heating threshold, 15 °C"; x = 25 labelled "cooling threshold, 25 °C".
+#   Bands: x from -5 to 15, light blue, labelled "heating"; x from 25 to 35, light red, labelled "cooling";
+#     the middle (15 to 25) unshaded, labelled "no thermal load".
+#   Marks: (15, 50) labelled "P_b = 50 GW"; (-5, 98) labelled "98 GW at -5 °C"; (35, 54) labelled "0.4 GW per K".
+#   Horizontal rule at y = 50 not needed (the mark at (15, 50) is enough).
+#   Check: slope on the left branch (98 - 50) / (15 - (-5)) = 2.4 GW/K; right branch 54 at 35 = 50 + 0.4 * 10.
+- id: fig-load-vs-temperature
+  title: Load against temperature, heating and cooling branches
+  kind: computed
+  component: LoadVsTemperature
+  symbols: [activePower, temperature]
+  equations: [thermosensitive-load]
+  alt: Load of a region in gigawatts against outside temperature from minus 5 to 35 degrees Celsius. A flat stretch of 50 GW between 15 and 25 degrees; to the left the line climbs steeply, 2.4 GW per kelvin, to 98 GW at minus 5; to the right it climbs gently, 0.4 GW per kelvin, to 54 GW at 35. The left side is shaded as heating, the right as cooling.
+  caption: >-
+    The shape of {{eq:thermosensitive-load}} over the whole year (illustrative numbers). Between the thresholds the load does not
+    depend on temperature. In the cold the slope {{sym:temperatureSensitivity}} is large, because heating is electric for a
+    large share of homes; in the heat it is smaller, because air conditioning is less common. A few kelvin of difference
+    between a normal and a cold winter is therefore worth several gigawatts.
+
+# SPEC (for the builder): Chart. Coincidence factor against the number of customers, from coincidence-factor-n with
+#   P_m = 1.2 kW, P_sd = 1.8 kW, P_1 = 6 kW, z_p = 1.64.
+#   x axis: number of customers N_c (registered symbol customerCount), LOGARITHMIC, 5 to 1000, ticks 5, 10, 20, 50, 100, 200, 500, 1000.
+#   y axis: coincidence factor F_c (registered symbol coincidenceFactor), linear, 0.1 to 0.5, ticks every 0.1.
+#   Series 1 (blue, solid, no legend): y = 0.2 + 0.492 / sqrt(x)   (0.492 = z_p * P_sd / P_1 = 1.64 * 1.8 / 6).
+#   Horizontal rule: y = 0.2 labelled "P_m / P_1 = 0.2, the floor for a large group" (T text, with the two symbols
+#     activePower sub m and sub 1 if the Chart label supports them; plain words otherwise).
+#   Marks: (10, 0.356) labelled "10 homes: 0.36"; (100, 0.249) labelled "100 homes: 0.25"; (1000, 0.2156) labelled "1000 homes: 0.22".
+#   Note (small text under the plot): "normal approximation, valid from about ten customers; F_c = 1 for one customer by definition".
+#   Check: 0.2 + 0.492/sqrt(10) = 0.3556; 0.2 + 0.492/10 = 0.2492; 0.2 + 0.492/sqrt(1000) = 0.2156; at x = 5: 0.420.
+- id: fig-coincidence-factor
+  title: The coincidence factor falls with the size of the group
+  kind: computed
+  component: CoincidenceFactorChart
+  symbols: [coincidenceFactor, customerCount]
+  equations: [coincidence-factor-n, coincidence-factor, group-peak-normal]
+  alt: A curve of coincidence factor against the number of customers on a logarithmic axis from 5 to 1000. It falls from 0.42 at 5 customers to 0.36 at 10, 0.25 at 100 and 0.22 at 1000, flattening towards a dashed horizontal line at 0.2.
+  caption: >-
+    From {{eq:coincidence-factor-n}} with a mean demand of 1.2 kW at the peak, a spread of 1.8 kW and a largest individual demand of
+    6 kW (illustrative). The peaks of a few homes rarely coincide; as the group grows its peak per home tends to the mean
+    demand, the floor of the dashed line. Customers that react together, such as electric vehicles plugged in at the same
+    hour, raise this floor.
+
+# SPEC (for the builder): Chart. A reference week of the load of a country in winter, with and without a cold spell.
+#   x axis: time in hours from Monday 00:00 (registered symbol time, unit h), linear, 0 to 168, ticks every 24.
+#   y axis: load in GW (registered symbol activePower, unit GW), linear, 40 to 100, ticks every 10.
+#   Define h = x mod 24 and shape(h) = 50 + 22 * exp(-(h - 12)^2 / 18) + 28 * exp(-(h - 19.5)^2 / 6.48)  (GW);
+#     d(x) = 1 for x < 120 (Monday to Friday), 0.92 for x >= 120 (Saturday and Sunday).
+#   Series 1 (blue, solid, legend "reference week"): y = d(x) * shape(x mod 24).
+#   Series 2 (red, dashed, legend "cold spell, 4 K colder"): y = d(x) * shape(x mod 24) + 9.6
+#     (9.6 GW = 2.4 GW/K * 4 K from thermosensitive-load, added at every hour: a simplification).
+#   Band: x from 120 to 168, light grey, labelled "weekend, 8 % lower".
+#   Marks: (19.5, 78.97) labelled "evening peak, 79 GW"; (19.5, 88.57) labelled "+9.6 GW in the cold spell";
+#     (28, 50.6) labelled "night, 51 GW".
+#   Check: shape(19.5) = 50 + 22 * exp(-3.125) + 28 = 78.97; shape(4) = 50 + 22 * exp(-3.556) = 50.63;
+#     shape(12) = 72.0; Saturday evening peak = 0.92 * 78.97 = 72.65 at x = 139.5.
+- id: fig-reference-week
+  title: A reference week of national load
+  kind: computed
+  component: ReferenceWeek
+  symbols: [activePower, time]
+  equations: [thermosensitive-load]
+  alt: Load in gigawatts over one week, hourly, from Monday to Sunday. Each weekday has a night trough near 50 GW, a midday shoulder near 72 and an evening peak near 79. On Saturday and Sunday the whole curve is 8 percent lower. A red dashed copy of the week sits 9.6 GW higher, marking a cold spell four kelvin colder.
+  caption: >-
+    A planner's reference week (illustrative shape, not data): a night trough, a midday shoulder and an evening peak on every
+    weekday, a lower weekend. The same week four kelvin colder is simply shifted up by the temperature term of
+    {{eq:thermosensitive-load}}. Adequacy studies size the system on the red curve, operators forecast the blue one a day ahead.
+
+# SPEC (for the builder): Chart. Voltage along a 15 km medium-voltage feeder with an even load, for two tap positions,
+#   with the AVR dead band.
+#   x axis: distance from the substation in km (registered symbol length, unit km), linear, 0 to 15, ticks every 3.
+#   y axis: voltage in per unit of the nominal voltage (registered symbol voltageRms, unit pu), linear, 0.92 to 1.06,
+#     ticks every 0.02.
+#   With t = x / 15, the drop for a load spread evenly along the feeder is Delta(t) = D * (2 t - t^2) (obtained by
+#     integrating the voltage-drop approximation along the line, the current falling linearly to zero at the far end), where D
+#     is the drop at the far end.
+#   Series 1 (blue, solid, legend "peak load, tap n"): y = 1.000 - 0.06 * (2 t - t^2)  (far end 0.94).
+#   Series 2 (red, solid, legend "peak load, tap n + 2 (+3 %)"): y = 1.030 - 0.06 * (2 t - t^2)  (far end 0.97).
+#   Series 3 (grey, dashed, legend "light load, tap n + 2"): y = 1.030 - 0.015 * (2 t - t^2)  (far end 1.015).
+#   Horizontal rule: y = 0.95 labelled "lower limit of the voltage plan (illustrative)".
+#   Band (horizontal): y from 1.020 to 1.040, light grey, labelled "AVR dead band, set-point 1.03 ± 1 %, applies at the busbar (x = 0)".
+#   Marks: (15, 0.94) labelled "0.94, below the limit"; (15, 0.97) labelled "0.97 after two steps".
+#   Check: with 1.5 % steps, tap n + 2 raises the busbar from 1.000 to 1.030 (1.000 / (1 - 0.03) is 1.031 with the exact
+#     formula; the chart uses +3 %); at x = 7.5 km (t = 0.5) series 1 is 0.955, series 2 is 0.985, series 3 is 1.019.
+#   The dead band is 2 % wide, more than one 1.5 % step, so after a step the voltage is inside the band, not on the other side of it.
+- id: fig-feeder-tap-deadband
+  title: A tap change lifts the whole feeder, the dead band decides when
+  kind: computed
+  component: FeederTapDeadband
+  symbols: [voltageRms, length]
+  equations: [oltc-tap-voltage, voltage-drop-approx]
+  alt: Voltage in per unit against distance along a 15 kilometre feeder. A blue curve starts at 1.00 at the substation and falls to 0.94 at the far end, below a horizontal limit at 0.95. A red curve of the same shape starts at 1.03 and ends at 0.97, above the limit. A grey dashed curve for light load starts at 1.03 and ends at 1.015. A shaded horizontal band between 1.02 and 1.04 marks the regulator's dead band at the busbar.
+  caption: >-
+    At peak the voltage at the end of an evenly loaded feeder falls by 6 % (blue) and breaks the limit of the voltage plan.
+    Two steps of the tap changer, {{eq:oltc-tap-voltage}}, lift the whole curve by 3 % (red). The regulator stops when the busbar
+    is inside its dead band, which is wider than one step so that it does not jump over it. At light load (grey) the same
+    tap setting leaves the feeder comfortably inside the limits; it is the load that moves the curve between the two.
+
+# SPEC (for the builder): BlockDiagram (src/figures/blocks.tsx). Control loop of an on-load tap changer regulator with
+#   line-drop compensation. Signals flow left to right; the voltage feedback runs in a lane below.
+#   Nodes (id, [column, row], kind, text or sym):
+#     vm   [1, 1] sum  (two inputs, signs below) - the compensation sum, output "compensated voltage U_L,c"
+#     sp   [2, 0] point, text "set-point U_set" (feeds the next sum from above)
+#     err  [2, 1] sum  (set-point plus, compensated voltage minus)
+#     db   [3, 1] block, text "dead band ± δ"
+#     td   [4, 1] block, text "time delay T_d"
+#     drv  [5, 1] block, text "tap-change drive: n -> n ± 1"
+#     trf  [6, 1] block, text "transformer U_2 = U_0 / (1 - n s_t)", with the symbols tapPosition and tapStep (sym)
+#     out  [7, 1] point (branch point, dot), text "busbar voltage U_L"
+#     cur  [0, 2] point, text "load current, P and Q (CT)"
+#     ldc  [1, 2] block, text "line-drop compensator R_c, X_c" (sym resistance sub c, reactance sub c)
+#   Edges (from, to, sign, label):
+#     out -> vm   lane 3 (feedback path, goes back below the row), sign +, label "measured U_L (VT)"
+#     cur -> ldc  no sign, label "P, Q"
+#     ldc -> vm   sign -, label "estimated drop (R_c P + X_c Q) / U_L"
+#     vm  -> err  sign -, label "U_L,c"
+#     sp  -> err  sign +, label "U_set"
+#     err -> db   label "error"
+#     db  -> td   label "outside the band"
+#     td  -> drv  label "after the delay"
+#     drv -> trf  label "n"
+#     trf -> out  label "U_2"
+#   Branch dot at out; a short arrow leaving out to the right labelled "to the feeders".
+#   Comment under the diagram (T): "the compensator sees only the net current: a generator on the feeder lowers it".
+- id: fig-oltc-ldc-loop
+  title: Regulator of an on-load tap changer with line-drop compensation
+  kind: schematic
+  component: OltcLdcLoop
+  symbols: [lineVoltage, resistance, reactance, tapPosition, tapStep]
+  equations: [oltc-tap-voltage, line-drop-compensation]
+  alt: A control loop drawn left to right. The measured busbar voltage, minus the line-drop compensator's estimate of the drop on the feeder, gives a compensated voltage; this is compared with the set-point, passes a dead band and a time delay, drives the tap-changer one step at a time, and acts on the transformer, whose output is the busbar voltage that is measured again. The compensator receives the load current from a current transformer.
+  caption: >-
+    The regulator of a substation transformer, as in the standard practice of distribution operators. Only when the compensated
+    voltage leaves the dead band, and stays outside for the whole delay, does the drive move the tap by one step. The
+    compensator, {{eq:line-drop-compensation}}, lets the busbar voltage rise with the load so that the voltage some way along the
+    feeder stays about constant. All its information is the net flow at the transformer, which is why it is misled by generation
+    on the feeder.

@@ -1,0 +1,65 @@
+id: weighted-voltage-estimate
+title: Three readings of one busbar voltage
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: modern
+statement: >-
+  The state estimator of a control centre has three measurements of the voltage at the same 400 kV busbar: a PMU reads {{z1}} with a standard deviation of {{s1}},
+  a SCADA voltage transformer channel reads {{z2}} with {{s2}}, and a second, older channel reads {{z3}} with {{s3}}.
+  What weight does each get, what is the weighted least-squares estimate of the voltage, and how uncertain is it?
+given:
+  - { name: z1, symbol: measurement, sub: '1', value: 402000, show: kV, random: [395000, 410000, 500] }
+  - { name: s1, symbol: measurementUncertainty, sub: '1', value: 500, random: [100, 1000, 50] }
+  - { name: z2, symbol: measurement, sub: '2', value: 405000, show: kV, random: [395000, 410000, 500] }
+  - { name: s2, symbol: measurementUncertainty, sub: '2', value: 2000, random: [500, 4000, 100] }
+  - { name: z3, symbol: measurement, sub: '3', value: 398000, show: kV, random: [395000, 410000, 500] }
+  - { name: s3, symbol: measurementUncertainty, sub: '3', value: 4000, random: [1000, 8000, 250] }
+questions:
+  - label: (a)
+    ask: the weight of the PMU measurement
+    answer: w1
+    mistakes:
+      - { expr: '1 / s1', message: 'The weight is the inverse of the variance, the square of the standard deviation.' }
+  - label: (b)
+    ask: the weighted least-squares estimate of the voltage
+    answer: Ue
+    mistakes:
+      - { expr: '(z1 + z2 + z3) / 3', message: 'That is the plain average, which trusts the poor channels as much as the PMU. Weight each reading by the inverse of its variance.' }
+  - label: (c)
+    ask: the standard deviation of the estimate
+    answer: se
+steps:
+  - kind: use
+    text: Weights are inverse variances. Here the PMU gets sixteen times the weight of the second channel and sixty-four times that of the third.
+    eq: weight-from-sigma
+    solveFor: measurementWeight
+    bind: { measurementUncertainty: s1 }
+    as: { name: w1, symbol: measurementWeight, sub: '1' }
+  - kind: use
+    text: The second channel.
+    eq: weight-from-sigma
+    solveFor: measurementWeight
+    bind: { measurementUncertainty: s2 }
+    as: { name: w2, symbol: measurementWeight, sub: '2' }
+  - kind: use
+    text: The third channel.
+    eq: weight-from-sigma
+    solveFor: measurementWeight
+    bind: { measurementUncertainty: s3 }
+    as: { name: w3, symbol: measurementWeight, sub: '3' }
+  - kind: use
+    text: Minimising the weighted sum of squares for one unknown gives the weighted mean.
+    eq: wls-weighted-mean
+    solveFor: voltageRms_e
+    bind: { measurementWeight_1: w1, measurementWeight_2: w2, measurementWeight_3: w3, measurement_1: z1, measurement_2: z2, measurement_3: z3 }
+    as: { name: Ue, symbol: voltageRms, sub: '\mathrm{e}' }
+  - kind: use
+    text: The precisions add, so the estimate is better than the best channel.
+    eq: wls-estimate-uncertainty
+    solveFor: estimateUncertainty
+    bind: { measurementWeight_1: w1, measurementWeight_2: w2, measurementWeight_3: w3 }
+    as: { name: se, symbol: estimateUncertainty }
+checks:
+  - 'Weights of 4.0×10⁻⁶, 2.5×10⁻⁷ and 6.25×10⁻⁸ V⁻², estimate 402.12 kV, standard deviation 0.48 kV (482 V), less than the 500 V of the PMU alone. The plain average, 401.67 kV, would be pulled toward the poor channel by 0.45 kV.'
+  - 'Each reading is within 1.5 of its own standard deviations of the estimate (the second is 2.9 kV away, with σ = 2 kV), so none is suspect. A reading several standard deviations away would be flagged as bad data rather than averaged in, see the page.'

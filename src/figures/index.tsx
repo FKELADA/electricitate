@@ -27,7 +27,11 @@ import { AmpacityAmbient, GicLoop, GicSaturation, MftCoreScaling, SstChain, Tran
 import { AmplificationFactor, CompanionModels, DaeLoop, EulerVsTrapezoid, FaultCurrentEmtRms, HilLoop, RealTimeStep, SimClearingSwings, SimulationWorkflow, TimeStepLoop, TrapezoidalRinging } from './wave2-simulation'
 import { AcDcBreakEven, AcDcCapability, BlackStartBlock, DcGridOffshore, HvacCableReach, IslandRocof, MachineServices, MicrogridDroop, MicrogridOneLine, RestorationSequence } from './wave2-grids'
 import { CarnotBattery, DtReaction, FuelEnergyDensity, LdesBands, PolarisationCurve, PowerToXChain, ReactorSizes, SmrGridConnection, Tokamak } from './wave2-energy-future'
+import { EarthFaultFactor, FaultCurrentVsRf, FaultCurrentVsZ0, SeqDlg, SeqOpenOne, SeqOpenTwo, SeqPp, SeqSlg, SeqThreePhase } from './wave3-fault-types'
 import { AsymmetricFaultCurrent, CondenserVCurve, DampedSwingStep, EarthingIt, EarthingTn, EarthingTt, IkEquivalent, LightningImpulse, MiddlebrookImpedances, PeakFactor, ReflectionFactors } from './wave2-equipment'
+import { EstimateVsRedundancy, N1LineTrip, OperatorHorizons, SecurityLoop, StateEstimationChain } from './wave3-operations'
+import { CoincidenceFactorChart, FeederTapDeadband, LoadVsTemperature, OltcLdcLoop, ReferenceWeek } from './wave3-planning'
+import { DirectionalEarthFault, IsolatedNeutralPhasors, NeutralEarthingOptions, PetersenCompensation, ResidualMeasurement } from './wave3-earthing'
 import { IberiaRestoration, IberiaSequence, IberiaSpiral, IberiaSystem } from './iberia'
 import { KirchhoffNodeLoop, LeydenJarDrawing, LineLadder, PhasorDiagram, PoyntingWire, RotatingCoil, RotatingFieldFig, TransformerCore } from './machines'
 import {
@@ -45,6 +49,20 @@ import {
 
 /** Drawn figures, by component id (referenced from content/figures/*.yaml). */
 export const FIGURE_COMPONENTS: Record<string, ComponentType> = {
+  DirectionalEarthFault,
+  IsolatedNeutralPhasors,
+  NeutralEarthingOptions,
+  PetersenCompensation,
+  ResidualMeasurement,
+  EarthFaultFactor,
+  FaultCurrentVsRf,
+  FaultCurrentVsZ0,
+  SeqDlg,
+  SeqOpenOne,
+  SeqOpenTwo,
+  SeqPp,
+  SeqSlg,
+  SeqThreePhase,
   AiGridMap,
   EnergyService,
   EvPad,
@@ -220,4 +238,14 @@ export const FIGURE_COMPONENTS: Record<string, ComponentType> = {
   TransformerAgeing,
   WbgLosses,
   WbgOnResistance,
+  EstimateVsRedundancy,
+  N1LineTrip,
+  OperatorHorizons,
+  SecurityLoop,
+  StateEstimationChain,
+  CoincidenceFactorChart,
+  FeederTapDeadband,
+  LoadVsTemperature,
+  OltcLdcLoop,
+  ReferenceWeek,
 }

@@ -13,6 +13,9 @@ links:
   - { to: transient-stability, type: related, note: clearing time decides whether machines stay in step }
   - { to: major-blackouts, type: related, note: wrongly set relays have spread blackouts }
   - { to: superconducting-grids, type: led-to }
+  - { to: fault-types, type: related, note: the currents of each type of fault }
+  - { to: earth-fault-protection, type: led-to, note: the residual current and the earth-fault relays }
+  - { to: neutral-earthing, type: related, note: the earthing sets the earth-fault current }
 equations: [idmt-standard-inverse, short-circuit-power, slg-fault-current]
 problems: [relay-grading]
 labs: [fault-clearing]
@@ -55,7 +58,7 @@ Because a relay can fail, protection is *redundant*: a main protection and a bac
 
 A weakness of the distance relay is that a heavily loaded line, or a voltage collapse, also lowers the impedance seen: the relay mistakes a stressed system for a fault. This matters for zone 3, as the blackouts below show.
 
-**Directional and earth-fault elements.** On a meshed network, the current of a fault can come from either side, so overcurrent relays are given a *directional* element that compares the phase of the current with a voltage reference. *Earth-fault* relays use the zero-sequence current and are set much lower than the phase relays, since an earth-fault current may be smaller than the load current, particularly in systems earthed through an impedance.
+**Directional and earth-fault elements.** On a meshed network, the current of a fault can come from either side, so overcurrent relays are given a *directional* element that compares the phase of the current with a voltage reference. *Earth-fault* relays use the zero-sequence current and are set much lower than the phase relays, since an earth-fault current may be smaller than the load current, particularly in systems earthed through an impedance. How the residual current is measured and how the relays tell a faulted feeder from the others in earthed, isolated and compensated networks is the subject of [[earth-fault-protection]]; the faults themselves are described on [[fault-types]], and the choice of the neutral on [[neutral-earthing]].
 
 ## The circuit breaker
 

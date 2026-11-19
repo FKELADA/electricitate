@@ -1,0 +1,67 @@
+# Planning and distribution operation: load estimation, coincidence, tap changers.
+# Subscripted variants (activePower_N, activePower_m, activePower_sd, activePower_b, temperature_th,
+# voltageRms_0, voltageRms_2, lineVoltage_c, resistance_c, reactance_c) reuse registered symbols.
+
+- id: temperatureSensitivity
+  latex: '\beta_\Theta'
+  name: temperature sensitivity of the load (thermosensitivity)
+  unit: W/K
+  description: Change of a region's load per kelvin of temperature, when heating or cooling is switched on. About 2.4 GW per kelvin for French winter evenings, in RTE's estimate.
+  sample: [1.0e3, 1.0e8]
+  page: load-forecasting-scenarios
+
+- id: customerCount
+  latex: 'N_\mathrm{c}'
+  name: number of customers in a group
+  unit: ''
+  description: How many customers a feeder or a transformer serves; the size of the group over which demands are summed.
+  sample: [10, 1000]
+  page: load-forecasting-scenarios
+
+- id: coincidenceFactor
+  latex: 'F_\mathrm{c}'
+  name: coincidence factor
+  unit: ''
+  description: Largest demand of a group of customers divided by the sum of their individual largest demands. Between 0 and 1; its inverse is the diversity factor.
+  sample: [0.1, 1]
+  page: load-forecasting-scenarios
+
+- id: peakQuantile
+  latex: 'z_\mathrm{p}'
+  name: design margin of a peak (number of standard deviations)
+  unit: ''
+  description: How many standard deviations above the mean a design peak is placed. 1.28 leaves one chance in ten of being exceeded, 1.64 one in twenty, 2.33 one in a hundred (normal distribution, one-sided).
+  sample: [0.5, 3]
+  page: load-forecasting-scenarios
+
+- id: velanderLinear
+  latex: 'k_\mathrm{V1}'
+  name: Velander coefficient of the energy term
+  unit: 1/s
+  description: Peak power per unit of annual energy for a very large group of customers of one class. In practice quoted in kW per kWh/year.
+  sample: [1.0e-8, 1.0e-6]
+  page: load-forecasting-scenarios
+
+- id: velanderRoot
+  latex: 'k_\mathrm{V2}'
+  name: Velander coefficient of the square-root term
+  unit: ''
+  description: Weight of the random part of a group's peak. Its dimension is a power divided by the square root of an energy (W/√J), which has no SI unit string here; in practice quoted in kW per √(kWh/year).
+  sample: [0.01, 0.1]
+  page: load-forecasting-scenarios
+
+- id: tapPosition
+  latex: 'n_\mathrm{t}'
+  name: tap position (number of steps from the neutral tap)
+  unit: ''
+  description: Number of tap-changer steps away from the neutral position; positive when turns are taken out of the primary winding, which raises the secondary voltage.
+  sample: [1, 10]
+  page: distribution-voltage-regulation
+
+- id: tapStep
+  latex: 's_\mathrm{t}'
+  name: tap step (relative change of turns per step)
+  unit: ''
+  description: Fraction of the primary turns that one tap-changer step adds or removes. 1.25 % to 2 % on distribution transformers.
+  sample: [0.005, 0.025]
+  page: distribution-voltage-regulation

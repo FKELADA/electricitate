@@ -20,7 +20,10 @@ links:
   - { to: distribution-network, type: used-in }
   - { to: earthing-systems, type: related, note: the earth-fault current depends on the earthing of the neutral }
   - { to: rl-circuit, type: derives-from, note: the DC component decays with L/R }
-equations: [initial-short-circuit-current, short-circuit-peak-factor, peak-short-circuit-current, slg-fault-current, short-circuit-power, sudden-short-circuit]
+  - { to: fault-types, type: related, note: each type of fault, bolted and through a fault impedance }
+  - { to: neutral-earthing, type: related, note: the zero-sequence impedance of an MV or HV network }
+  - { to: earth-fault-protection, type: related, note: seeing the small earth faults }
+equations: [initial-short-circuit-current, short-circuit-peak-factor, peak-short-circuit-current, slg-fault-current, three-phase-fault-impedant, slg-fault-impedant, pp-fault-impedant, dlg-fault-impedant, short-circuit-power, sudden-short-circuit]
 problems: [short-circuit-20kv-bus]
 ---
 
@@ -40,11 +43,22 @@ problems: [short-circuit-20kv-bus]
 
 The factor is chosen for the case at hand: the *maximum* current (to size equipment) uses the largest value, 1.05 in low-voltage networks of 6 % tolerance, 1.10 for the 10 % tolerance of some low-voltage networks and for medium and high voltage; the *minimum* current (to set relays) uses the smallest, 0.95 in low voltage and 1.00 above <!-- verify: IEC 60909-0 voltage factors c_max 1.05 / 1.10 and c_min 0.95 / 1.00 for low voltage, c_max 1.10 and c_min 1.00 for medium and high voltage -->. The impedance {{sym:impedance}} collects, in ohms and at the voltage of the fault, the grid (from its short-circuit power), each transformer (from its short-circuit voltage {{sym:shortCircuitVoltage}}, see [[transformer-model]]), each line, and each machine with its subtransient reactance ({{eq:sudden-short-circuit}} at the first instant). The standard multiplies the impedances of transformers and of generators by correction factors, to account for the way the real operating state differs from the assumed one <!-- verify: correction factors K_T for network transformers and K_G, K_S for generators and power-station units in IEC 60909-0 -->. The short-circuit power of the bus, {{eq:short-circuit-power}}, is the same thing seen in volt-amperes.
 
-**The other kinds of fault.** A three-phase fault is symmetrical. The others are not, and are computed from the three sequence networks of [[symmetrical-components]] connected according to the type of fault. For a fault from one phase to earth they are in series:
+### The other kinds of fault
+
+A three-phase fault is symmetrical. The others are not, and are computed from the three sequence networks of [[symmetrical-components]] connected according to the type of fault. For a fault from one phase to earth they are in series:
 
 :::equation slg-fault-current
 
-where the zero-sequence reactance depends on the earthing of the neutral (see [[earthing-systems]]). The phase-to-phase fault, with the sequence impedances of the positive and the negative equal, gives $\sqrt{3}/2$ times the three-phase current <!-- verify: I''_k2 = (sqrt(3)/2) I''_k3 when Z1 = Z2 -->, which is why the three-phase current is usually the largest, unless the zero-sequence impedance is smaller than the positive.
+where the zero-sequence reactance depends on the earthing of the neutral (see [[neutral-earthing]] for medium and high voltage and [[earthing-systems]] for low voltage). The phase-to-phase fault, with the sequence impedances of the positive and the negative equal, gives $\sqrt{3}/2$ times the three-phase current <!-- verify: I''_k2 = (sqrt(3)/2) I''_k3 when Z1 = Z2 -->, which is why the three-phase current is usually the largest, unless the zero-sequence impedance is smaller than the positive. The table gives the four shunt faults, with the current of the bolted fault and, where an equation exists, the one with a fault impedance $Z_\mathrm{f}$. In the standard the voltage that drives each of them is the equivalent source $c\,U_\mathrm{n}/\sqrt{3}$ in place of the pre-fault phase voltage.
+
+| Fault | Sequence networks | Current |
+|---|---|---|
+| Three-phase | positive | {{eq:initial-short-circuit-current}}; with $Z_\mathrm{f}$, {{eq:three-phase-fault-impedant}} |
+| Phase-to-phase | positive and negative in series | {{eq:pp-fault-impedant}} |
+| Phase-to-earth | positive, negative and zero in series | {{eq:slg-fault-current}}; with $Z_\mathrm{f}$, {{eq:slg-fault-impedant}} |
+| Two-phase-to-earth | positive in series with negative ∥ zero | {{eq:dlg-fault-impedant}} |
+
+The standard computes the largest current of each type (with the voltage factor $c_\mathrm{max}$, for the equipment) and the smallest (with $c_\mathrm{min}$, for the relays) <!-- verify: IEC 60909-0 gives the initial symmetrical currents I''_k3, I''_k2, I''_k2E and I''_k1, with c_max and c_min -->. Calculations for equipment use *bolted* faults. Relays must also see the *impedant* ones, through an arc or the soil: a fault resistance of 10 Ω cuts the current of a 20 kV bus with the data of the problem on [[fault-types]] from 6 to 10 kA to about 1 kA, and one of hundreds of ohms (a tree, a conductor on dry ground) leaves less than the load current of a feeder, the case of high-impedance faults. The details of each type, with its connection of the networks, its voltages on the healthy phases and its currents with a fault impedance, are on [[fault-types]]; the protection that sees them is [[earth-fault-protection]].
 
 **The DC component and the peak.** The initial symmetrical current is the RMS value of the AC part. But a fault arrives at a random instant, and the current in an inductive circuit cannot jump: it is the sum of the AC part and a DC component that decays with the time constant $L/R$ of the circuit ([[rl-circuit]]). At worst the two add in the first half-cycle, and the peak reaches a multiple of the AC peak that depends on the ratio of resistance to reactance of the impedance seen from the fault:
 

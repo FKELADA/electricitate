@@ -13,6 +13,13 @@ links:
   - { to: protection, type: used-in }
   - { to: photovoltaics, type: related, note: rooftop solar raises voltages }
   - { to: kirchhoff-laws, type: derives-from }
+  - { to: operator-studies, type: used-in, note: the studies a DSO runs on it }
+  - { to: load-forecasting-scenarios, type: prerequisite-for, note: estimating the load of feeders without a meter }
+  - { to: distribution-voltage-regulation, type: prerequisite-for, note: the voltage plan and the tap changers }
+  - { to: hosting-capacity, type: prerequisite-for, note: how much generation a feeder takes }
+  - { to: fault-types, type: related, note: the faults the protection must clear }
+  - { to: neutral-earthing, type: related, note: how the MV neutral is earthed }
+  - { to: earth-fault-protection, type: related, note: settings for the most frequent fault }
 equations: [kcl, three-phase-power, series-impedance]
 problems: [mv-feeder-current]
 ---
@@ -49,6 +56,16 @@ These new loads and sources raise questions about voltage control and protection
 **Current of a 20 kV feeder.** With {{eq:three-phase-power}}, a feeder serving 5 MW at 20 kV and a power factor near 0.95 carries roughly 150 A per phase. Comparing this with the thermal limit of the cable or conductor, typically a few hundred amperes, shows why feeders are limited to a few MW to a few tens of MW <!-- verify: typical MV feeder capacity in France, about 5–10 MW overhead and up to 10–15 MW underground -->. The problem below does the calculation with live numbers.
 
 **Voltage drop.** Each feeder section has a series impedance of resistance and reactance, with magnitude given by {{eq:series-impedance}} for a series R-L circuit. A current through it produces a voltage drop along the feeder. To a first approximation, the drop is proportional to the current, the length and the impedance per unit length, and depends on the power factor: on MV and LV lines the resistance is comparable to or larger than the reactance, so active power drives the drop (the converse of the transmission network). Injecting power at the end, as solar panels do, has the opposite sign and raises the voltage. The precise treatment belongs to [[power-flow]].
+
+## What the operator studies
+
+A distribution operator (DSO, see [[system-operators]]) runs a small set of studies on this tree, again and again, for each feeder and each connection request. [[operator-studies]] puts them next to the ones of a transmission operator.
+
+- **Load estimation.** Most feeders have no measurement at each hour, so the peak of a feeder is estimated from the energy billed to its customers, standard load profiles and a coincidence factor, today improved by smart-meter data ([[load-forecasting-scenarios]]).
+- **The voltage plan.** The ±10 % allowed at the customer is shared between the substation, the medium-voltage feeder, the transformer and the street, and checked at peak load and at minimum load with generation ([[distribution-voltage-regulation]]).
+- **Hosting capacity.** How much generation or new load a feeder can take before the voltage, the current, the protection or the quality limit is crossed ([[hosting-capacity]]).
+- **Short-circuit and earth-fault protection settings.** The fault current at each point, from the grid's short-circuit power and the impedances along the feeder, decides which relay sees which fault ([[fault-types]], [[short-circuit-calculation]]). Most faults on a medium-voltage feeder involve earth, so the settings of the earth-fault protection depend on how the neutral is earthed ([[neutral-earthing]], [[earth-fault-protection]]).
+- **Reliability.** Two indices summarise how often and how long customers lose supply: SAIFI, the average number of interruptions per customer per year, and SAIDI, the average total duration of interruptions per customer per year, usually in minutes. <!-- verify: SAIDI and SAIFI definitions as in IEEE 1366; in France the average outage time per customer (critère B) is of the order of an hour per year, excluding exceptional events --> The studies above, with the layout of the loops and the speed of fault location ([[protection]]), are what the DSO changes to move them.
 
 ## Problems
 

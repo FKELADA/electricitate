@@ -1,0 +1,159 @@
+# Planning and distribution operation: temperature-driven load, coincidence of customers, Velander,
+# tap changers and line-drop compensation.
+
+- id: thermosensitive-load
+  title: Load of a region against temperature (heating branch)
+  form: definition
+  latex: 'P = P_\mathrm{b} + \beta_\Theta\,(\Theta_\mathrm{th} - \Theta)'
+  symbols: [activePower, activePower_b, temperatureSensitivity, temperature_th, temperature]
+  assumptions: [valid for Θ below the heating threshold Θ_th (above it the heating term is absent and the load is P_b, apart from a cooling branch in hot weather), P_b the part of the load that does not depend on temperature at the hour and day type considered, β_Θ constant (a straight line; real curves flatten in severe cold), Θ the temperature of the whole region (a weighted mean of its weather stations), all temperatures in kelvin so that only differences matter]
+  note: >-
+    The definition of the thermosensitivity β_Θ, the slope of the load against temperature below the threshold. French
+    winter evenings are around 2.4 GW per kelvin, because a large share of homes is heated by electricity. The threshold
+    is a few degrees below the comfort temperature (about 15 °C in France), since buildings keep part of their heat.
+  page: load-forecasting-scenarios
+  relation: { lhs: activePower, rhs: 'activePower_b + temperatureSensitivity * (temperature_th - temperature)' }
+  solve:
+    activePower: 'activePower_b + temperatureSensitivity * (temperature_th - temperature)'
+    activePower_b: 'activePower - temperatureSensitivity * (temperature_th - temperature)'
+    temperatureSensitivity: '(activePower - activePower_b) / (temperature_th - temperature)'
+    temperature: 'temperature_th - (activePower - activePower_b) / temperatureSensitivity'
+
+- id: coincidence-factor
+  title: Coincidence factor of a group of customers
+  form: definition
+  latex: 'F_\mathrm{c} = \frac{P_N}{N_\mathrm{c}\,P_1}'
+  symbols: [coincidenceFactor, activePower_N, customerCount, activePower_1]
+  assumptions: [P_N the largest demand of the group of N_c customers (the "after diversity" peak), P_1 the largest demand of one customer, the N_c customers taken as alike so that the sum of their individual peaks is N_c P_1]
+  note: >-
+    The individual peaks of customers do not happen at the same minute, so the group's peak is less than their sum.
+    F_c is 1 for one customer and falls towards a limit as the group grows. Its inverse, at least 1, is the diversity
+    factor; P_N divided by N_c is the after-diversity maximum demand (ADMD) per customer.
+  page: load-forecasting-scenarios
+  relation: { lhs: coincidenceFactor, rhs: 'activePower_N / (customerCount * activePower_1)' }
+  solve:
+    coincidenceFactor: 'activePower_N / (customerCount * activePower_1)'
+    activePower_N: 'coincidenceFactor * customerCount * activePower_1'
+    activePower_1: 'activePower_N / (coincidenceFactor * customerCount)'
+    customerCount: 'activePower_N / (coincidenceFactor * activePower_1)'
+
+- id: group-peak-normal
+  title: Peak of a group of independent customers
+  form: definition
+  latex: 'P_N = N_\mathrm{c}\,P_\mathrm{m} + z_\mathrm{p}\,P_\mathrm{sd}\,\sqrt{N_\mathrm{c}}'
+  symbols: [activePower_N, customerCount, activePower_m, peakQuantile, activePower_sd]
+  assumptions: [the N_c demands at the time of the group's peak are independent and identically distributed, each with mean P_m and standard deviation P_sd, N_c large enough (about ten or more) for the sum to be nearly normal (central limit theorem), the design peak P_N defined as the value that the group's demand exceeds with the probability linked to z_p (1.64 for one chance in twenty)]
+  derivation:
+    - latex: 'P_\mathrm{group} = \sum_{i=1}^{N_\mathrm{c}} P_i,\qquad \mathrm{E}[P_\mathrm{group}] = N_\mathrm{c}\,P_\mathrm{m},\qquad \mathrm{Var}[P_\mathrm{group}] = N_\mathrm{c}\,P_\mathrm{sd}^2'
+      why: Means add, and so do the variances of independent demands.
+    - latex: 'P_N = \mathrm{E}[P_\mathrm{group}] + z_\mathrm{p}\sqrt{\mathrm{Var}[P_\mathrm{group}]} = N_\mathrm{c}\,P_\mathrm{m} + z_\mathrm{p}\,P_\mathrm{sd}\sqrt{N_\mathrm{c}}'
+      why: A nearly normal sum lies below its mean plus z_p standard deviations with the probability that z_p stands for.
+  note: >-
+    The deterministic part grows with N_c, the random part only with its square root: that is why large groups are
+    smoother and why the coincidence factor falls with the group's size. Customers that react to the same signal (a
+    tariff, a cold evening, a charging schedule) are not independent, and then the square-root term underestimates the
+    peak.
+  page: load-forecasting-scenarios
+  relation: { lhs: activePower_N, rhs: 'customerCount * activePower_m + peakQuantile * activePower_sd * sqrt(customerCount)' }
+  solve:
+    activePower_N: 'customerCount * activePower_m + peakQuantile * activePower_sd * sqrt(customerCount)'
+    activePower_m: '(activePower_N - peakQuantile * activePower_sd * sqrt(customerCount)) / customerCount'
+    activePower_sd: '(activePower_N - customerCount * activePower_m) / (peakQuantile * sqrt(customerCount))'
+    peakQuantile: '(activePower_N - customerCount * activePower_m) / (activePower_sd * sqrt(customerCount))'
+
+- id: coincidence-factor-n
+  title: Coincidence factor against the size of the group
+  form: derived
+  latex: 'F_\mathrm{c} = \frac{P_\mathrm{m}}{P_1} + \frac{z_\mathrm{p}\,P_\mathrm{sd}}{P_1\sqrt{N_\mathrm{c}}}'
+  symbols: [coincidenceFactor, activePower_m, activePower_1, peakQuantile, activePower_sd, customerCount]
+  derivedFrom: [coincidence-factor, group-peak-normal]
+  assumptions: [as for the peak of a group of independent customers, N_c about ten or more (for one customer F_c is 1 by definition)]
+  derivation:
+    - latex: 'F_\mathrm{c} = \frac{P_N}{N_\mathrm{c}\,P_1}'
+      why: The definition of the coincidence factor.
+      uses: [coincidence-factor]
+    - latex: 'F_\mathrm{c} = \frac{N_\mathrm{c}\,P_\mathrm{m} + z_\mathrm{p}\,P_\mathrm{sd}\sqrt{N_\mathrm{c}}}{N_\mathrm{c}\,P_1} = \frac{P_\mathrm{m}}{P_1} + \frac{z_\mathrm{p}\,P_\mathrm{sd}}{P_1\sqrt{N_\mathrm{c}}}'
+      why: Replace P_N by the peak of a group of independent customers and divide each term by N_c P_1.
+      uses: [group-peak-normal]
+  note: >-
+    The factor starts high for a few customers and tends to P_m/P_1, the ratio of the mean demand at the time of the
+    peak to the individual maximum, which is the floor that no amount of diversity can lower. With P_m = 1.2 kW,
+    P_sd = 1.8 kW, P_1 = 6 kW and z_p = 1.64 it is 0.36 for 10 homes and 0.25 for 100.
+  page: load-forecasting-scenarios
+  relation: { lhs: coincidenceFactor, rhs: 'activePower_m / activePower_1 + peakQuantile * activePower_sd / (activePower_1 * sqrt(customerCount))' }
+  solve:
+    coincidenceFactor: 'activePower_m / activePower_1 + peakQuantile * activePower_sd / (activePower_1 * sqrt(customerCount))'
+    activePower_m: 'activePower_1 * coincidenceFactor - peakQuantile * activePower_sd / sqrt(customerCount)'
+    customerCount: '(peakQuantile * activePower_sd / (activePower_1 * coincidenceFactor - activePower_m))^2'
+
+- id: velander-formula
+  title: Velander's formula (peak of a group from its annual energy)
+  form: derived
+  latex: 'P = k_\mathrm{V1}\,W + k_\mathrm{V2}\sqrt{W}'
+  symbols: [activePower, velanderLinear, energy, velanderRoot]
+  derivedFrom: [group-peak-normal]
+  assumptions: [a group of N_c customers of one class, each with the same annual energy w, so that W = N_c w, the mean demand at the time of the peak proportional to w (P_m = k_1 w), the spread P_sd the same for every customer, the energy W a yearly total (usually in kWh)]
+  derivation:
+    - latex: 'P = N_\mathrm{c}\,P_\mathrm{m} + z_\mathrm{p}\,P_\mathrm{sd}\sqrt{N_\mathrm{c}}'
+      why: The peak of a group of independent customers.
+      uses: [group-peak-normal]
+    - latex: 'N_\mathrm{c} = \frac{W}{w}\;\Rightarrow\; P = \frac{P_\mathrm{m}}{w}\,W + \frac{z_\mathrm{p}\,P_\mathrm{sd}}{\sqrt{w}}\sqrt{W}'
+      why: Express the number of customers by the group's annual energy W and one customer's w.
+    - latex: 'k_\mathrm{V1} = \frac{P_\mathrm{m}}{w},\qquad k_\mathrm{V2} = \frac{z_\mathrm{p}\,P_\mathrm{sd}}{\sqrt{w}}'
+      why: Name the two coefficients. They depend on the customer class, not on the size of the group.
+  note: >-
+    The empirical rule of the Swedish engineer S. Velander for sizing distribution networks from the energy billed
+    to a group of customers, which needs no knowledge of their individual peaks. The coefficients are fitted per
+    customer class from measurements (kW and kWh per year in practice). It is not registered as a live equation
+    because k_V2 has the dimension W/√J, which the unit system of the registry does not express.
+  page: load-forecasting-scenarios
+
+- id: oltc-tap-voltage
+  title: Secondary voltage of a transformer with a tap changer
+  form: derived
+  latex: 'U_2 = \frac{U_0}{1 - n_\mathrm{t}\,s_\mathrm{t}}'
+  symbols: [voltageRms_2, voltageRms_0, tapPosition, tapStep]
+  derivedFrom: [transformer-voltage-ratio]
+  assumptions: [taps on the primary (high-voltage) winding, n_t steps from the neutral tap, positive when turns are taken out of the primary, s_t the fraction of the primary turns per step, primary voltage and load unchanged (no load drop), U_0 the secondary voltage at the neutral tap]
+  derivation:
+    - latex: '\frac{U_1}{U_2} = \frac{N_1}{N_2}'
+      why: The voltage ratio of an ideal transformer, valid for RMS values.
+      uses: [transformer-voltage-ratio]
+    - latex: 'N_1 = N_{1,0}\,(1 - n_\mathrm{t}\,s_\mathrm{t})'
+      why: Each step removes the fraction s_t of the primary turns of the neutral tap, N_{1,0}.
+    - latex: 'U_2 = U_1\,\frac{N_2}{N_{1,0}\,(1 - n_\mathrm{t}\,s_\mathrm{t})} = \frac{U_0}{1 - n_\mathrm{t}\,s_\mathrm{t}},\qquad U_0 = U_1\,\frac{N_2}{N_{1,0}}'
+      why: Solve for U_2 and name the secondary voltage at the neutral tap.
+  note: >-
+    For small steps U_2 is about U_0 (1 + n_t s_t): each 1.5 % step moves the voltage by roughly 1.5 % of its value.
+    The same ratio holds for line or phase voltages. A tap changer does not create reactive power; it moves the
+    voltage level of everything downstream, so it cannot treat one feeder that is high while its neighbour is low.
+  page: distribution-voltage-regulation
+  relation: { lhs: voltageRms_2, rhs: 'voltageRms_0 / (1 - tapPosition * tapStep)' }
+  solve:
+    voltageRms_2: 'voltageRms_0 / (1 - tapPosition * tapStep)'
+    voltageRms_0: 'voltageRms_2 * (1 - tapPosition * tapStep)'
+    tapPosition: '(1 - voltageRms_0 / voltageRms_2) / tapStep'
+    tapStep: '(1 - voltageRms_0 / voltageRms_2) / tapPosition'
+
+- id: line-drop-compensation
+  title: Compensated voltage of a line-drop compensator
+  form: derived
+  latex: 'U_\mathrm{L,c} = U_\mathrm{L} - \frac{R_\mathrm{c}\,P + X_\mathrm{c}\,Q}{U_\mathrm{L}}'
+  symbols: [lineVoltage_c, lineVoltage, resistance_c, activePower, reactance_c, reactivePower]
+  derivedFrom: [voltage-drop-approx]
+  assumptions: [U_L the measured line voltage at the substation busbar, P and Q the three-phase active and reactive power measured at the transformer (the net flow, load minus generation), R_c and X_c the settings of the compensator, an estimate of the resistance and reactance between the busbar and the regulation point, small angle, as in the voltage-drop approximation]
+  derivation:
+    - latex: '\Delta U \approx \frac{R\,P + X\,Q}{U_\mathrm{L}}'
+      why: The voltage drop along a line, with the impedance of the part of the feeder up to the regulation point.
+      uses: [voltage-drop-approx]
+    - latex: 'U_\mathrm{L,c} = U_\mathrm{L} - \Delta U_\mathrm{c} = U_\mathrm{L} - \frac{R_\mathrm{c}\,P + X_\mathrm{c}\,Q}{U_\mathrm{L}}'
+      why: The controller subtracts from the measured voltage the drop that it estimates up to the regulation point, using the settings R_c and X_c in place of the real impedance.
+  note: >-
+    The AVR holds U_L,c at its set-point, so the busbar voltage rises with the load by the estimated drop: the voltage
+    at the regulation point, a "load centre" some way along the feeder, stays about constant. The compensator measures
+    only the net flow at the transformer. A generator on the feeder lowers that flow and the compensator reads it as
+    a lighter load; it cannot tell light load from heavy load plus heavy generation, which is why it fails with reverse flows.
+  page: distribution-voltage-regulation
+  relation: { lhs: lineVoltage_c, rhs: 'lineVoltage - (resistance_c * activePower + reactance_c * reactivePower) / lineVoltage' }
+  solve:
+    lineVoltage_c: 'lineVoltage - (resistance_c * activePower + reactance_c * reactivePower) / lineVoltage'

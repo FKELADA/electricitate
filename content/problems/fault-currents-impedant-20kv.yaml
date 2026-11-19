@@ -1,0 +1,93 @@
+id: fault-currents-impedant-20kv
+figure: fig-fault-current-vs-rf
+title: The four kinds of fault at one 20 kV bus, with and without a fault resistance
+kind: multi-law
+difficulty: 3
+minutes: 14
+part: electrification
+statement: >-
+  At a {{UL}} bus the positive- and negative-sequence reactances seen from the bus are {{X1}} and {{X2}} and the zero-sequence reactance
+  is {{X0}}; the resistances are neglected and the network is at no load. A fault with a resistance of {{Rf}} occurs
+  (per phase for the three-phase fault, between the two phases for the phase-to-phase fault, in the earth path for the two earth
+  faults). Find the current of each of the four kinds of fault, taking the earth current for the two-phase-to-earth fault,
+  and compare the three-phase and the single-phase currents with the same faults without resistance.
+given:
+  - { name: UL, symbol: lineVoltage, value: 20000, show: kV }
+  - { name: X1, symbol: reactance, sub: '1', value: 1.2, random: [0.6, 2.4, 0.2] }
+  - { name: X2, symbol: reactance, sub: '2', value: 1.2, random: [0.6, 2.4, 0.2] }
+  - { name: X0, symbol: reactance, sub: '0', value: 3.6, random: [1.2, 9.6, 0.6] }
+  - { name: Rf, symbol: resistance, sub: '\mathrm{f}', value: 10, random: [1, 50, 1] }
+questions:
+  - label: (a)
+    ask: the current of the three-phase fault through the fault resistance
+    answer: I3
+  - label: (b)
+    ask: the current of the phase-to-phase fault through the fault resistance
+    answer: Ipp
+    mistakes:
+      - { expr: 'Ipp / sqrt(3)', message: 'The two phases are driven by the line voltage, which is √3 times the phase voltage; do not forget it.' }
+  - label: (c)
+    ask: the current of the single phase-to-earth fault through the fault resistance
+    answer: Islg
+    mistakes:
+      - { expr: '3 * U / sqrt((X1 + X2 + X0)^2 + Rf^2)', message: 'The fault resistance counts three times: the zero-sequence network carries one third of the fault current through it, so it is seen as 3 R_f.' }
+  - label: (d)
+    ask: the earth current of the two-phase-to-earth fault through the fault resistance
+    answer: IE
+  - label: (e)
+    ask: the bolted three-phase current, without fault resistance
+    answer: I3b
+  - label: (f)
+    ask: the bolted single-phase earth-fault current, without fault resistance
+    answer: Islgb
+steps:
+  - kind: use
+    text: Phase voltage from the line voltage.
+    eq: line-voltage-star
+    solveFor: voltageRms
+    bind: { lineVoltage: UL }
+    as: { name: U, symbol: voltageRms }
+  - kind: use
+    text: Only the positive sequence is active, closed on the fault resistance.
+    eq: three-phase-fault-current-rf
+    solveFor: currentRms_f
+    bind: { voltageRms: U, reactance_1: X1, resistance_f: Rf }
+    as: { name: I3, symbol: currentRms, sub: '\mathrm{3ph}' }
+  - kind: use
+    text: Positive and negative networks in series, closed on the fault resistance, driven by the line voltage.
+    eq: pp-fault-current-rf
+    solveFor: currentRms_f
+    bind: { voltageRms: U, reactance_1: X1, reactance_2: X2, resistance_f: Rf }
+    as: { name: Ipp, symbol: currentRms, sub: '\mathrm{pp}' }
+  - kind: use
+    text: The three sequence networks in series, closed on 3 R_f.
+    eq: slg-fault-current-rf
+    solveFor: currentRms_f
+    bind: { voltageRms: U, reactance_1: X1, reactance_2: X2, reactance_0: X0, resistance_f: Rf }
+    as: { name: Islg, symbol: currentRms, sub: '\mathrm{1ph}' }
+  - kind: use
+    text: The negative network in parallel with the zero network (with 3 R_f), the earth current being 3 I_0.
+    eq: dlg-earth-current-rf
+    solveFor: currentRms_E
+    bind: { voltageRms: U, reactance_1: X1, reactance_2: X2, reactance_0: X0, resistance_f: Rf }
+    as: { name: IE, symbol: currentRms, sub: '\mathrm{E}' }
+  - kind: define
+    text: The same faults without a fault resistance.
+    expr: '0 * Rf'
+    latex: 'R_\mathrm{b} = 0'
+    as: { name: Rb, symbol: resistance, sub: '\mathrm{b}' }
+  - kind: use
+    text: Bolted three-phase fault.
+    eq: three-phase-fault-current-rf
+    solveFor: currentRms_f
+    bind: { voltageRms: U, reactance_1: X1, resistance_f: Rb }
+    as: { name: I3b, symbol: currentRms, sub: '\mathrm{3ph,b}' }
+  - kind: use
+    text: Bolted single-phase fault.
+    eq: slg-fault-current-rf
+    solveFor: currentRms_f
+    bind: { voltageRms: U, reactance_1: X1, reactance_2: X2, reactance_0: X0, resistance_f: Rb }
+    as: { name: Islgb, symbol: currentRms, sub: '\mathrm{1ph,b}' }
+checks:
+  - 'About 1.15 kA for the three-phase fault, 1.94 kA phase to phase, 1.13 kA single phase to earth and 0.57 kA in the earth for the two-phase-to-earth fault. Bolted, the three-phase current is 9.62 kA and the single-phase one 5.77 kA: 10 Ω divides them by about 8 and by about 5.'
+  - 'With a fault resistance this large compared with the reactances (1.2 and 3.6 Ω), the faults are no longer ordered by the zero-sequence impedance but by the number of phases involved: the phase-to-phase fault, driven by the line voltage, now gives the largest current, and the two earth faults, which see 3 R_f in the earth path, give the smallest.'

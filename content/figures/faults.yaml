@@ -1,0 +1,331 @@
+# Faults batch drawings (pages fault-types, neutral-earthing, earth-fault-protection). All are SPECS for the builder:
+# the components do not exist yet.
+#
+# ================================================================================================
+# COMMON SPEC of the six sequence-connection figures (fig-seq-*): ONE parametrised hand-drawn component, `SequenceConnection`,
+# with a `variant` prop in { threePhase, slg, pp, dlg, open1, open2 }; each entry below is a thin wrapper that fixes it.
+# Layout (same for all variants, so that they can be compared on the page): kit Svg, Wire, Resistor, AcSource, Arrow, L, T.
+#   LEFT PANEL (about 35 % of the width), tag "In the phase quantities": three horizontal conductors, labelled a (top),
+#     b (middle), c (bottom), coming from the left (labelled "source side") and ending on the right at the FAULT drawn as
+#     described per variant; fault elements in red; an earth symbol where the variant has one. Under the panel, the boundary
+#     conditions in words and typeset symbols, one per line (listed per variant).
+#   RIGHT PANEL (about 65 % of the width), tag "In the sequence networks": three boxes of the same size (rounded rectangles,
+#     width 110, height 56) stacked in three rows, top to bottom: "positive network" (Z_1), "negative network" (Z_2),
+#     "zero network" (Z_0). Each box has two terminals on its RIGHT edge, an upper one F and a lower one N (fault point and
+#     reference). The positive box also has an AC source drawn inside it, on the left, labelled U (pre-fault phase voltage).
+#     Wires are orthogonal and run in a column to the right of the boxes. Resistors (IEC zig-zag or rectangle) are labelled
+#     with their value (Z_f or 3 Z_f). A red arrow on the loop gives the current, labelled with the sequence current(s).
+#     A network that is not part of the connection is drawn dashed and greyed, with the words "I = 0" under it.
+#   Symbols labelled: impedance (Z with subscripts 1, 2, 0, f), voltageRms (U), currentRms (I with subscripts a, 1, 2, 0).
+# ================================================================================================
+
+# SPEC (for the builder): SequenceConnection, variant threePhase.
+#   Left panel: conductors a, b, c each end in a resistor Z_f; the three resistor ends join in a star point; a dashed wire from
+#     the star point to an earth symbol, labelled "earth connection (carries nothing)". Boundary conditions under it,
+#     one per line: "U_a = Z_f I_a, U_b = Z_f I_b, U_c = Z_f I_c" and "I_a + I_b + I_c = 0 for a balanced fault".
+#   Right panel: only the positive box is solid. F1 is joined to N1 through one resistor Z_f (drawn to the right of the box, between
+#     the two terminals), the loop carrying the red arrow I_1 = I_a. The negative and zero boxes are dashed with "I_2 = 0" and "I_0 = 0".
+#   Result line under the right panel, with typeset symbols: I_a = U / (Z_1 + Z_f).
+- id: fig-seq-three-phase
+  title: Three-phase fault, in phases and in sequences
+  kind: schematic
+  component: SeqThreePhase
+  symbols: [impedance, voltageRms, currentRms]
+  equations: [three-phase-fault-impedant]
+  alt: Left, three conductors a, b, c each ending in a fault impedance, the three joined at a star point with a dashed link to earth that carries no current. Right, the three sequence networks as boxes; only the positive network is active, closed on one fault impedance, with the current I_1 equal to I_a; the negative and zero networks are dashed and carry nothing.
+  caption: >-
+    The symmetrical fault involves the positive network alone. The negative and zero networks carry nothing and the connection to
+    earth, if there is one, carries nothing either. The current is {{eq:three-phase-fault-impedant}}; with {{sym:impedance}} equal to
+    zero it is the bolted three-phase current, the reference for all the other faults.
+
+# SPEC (for the builder): SequenceConnection, variant slg.
+#   Left panel: conductor a ends in a resistor Z_f whose other end goes to an earth symbol; conductors b and c end in small open
+#     circles (not connected). Boundary conditions: "I_b = 0, I_c = 0" and "U_a = Z_f I_a".
+#   Right panel: the three boxes in SERIES: N1 joined to F2 by a wire, N2 joined to F0, and the loop closed from N0 through a
+#     resistor labelled "3 Z_f" back to F1, so the loop is: F1 - positive - N1/F2 - negative - N2/F0 - zero - N0 - 3 Z_f - F1.
+#     One red arrow on the loop, labelled "I_0 = I_1 = I_2 = I_a/3". Under the panel: I_a = 3 U / (Z_1 + Z_2 + Z_0 + 3 Z_f).
+- id: fig-seq-slg
+  title: Single phase-to-earth fault, in phases and in sequences
+  kind: schematic
+  component: SeqSlg
+  symbols: [impedance, voltageRms, currentRms]
+  equations: [slg-fault-impedant, slg-fault-current]
+  alt: Left, conductor a joined to earth through a fault impedance, conductors b and c open. Right, the positive, negative and zero sequence networks as three boxes in series with a resistor of three times the fault impedance closing the loop, one current I_a over three flowing in all of them.
+  caption: >-
+    The three sequence networks in series, closed on three times the fault impedance ({{eq:slg-fault-impedant}}). The factor 3
+    is there because the real impedance carries the whole current $I_a$, the networks only a third of it. The zero network is
+    where the neutral earthing enters: a small zero-sequence impedance gives a current as large as the three-phase one, a very large
+    one gives almost none.
+
+# SPEC (for the builder): SequenceConnection, variant pp.
+#   Left panel: conductor a ends in an open circle; conductors b and c end at the two sides of ONE resistor Z_f drawn vertically
+#     between them; no earth. Boundary conditions: "I_a = 0, I_c = -I_b" and "U_b - U_c = Z_f I_b".
+#   Right panel: positive and negative boxes in SERIES (N1 joined to F2), closed from N2 through one resistor Z_f back to F1.
+#     The zero box is dashed with "I_0 = 0". Red arrow on the loop labelled "I_1 = -I_2". Under it: I_b = -j sqrt(3) U / (Z_1 + Z_2 + Z_f).
+- id: fig-seq-pp
+  title: Phase-to-phase fault, in phases and in sequences
+  kind: schematic
+  component: SeqPp
+  symbols: [impedance, voltageRms, currentRms]
+  equations: [pp-fault-impedant]
+  alt: Left, conductors b and c joined through a fault impedance, conductor a open, no earth. Right, the positive and negative sequence networks in series closed on the fault impedance; the zero network is dashed and carries nothing.
+  caption: >-
+    No path to earth, so no zero-sequence current. The positive and negative networks are in series ({{eq:pp-fault-impedant}}), and
+    the current of the two faulted phases is √3 times the sequence current. The fault is driven by the line voltage, and with
+    equal positive and negative impedances it is 0.87 of the three-phase current.
+
+# SPEC (for the builder): SequenceConnection, variant dlg.
+#   Left panel: conductor a ends in an open circle; conductors b and c are joined by a dot-wire (a short vertical wire with
+#     dots), and from the joint one resistor Z_f goes to an earth symbol. Boundary conditions: "I_a = 0" and "U_b = U_c = Z_f (I_b + I_c)".
+#   Right panel: positive box in series with the PARALLEL combination of the negative box and the zero box: F2 and F0 are joined by a
+#     vertical wire, and N2 and N0 by another, and the two nodes go back to N1 and, through a wire, to F1. A resistor "3 Z_f"
+#     is drawn in series with the zero box, between F0 and the shared node (so the branch is zero network + 3 Z_f). Red arrows:
+#     I_1 on the main loop, I_2 and I_0 in the two branches, with the text "I_1 + I_2 + I_0 = 0" and "earth current = 3 I_0".
+#     Under it: I_1 = U / (Z_1 + Z_2 || (Z_0 + 3 Z_f)).
+- id: fig-seq-dlg
+  title: Two-phase-to-earth fault, in phases and in sequences
+  kind: schematic
+  component: SeqDlg
+  symbols: [impedance, voltageRms, currentRms]
+  equations: [dlg-fault-impedant]
+  alt: Left, conductors b and c joined together and earthed through a fault impedance, conductor a open. Right, the positive sequence network in series with the parallel of the negative network and the zero network with three times the fault impedance in series; the three sequence currents add to zero.
+  caption: >-
+    The positive network feeds the parallel combination of the negative network and the zero network with three times the fault
+    impedance in series ({{eq:dlg-fault-impedant}}); the two share the current in inverse proportion to their impedances. The current in the earth is
+    $3I_0$, the part that goes through the zero network, and it is small when the zero-sequence impedance is large.
+
+# SPEC (for the builder): SequenceConnection, variant open1 (one open conductor).
+#   Left panel: conductor a drawn BROKEN (a gap with two terminals marked A and A'), conductors b and c continuous through the fault
+#     position; no earth connection to the fault. Boundary conditions: "I_a = 0" and "U_b = U_c = 0 across the break" (the voltages
+#     across the gap in b and c are zero).
+#   Right panel: the three boxes in PARALLEL: the F terminals joined by a vertical wire, the N terminals by another; the positive box
+#     has a source, labelled "voltage across the break before the fault" (plain text), in series; negative and zero without
+#     source. Red arrows: I_1 into the positive branch, I_2 and I_0 in the other two; text "I_1 + I_2 + I_0 = 0".
+#   The impedances are those of the whole network seen from the two ends of the break (text note under the panel).
+- id: fig-seq-open-one
+  title: One open conductor, in phases and in sequences
+  kind: schematic
+  component: SeqOpenOne
+  symbols: [impedance, currentRms]
+  equations: []
+  alt: Left, three conductors with a gap in conductor a only. Right, the three sequence networks in parallel across the break, the positive network carrying the source; the three sequence currents add to zero.
+  caption: >-
+    A series fault is the dual of the shunt fault. With one phase open, the three sequence networks are in parallel across the
+    break, the current of the open phase being zero. Negative- and zero-sequence currents flow in the rest of the network, which is
+    what negative-sequence and earth-fault relays pick up.
+
+# SPEC (for the builder): SequenceConnection, variant open2 (two open conductors).
+#   Left panel: conductors b and c drawn BROKEN (gaps with terminals), conductor a continuous. Boundary conditions: "I_b = I_c = 0"
+#     and "the voltage across the gap in a is zero".
+#   Right panel: the three boxes in SERIES in a closed loop (N1 to F2, N2 to F0, N0 back to F1 through a plain wire), the positive box
+#     carrying the same source as in open1. Red arrow labelled "I_0 = I_1 = I_2 = I_a/3". Text note: "no zero-sequence path, I_a = 0".
+- id: fig-seq-open-two
+  title: Two open conductors, in phases and in sequences
+  kind: schematic
+  component: SeqOpenTwo
+  symbols: [impedance, currentRms]
+  equations: []
+  alt: Left, three conductors with gaps in conductors b and c, conductor a continuous. Right, the three sequence networks in series in a closed loop, the positive network carrying the source, with the same current in all three.
+  caption: >-
+    With two conductors open, the sequence networks are in series, as in the single phase-to-earth fault. The remaining conductor can
+    carry current only through the earth: if the zero-sequence impedance is very large (an isolated neutral), almost nothing flows.
+
+# SPEC (for the builder): Chart (src/figures/chart.tsx), computed. Fault currents of a bolted fault against Z_0/Z_1.
+#   x: the ratio X_0/X_1 (dimensionless, plain label "X_0 / X_1"), log scale, 0.1 to 100, ticks 0.1, 0.3, 1, 3, 10, 30, 100.
+#   y: current in units of U/X_1 (U the phase voltage, so 1 is the bolted three-phase current), linear, 0 to 2, ticks every 0.5.
+#   Assumptions: X_1 = X_2, resistances neglected, k = X_0/X_1. Series (five curves, direct labels at the right end, no legend):
+#     "three-phase" fn 1, dashed grey; "phase-to-phase" fn sqrt(3)/2 (0.866), tone blue;
+#     "single phase-to-earth" fn 3/(2 + k), tone red; "two-phase-to-earth, phase current" fn (sqrt(3)/2) sqrt(1 + 3/(1 + 2k)^2), tone green;
+#     "two-phase-to-earth, earth current 3 I_0" fn 3/(1 + 2k), tone violet.
+#   Marks: vertical rule at k = 1 labelled "X_0 = X_1"; a vertical band from k = 1 to 3 labelled "effective earthing"; a note in the
+#     lower right "large k: resistance or isolated neutral". Values to check: at k = 1 all but the phase-to-phase and the earth current
+#     equal 1; at k = 0.1 the single-phase current is 1.43 and the two-phase-to-earth phase current 1.52; at k = 10, the single-phase current is 0.25 and the earth current 0.14.
+- id: fig-fault-current-vs-z0
+  title: Fault currents against the zero-sequence impedance
+  kind: computed
+  component: FaultCurrentVsZ0
+  symbols: []
+  equations: [three-phase-fault-impedant, pp-fault-impedant, slg-fault-impedant, dlg-fault-impedant]
+  alt: Five curves of bolted fault current in per unit of the three-phase current against the ratio of zero- to positive-sequence reactance on a logarithmic axis from 0.1 to 100. The three-phase current is flat at 1, the phase-to-phase current is flat at 0.87, the single-phase current falls from 1.5 to near 0, the two-phase-to-earth phase current falls from 1.7 to 0.87 and its earth current falls from 2.5 at 0.1 (3 at zero) to near 0.
+  caption: >-
+    Bolted faults, with equal positive- and negative-sequence reactances, as a multiple of the three-phase current. The
+    phase-to-phase current does not depend on the zero sequence at all. The single-phase and the two-phase-to-earth currents do:
+    they are the largest faults when the zero-sequence impedance is small (an effectively earthed network) and shrink to almost nothing
+    when it is large (an isolated or a compensated neutral). The three curves cross 1 at X_0 = X_1.
+
+# SPEC (for the builder): Chart, computed. The same four faults against the fault resistance, for the 20 kV bus of the problem.
+#   x: fault resistance R_f in ohm (sym resistance), log, 0.1 to 1000, ticks 0.1, 1, 10, 100, 1000.
+#   y: current in A (sym currentRms), log, 5 to 20000, ticks 10, 100, 1000, 10000.
+#   Parameters: U = 20000/sqrt(3) = 11547 V, X_1 = X_2 = 1.2 ohm, X_0 = 3.6 ohm. Series, direct labels at the left end:
+#     "three-phase" fn U / sqrt(X_1^2 + R_f^2), grey; "phase-to-phase" fn sqrt(3) U / sqrt((X_1 + X_2)^2 + R_f^2), blue;
+#     "single phase-to-earth" fn 3 U / sqrt((X_1 + X_2 + X_0)^2 + (3 R_f)^2), red;
+#     "two-phase-to-earth (earth current)" fn 3 U X_2 / sqrt((X_1 X_2 + (X_1 + X_2) X_0)^2 + (3 R_f (X_1 + X_2))^2), violet.
+#   Marks: vertical rule at R_f = 10 ohm labelled "10 ohm (problem)", with dots at 1146, 1945, 1132 and 572 A (three-phase, phase-to-phase,
+#     single, two-phase-to-earth); a vertical band from R_f = 100 to 1000 ohm labelled "high-impedance faults". Values to check: at
+#     R_f = 0.1 ohm the currents are 9589, 8326, 5767 and 4113 A; at 1000 ohm 11.5, 20, 11.5 and 5.8 A.
+- id: fig-fault-current-vs-rf
+  title: Fault currents against the fault resistance
+  kind: computed
+  component: FaultCurrentVsRf
+  symbols: [resistance, currentRms]
+  equations: [three-phase-fault-current-rf, pp-fault-current-rf, slg-fault-current-rf, dlg-earth-current-rf]
+  alt: Four curves of fault current in amperes against fault resistance on logarithmic axes. Below about 1 ohm the currents are 4 to 10 kiloamperes, in the order three-phase, phase-to-phase, single-phase, two-phase-to-earth; they all fall as the resistance grows and tend to a line of slope minus one, reaching from 6 to 20 amperes at 1000 ohm. A band from 100 to 1000 ohm is marked high-impedance faults.
+  caption: >-
+    For the 20 kV bus of the problem. Up to a few ohms the order is set by the sequence impedances; beyond that, the fault resistance
+    decides, and every curve tends to the phase voltage over the fault resistance, or a multiple of it. A fault of a few hundred ohms (a tree, a conductor on dry
+    ground) carries only tens of amperes: less than the load current of the feeder, which is why it is hard to detect.
+
+# SPEC (for the builder): Chart, computed. The earth-fault factor against X_0/X_1.
+#   x: X_0/X_1, log, 0.1 to 100, same ticks as fig-fault-current-vs-z0. y: healthy-phase voltage over the pre-fault phase voltage
+#   (dimensionless, plain label "highest healthy-phase voltage / U"), linear, 0.5 to 2, ticks every 0.25.
+#   Series: "single phase-to-earth, k_e" fn sqrt(3) sqrt(k^2 + k + 1)/(k + 2) with k = X_0/X_1, red;
+#     "two-phase-to-earth" fn 3k/(1 + 2k), violet.
+#   Rules: horizontal at 1 labelled "no rise"; horizontal at 1.4 labelled "limit of effective earthing"; horizontal at sqrt(3) = 1.73 labelled
+#     "isolated neutral (line voltage)"; horizontal at 1.5 labelled "two-phase-to-earth limit". Values to check: single-phase 0.87 at k = 0.1,
+#     1.00 at k = 1, 1.25 at k = 3, 1.65 at k = 30; two-phase-to-earth 0.25 at k = 0.1, 1.00 at k = 1, 1.29 at k = 3, 1.48 at k = 30.
+- id: fig-earth-fault-factor
+  title: Voltage rise of the healthy phases during an earth fault
+  kind: computed
+  component: EarthFaultFactor
+  symbols: [earthFaultFactor]
+  equations: [earth-fault-factor, slg-healthy-phase-voltage]
+  alt: Two curves of the highest healthy-phase voltage relative to the pre-fault phase voltage against the ratio of zero- to positive-sequence reactance on a logarithmic axis. The single-phase-fault curve rises from 0.87 through 1 at a ratio of 1 and 1.25 at 3 to 1.73 for large ratios; the two-phase-to-earth curve rises from 0.25 through 1 to 1.5. Horizontal lines mark 1.4, the limit of effective earthing, and the square root of 3.
+  caption: >-
+    The earth-fault factor {{sym:earthFaultFactor}}, from {{eq:earth-fault-factor}}. With the neutral solidly earthed (small
+    X_0/X_1) the healthy phases hardly rise; when the zero-sequence impedance is large, they approach the line voltage. The
+    insulation of the equipment must withstand this rise for the duration of the fault, which is one of the reasons for the choice of
+    the neutral earthing ([[neutral-earthing]]).
+
+# ================================================================================================
+# neutral-earthing
+# ================================================================================================
+
+# SPEC (for the builder): hand-drawn schematic, four panels in a row (a) to (d), same drawing in each, kit Svg, Wire, Resistor,
+#   Inductor, Capacitor, Switch, L, T.
+#   Common to every panel: a transformer secondary drawn as three coils in a star (Y), the star point at the bottom, the three line
+#     conductors L1, L2, L3 going to the right as horizontal wires, each with a capacitor C_0 (L capacitance sub 0, dashed to mark
+#     that it is distributed) from the conductor down to a common earth bar at the bottom; the star point is the "neutral N".
+#   Panel (a) "solidly earthed": N joined to earth by a plain wire. Text under it: "I_f of the order of the three-phase current".
+#   Panel (b) "resistance-earthed": N to earth through a resistor R_n (L resistance sub n). Text: "I_f set by R_n".
+#   Panel (c) "isolated": N not connected (a small open circle); only the capacitors C_0 return to earth. Text: "I_f = 3 w C_0 U, capacitive".
+#   Panel (d) "compensated (Petersen coil)": N to earth through an inductor L_p (L inductance sub p), with the label "tuned on 3 C_0".
+#     Text: "I_f nearly cancelled".
+#   Under all four, a common red dashed arrow from line L1 to an earth symbol marking "an earth fault on L1" at the same place.
+- id: fig-neutral-earthing-options
+  title: The four ways of earthing the neutral of a medium-voltage network
+  kind: schematic
+  component: NeutralEarthingOptions
+  symbols: [capacitance, resistance, inductance, angularSpeed, voltageRms, currentRms]
+  equations: [isolated-neutral-earth-current, petersen-coil-inductance]
+  alt: Four panels, each with a star-connected transformer secondary feeding three lines that have a capacitance to earth. In (a) the star point is joined to earth directly; in (b) through a resistor; in (c) it is not connected; in (d) through a coil. A red dashed arrow marks an earth fault on one line in each panel.
+  caption: >-
+    The neutral of the source is the only thing that differs, and it decides the earth-fault current. Solid earthing gives a large
+    current, a resistor limits it to a chosen value, an isolated neutral lets the line capacitances set it
+    ({{eq:isolated-neutral-earth-current}}), and a coil tuned on those capacitances nearly cancels it
+    ({{eq:petersen-coil-inductance}}).
+
+# SPEC (for the builder): hand-drawn phasor diagram, kit Svg, Arrow, L, T. Two panels side by side, same scale.
+#   Phasors are drawn from the EARTH point E. Orientation: a at 90 degrees (up), b at -30 degrees (lower right), c at 210 degrees
+#     (lower left), phasor length 1 = 40 px (voltage scale); the triangle a, b, c is equilateral with the neutral N at its centre.
+#   Panel (a) "before the fault": E coincides with N (the centre). Three arrows from E to a, b, c labelled U_a, U_b, U_c (L voltageRms
+#     with sub a, b, c), all of length 1. The triangle a-b-c is drawn as a thin outline.
+#   Panel (b) "solid fault on phase a": the same triangle (the line voltages are unchanged), but now E sits at vertex a. Arrows from E:
+#     to N (vector of length 1 pointing down, from a to the centre), thick, labelled U_0 (the neutral displacement, equal to the
+#     residual voltage, length U); to b labelled U_b' and to c labelled U_c' (each of length sqrt(3) = 1.73 and at 30 degrees from the
+#     vertical, pointing down-right and down-left). The healthy-phase voltages are the line voltages U_ba and U_ca. A dashed line from
+#     N to a labelled "-U_a".
+#   Currents, same panel, on a separate scale (a note says "currents not to scale with voltages"): from E, red arrows I_b' = j w C_0 U_b'
+#     (U_b' turned by 90 degrees counter-clockwise, magnitude sqrt(3) w C_0 U) and I_c' = j w C_0 U_c', and their sum I_f = 3 w C_0 U.
+#     In units of w C_0 U, with U_b' = (0.87, -1.5) and U_c' = (-0.87, -1.5) in units of U (x to the right, y up), the rotation
+#     (x, y) -> (-y, x) gives I_b' = (1.5, 0.87) (up and to the right) and I_c' = (1.5, -0.87) (right and slightly down), and
+#     I_f = (3, 0): horizontal, to the right. It leads U_0 (pointing down) by 90 degrees. Draw them with red arrowheads and label the
+#     sum "I_f = 3 w C_0 U".
+- id: fig-isolated-neutral-phasors
+  title: An earth fault in an isolated-neutral network, in phasors
+  kind: schematic
+  component: IsolatedNeutralPhasors
+  symbols: [voltageRms, currentRms, angularSpeed, capacitance]
+  equations: [isolated-neutral-earth-current, isolated-neutral-residual-voltage]
+  alt: Two phasor triangles. Before the fault, the three phase voltages go from the centre to the corners. During a solid fault on phase a, the earth point moves to corner a; the neutral is displaced by the full phase voltage, and the voltages of phases b and c to earth become the line voltages, root three times larger; the capacitive currents of b and c add up to a current three times that of one phase, at right angles to the displacement of the neutral.
+  caption: >-
+    The triangle of line voltages does not change when phase a touches earth, but the earth point moves to its corner. The neutral
+    is displaced by the phase voltage ({{sym:voltageRms}}, the residual voltage), and the two healthy phases rise to the line voltage,
+    √3 times their normal value. Their capacitive currents, 90° ahead of their voltages, add up to the fault current
+    {{eq:isolated-neutral-earth-current}}.
+
+# SPEC (for the builder): Chart, computed. The Petersen coil against the capacitive current of the 20 kV cable network of the problem.
+#   x: coil inductance L_p in H (sym inductance), linear, 0.15 to 0.40, ticks every 0.05.
+#   y: current in A (sym currentRms), linear, 0 to 260, ticks every 50. Parameters: U = 11547 V, w = 314.16 /s, C_0 = 15 uF.
+#   Series: "capacitive current I_C = 3 w C_0 U" constant 163.2 A, red, dashed; "coil current U/(w L_p)" fn 36.76 / L_p, blue;
+#     "residual |I_C - I_L|" fn abs(163.2 - 36.76 / L_p), solid thick violet, which touches zero at L_p = 0.225 H.
+#   Marks: vertical rule at 0.2252 labelled "tuned, 0.225 H"; a dot on the residual at 0.25 H labelled "16 A (problem)"; a band over
+#     0.2252 +- 5 % labelled "usual tuning range" is optional (omit if it crowds the labels). Values to check: I_L = 245 A at 0.15 H,
+#     163 A at 0.2252 H, 92 A at 0.40 H; residual 82 A at 0.15 H, 0 at 0.2252 H, 71 A at 0.40 H.
+- id: fig-petersen-compensation
+  title: A Petersen coil cancels the capacitive earth-fault current
+  kind: computed
+  component: PetersenCompensation
+  symbols: [inductance, currentRms]
+  equations: [petersen-coil-inductance, compensated-residual-current, isolated-neutral-earth-current]
+  alt: Three curves of current in amperes against the inductance of the coil from 0.15 to 0.4 henry. A dashed horizontal line at 163 amperes is the capacitive current; a falling curve is the coil current, crossing it at 0.225 henry; the residual current, the absolute difference, drops to zero at that value and rises on each side.
+  caption: >-
+    The coil current falls with its inductance, the capacitive current of the network does not. They cancel at the inductance of
+    {{eq:petersen-coil-inductance}}, and the residual current ({{eq:compensated-residual-current}}) grows on either side of it. In
+    practice the coil is built with taps or a plunger core to follow the network as lines are switched in and out, and the residual
+    never reaches zero, because of losses.
+
+# ================================================================================================
+# earth-fault-protection
+# ================================================================================================
+
+# SPEC (for the builder): hand-drawn schematic, three panels (a), (b), (c) stacked or in a row, kit Svg, Wire, Meter, Coil, Resistor, Arrow, L, T.
+#   Panel (a) "Holmgreen connection (three line CTs)": three horizontal primary conductors a, b, c with one current transformer each
+#     (a ring with a secondary winding drawn on it). Secondaries: one terminal of each is joined to a common wire at the bottom; the
+#     other terminals go to three phase relays (boxes labelled "50/51"). The three outputs of the phase relays are joined to a common
+#     wire; between this common wire and the one from the secondaries, a box "50N/51N" (the residual relay) closes the loop. Red
+#     arrow in it labelled "I_a + I_b + I_c = 3 I_0 (secondary)". Under it: "sum of the three secondary currents, no extra transformer".
+#   Panel (b) "core-balance CT (cable)": a three-core cable drawn as three parallel conductors going through the window of a single ring
+#     CT (one ring around all three). A secondary winding on the ring goes to a box "50N/51N". The cable screen (a dashed green line) is
+#     earthed at the termination and its earth lead goes BACK through the ring, with a note "screen earth lead passed back through the
+#     ring, so that the screen current is not counted". Under it: "ring flux proportional to I_a + I_b + I_c".
+#   Panel (c) "open-delta voltage transformer": three single-phase voltage transformers, primaries in star with the star point earthed
+#     and connected to a, b, c; the three secondaries in series in a "broken delta", leaving two open ends to a box "59N" (residual
+#     voltage relay), optional damping resistor across the open ends (dashed). Label "U_a + U_b + U_c = 3 U_0".
+- id: fig-holmgreen-core-balance
+  title: How the residual current and voltage are measured
+  kind: schematic
+  component: ResidualMeasurement
+  symbols: [currentRms, voltageRms]
+  equations: [residual-current, residual-voltage]
+  alt: Three panels. Left, three current transformers on the three phases with their secondaries joined, the residual relay in the common return (Holmgreen connection). Middle, a single ring transformer around the three conductors of a cable, with the screen earth lead passed back through it. Right, three voltage transformers with their secondaries in an open delta feeding a residual voltage relay.
+  caption: >-
+    A residual current is the sum of the three phase currents ({{eq:residual-current}}) and a residual voltage the sum of the three
+    phase voltages ({{eq:residual-voltage}}). The sum can be formed by joining three line transformers (left, the Holmgreen
+    connection), by passing the three conductors through one ring (middle), or, for voltages, by an open-delta winding (right).
+    A balanced load gives zero in all three.
+
+# SPEC (for the builder): hand-drawn phasor/characteristic diagram, kit Svg, Arrow, L, T. Two panels.
+#   Panel (a) "directional element 67N, network with a low-impedance (solid) earthing". Axes: no axes, a horizontal reference arrow from the
+#     origin to the right, black, labelled "-3U_0 (polarising quantity)". Draw, from the origin: the characteristic-angle line (dashed,
+#     blue) at 75 degrees BELOW the reference (clockwise), labelled "characteristic angle (angle of Z_0)"; the zero-torque line (solid
+#     grey, perpendicular to it, through the origin) spanning the whole panel; the half-plane on the side of the characteristic-angle line shaded
+#     light red and labelled "operate (forward)"; the opposite half-plane labelled "restrain (reverse)". A red arrow "3 I_0, fault in front"
+#     at 75 degrees below the reference, inside the operate region; a grey arrow "3 I_0, fault behind" at 105 degrees ABOVE the reference
+#     (the forward one turned by 180 degrees), inside the restrain region. A small arc between the reference and the forward current labelled
+#     "75 degrees, lagging".
+#   Panel (b) "characteristic angle by neutral earthing": the same reference arrow, and four short arrows (the characteristic-angle direction),
+#     each labelled: "solid or low-impedance: lagging, 60 to 80 degrees" (drawn at -75), "resistance: about 0" (drawn at 0), "isolated:
+#     leading 90 degrees (the faulted feeder's capacitive current)" (drawn at +90), "compensated: about 0, the active component" (drawn at 0, slightly
+#     offset so that it can be read next to the previous one). Note: "angle of 3 I_0 relative to -3 U_0 for a fault in front".
+- id: fig-67n-characteristic
+  title: The directional earth-fault relay, 67N
+  kind: schematic
+  component: DirectionalEarthFault
+  symbols: [currentRms, voltageRms]
+  equations: [residual-current, residual-voltage]
+  alt: Left, a phasor diagram with a horizontal reference, minus three times the residual voltage, a dashed characteristic-angle line at 75 degrees below it, a perpendicular zero-torque line that divides the plane into an operate half and a restrain half; the residual current of a fault in front lies in the operate half and that of a fault behind in the restrain half. Right, four short arrows showing the characteristic angle for a solid, a resistance-earthed, an isolated and a compensated neutral.
+  caption: >-
+    The relay compares the phase of the residual current {{eq:residual-current}} with that of a polarising voltage, minus the residual
+    voltage {{eq:residual-voltage}}. For a fault in front the current is in a direction set by the zero-sequence impedance behind
+    the relay; for a fault behind it is the opposite. The characteristic angle is therefore adapted to the neutral earthing: lagging in
+    an earthed network, leading in an isolated one, and about zero (the active component) in a compensated one.

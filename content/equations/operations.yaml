@@ -1,0 +1,168 @@
+# System-operator studies: sensitivity factors for security analysis, weighted least squares for state estimation.
+
+- id: ptdf-definition
+  title: Power transfer distribution factor (PTDF)
+  form: definition
+  latex: '\Delta P_\ell = \mathrm{PTDF}_{\ell m}\,P_\mathrm{t}'
+  symbols: [lineFlowChange, ptdf, transferPower]
+  assumptions: [flows from the DC power flow (linear in the injections), the transfer P_t injected at the sending terminal of line m and withdrawn at its receiving terminal, positive direction fixed for every line]
+  note: >-
+    The DC power flow is linear, so the share of a transfer that each line carries does not depend on the size of the transfer. One PTDF is obtained by
+    injecting 1 MW at one bus, withdrawing it at another, solving the DC power flow and reading the flow on line ℓ. The case ℓ = m gives the share
+    PTDF_mm that the line carries itself; the remainder, 1 − PTDF_mm, takes the other paths.
+  page: contingency-analysis
+  relation: { lhs: lineFlowChange, rhs: 'ptdf * transferPower' }
+  solve:
+    lineFlowChange: 'ptdf * transferPower'
+    ptdf: 'lineFlowChange / transferPower'
+    transferPower: 'lineFlowChange / ptdf'
+
+- id: lodf-from-ptdf
+  title: Line outage distribution factor from PTDFs
+  form: derived
+  latex: '\mathrm{LODF}_{\ell m} = \frac{\mathrm{PTDF}_{\ell m}}{1 - \mathrm{PTDF}_{mm}}'
+  symbols: [lodf, ptdf, ptdfSelf]
+  derivedFrom: [ptdf-definition, dc-power-flow]
+  assumptions: [DC power flow (linear, lossless, small angles), line m not a bridge (its loss does not split the network), PTDFs computed on the intact network]
+  derivation:
+    - latex: 'P_m^{0} + \mathrm{PTDF}_{mm}\,P_\mathrm{t} = P_\mathrm{t}'
+      why: >-
+        Replace the outage of m by a transfer P_t injected at the sending end of m and withdrawn at the receiving end, sized so that line m carries exactly P_t.
+        Then everything injected leaves through m, and the rest of the network sees no power enter or leave through m, as if it were open. With m in place its
+        flow is its old flow plus its share of the transfer.
+      uses: [ptdf-definition]
+    - latex: 'P_\mathrm{t} = \frac{P_m^{0}}{1 - \mathrm{PTDF}_{mm}}'
+      why: Solve for the transfer that mimics the outage. It is larger than the old flow of m, because part of the transfer comes back through m.
+    - latex: 'P_\ell^{\mathrm{c}} = P_\ell^{0} + \mathrm{PTDF}_{\ell m}\,P_\mathrm{t}'
+      why: DC flows are linear, so flows add; the transfer shifts line ℓ by its PTDF times P_t.
+      uses: [ptdf-definition, dc-power-flow]
+    - latex: 'P_\ell^{\mathrm{c}} - P_\ell^{0} = \frac{\mathrm{PTDF}_{\ell m}}{1 - \mathrm{PTDF}_{mm}}\,P_m^{0} = \mathrm{LODF}_{\ell m}\,P_m^{0}'
+      why: Eliminate P_t. The coefficient of P_m^0 is the line outage distribution factor.
+  note: >-
+    One LODF is a ratio of two PTDFs, so a whole table of post-outage flows follows from a single factorisation of the DC network matrix, without a new
+    load flow per outage. If PTDF_mm = 1, line m carries all of any transfer across its terminals, it is a bridge, and its loss isolates part of the grid.
+  page: contingency-analysis
+  relation: { lhs: lodf, rhs: 'ptdf / (1 - ptdfSelf)' }
+  solve:
+    lodf: 'ptdf / (1 - ptdfSelf)'
+    ptdf: 'lodf * (1 - ptdfSelf)'
+    ptdfSelf: '1 - ptdf / lodf'
+
+- id: post-contingency-flow
+  title: Flow on a line after the outage of another
+  form: derived
+  latex: 'P_\ell^{\mathrm{c}} = P_\ell^{0} + \mathrm{LODF}_{\ell m}\,P_m^{0}'
+  symbols: [lineFlowPost, lineFlowPre, lodf, outagedFlowPre]
+  derivedFrom: [lodf-from-ptdf]
+  assumptions: [DC power flow, flows counted in the positive direction of each line, line m lost, injections unchanged]
+  derivation:
+    - latex: 'P_\ell^{\mathrm{c}} - P_\ell^{0} = \mathrm{LODF}_{\ell m}\,P_m^{0}'
+      why: What the derivation of the LODF ended with, the change of the flow on ℓ as the LODF times the flow that m carried.
+      uses: [lodf-from-ptdf]
+    - latex: 'P_\ell^{\mathrm{c}} = P_\ell^{0} + \mathrm{LODF}_{\ell m}\,P_m^{0}'
+      why: Move the old flow to the other side.
+  note: >-
+    The screening formula. For each monitored line ℓ and each outage m, one multiplication and one comparison with the post-contingency rating, so that
+    thousands of cases are checked in a fraction of a second. The cases that come close to a limit are then recomputed with the full AC load flow.
+  page: contingency-analysis
+  relation: { lhs: lineFlowPost, rhs: 'lineFlowPre + lodf * outagedFlowPre' }
+  solve:
+    lineFlowPost: 'lineFlowPre + lodf * outagedFlowPre'
+    lineFlowPre: 'lineFlowPost - lodf * outagedFlowPre'
+    outagedFlowPre: '(lineFlowPost - lineFlowPre) / lodf'
+    lodf: '(lineFlowPost - lineFlowPre) / outagedFlowPre'
+
+- id: wls-objective
+  title: Weighted least-squares objective of the state estimator
+  form: definition
+  latex: 'J_\mathrm{WLS} = \sum_{i=1}^{m} \mathcal{W}_i\,\bigl(\mathcal{Z}_i - h_i(\mathbf{x}_\mathrm{e})\bigr)^2'
+  symbols: [wlsCost, measurementWeight, measurement, estimationState]
+  assumptions: [m measurements, each equal to the value h_i computed from the state plus an independent error of zero mean, weights chosen as inverse variances]
+  note: >-
+    The estimate is the state that minimises J_WLS. With independent Gaussian errors this is also the maximum-likelihood estimate. The functions h_i are the
+    network equations: the flow on a line or the injection at a bus as a function of the bus voltages and angles (the power flow equations), or simply
+    the voltage at the bus where it is measured.
+  page: state-estimation
+
+- id: weight-from-sigma
+  title: Weight of a measurement
+  form: definition
+  latex: '\mathcal{W} = \frac{1}{\sigma_\mathrm{m}^{2}}'
+  symbols: [measurementWeight, measurementUncertainty]
+  assumptions: [unbiased measurement with standard deviation σ_m, errors of different measurements independent]
+  note: A measurement ten times more precise weighs a hundred times more. This is the choice that makes the weighted least-squares estimate the best linear unbiased one, as in the scalar combination of the digital-twin page.
+  page: state-estimation
+  relation: { lhs: measurementWeight, rhs: '1 / measurementUncertainty^2' }
+  solve:
+    measurementWeight: '1 / measurementUncertainty^2'
+    measurementUncertainty: '1 / sqrt(measurementWeight)'
+
+- id: wls-normal-equations
+  title: Normal equations of the state estimator (Gauss–Newton step)
+  form: derived
+  latex: '\left(\mathbf{H}^{\top}\mathbf{W}\,\mathbf{H}\right)\Delta\mathbf{x}_\mathrm{e} = \mathbf{H}^{\top}\mathbf{W}\,\bigl(\mathbf{z} - \mathbf{h}(\mathbf{x}_\mathrm{e})\bigr)'
+  symbols: [measurementJacobian, weightMatrix, stateCorrection, measurementVector, estimationState]
+  derivedFrom: [wls-objective]
+  assumptions: [h(x) differentiable, H = ∂h/∂x evaluated at the current estimate, W the diagonal matrix of the weights, more measurements than state variables]
+  derivation:
+    - latex: 'J_\mathrm{WLS} = \bigl(\mathbf{z} - \mathbf{h}(\mathbf{x}_\mathrm{e})\bigr)^{\top}\mathbf{W}\,\bigl(\mathbf{z} - \mathbf{h}(\mathbf{x}_\mathrm{e})\bigr)'
+      why: The sum of the objective written for all measurements at once, with the weights on the diagonal of W.
+      uses: [wls-objective]
+    - latex: '\mathbf{h}(\mathbf{x}_\mathrm{e} + \Delta\mathbf{x}_\mathrm{e}) \approx \mathbf{h}(\mathbf{x}_\mathrm{e}) + \mathbf{H}\,\Delta\mathbf{x}_\mathrm{e}'
+      why: First-order Taylor expansion about the current estimate, as in Newton–Raphson.
+    - latex: '\frac{\partial J_\mathrm{WLS}}{\partial\,\Delta\mathbf{x}_\mathrm{e}} = -2\,\mathbf{H}^{\top}\mathbf{W}\bigl(\mathbf{z} - \mathbf{h}(\mathbf{x}_\mathrm{e}) - \mathbf{H}\,\Delta\mathbf{x}_\mathrm{e}\bigr) = 0'
+      why: Differentiate the objective evaluated at the corrected state and ask for a minimum.
+      uses: [wls-objective]
+    - latex: '\left(\mathbf{H}^{\top}\mathbf{W}\,\mathbf{H}\right)\Delta\mathbf{x}_\mathrm{e} = \mathbf{H}^{\top}\mathbf{W}\,\bigl(\mathbf{z} - \mathbf{h}(\mathbf{x}_\mathrm{e})\bigr)'
+      why: Rearrange. Solve for the correction, add it to the estimate and repeat until the correction is negligible.
+  note: >-
+    The matrix H^T W H is called the gain matrix. It is symmetric, sparse and positive definite when the network is observable, and is factorised at each
+    iteration (or once, in the fast decoupled version). For a linear measurement model h = H x, a single step is exact.
+  page: state-estimation
+
+- id: wls-weighted-mean
+  title: Weighted mean of three measurements of one voltage
+  form: solution
+  latex: 'U_\mathrm{e} = \frac{\mathcal{W}_1\mathcal{Z}_1 + \mathcal{W}_2\mathcal{Z}_2 + \mathcal{W}_3\mathcal{Z}_3}{\mathcal{W}_1 + \mathcal{W}_2 + \mathcal{W}_3}'
+  symbols: [voltageRms_e, measurementWeight_1, measurementWeight_2, measurementWeight_3, measurement_1, measurement_2, measurement_3]
+  derivedFrom: [wls-objective]
+  assumptions: [a single state variable U_e, every measurement reads it directly (h_i = U_e), independent errors]
+  derivation:
+    - latex: 'J_\mathrm{WLS} = \sum_{i=1}^{3} \mathcal{W}_i\,\bigl(\mathcal{Z}_i - U_\mathrm{e}\bigr)^2'
+      why: With h_i(x) = U_e the objective is a function of one variable.
+      uses: [wls-objective]
+    - latex: '\frac{\mathrm{d}J_\mathrm{WLS}}{\mathrm{d}U_\mathrm{e}} = -2\sum_{i=1}^{3} \mathcal{W}_i\,\bigl(\mathcal{Z}_i - U_\mathrm{e}\bigr) = 0'
+      why: Ask for the minimum.
+    - latex: 'U_\mathrm{e}\sum_i \mathcal{W}_i = \sum_i \mathcal{W}_i\mathcal{Z}_i'
+      why: Expand and collect U_e; dividing by the sum of the weights gives the result.
+  note: >-
+    The simplest state estimator. With equal weights it is the arithmetic mean, with unequal ones the precise measurements dominate. A linear DC example
+    with several unknowns follows the same pattern, with the normal equations in place of this division.
+  page: state-estimation
+  relation:
+    lhs: voltageRms_e
+    rhs: '(measurementWeight_1 * measurement_1 + measurementWeight_2 * measurement_2 + measurementWeight_3 * measurement_3) / (measurementWeight_1 + measurementWeight_2 + measurementWeight_3)'
+  solve:
+    voltageRms_e: '(measurementWeight_1 * measurement_1 + measurementWeight_2 * measurement_2 + measurementWeight_3 * measurement_3) / (measurementWeight_1 + measurementWeight_2 + measurementWeight_3)'
+    measurement_3: '(voltageRms_e * (measurementWeight_1 + measurementWeight_2 + measurementWeight_3) - measurementWeight_1 * measurement_1 - measurementWeight_2 * measurement_2) / measurementWeight_3'
+
+- id: wls-estimate-uncertainty
+  title: Uncertainty of the weighted mean
+  form: derived
+  latex: '\sigma_\mathrm{e} = \frac{1}{\sqrt{\mathcal{W}_1 + \mathcal{W}_2 + \mathcal{W}_3}}'
+  symbols: [estimateUncertainty, measurementWeight_1, measurementWeight_2, measurementWeight_3]
+  derivedFrom: [wls-weighted-mean, weight-from-sigma]
+  assumptions: [independent, unbiased errors, weights equal to the inverse variances]
+  derivation:
+    - latex: 'U_\mathrm{e} - U = \frac{\sum_i \mathcal{W}_i\,\varepsilon_i}{\sum_i \mathcal{W}_i}'
+      why: Put Z_i = U + ε_i, with U the true voltage and ε_i the error of measurement i, in the weighted mean; the weights sum to the denominator.
+      uses: [wls-weighted-mean]
+    - latex: '\sigma_\mathrm{e}^2 = \frac{\sum_i \mathcal{W}_i^{2}\,\sigma_i^{2}}{\bigl(\sum_i \mathcal{W}_i\bigr)^{2}} = \frac{\sum_i \mathcal{W}_i}{\bigl(\sum_i \mathcal{W}_i\bigr)^{2}} = \frac{1}{\sum_i \mathcal{W}_i}'
+      why: For independent errors the variances add with the squares of the coefficients; with W_i σ_i² = 1 each term of the numerator becomes W_i.
+      uses: [weight-from-sigma]
+  note: 'Precisions add, as for two sources in the digital-twin page: the estimate is better than the best measurement, and each extra measurement, even a poor one, improves it a little.'
+  page: state-estimation
+  relation: { lhs: estimateUncertainty, rhs: '1 / sqrt(measurementWeight_1 + measurementWeight_2 + measurementWeight_3)' }
+  solve:
+    estimateUncertainty: '1 / sqrt(measurementWeight_1 + measurementWeight_2 + measurementWeight_3)'
+    measurementWeight_3: '1 / estimateUncertainty^2 - measurementWeight_1 - measurementWeight_2'

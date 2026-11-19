@@ -1,0 +1,53 @@
+id: cold-spell-peak
+figure: fig-load-vs-temperature
+title: How much extra peak does a cold spell bring?
+kind: multi-law
+difficulty: 2
+minutes: 7
+part: modern
+statement: >-
+  On a normal winter weekday evening, when the national mean temperature is {{Tn}} (kelvin; subtract 273.15 for degrees
+  Celsius), the peak demand of a country is {{Pn}}. Below {{Tth}} the load rises by {{b}} per kelvin of cooling. (a) What
+  part of the peak does not depend on temperature? (b) What would the peak be in a cold spell at {{Tc}}? (c) How much
+  extra peak is that?
+given:
+  - { name: Pn, symbol: activePower, sub: '\mathrm{n}', value: 82.0e9, show: GW, random: [60.0e9, 100.0e9, 1.0e9] }
+  - { name: Tn, symbol: temperature, sub: '\mathrm{n}', value: 276.15, random: [270.15, 282.15, 1] }
+  - { name: Tth, symbol: temperature, sub: '\mathrm{th}', value: 288.15, random: [286.15, 291.15, 1] }
+  - { name: b, symbol: temperatureSensitivity, value: 2.4e9, random: [1.5e9, 3.0e9, 1.0e8] }
+  - { name: Tc, symbol: temperature, sub: '\mathrm{c}', value: 272.15, random: [262.15, 270.15, 1] }
+questions:
+  - label: (a)
+    ask: the temperature-independent part of the peak
+    answer: Pb
+    mistakes:
+      - { expr: 'Pn', message: 'At this temperature part of the peak is already heating: subtract the heating term, the sensitivity times the distance below the threshold.' }
+  - label: (b)
+    ask: the peak in the cold spell
+    answer: Pc
+    mistakes:
+      - { expr: 'Pn + b * (Tth - Tc)', message: 'The heating at the normal temperature is already in the normal peak: add only the extra cooling, between the normal and the cold temperature.' }
+  - label: (c)
+    ask: the extra peak
+    answer: dP
+steps:
+  - kind: use
+    text: At the normal temperature the peak is the base plus the heating term; solve for the base.
+    eq: thermosensitive-load
+    solveFor: activePower_b
+    bind: { activePower: Pn, temperatureSensitivity: b, temperature_th: Tth, temperature: Tn }
+    as: { name: Pb, symbol: activePower, sub: '\mathrm{b}' }
+  - kind: use
+    text: The same base, with the cold-spell temperature.
+    eq: thermosensitive-load
+    solveFor: activePower
+    bind: { activePower_b: Pb, temperatureSensitivity: b, temperature_th: Tth, temperature: Tc }
+    as: { name: Pc, symbol: activePower, sub: '\mathrm{cold}' }
+  - kind: define
+    text: Difference between the two peaks.
+    expr: 'Pc - Pn'
+    latex: 'P_\mathrm{cold} - P_\mathrm{n}'
+    as: { name: dP, symbol: activePower, sub: '\mathrm{extra}' }
+checks:
+  - 'About 53.2 GW of temperature-independent load, a cold-spell peak of 91.6 GW and an extra 9.6 GW (2.4 GW per kelvin times 4 K).'
+  - 'The extra is the sensitivity times the temperature difference, whatever the base. A few kelvin of cold is worth several large power plants, which is why adequacy studies use a cold-winter reference as well as a normal one.'

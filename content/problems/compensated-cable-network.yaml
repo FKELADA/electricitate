@@ -1,0 +1,65 @@
+id: compensated-cable-network
+figure: fig-petersen-compensation
+title: A Petersen coil for a 20 kV cable network
+kind: multi-law
+difficulty: 3
+minutes: 12
+part: modern
+statement: >-
+  A {{UL}} network is made of {{len}} of underground cable, each phase having a capacitance of {{Cp}} to earth. The neutral is isolated.
+  Find the capacitance of one phase to earth for the whole network and the current of a solid earth fault. Then find the inductance of the
+  Petersen coil that would cancel this current, and the residual current if the coil, instead, were set to {{Ls}}.
+given:
+  - { name: UL, symbol: lineVoltage, value: 20000, show: kV }
+  - { name: len, symbol: length, value: 60000, show: km, random: [20000, 120000, 5000] }
+  - { name: Cp, symbol: capacitancePerLength, value: 2.5e-10, show: nF/km, random: [1.5e-10, 3.5e-10, 1.0e-11] }
+  - { name: w, symbol: angularSpeed, value: 314.1592653589793 }
+  - { name: Ls, symbol: inductance, sub: '\mathrm{s}', value: 0.25, random: [0.15, 0.4, 0.01] }
+questions:
+  - label: (a)
+    ask: the capacitance of one phase to earth, for the whole network
+    answer: C0
+  - label: (b)
+    ask: the earth-fault current of the isolated network
+    answer: IC
+    mistakes:
+      - { expr: 'IC / 3', message: 'The three phases are involved: the fault current is three times the capacitive current of one phase under the phase voltage, 3 ω C_0 U.' }
+  - label: (c)
+    ask: the inductance of the coil that cancels it
+    answer: Lp
+  - label: (d)
+    ask: the residual reactive current with the coil set to the given inductance
+    answer: Ir
+steps:
+  - kind: define
+    text: The cables are in parallel, so their capacitances to earth add up (a length times a capacitance per length).
+    expr: 'Cp * len'
+    latex: 'C_0 = C'' \ell'
+    as: { name: C0, symbol: capacitance, sub: '0' }
+  - kind: use
+    text: Phase voltage from the line voltage.
+    eq: line-voltage-star
+    solveFor: voltageRms
+    bind: { lineVoltage: UL }
+    as: { name: U, symbol: voltageRms }
+  - kind: use
+    text: The healthy phases charge through the capacitances; the fault carries their sum.
+    eq: isolated-neutral-earth-current
+    solveFor: currentRms_f
+    bind: { angularSpeed: w, capacitance_0: C0, voltageRms: U }
+    as: { name: IC, symbol: currentRms, sub: '\mathrm{f}' }
+  - kind: use
+    text: The coil is tuned on the capacitances.
+    eq: petersen-coil-inductance
+    solveFor: inductance_p
+    bind: { angularSpeed: w, capacitance_0: C0 }
+    as: { name: Lp, symbol: inductance, sub: '\mathrm{p}' }
+  - kind: use
+    text: The coil current and the capacitive current subtract.
+    eq: compensated-residual-current
+    solveFor: currentRms_r
+    bind: { voltageRms: U, angularSpeed: w, capacitance_0: C0, inductance_p: Ls }
+    as: { name: Ir, symbol: currentRms, sub: '\mathrm{r}' }
+checks:
+  - 'About 15 µF, 163 A, 0.225 H and 16 A. With 60 km of 20 kV cable the capacitive current is far above what an arc can extinguish by itself, which is why such networks are compensated or earthed through a resistance. A coil 11 % too large in inductance (0.25 H) leaves about a tenth of it, 16 A: the closer the tuning, the smaller the residual current.'
+  - 'The coil carries 163 A at the phase voltage of 11.5 kV while the fault lasts, so it handles about 1.9 MVA.'

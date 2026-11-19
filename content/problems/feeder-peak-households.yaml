@@ -1,0 +1,53 @@
+id: feeder-peak-households
+figure: fig-coincidence-factor
+title: How much power does a street of homes need?
+kind: estimation
+difficulty: 2
+minutes: 8
+part: modern
+statement: >-
+  A low-voltage feeder serves {{N}} households. At the time of the group's peak, one household draws {{Pm}} on average,
+  with a spread (standard deviation) of {{Ps}} from one home to the next; the largest demand a single home reaches is
+  {{P1}}. The feeder is sized for a peak that the group exceeds with a margin of {{z}} standard deviations (1.64 means
+  one chance in twenty). Treat the homes as independent. (a) What peak must the feeder carry? (b) What is the coincidence
+  factor of the group? (c) What is the peak per home?
+given:
+  - { name: N, symbol: customerCount, value: 120, random: [30, 400, 10] }
+  - { name: Pm, symbol: activePower, sub: '\mathrm{m}', value: 1200, show: kW, random: [600, 2000, 100] }
+  - { name: Ps, symbol: activePower, sub: '\mathrm{sd}', value: 1800, show: kW, random: [800, 3000, 100] }
+  - { name: P1, symbol: activePower, sub: '1', value: 6000, show: kW, random: [4000, 10000, 500] }
+  - { name: z, symbol: peakQuantile, value: 1.64, random: [1.28, 2.33, 0.05] }
+questions:
+  - label: (a)
+    ask: the peak of the group
+    answer: PN
+    mistakes:
+      - { expr: 'N * Pm', message: 'This is the mean: the peak of a group is above its mean by a few standard deviations of the sum, z times the spread times the square root of N.' }
+      - { expr: 'N * P1', message: 'This adds the individual maxima. They do not happen at the same minute, so the group peak is much lower.' }
+  - label: (b)
+    ask: the coincidence factor
+    answer: Fc
+  - label: (c)
+    ask: the peak per home (the after-diversity maximum demand)
+    answer: Pph
+steps:
+  - kind: use
+    text: Peak of a group of independent customers, mean plus z standard deviations of the sum.
+    eq: group-peak-normal
+    solveFor: activePower_N
+    bind: { customerCount: N, activePower_m: Pm, peakQuantile: z, activePower_sd: Ps }
+    as: { name: PN, symbol: activePower, sub: 'N' }
+  - kind: use
+    text: Group peak over the sum of the individual maxima.
+    eq: coincidence-factor
+    solveFor: coincidenceFactor
+    bind: { activePower_N: PN, customerCount: N, activePower_1: P1 }
+    as: { name: Fc, symbol: coincidenceFactor }
+  - kind: define
+    text: Share of the group peak that falls on one home.
+    expr: 'PN / N'
+    latex: 'P_N / N_\mathrm{c}'
+    as: { name: Pph, symbol: activePower, sub: '\mathrm{home}' }
+checks:
+  - 'About 176 kW (144 kW from the mean and 32 kW from the spread), a coincidence factor of 0.24 and 1.47 kW per home, against 6 kW for the largest single home.'
+  - 'The spread term grows only as the square root of N: doubling the number of homes less than doubles the margin, which is why the coincidence factor keeps falling with the size of the group.'

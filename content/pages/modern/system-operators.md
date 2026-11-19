@@ -11,6 +11,11 @@ links:
   - { to: frequency-control, type: related, note: the TSO's main technical task }
   - { to: interconnection, type: related, note: cross-border exchanges }
   - { to: major-blackouts, type: related, note: why reliability rules exist }
+  - { to: operator-studies, type: related, note: the studies each operator runs }
+  - { to: load-forecasting-scenarios, type: related, note: load estimation at both levels }
+  - { to: distribution-voltage-regulation, type: related, note: the DSO's voltage practice }
+  - { to: contingency-analysis, type: related, note: the TSO's security study }
+  - { to: state-estimation, type: related }
 equations: []
 ---
 
@@ -54,6 +59,10 @@ This page has no equation of its own. It sits on two physical facts that every r
 Reliability is the job of the North American Electric Reliability Corporation (NERC), which writes mandatory reliability standards under FERC oversight. The mandatory regime was created after the blackout of August 2003 <!-- verify: Energy Policy Act 2005 and FERC certification of NERC as Electric Reliability Organization in 2006 --> ([[major-blackouts]]).
 
 The two models differ in structure but meet the same physical problems. See [[network-levels]] for the voltages that these operators work at.
+
+## What the operator studies
+
+Each role comes with its own set of calculations. A **TSO** works on a meshed network with a few thousand buses, where the main question is security: whether the system survives the loss of any single element ([[contingency-analysis]]), whether it has the inertia and the reserve to hold the frequency ([[frequency-control]]), and whether the voltages stay in range ([[voltage-control]]). It starts from an estimate of the present state ([[state-estimation]]) and from forecasts of load and generation ([[load-forecasting-scenarios]]), and plans the grid for reference scenarios years ahead. A **DSO** works on many thousands of radial feeders with few measurements, where the main questions are how much load and generation each feeder can take ([[hosting-capacity]]), whether the voltage plan holds ([[distribution-voltage-regulation]]), whether the protection sees every fault and how the neutral is earthed ([[neutral-earthing]], [[earth-fault-protection]]), and how often customers lose supply (see [[distribution-network]]). The two meet at the interface, where the DSO's behaviour (reverse flows, reactive power) changes what the TSO sees. [[operator-studies]] sets the two lists side by side.
 
 ## Sources
 

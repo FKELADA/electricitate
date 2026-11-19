@@ -1,0 +1,105 @@
+# System-operator studies (src/figures/operations.tsx, to be built from the specs below).
+
+# SPEC (for the builder): OneLine, two panels side by side, "Before" and "After the loss of line 2–3", same layout in both.
+#   Buses: B1 at the top centre, B2 bottom left, B3 bottom right (a triangle). A generator symbol on B1 labelled "120 MW".
+#   A load arrow on B2 labelled "40 MW" and a load arrow on B3 labelled "80 MW". Lines: L12 (B1–B2), L13 (B1–B3), L23 (B2–B3),
+#   all of the same reactance, so that they share flow as the DC power flow does.
+#   Flow labels on each line, with a small arrow for the direction (positive directions 1→2, 1→3, 2→3). Before: L12 "53.3 MW",
+#   L13 "66.7 MW", L23 "13.3 MW". After: L12 "40.0 MW", L13 "80.0 MW" (drawn in red with the note "limit 75 MW, 107 %"), and L23 drawn
+#   open, dashed, with a breaker symbol open at each end and no flow label.
+#   Numbers come from the DC power flow with injections 120, -40, -80 MW at B1, B2, B3 and equal reactances: angles (relative to B1, in
+#   units of MW times the line reactance) -53.3 at B2 and -66.7 at B3; flow = angle difference / reactance. After the loss of L23 the
+#   flows are 40 and 80 MW (the loads at B2 and B3). The 75 MW limit is for illustration only.
+- id: fig-n1-line-trip
+  title: A three-bus network before and after a line trip
+  kind: schematic
+  component: N1LineTrip
+  symbols: []
+  equations: [post-contingency-flow, dc-power-flow]
+  alt: Two copies of a triangle of three buses. A generator of 120 MW feeds the top bus, loads of 40 and 80 MW hang from the two lower buses. On the left all three lines are in service and carry 53.3, 66.7 and 13.3 MW. On the right the line between the two lower buses is open, and the other two lines carry 40.0 and 80.0 MW, the second above its assumed 75 MW limit.
+  caption: >-
+    The same network before and after losing the line between buses 2 and 3. The 13.3 MW that line carried has nowhere to go but
+    through the other two lines, and line 1–3 takes all of it, {{eq:post-contingency-flow}} with a distribution factor of 1. The flows
+    in each case are the DC power flow's, and the 75 MW limit is invented for the example. A line that passes before and fails after
+    is exactly what an N−1 study looks for; the same example is worked in the problem below.
+
+# SPEC (for the builder): BlockDiagram, a loop read left to right with one feedback lane.
+#   Nodes (id, [col, row], kind, text): state [0,0] block "State estimate (now)"; list [1,0] block "Contingency list"; screen [2,0] block
+#   "Screen: DC load flow, LODF"; ac [3,0] block "AC load flow on the worst cases"; check [4,0] block "Any limit violated?" (use a block;
+#   a diamond is not available); ok [5,0] block "Secure: repeat at the next cycle"; rem [4,1] block "Remedial actions: topology, redispatch,
+#   phase shifter, curative scheme".
+#   Edges: state->list, list->screen, screen->ac, ac->check, check->ok (text "no"), check->rem (fromSide bottom, toSide top, text "yes"),
+#   rem->state (lane 2, feedback, text "re-run with the action applied"; leaving rem on its left side, entering state on its bottom).
+#   One idea per figure: no numbers on this drawing.
+- id: fig-security-loop
+  title: The security-analysis loop of a control centre
+  kind: schematic
+  component: SecurityLoop
+  symbols: []
+  equations: []
+  alt: A flow chart. The current state estimate feeds a contingency list; a fast DC screening with distribution factors passes the worst cases to a full AC load flow; a check asks whether any limit is violated. If not, the loop repeats at the next cycle. If so, remedial actions are chosen and the study is re-run with the action applied.
+  caption: >-
+    What runs in the control room every few minutes. The starting point is the [[state-estimation|state estimate]], the list of
+    contingencies is fixed in advance, the cheap screening discards the cases that are clearly harmless, and only the rest costs a full
+    AC load flow. A violation is not an alarm but a question: which action, applied now or held ready, removes it?
+
+# SPEC (for the builder): BlockDiagram, a signal chain left to right.
+#   Nodes: meas [0,0] block "Measurements: SCADA, PMUs"; topo [1,0] block "Topology processor: breaker and switch status";
+#   obs [2,0] block "Observability check"; est [3,0] block "WLS estimator (iterations)"; bad [4,0] block "Bad-data detection and removal";
+#   state [5,0] block "State: V and angle at every bus"; app [6,0] block "Contingency analysis, OPF, ..."; model [1,1] block "Network model and parameters".
+#   Edges: meas->topo, topo->obs, obs->est, est->bad, bad->state, state->app, model->topo (fromSide top... toSide bottom),
+#   model->est (toSide bottom), bad->est (lane 2 feedback, text "re-estimate without the bad measurement").
+- id: fig-se-chain
+  title: From measurements to a state estimate
+  kind: schematic
+  component: StateEstimationChain
+  symbols: []
+  equations: [wls-normal-equations]
+  alt: A chain of blocks from left to right. Measurements from SCADA and PMUs go to a topology processor that uses breaker status, then an observability check, then the weighted least-squares estimator, then bad-data detection, then the state, and finally the applications. A network model feeds the topology processor and the estimator, and a feedback line returns from bad-data detection to the estimator.
+  caption: >-
+    The state estimator turns raw, redundant, sometimes wrong telemetry into one consistent picture of the grid. It first decides what the
+    network looks like (which breakers are open), checks that the measurements are enough to find the state, solves the normal equations
+    {{eq:wls-normal-equations}} by iteration, and tests the residuals. A measurement flagged as bad is removed and the estimator runs again.
+
+# SPEC (for the builder): Chart, one curve and two marks.
+#   x: number of equal measurements m, unit none, linear, 1 to 20, ticks 1, 5, 10, 15, 20. y: standard deviation of the estimate
+#   (sym estimateUncertainty), unit V, linear, 0 to 520.
+#   Series 1 (tone blue): fn  s / sqrt(m) with s = 500 V (the standard deviation of one measurement), label "equal measurements of 500 V".
+#   Marks: the point (1, 500) labelled "one measurement"; the point (4, 250) labelled "four: half the error"; the point (16, 125) labelled
+#   "sixteen: a quarter".
+#   Formula: for m measurements of the same weight W = 1/s^2, the sum of the weights is m/s^2 and the standard deviation of the estimate
+#   is 1/sqrt(m/s^2) = s/sqrt(m) (wls-estimate-uncertainty with identical weights).
+- id: fig-estimate-vs-redundancy
+  title: Redundancy improves the estimate
+  kind: computed
+  component: EstimateVsRedundancy
+  symbols: [estimateUncertainty]
+  equations: [wls-estimate-uncertainty, weight-from-sigma]
+  alt: A curve falling from 500 volts for one measurement to 125 volts for sixteen, on a horizontal axis from 1 to 20 measurements; three points are marked at 1, 4 and 16 measurements.
+  caption: >-
+    The uncertainty {{sym:estimateUncertainty}} of the weighted mean of m equal measurements, from {{eq:wls-estimate-uncertainty}} with
+    identical weights, falls as one over the square root of m: four times the measurements to halve the error. This is why a state
+    estimator wants more measurements than unknowns, and also why the gain flattens: the tenth measurement adds much less than the second.
+
+# SPEC (for the builder): BlockDiagram used as a matrix, columns are time horizons, rows are the two kinds of operator. Header row 0,
+#   TSO row 1, DSO row 2. Blocks are plain text, left to right, with no edges between rows. Edges only between the headers, left to right.
+#   Headers (row 0): [0,0] "Years ahead (planning)"; [1,0] "Months to years (each connection)"; [2,0] "Day ahead to weeks (operational planning)";
+#   [3,0] "Real time (seconds to hours)"; [4,0] "After the event".
+#   TSO row 1: [0,1] "Scenarios, network development, cost-benefit"; [1,1] "Short circuit, stability, harmonics, connection code";
+#   [2,1] "Outage planning, congestion forecast, capacity calculation, voltage plan"; [3,1] "State estimation, N-1, frequency and voltage control, protection";
+#   [4,1] "Event analysis, model validation, restoration plans".
+#   DSO row 2: [0,2] "Load and generation scenarios, reinforcement"; [1,2] "Hosting capacity, short circuit, protection settings";
+#   [2,2] "Switching plan, forecast of local congestion"; [3,2] "Voltage regulation, flexibility, fault location and restoration";
+#   [4,2] "Outage statistics, reliability indices".
+#   Row labels "TSO" and "DSO" as blocks at [-1,1] and [-1,2] if negative columns are allowed, else add them as a first column.
+- id: fig-operator-horizons
+  title: What a system operator computes, by time horizon
+  kind: schematic
+  component: OperatorHorizons
+  symbols: []
+  equations: []
+  alt: A table with five columns, from planning years ahead to the analysis after an event, and two rows, for the transmission and the distribution operator, each cell naming the studies done at that horizon.
+  caption: >-
+    The studies of a network operator, ordered by how far ahead they look. The questions are the same at every horizon (will the
+    network hold, and at what cost?), but the tools differ: scenarios and cost-benefit years ahead, fast approximate screening in
+    real time. Every study named here has a page, listed in [[operator-studies]].

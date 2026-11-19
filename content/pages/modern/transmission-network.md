@@ -13,6 +13,9 @@ links:
   - { to: telegrapher-equations, type: derives-from, note: the line model }
   - { to: hvdc, type: related }
   - { to: protection, type: used-in }
+  - { to: contingency-analysis, type: related, note: the N-1 criterion, computed }
+  - { to: state-estimation, type: related, note: the picture the control centre works from }
+  - { to: operator-studies, type: related, note: all the studies, by time horizon }
 equations: [three-phase-power, reactive-power, telegrapher-pde]
 problems: [transmission-line-current]
 ---
@@ -50,6 +53,10 @@ The reason is security. Operators plan so that the loss of any single element (a
 **Current of a large plant.** A balanced three-phase flow is described by {{eq:three-phase-power}}, where {{sym:lineVoltage}} is the line-to-line voltage, {{sym:currentRms}} the line current and {{sym:phaseAngle}} the angle between voltage and current. A 1 GW plant at 400 kV and unity power factor sends a line current near 1.4 kA, close to the rating of one circuit. The problem below works this out and shows how the number of circuits follows from it.
 
 **Why reactive power matters.** Lines and transformers are inductive, so carrying current through them consumes reactive power, {{eq:reactive-power}}, and the flow of reactive power is tied to the voltage drop along the line. Reactive power does no work, but it loads the conductors with current, and it cannot be carried far without large voltage deviations. It is therefore produced locally, by generators, capacitor banks, or power electronics, and the voltage is held within about ±5 % at 400 kV <!-- verify: typical operating voltage band at 400 kV (e.g. 380–420 kV, ±5 %) --> by [[voltage-control]].
+
+## What the operator studies
+
+The control centre and the planning office run a handful of calculations on a model of this network ([[operator-studies]] lists them all by time horizon). **N−1 security** asks, for every element on a list, what the flows and voltages would be if it were lost, and what to do now so that the answer is acceptable: it is computed with the DC power flow for speed and the AC load flow for accuracy ([[contingency-analysis]]). It starts from the **state estimate**, the best fit of voltages to the redundant, noisy telemetry ([[state-estimation]]). **Short-circuit studies** give the fault current at every substation, which fixes the rating of the breakers and the settings of the protection ([[short-circuit-calculation]], [[protection]]). **Stability studies** check that angles, voltages and frequency stay in bounds after a fault or a loss of plant ([[transient-stability]], [[voltage-stability]], [[frequency-control]]). **Capacity calculation** turns all of this into the power that markets may exchange across each corridor and border without breaking N−1 ([[electricity-markets]], [[interconnection]]).
 
 ## Problems
 

@@ -1,0 +1,127 @@
+# System-operator studies: sensitivity factors of security analysis, quantities of state estimation.
+
+- id: lineFlowChange
+  latex: '\Delta P_\ell'
+  name: change of the active flow on line ℓ
+  unit: W
+  description: Change of the active power carried by line ℓ, in the direction chosen as positive for that line, when a transfer is imposed or another element is lost.
+  sample: [1.0e5, 1.0e8]
+  page: contingency-analysis
+
+- id: transferPower
+  latex: 'P_\mathrm{t}'
+  name: power of a transfer between two buses
+  unit: W
+  description: Active power injected at one bus and withdrawn at another, with nothing else changed. A way of probing how the network shares a flow between its paths.
+  sample: [1.0e6, 1.0e9]
+  page: contingency-analysis
+
+- id: ptdf
+  latex: '\mathrm{PTDF}_{\ell m}'
+  name: power transfer distribution factor
+  unit: ''
+  description: Share of a transfer between the two terminals of line m that flows on line ℓ, in ℓ's positive direction, as computed by the DC power flow.
+  sample: [0.05, 0.95]
+  page: contingency-analysis
+
+- id: ptdfSelf
+  latex: '\mathrm{PTDF}_{mm}'
+  name: power transfer distribution factor of a line on itself
+  unit: ''
+  description: Share of a transfer between the two terminals of line m that flows on m itself; the rest takes the other paths. Always between 0 and 1.
+  sample: [0.05, 0.95]
+  page: contingency-analysis
+
+- id: lodf
+  latex: '\mathrm{LODF}_{\ell m}'
+  name: line outage distribution factor
+  unit: ''
+  description: Fraction of the flow that line m carried before its outage that is picked up by line ℓ afterwards, in ℓ's positive direction. Negative when the flow on ℓ decreases.
+  sample: [0.05, 5]
+  page: contingency-analysis
+
+- id: lineFlowPre
+  latex: 'P_\ell^{0}'
+  name: flow on line ℓ before the contingency
+  unit: W
+  sample: [1.0e6, 1.0e8]
+  page: contingency-analysis
+
+- id: outagedFlowPre
+  latex: 'P_m^{0}'
+  name: flow on the outaged line m before the contingency
+  unit: W
+  sample: [1.0e6, 1.0e8]
+  page: contingency-analysis
+
+- id: lineFlowPost
+  latex: 'P_\ell^{\mathrm{c}}'
+  name: flow on line ℓ after the contingency
+  unit: W
+  sample: [1.0e6, 1.0e8]
+  page: contingency-analysis
+
+- id: measurement
+  latex: '\mathcal{Z}'
+  name: a measured value
+  unit: V
+  description: One telemetered quantity (a voltage magnitude, a line flow, an injection) as used by the state estimator. Written for a voltage in the live examples; a vector of all of them is written z.
+  aliases: [{ latex: 'z', where: 'state-estimation texts (here z is a position)' }]
+  sample: [1, 1000]
+  page: state-estimation
+
+- id: measurementWeight
+  latex: '\mathcal{W}'
+  name: weight of a measurement
+  unit: 1/V^2
+  description: Weight given to a measurement in the weighted least-squares estimator, the inverse of its variance. A precise measurement weighs more. Written for a voltage in the live examples.
+  aliases: [{ latex: 'w', where: 'state-estimation texts (here w is a length)' }]
+  sample: [1.0e-4, 100]
+  page: state-estimation
+
+- id: wlsCost
+  latex: 'J_\mathrm{WLS}'
+  name: weighted least-squares objective
+  unit: ''
+  description: Sum over all measurements of the squared difference between the measured value and the value computed from the state, each divided by its variance. The state estimator makes it as small as it can.
+  aliases: [{ latex: 'J(\mathbf{x})', where: 'state-estimation texts (here J is a moment of inertia)' }]
+  sample: [0.1, 100]
+  page: state-estimation
+
+- id: estimationState
+  latex: '\mathbf{x}_\mathrm{e}'
+  name: state vector of the estimator
+  unit: ''
+  description: The quantities the estimator solves for, the voltage magnitude and angle at every bus (one angle fixed as reference). Not the dynamic state variables of a simulation model.
+  sample: [1, 2]
+  page: state-estimation
+
+- id: stateCorrection
+  latex: '\Delta\mathbf{x}_\mathrm{e}'
+  name: correction of the estimator state at one iteration
+  unit: ''
+  sample: [1, 2]
+  page: state-estimation
+
+- id: measurementVector
+  latex: '\mathbf{z}'
+  name: vector of all measurements
+  unit: ''
+  sample: [1, 2]
+  page: state-estimation
+
+- id: measurementJacobian
+  latex: '\mathbf{H}'
+  name: Jacobian of the measurement functions
+  unit: ''
+  description: Matrix of the derivatives of every computed measurement with respect to every state variable, evaluated at the current estimate. As sparse as the network.
+  sample: [1, 2]
+  page: state-estimation
+
+- id: weightMatrix
+  latex: '\mathbf{W}'
+  name: diagonal matrix of measurement weights
+  unit: ''
+  description: Diagonal matrix whose entries are the weights of the individual measurements.
+  sample: [1, 2]
+  page: state-estimation

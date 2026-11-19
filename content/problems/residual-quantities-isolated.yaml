@@ -1,0 +1,72 @@
+id: residual-quantities-isolated
+figure: fig-holmgreen-core-balance
+title: The residual current and voltage of a resistive earth fault in an isolated network
+kind: real-case
+difficulty: 3
+minutes: 12
+part: modern
+statement: >-
+  A {{UL}} network has an isolated neutral and a capacitance of {{C0}} per phase to earth, all lines and cables together. Seen from
+  the fault, the positive- and negative-sequence reactances are {{X1}} each. A tree touches phase a, with a fault resistance of {{Rf}}.
+  Find the residual voltage 3U_0 that an open-delta winding would give, and the residual current 3I_0 at the fault.
+given:
+  - { name: UL, symbol: lineVoltage, value: 20000, show: kV }
+  - { name: C0, symbol: capacitance, sub: '0', value: 1.5e-5, show: uF, random: [5.0e-6, 3.0e-5, 1.0e-6] }
+  - { name: w, symbol: angularSpeed, value: 314.1592653589793 }
+  - { name: X1, symbol: reactance, sub: '1', value: 1.2 }
+  - { name: Rf, symbol: resistance, sub: '\mathrm{f}', value: 500, random: [50, 3000, 50] }
+questions:
+  - label: (a)
+    ask: the phase-to-neutral voltage before the fault
+    answer: U
+  - label: (b)
+    ask: the residual voltage U_0 (one third of the open-delta voltage)
+    answer: U0
+  - label: (c)
+    ask: the open-delta voltage 3U_0
+    answer: U3
+    mistakes:
+      - { expr: 'U0', message: 'The open-delta winding adds the three phase voltages, which gives three times the zero-sequence voltage.' }
+  - label: (d)
+    ask: the residual current 3I_0 at the fault, equal to the fault current
+    answer: If
+    mistakes:
+      - { expr: '3 * U / Rf', message: 'The capacitance of the network is in the path of the current as well as the fault resistance: add its reactance to the zero-sequence reactance, as a negative reactance.' }
+steps:
+  - kind: use
+    text: Phase voltage from the line voltage.
+    eq: line-voltage-star
+    solveFor: voltageRms
+    bind: { lineVoltage: UL }
+    as: { name: U, symbol: voltageRms }
+  - kind: use
+    text: The residual voltage with the fault resistance, from the voltage divider of the zero-sequence network.
+    eq: isolated-neutral-residual-voltage
+    solveFor: voltageRms_0
+    bind: { voltageRms: U, angularSpeed: w, capacitance_0: C0, resistance_f: Rf }
+    as: { name: U0, symbol: voltageRms, sub: '0' }
+  - kind: define
+    text: The open-delta winding adds the three phase voltages, that is, three times the zero-sequence voltage (the definition of the residual voltage).
+    expr: '3 * U0'
+    latex: '3U_0 = U_a + U_b + U_c'
+    as: { name: U3, symbol: voltageRms, sub: '\mathrm{res}' }
+  - kind: use
+    text: The capacitive reactance of one phase to earth.
+    eq: capacitive-reactance
+    solveFor: capacitiveReactance
+    bind: { angularSpeed: w, capacitance: C0 }
+    as: { name: XC, symbol: capacitiveReactance }
+  - kind: define
+    text: In the zero-sequence network the capacitance is a negative reactance.
+    expr: '-XC'
+    latex: 'X_0 = -X_C'
+    as: { name: X0, symbol: reactance, sub: '0' }
+  - kind: use
+    text: The three sequence networks in series, with 3 R_f; the residual current is the fault current.
+    eq: slg-fault-current-rf
+    solveFor: currentRms_f
+    bind: { voltageRms: U, reactance_1: X1, reactance_2: X1, reactance_0: X0, resistance_f: Rf }
+    as: { name: If, symbol: currentRms, sub: '\mathrm{f}' }
+checks:
+  - 'About 11.5 kV, 1.62 kV, 4.85 kV and 22.9 A. The residual voltage is 14 % of the phase voltage, against 100 % for a solid fault, and the residual current is 14 % of the 163 A of the solid fault.'
+  - 'Both fall in the same proportion with the fault resistance, which is why a residual-voltage threshold and a residual-current threshold set the largest fault resistance that the protection can detect.'
