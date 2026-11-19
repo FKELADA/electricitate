@@ -1,0 +1,217 @@
+# Part III/IV, second wave, "grids" batch: microgrids, black start, offshore grids, inverter-only grids, supergrids.
+# All entries are drawings to be built by the main session with the layout components (Chart, BlockDiagram, OneLine).
+# Every number below is an assumption chosen for the drawing, with the formula used; none is a measurement.
+
+# SPEC (for the builder): OneLine. A 400 V microgrid behind one point of common coupling (PCC).
+#   Buses: "Main grid 20 kV" (top, slack source symbol, labelled "Main grid"), "MG bus 400 V" (horizontal busbar).
+#   Between them, from the top: a circuit breaker labelled "PCC" (the point of common coupling), then a two-winding
+#   transformer "20/0.4 kV, 1 MVA".
+#   On the 400 V bus, five feeders hang down, each with its own breaker: (1) "PV 500 kWp" through an inverter box
+#   labelled "grid-following"; (2) "Battery 500 kW / 1 MWh" through an inverter box labelled "grid-forming";
+#   (3) "Diesel 400 kVA", a synchronous generator symbol (G); (4) "Critical load 300 kW"; (5) "Other loads 400 kW".
+#   A dashed line from a box "Microgrid controller" (beside the bus) to the PCC breaker, the battery inverter, the
+#   diesel set and the PV inverter, labelled "set points and measurements". Add a small note at the PCC breaker:
+#   "opens: island".
+- id: fig-microgrid-oneline
+  title: A small microgrid and its point of common coupling
+  kind: schematic
+  component: MicrogridOneLine
+  symbols: []
+  equations: []
+  alt: One-line diagram. A main grid at 20 kV connects through a breaker called the point of common coupling and a 20/0.4 kV transformer to a 400 V bus. A PV plant through a grid-following inverter, a battery through a grid-forming inverter, a diesel generator, a critical load and other loads hang from the bus, each behind a breaker. A dashed line links a microgrid controller to the main breaker and to the three sources.
+  caption: >-
+    The anatomy of a microgrid: sources, loads and one breaker, the point of common coupling (PCC), that separates it from the
+    main grid. With the PCC closed the main grid sets the voltage and frequency. When it opens, the battery inverter, which is
+    [[grid-forming|grid-forming]], takes over that job, and the PV inverter and the diesel set follow it. The controller coordinates them
+    ([[microgrids]]).
+
+# SPEC (for the builder): Chart. Droop lines of two grid-forming units that share an island.
+#   x axis: active power delivered, P, in kW, 0 to 500, linear, ticks every 100. y axis: frequency, f, in Hz, from 48.4 to 50.2.
+#   Series 1 (tone A, label "unit A, 500 kVA, R_p = 2 %"): f = 50 (1 - 0.02 P / 500) for P from 0 to 500 (ends at 49.0 Hz).
+#   Series 2 (tone B, label "unit B, 250 kVA, R_p = 3 %"): f = 50 (1 - 0.03 P / 250) for P from 0 to 250 (ends at 48.5 Hz).
+#   Both formulas are the governor-droop law solved for f, with the set point at 50 Hz at no load.
+#   Horizontal rule at f = 49.6 Hz, label "common frequency 49.6 Hz". Marks on it: unit A at P = 200 kW
+#   (= 500 * (0.4/50)/0.02), unit B at P = 66.7 kW (= 250 * (0.4/50)/0.03), labelled "200 kW" and "67 kW".
+#   Note: "same frequency, shares in proportion to rating over droop: total 267 kW".
+- id: fig-microgrid-droop
+  title: Two droop lines, one frequency
+  kind: computed
+  component: MicrogridDroop
+  symbols: [frequency, activePower, droop]
+  equations: [governor-droop]
+  alt: Two straight lines of frequency against power, one from 50 to 49 hertz over 500 kilowatts and one from 50 to 48.5 hertz over 250 kilowatts. A horizontal line at 49.6 hertz crosses them at 200 and 67 kilowatts.
+  caption: >-
+    Droop sharing, from {{eq:governor-droop}}. In an island there is one frequency, so each unit sits where its line meets
+    it: the stiffer line (smaller {{sym:droop}} for its rating) takes more. Here the units deliver 200 kW and 67 kW at 49.6 Hz,
+    in the ratio of rating over droop (500/0.02 to 250/0.03, three to one), and nobody had to tell them.
+
+# SPEC (for the builder): BlockDiagram. Restoration sequence of a blacked-out grid, bottom-up and top-down.
+#   Nodes (id, col, row, kind, text):
+#     dead   (0,0) block "Blackout: no voltage anywhere"
+#     bs     (1,0) block "Black-start units start without outside supply (hydro, gas turbine, diesel, battery)"
+#     crank  (2,0) block "Cranking path: energise a line to a large plant's auxiliaries"
+#     grow   (3,0) block "Large units restart; island grows with load in small blocks"
+#     sync   (4,0) block "Resynchronise the islands (check angle, voltage, frequency)"
+#     full   (5,0) block "Reconnect to neighbours; restore remaining load"
+#     nb     (1,1) block "Healthy neighbouring grid (top-down)"
+#     tie    (2,1) block "Energise the tie lines, take first loads"
+#     chk    (3,2) block "Frequency or voltage out of limits? Shed the last block and wait"
+#   Edges: dead->bs; bs->crank; crank->grow; grow->sync; sync->full; nb->tie; tie->sync (label "second island");
+#     grow->chk (lane below, label "each block"); chk->grow (label "stabilised").
+- id: fig-restoration-sequence
+  title: The sequence of a restoration
+  kind: schematic
+  component: RestorationSequence
+  symbols: []
+  equations: []
+  alt: A flow of six boxes from blackout to full restoration. Black-start units start, a cranking path energises the auxiliaries of a large plant, the island grows in blocks, islands are resynchronised, then the grid is reconnected. A second branch starts from a healthy neighbouring grid and joins at the resynchronisation. A feedback box checks frequency and voltage after each block.
+  caption: >-
+    The two directions of a restoration, as in the Iberian case ([[iberian-blackout-2025]]): *bottom-up* from plants that can start
+    alone, and *top-down* from a healthy neighbour. Each load block is followed by a check, because a small island
+    has little inertia and little reactive margin ([[black-start-restoration]]).
+
+# SPEC (for the builder): Chart. Frequency fall caused by one block of load on a lone black-start unit.
+#   x axis: block size as a share of the unit's rating, ΔP/P, in %, 0 to 70, linear. y axis: steady-state frequency
+#   deviation magnitude |Δf|, in Hz, 0 to 2.0, linear.
+#   Series 1 (label "droop 3 %"): |Δf| = 0.03 * 50 * x/100 (x in %). Series 2 (label "droop 5 %"): |Δf| = 0.05 * 50 * x/100.
+#   These are the governor-droop law solved for Δf, f = 50 Hz.
+#   Horizontal rule at 1 Hz, label "assumed limit 1 Hz". Marks: (40, 1.0) on series 2 "40 %"; (66.7, 1.0) on series 1 "67 %".
+- id: fig-black-start-block
+  title: How big a block can a black-start unit pick up?
+  kind: computed
+  component: BlackStartBlock
+  symbols: [droop, frequencyDeviation]
+  equations: [governor-droop]
+  alt: Two straight lines of frequency deviation against load block size from 0 to 70 percent of the unit's rating, one for a 3 percent droop and one for a 5 percent droop, with a horizontal line at 1 hertz crossed at 67 and 40 percent.
+  caption: >-
+    The settled frequency fall is {{sym:droop}} times {{sym:frequency}} times the block, as a share of the rating, from
+    {{eq:governor-droop}}. If the unit may sag by 1 Hz, a 5 % droop allows a block of 40 % of its rating and a 3 % droop
+    67 %. The first instants are harder than the settled value: the initial rate of change of frequency, {{eq:rocof}},
+    is large when the island has little inertia.
+
+# SPEC (for the builder): OneLine. A four-terminal offshore DC grid (the brief asked for three terminals with two wind farms
+#   and two onshore stations, which makes four; draw four).
+#   Terminals (converter symbol: AC/DC box), left to right, DC voltage ±320 kV (640 kV pole to pole):
+#     W1 "Wind farm 1, 1 GW" (offshore platform, AC side: 66 kV collector bus with a wind-turbine symbol),
+#     W2 "Wind farm 2, 1 GW" (offshore platform, same drawing),
+#     C1 "Onshore station 1, 1.2 GW" (AC side: grid A, 400 kV bus),
+#     C2 "Onshore station 2, 1.2 GW" (AC side: grid B, 400 kV bus).
+#   DC cables (double line, "DC"): W1-C1 100 km; W2-C2 120 km; W1-W2 40 km (the link that makes the grid meshed).
+#   At every cable end a DC breaker symbol (box with a switch) labelled "DCCB": six in all.
+#   Shaded or dashed outline around W1, W2 and the W1-W2 cable: "offshore hub".
+#   Labels: "grid-forming converter" at W1 and W2 (they set the offshore AC voltage); "DC voltage control" at C1.
+- id: fig-dc-grid-offshore
+  title: A small multi-terminal DC grid for offshore wind
+  kind: schematic
+  component: DcGridOffshore
+  symbols: []
+  equations: []
+  alt: >-
+    One-line diagram of four converter stations on a DC network. Two offshore stations, each fed by a wind farm, and two onshore stations connected to two AC grids. Three DC cables join them: each wind farm to its onshore station, and the two offshore stations to each other. Every cable end carries a DC breaker.
+  caption: >-
+    Two wind farms, two shores. The cable between the wind farms makes a mesh: if one export cable is out, its wind farm can
+    still deliver through the other. The price is the fault problem: a short circuit on any cable is seen by every converter,
+    so each cable end needs a DC breaker, or a converter that can block the fault current ([[offshore-grids]], [[hvdc]]).
+
+# SPEC (for the builder): Chart. Active power that an AC submarine cable can deliver, against its length.
+#   x axis: cable length, in km, 0 to 250, linear. y axis: deliverable active power as a share of the cable's rating, in %, 0 to 100.
+#   Series 1 (label "reactors at one end"): y = 100 * sqrt(1 - (x/139)^2) for x from 0 to 139 (it ends at 0 there).
+#   Series 2 (dashed, label "reactors at both ends"): y = 100 * sqrt(1 - (x/278)^2) for x from 0 to 250.
+#   Formula: P = sqrt(S^2 - Q^2) with Q = S x / l_c (charging power grows linearly with length) and l_c = S/(omega C' U_L^2);
+#   l_c = 139 km for a 220 kV cable rated 380 MVA with C' = 0.18 uF/km, omega = 2 pi 50 (both the same cable as the problem).
+#   Marks: (80, 81.7) on series 1 "80 km: 82 %"; (139, 0) "critical length 139 km"; vertical rule at 80 km optional.
+- id: fig-hvac-cable-reach
+  title: Why AC cables run out of reach
+  kind: computed
+  component: HvacCableReach
+  symbols: [length, activePower]
+  equations: [cable-critical-length, apparent-power-pythagoras, line-charging-power]
+  alt: Two curves of deliverable power against cable length, both starting at 100 percent at zero length. The curve for a cable compensated at one end falls to 82 percent at 80 kilometres and to zero at 139 kilometres. The curve for reactors at both ends falls more slowly, to about 96 percent at 80 kilometres and to zero at 278 kilometres.
+  caption: >-
+    A 220 kV cable of 380 MVA. The charging power rises in proportion to length ({{eq:line-charging-power}}) and takes its share
+    of the cable's rating, leaving {{sym:activePower}} = sqrt(S² - Q²) for the load. At 80 km only 82 % of the rating can be
+    used, and at 139 km nothing. Reactors at both ends double the reach, which is still short of a far offshore
+    wind farm: hence [[hvdc]].
+
+# SPEC (for the builder): Chart (log-log). Rate of change of frequency of a small island after a loss of generation.
+#   x axis: inertia constant H, in s, 0.1 to 10, log. y axis: magnitude of the initial RoCoF, in Hz/s, 0.1 to 100, log.
+#   Series 1 (label "loss of 12 % of the rating"): y = 50 * 0.12 / (2 x) = 3/x. Series 2 (label "loss of 4 %"): y = 50 * 0.04 / (2 x) = 1/x.
+#   Formula: rocof, df/dt = f dP / (2 H S), with dP/S = 0.12 or 0.04, f = 50 Hz.
+#   Horizontal rule at 0.5 Hz/s, label "assumed limit 0.5 Hz/s". Marks: (6, 0.5) on series 1 "H = 6 s"; (2, 1.5) on series 1 "H = 2 s: 1.5 Hz/s".
+#   Vertical band or arrow at the left edge, label "converter's own DC link: about 0.003 s, off the chart".
+- id: fig-island-rocof
+  title: Frequency speed after a loss, against the inertia constant
+  kind: computed
+  component: IslandRocof
+  symbols: [inertiaConstant, frequencyRate]
+  equations: [rocof, virtual-inertia-droop, dc-link-time-constant]
+  alt: Two straight lines on logarithmic axes, falling with the inertia constant from about 30 hertz per second at 0.1 seconds to 0.3 hertz per second at 10 seconds for a loss of 12 percent, and a third of that for a loss of 4 percent. A horizontal line at 0.5 hertz per second is crossed at an inertia constant of 6 seconds.
+  caption: >-
+    {{eq:rocof}} drawn for an island that loses 12 % or 4 % of its rating. To stay under 0.5 Hz/s after a 12 % loss the
+    island needs {{sym:inertiaConstant}} = 6 s, near the top of what large synchronous machines have. A converter's own DC link
+    holds about three thousandths of a second ({{eq:dc-link-time-constant}}), so the inertia must come from a source behind it,
+    shaped by a control such as {{eq:virtual-inertia-droop}}.
+
+# SPEC (for the builder): BlockDiagram, two columns, left to right, no feedback, edges labelled "replaced by".
+#   Left column (what a synchronous machine gives, kind block), rows 0 to 3:
+#     m1 "Kinetic energy of the rotor (inertia)"; m2 "Synchronising torque between rotors";
+#     m3 "Fault current of 5 to 8 times rating"; m4 "Voltage and frequency reference (EMF behind a reactance)".
+#   Right column (what an inverter-only grid uses, kind block), rows 0 to 3:
+#     c1 "Energy source behind the DC link, and a control that shows it as inertia";
+#     c2 "Angle control of grid-forming units (droop or virtual machine)";
+#     c3 "Current limited to 1.1-1.5 times rating: protection and fault current redesigned";
+#     c4 "Grid-forming voltage source, with enough of them".
+#   Edges: m1->c1, m2->c2, m3->c3, m4->c4, each labelled "replaced by".
+- id: fig-machine-services
+  title: What the machines gave, and what replaces it
+  kind: schematic
+  component: MachineServices
+  symbols: []
+  equations: []
+  alt: >-
+    Four rows. On the left, what a synchronous machine provides: rotor energy, synchronising torque, fault current and a voltage reference. On the right, the converter-based counterpart of each: an energy source with an inertia-like control, angle control of grid-forming units, current limits with redesigned protection, and grid-forming voltage sources.
+  caption: >-
+    A grid without synchronous machines must provide each of four services on purpose, since none of them comes for free any
+    more. The right-hand side is available today for the first, the second and the fourth. The third is the hardest, because it is
+    set by the semiconductors, not by a control law ([[inverter-only-grids]], [[grid-forming]]).
+
+# SPEC (for the builder): Chart. Total cost of an AC and of a DC link against distance, with the break-even.
+#   x axis: distance l, in km, 0 to 1500, linear. y axis: total cost, in million euros, 0 to 3200, linear.
+#   Series 1 (label "AC"): y = 150 + 2.0 x. Series 2 (label "DC"): y = 900 + 1.0 x.
+#   These are link-cost, Pi = Upsilon + Lambda l, with Upsilon_ac = 150, Lambda_ac = 2.0 M euro/km, Upsilon_dc = 900, Lambda_dc = 1.0 M euro/km
+#   (illustrative numbers for a 6 GW overhead link; they are assumptions, not quotes).
+#   Mark at (750, 1650) labelled "break-even 750 km". Vertical rule there. Bands: left of the rule "AC cheaper", right "DC cheaper".
+#   Optional marks on the y axis at x = 0: "AC terminals 150", "DC converters 900".
+- id: fig-ac-dc-break-even
+  title: Where DC becomes cheaper than AC
+  kind: computed
+  component: AcDcBreakEven
+  symbols: [length, totalCost]
+  equations: [link-cost, break-even-distance]
+  alt: Two straight lines of cost against distance. The AC line starts low and rises steeply; the DC line starts high and rises slowly. They cross at 750 kilometres, to the left of which AC is cheaper and to the right DC.
+  caption: >-
+    {{eq:link-cost}} for both technologies with assumed round numbers: cheap stations and a dear line for AC, dear
+    converters and a cheaper line for DC. The lines cross at {{eq:break-even-distance}}, here 750 km, in the usual range for
+    overhead lines. For submarine cables the crossing is much closer, because the charging current ({{eq:cable-critical-length}})
+    adds a physical limit to the cost one.
+
+# SPEC (for the builder): Chart. What an AC line and a DC link can carry, against distance.
+#   x axis: distance l, in km, 0 to 2000, linear. y axis: transmitted power, in GW, 0 to 7, linear.
+#   Series 1 (label "AC 765 kV, one circuit, angle 30 deg"): y = min(4, 975/x), x from 50 to 2000.
+#     Formula: power-transfer, P = U_L^2 sin(delta) / (X' l) with U_L = 765 kV, delta = 30 deg, X' = 0.3 ohm/km,
+#     which gives 975 GW km / l, capped at 4 GW, the thermal limit assumed for one circuit.
+#   Series 2 (dashed, label "AC with 50 % series compensation"): y = min(4, 1950/x), x from 50 to 2000.
+#   Series 3 (label "DC bipole +-800 kV"): y = 6, flat (thermal limit of the conductors; length only adds losses).
+#   Marks: (1000, 0.975) on series 1 "1000 km: 1 GW"; (488, 4) on series 2 "compensated AC leaves its thermal limit at 490 km".
+#   Note: "AC limited by angle, DC by conductors".
+- id: fig-ac-dc-capability
+  title: Angle limits the AC line, not the DC link
+  kind: computed
+  component: AcDcCapability
+  symbols: [length, activePower]
+  equations: [power-transfer, hvdc-line-loss]
+  alt: Transmitted power against distance up to 2000 kilometres. The AC curves are flat at 4 gigawatts for short distances and then fall as one over distance, reaching about 1 gigawatt at 1000 kilometres, or about 2 with compensation. The DC line is flat at 6 gigawatts.
+  caption: >-
+    The same trade as in {{eq:power-transfer}}. At a given angle the power of an AC line falls in proportion to its reactance, so
+    to its length; beyond a few hundred kilometres the stability limit, not the conductors, sets the capacity. A DC link has no
+    angle to hold: its reach is limited by its losses ({{eq:hvdc-line-loss}}) and by the price of the line.

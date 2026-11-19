@@ -1,0 +1,44 @@
+id: companion-conductance
+figure: fig-companion-models
+title: An inductor and a capacitor at 50 microseconds
+kind: direct
+difficulty: 2
+minutes: 6
+part: modern
+statement: >-
+  An EMT program uses the trapezoidal rule with a time step of {{h}}. A reactor of inductance {{L}} and a capacitor of
+  capacitance {{C}} are each replaced by their companion model. What is the conductance of the resistor that replaces
+  each of them?
+given:
+  - { name: h, symbol: timeStep, value: 5.0e-5, show: us, random: [1.0e-5, 2.0e-4, 1.0e-5] }
+  - { name: L, symbol: inductance, value: 0.1, show: mH, random: [0.01, 1, 0.01] }
+  - { name: C, symbol: capacitance, value: 1.0e-5, show: uF, random: [1.0e-6, 1.0e-4, 1.0e-6] }
+questions:
+  - label: (a)
+    ask: the conductance that replaces the inductor
+    answer: GL
+    hints: ['The companion conductance of an inductor falls as its inductance grows, and grows with the step.']
+    mistakes:
+      - { expr: 'h / L', message: 'The trapezoidal rule averages the two ends of the step, which brings a factor 1/2: G = h/(2L).' }
+  - label: (b)
+    ask: the conductance that replaces the capacitor
+    answer: GC
+    hints: ['For a capacitor it is the other way round: the conductance grows with the capacitance and falls as the step grows.']
+    mistakes:
+      - { expr: 'C / h', message: 'Do not forget the factor 2 of the trapezoidal rule: G = 2C/h.' }
+steps:
+  - kind: use
+    text: Companion conductance of the inductor.
+    eq: companion-inductor
+    solveFor: conductance_eq
+    bind: { timeStep: h, inductance: L }
+    as: { name: GL, symbol: conductance_eq, sub: '\mathrm{L}' }
+  - kind: use
+    text: Companion conductance of the capacitor.
+    eq: companion-capacitor
+    solveFor: conductance_eq
+    bind: { timeStep: h, capacitance: C }
+    as: { name: GC, symbol: conductance_eq, sub: '\mathrm{C}' }
+checks:
+  - 'G_L = 0.25 mS, a resistance of 4 kΩ; G_C = 0.4 S, a resistance of 2.5 Ω. The two differ by a factor of 1600: the inductor looks almost open for such a short step, the capacitor almost a short circuit, because over 50 µs a reactor can hardly change its current, whereas a capacitor can absorb a large current with a small change in voltage.'
+  - 'Halving the step halves G_L and doubles G_C; this is why G must be rebuilt when the step changes.'

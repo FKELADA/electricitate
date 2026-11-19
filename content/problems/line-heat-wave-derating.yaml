@@ -1,0 +1,42 @@
+id: line-heat-wave-derating
+title: What a heat wave does to a line's capacity
+kind: real-case
+difficulty: 2
+minutes: 7
+part: future
+statement: >-
+  An overhead conductor may not exceed {{Tc}}. It has a resistance of {{Rl}} and loses {{g}} to the air, per metre of
+  length and per kelvin of temperature difference (no sun, radiation neglected). Find the largest current it can carry
+  on a mild day at {{Ta1}}, and during a heat wave at {{Ta2}}.
+given:
+  - { name: Tc, symbol: temperature, sub: '\mathrm{cond}', value: 353.15 }
+  - { name: Rl, symbol: resistancePerLength, value: 7.0e-5, show: ohm/km, random: [4.0e-5, 1.0e-4, 5.0e-6] }
+  - { name: g, symbol: thermalConductancePerLength, value: 1.5, random: [1.0, 3.0, 0.1] }
+  - { name: Ta1, symbol: temperature, sub: '\mathrm{a1}', value: 303.15 }
+  - { name: Ta2, symbol: temperature, sub: '\mathrm{a2}', value: 318.15 }
+questions:
+  - label: (a)
+    ask: >-
+      the ampacity at the first ambient temperature (temperatures are given in kelvin: 303.15 K is 30 °C)
+    answer: I1
+  - label: (b)
+    ask: the ampacity during the heat wave (318.15 K is 45 °C)
+    answer: I2
+    mistakes:
+      - { expr: 'I1 * (Tc - Ta2) / (Tc - Ta1)', message: 'The current goes with the square root of the temperature margin, not with the margin itself: the heat is I² R.' }
+steps:
+  - kind: use
+    text: Heat generated per metre equals heat given to the air; solve for the current at the first ambient temperature.
+    eq: conductor-ampacity
+    solveFor: currentRms
+    bind: { thermalConductancePerLength: g, temperature_cond: Tc, temperature_amb: Ta1, resistancePerLength: Rl }
+    as: { name: I1, symbol: currentRms, sub: '1' }
+  - kind: use
+    text: The same balance with the hotter air.
+    eq: conductor-ampacity
+    solveFor: currentRms
+    bind: { thermalConductancePerLength: g, temperature_cond: Tc, temperature_amb: Ta2, resistancePerLength: Rl }
+    as: { name: I2, symbol: currentRms, sub: '2' }
+checks:
+  - 'About 1035 A at 30 °C and 866 A at 45 °C: 16 % less. On a three-phase 400 kV line (√3 U I) that is about 717 MVA against 600 MVA.'
+  - 'A real rating, by IEEE 738, also counts solar heating, radiation and the wind; the loss of capacity per kelvin is of the same order.'

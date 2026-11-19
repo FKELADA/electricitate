@@ -1,0 +1,163 @@
+# Part III and IV drawings, second wave: markets, smart meters, hosting capacity, communities, electric vehicles.
+# Every entry below is a SPEC for the builder (src/figures/): the numbers are illustrative but internally consistent.
+
+# SPEC (for the builder): Chart. A merit-order supply stack, illustrative numbers (a fictional system of 95 GW).
+#   x: cumulative capacity, symbol activePower, unit GW, range 0 to 100, ticks every 20.
+#   y: price / marginal cost, symbol marketPrice, unit €/MWh, range 0 to 200, ticks every 50.
+#   Series 1 (tone: neutral, solid, step function, direct labels on the steps), points (GW, €/MWh):
+#     (0,0) (25,0) (25,10) (55,10) (55,100) (75,100) (75,140) (85,140) (85,170) (95,170)
+#     Step labels: "wind and solar" (0-25 GW, 0), "nuclear" (25-55, 10), "gas CCGT" (55-75, 100), "coal" (75-85, 140),
+#     "gas OCGT" (85-95, 170).
+#   Two vertical rules (tone: red): demand 65 GW, labelled "demand, low"; demand 88 GW, labelled "demand, high".
+#   Two horizontal marks (tone: red, dashed) from the y axis to the rule: at 100 labelled "clearing price 100"
+#     (the rule at 65 GW meets the CCGT step), and at 170 labelled "clearing price 170" (the rule at 88 GW meets
+#     the OCGT step).
+#   Formula: the stack is the marginal cost sorted in increasing order against cumulative capacity; the clearing price
+#     is the cost of the unit under the demand rule (clearing-price). Units: nuclear 10, CCGT about 100, coal about 140
+#     and OCGT about 170 €/MWh come from fuel price / efficiency + carbon emission factor x allowance price, with gas
+#     at 40 €/MWh, coal at 25 €/MWh and a carbon price of 80 €/t (CCGT: 40/0.55 + 0.37 x 80 = 103; coal: 25/0.38 + 0.9 x 80
+#     = 138; OCGT: 40/0.35 + 0.55 x 80 = 158; rounded and rounded up to keep the order obvious). Say "illustrative" in the note.
+- id: fig-merit-order
+  title: The merit order and two clearing prices
+  kind: computed
+  component: MeritOrder
+  symbols: [marketPrice, activePower]
+  equations: [clearing-price]
+  alt: A staircase of marginal cost against cumulative capacity in gigawatts, rising from zero for wind and solar, through 10 euros per megawatt-hour for nuclear, 100 for combined-cycle gas, 140 for coal to 170 for open-cycle gas. A vertical line at 65 gigawatts meets the 100 step and one at 88 gigawatts the 170 step, each with a dashed line across to the price axis.
+  caption: >-
+    Units are sorted by marginal cost and accepted until the demand is covered; the last unit sets the price for all,
+    {{eq:clearing-price}}. A mild demand (65 GW) is met up to the gas combined cycles and the price is 100 €/MWh; a
+    peak (88 GW) needs the most expensive units and the price jumps to 170. More wind and solar slide the whole
+    staircase to the right and the price falls, even though the demand has not changed. Illustrative numbers, not data.
+
+# SPEC (for the builder): Chart. A household's load over 24 hours before and after a time-of-use tariff, with the
+#   cheap hours shaded.
+#   x: time of day, symbol time, unit h, range 0 to 24, ticks every 4.
+#   y: power of one household, symbol activePower, unit kW, range 0 to 2.5, ticks every 0.5.
+#   Series 1 (tone: neutral, dashed, label "before"): 0.3 + 0.5*exp(-((x-7.5)/1)^2) + 1.2*exp(-((x-19.5)/1.5)^2)
+#   Series 2 (tone: red, solid, label "after"): 0.3 + 0.5*exp(-((x-7.5)/1)^2) + 0.6*exp(-((x-19.5)/1.5)^2)
+#       + 0.6*exp(-((x-1)/1.5)^2) + 0.6*exp(-((x-25)/1.5)^2)
+#     (the third term moves half of the evening peak to the night; the last two terms are one bump wrapped around
+#     midnight, so the daily energy is unchanged: 0.6 x 1.5 x sqrt(pi) = 1.6 kWh moved.)
+#   Band (tone: blue, light): from 22 h to 24 h and from 0 h to 6 h, label "cheap hours".
+#   Mark: the evening peak of "before" at (19.5, 1.5), label "peak 1.5 kW".
+- id: fig-tariff-load-shift
+  title: A time-of-use tariff moves a household's load
+  kind: computed
+  component: TariffLoadShift
+  symbols: [activePower, time]
+  equations: [energy-power]
+  alt: Two curves of a household's power over 24 hours; the dashed one has a small morning bump near 0.8 kilowatt and a tall evening peak of 1.5 kilowatts; the solid red one has the same morning bump, an evening peak of 0.9 kilowatt and a new bump of about 0.9 kilowatt after midnight inside a shaded band of cheap night hours.
+  caption: >-
+    A household that responds to a night-time discount keeps its habits except for one flexible load (a water heater, a
+    dishwasher, a car charger) that it moves into the cheap hours. The energy under the curve, {{eq:energy-power}},
+    is the same: about 1.6 kWh moved. Multiplied by a million households, the evening peak drops by 600 MW.
+
+# SPEC (for the builder): Chart. Voltage profile along a low-voltage feeder at noon, with and without solar panels.
+#   x: distance from the transformer, symbol length, unit m, range 0 to 400, ticks every 100.
+#   y: phase voltage, symbol voltageRms, unit V, range 215 to 265, ticks every 10.
+#   With s = x/400 and U(x) = 234.6 - k*230*(2s - s^2) (the transformer holds 1.02 pu = 234.6 V at the start; a load or
+#   generation spread evenly along the feeder gives this parabola; the end value is 234.6 - 230 k):
+#   Series 1 (neutral, solid, label "evening, load only"): k = 0.04  -> ends at 225.4 V.
+#   Series 2 (blue, solid, label "noon, moderate solar"): k = -0.05  -> ends at 246.1 V.
+#   Series 3 (red, solid, label "noon, high solar"): k = -0.10 -> ends at 257.6 V.
+#   Horizontal rule (red, dashed): 253 V, label "+10 % limit (253 V)".
+#   Mark: dot at (400, 257.6) with label "limit exceeded at the last house".
+- id: fig-feeder-voltage-profile
+  title: Voltage along a feeder with and without solar panels
+  kind: computed
+  component: FeederVoltageProfile
+  symbols: [voltageRms, length]
+  equations: [voltage-drop-approx, pv-hosting-limit]
+  alt: Voltage against distance from the transformer for a 400-metre low-voltage feeder. A grey curve falls from 234.6 volts to 225 volts at the end. A blue curve at noon with moderate solar rises to 246 volts at the end, and a red curve with high solar rises to 258 volts, crossing a dashed line at 253 volts before the last house.
+  caption: >-
+    {{eq:voltage-drop-approx}} with the sign reversed: when the houses export more than they use, the current flows
+    towards the transformer and the voltage is highest at the end of the feeder, not at its start. The feeder is
+    limited not by its conductors' heat but by the moment the red curve crosses the upper limit, which sets the
+    hosting capacity {{eq:pv-hosting-limit}}. Illustrative values for a feeder with an evenly spread load.
+
+# SPEC (for the builder): Chart. A Volt-VAr characteristic of a PV inverter, illustrative.
+#   x: voltage at the inverter, symbol voltageRms, unit per unit of nominal (U/U_n), range 0.90 to 1.10, ticks every 0.02.
+#   y: reactive power of the inverter as a fraction of its apparent power rating, symbol reactivePower, per unit
+#     (Q/S_n), range -0.5 to 0.5, ticks every 0.25; positive = injects reactive power (raises the voltage), negative =
+#     absorbs it.
+#   Series (red, solid), points (U/U_n, Q/S_n): (0.90, 0.436) (0.94, 0.436) (0.97, 0) (1.03, 0) (1.06, -0.436)
+#     (1.10, -0.436). The plateaus at +/-0.436 correspond to power factor 0.9 (sin(acos 0.9) = 0.436).
+#   Bands (grey, light): dead band 0.97 to 1.03, label "dead band".
+#   Marks: (1.06, -0.436) label "full absorption"; (0.94, 0.436) label "full injection".
+- id: fig-volt-var-curve
+  title: A Volt-VAr curve
+  kind: computed
+  component: VoltVarCurve
+  symbols: [voltageRms, reactivePower]
+  equations: [voltage-drop-approx]
+  alt: A line of reactive power against voltage in per unit, flat at plus 0.44 up to 0.94, falling to zero at 0.97, zero in a shaded dead band to 1.03, then falling to minus 0.44 at 1.06 and flat to 1.10.
+  caption: >-
+    The inverter measures its own terminal voltage and absorbs reactive power when it is high, injects when it is low;
+    the dead band keeps it from acting on small variations. The slope sets how strongly neighbouring inverters push
+    against one another: too steep, and they oscillate. Breakpoints and the power-factor limit here are illustrative;
+    grid codes fix them for each country.
+
+# SPEC (for the builder): Chart. Fictional energy community of 20 households and one shared 60 kW (peak) PV plant.
+#   x: time of day, symbol time, unit h, range 0 to 24, ticks every 4.
+#   y: power, symbol activePower, unit kW, range 0 to 70, ticks every 10.
+#   Series 1 (blue, solid, label "PV"): 60*max(0, sin(pi*(x-6)/12)) for 6 <= x <= 18, zero elsewhere.
+#   Series 2 (neutral, solid, label "community load"): 12 + 14*exp(-((x-8)/1.5)^2) + 8*exp(-((x-13)/2)^2) + 28*exp(-((x-20)/2)^2)
+#   Series 3 (red, filled below the curve, label "consumed locally"): min(PV, load) at every x.
+#   Note (text on the figure): print the integrals computed numerically: self-consumption rate = integral of series 3 /
+#     integral of series 1 and self-sufficiency rate = integral of series 3 / integral of series 2 (roughly 0.4 each;
+#     compute them and print the exact values in the note, and tell the author if they differ from "a bit over 40 %").
+- id: fig-community-balance
+  title: What a community consumes locally
+  kind: computed
+  component: CommunityBalance
+  symbols: [activePower, time, selfConsumptionRate, selfSufficiencyRate]
+  equations: [self-consumption-rate, self-sufficiency-rate]
+  alt: Over 24 hours, a bell-shaped blue curve for solar power peaking at 60 kilowatts at noon, a neutral load curve with a morning bump, a smaller midday bump and a larger evening peak, and a red shaded area below both, where solar and load overlap, between about 6 am and 6 pm.
+  caption: >-
+    Where the sun shines and the community consumes at the same time, the energy is used locally (red area); the rest
+    of the solar surplus goes to the grid and the evening demand comes from it. The shaded energy over the solar
+    energy is the self-consumption rate {{eq:self-consumption-rate}}; over the load energy, the self-sufficiency rate
+    {{eq:self-sufficiency-rate}}. Neither the network nor the physics notices the difference; only the accounting does.
+
+# SPEC (for the builder): Chart. Ideal charging time against charging power, log-log, for adding 36 kWh (20 to 80 % of
+#   a 60 kWh battery), no losses, constant power.
+#   x: charging power, symbol power, unit kW, log, range 2 to 500, ticks 2, 5, 10, 20, 50, 100, 200, 500.
+#   y: time, symbol time, unit h, log, range 0.05 to 20, ticks 0.1, 0.2, 0.5, 1, 2, 5, 10, 20.
+#   Series (neutral, solid): 36/x (energy-constant-power with W = 36 kWh).
+#   Vertical rules with labels (at most six): 3.7 kW "home, 1 phase" (9.7 h), 11 kW "home, 3 phases" (3.3 h),
+#     22 kW "22 kW AC" (1.6 h), 50 kW "DC 50" (0.72 h), 150 kW "DC 150" (0.24 h = 14 min), 350 kW "DC 350" (0.10 h = 6 min).
+#   Note: "ideal; real chargers taper the power above about 80 %; losses of 5-10 % add to the time".
+- id: fig-charging-time-power
+  title: Charging time against power
+  kind: computed
+  component: ChargingTimePower
+  symbols: [power, time]
+  equations: [energy-constant-power]
+  alt: A straight descending line on logarithmic axes from about 10 hours at 3.7 kilowatts to 6 minutes at 350 kilowatts, with vertical markers for single-phase home charging, three-phase home charging at 11 and 22 kilowatts, and direct-current chargers of 50, 150 and 350 kilowatts.
+  caption: >-
+    Time is energy over power, {{eq:energy-constant-power}}, so a tenfold more powerful charger is tenfold faster:
+    a straight line on logarithmic axes. Home charging is overnight charging; the motorway chargers make a stop of
+    the order of a coffee. Real batteries taper the power near the top and take longer.
+
+# SPEC (for the builder): Chart. A street transformer with 10 houses, 10 electric cars, over 24 hours.
+#   x: time of day, symbol time, unit h, range 0 to 24, ticks every 4.
+#   y: power on the transformer, symbol activePower, unit kW, range 0 to 80, ticks every 20.
+#   base(x) = 8 + 10*exp(-((x-19.5)/2)^2) + 6*exp(-((x-7.5)/1.5)^2)        (the houses alone)
+#   Series 1 (neutral, dashed, label "houses only"): base(x).
+#   Series 2 (red, solid, label "cars plugged in on arrival"): base(x) + 55*exp(-((x-20)/2.05)^2)
+#       (about 200 kWh in total, a coincidence of 0.74 of 10 x 7.4 kW: peak 72 kW around 20 h).
+#   Series 3 (blue, solid, label "smart charging"): base(x) + 25*(1/(1+exp(-6*(x-23))) + 1/(1+exp(6*(x-7))))
+#       (the same 200 kWh spread flat over 23 h to 7 h; peak about 38 kW).
+#   Horizontal rule (red, dashed): 60 kW, label "transformer limit (illustrative)".
+- id: fig-ev-charging-profiles
+  title: Plug in and charge, or charge smartly
+  kind: computed
+  component: EvChargingProfiles
+  symbols: [activePower, time]
+  equations: [energy-power]
+  alt: Power on a street transformer against time of day. A dashed curve for the houses alone with a morning bump and an evening bump near 18 kilowatts. A red curve for cars plugged in on arrival peaks at about 72 kilowatts in the evening, above a dashed line at 60 kilowatts. A blue curve for smart charging is flat at about 33 kilowatts at night and never exceeds 40.
+  caption: >-
+    Ten cars need the same 200 kWh a day either way, {{eq:energy-power}}. Charged on arrival they arrive together,
+    on top of the evening peak of the houses, and exceed the transformer. Charged when the network is free, they fill
+    the night valley and the same transformer carries them without reinforcement. Illustrative values.

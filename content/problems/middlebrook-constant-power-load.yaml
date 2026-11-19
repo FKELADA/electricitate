@@ -1,0 +1,58 @@
+id: middlebrook-constant-power-load
+figure: fig-middlebrook-impedances
+title: Is the converter's input filter stable with its own load?
+kind: multi-law
+difficulty: 3
+minutes: 10
+part: modern
+statement: >-
+  A DC bus at {{U}} feeds a converter that keeps its power constant at {{P}}. The impedance of the bus, a cable and a filter capacitor, peaks at {{Zs}}
+  at its resonance. What is the converter's incremental resistance, and the minor loop gain at the resonance? At what power would the magnitude of the loop gain reach 1?
+given:
+  - { name: U, symbol: voltageRms, value: 600, random: [400, 800, 50] }
+  - { name: P, symbol: activePower, value: 6.0e4, show: kW, random: [3.0e4, 1.2e5, 5.0e3] }
+  - { name: Zs, symbol: impedance, sub: '\mathrm{s}', value: 4.0, random: [1.0, 6.0, 0.5] }
+questions:
+  - label: (a)
+    ask: the incremental resistance of the load
+    answer: rinc
+  - label: (b)
+    ask: the minor loop gain at the resonance (magnitude)
+    answer: Tm
+    mistakes:
+      - { expr: '1 / Tm', message: 'Source impedance over load impedance, not the reverse; and take magnitudes: the negative sign of the load belongs to its phase, which decides the Nyquist test.' }
+  - label: (c)
+    ask: the power at which the magnitude of the loop gain reaches 1
+    answer: Pmax
+steps:
+  - kind: use
+    text: A load that keeps P constant draws less current when the voltage rises, so its incremental resistance is negative.
+    eq: constant-power-incremental-resistance
+    solveFor: resistance_inc
+    bind: { voltageRms: U, activePower: P }
+    as: { name: rinc, symbol: resistance, sub: '\mathrm{inc}' }
+  - kind: define
+    text: The magnitude of the load impedance.
+    expr: 'abs(rinc)'
+    latex: 'Z_\mathrm{l} = \left|R_\mathrm{inc}\right|'
+    as: { name: Zl, symbol: impedance, sub: '\mathrm{l}' }
+  - kind: use
+    text: Source impedance over load impedance.
+    eq: middlebrook-minor-loop-gain
+    solveFor: minorLoopGain
+    bind: { impedance_s: Zs, impedance_l: Zl }
+    as: { name: Tm, symbol: minorLoopGain }
+  - kind: define
+    text: The incremental resistance that has the same magnitude as the source impedance.
+    expr: '-Zs'
+    latex: 'R_\mathrm{inc} = -Z_\mathrm{s}'
+    as: { name: rlim, symbol: resistance, sub: '\mathrm{lim}' }
+  - kind: use
+    text: The power that gives that incremental resistance.
+    eq: constant-power-incremental-resistance
+    solveFor: activePower
+    bind: { voltageRms: U, resistance_inc: rlim }
+    as: { name: Pmax, symbol: activePower, sub: '\mathrm{max}' }
+checks:
+  - 'About −6 Ω, a loop gain of 0.67 and 90 kW. Below 90 kW the magnitude of the load impedance stays above the 4 Ω peak, and the simple Middlebrook condition |Z_s| < |Z_l| holds with margin.'
+  - 'At 90 kW the two are equal. Above it the Nyquist curve of the loop gain crosses the negative real axis to the left of −1, because at resonance the filter impedance is real and positive while the load is negative: the bus oscillates near its resonance. Lowering P, or damping the filter, restores the margin.'

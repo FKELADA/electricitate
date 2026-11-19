@@ -1,0 +1,200 @@
+# Part IV drawings, future technologies. All are SPECS for the builder (main session): none has a component yet.
+
+# SPEC (for the builder): BlockDiagram. Power-flow chain of a three-stage solid-state transformer, snake layout over two
+#   rows, all blocks kind 'block', all edges plain arrows (power flows; no signs).
+#   Row 0, left to right: n1 (col 0, "MV AC grid", e.g. "10 kV AC"), n2 (col 1, "Rectifier AC to DC"), n3 (col 2,
+#   "MV DC link"), n4 (col 3, "HF inverter DC to AC"), n5 (col 4, "Medium-frequency transformer, 5 to 20 kHz").
+#   Row 1, right to left: n6 (col 4, "Rectifier AC to DC"), n7 (col 3, "LV DC bus"), n8 (col 2, "Inverter DC to AC"),
+#   n9 (col 1, "LV AC, 400 V"). Row 2: n10 (col 3, "DC port, e.g. 800 V DC").
+#   Edges: n1->n2, n2->n3, n3->n4, n4->n5 (label "high frequency"), n5->n6 (fromSide bottom, toSide top), n6->n7,
+#   n7->n8, n8->n9, n7->n10 (fromSide bottom, toSide top; bidirectional is not needed, label "to DC loads and storage").
+#   Put the 50 Hz parts (n1, n9) and the kilohertz part (n4 to n6) in the labels only; no numbers beyond those above.
+- id: fig-sst-chain
+  title: The chain of a solid-state transformer
+  kind: schematic
+  component: SstChain
+  symbols: []
+  equations: []
+  alt: A two-row block diagram. On the top row, left to right, a medium-voltage AC grid, an AC-to-DC rectifier, a medium-voltage DC link, a high-frequency inverter and a medium-frequency transformer. Below the transformer, on the second row running right to left, a second rectifier, a low-voltage DC bus, an inverter and the low-voltage AC output. A branch below the low-voltage DC bus leads to a DC port for DC loads and storage.
+  caption: >-
+    The usual three-stage solid-state transformer (see [[transformer]]). Converters turn the 50 Hz medium voltage into
+    a high-frequency AC, which a small medium-frequency transformer steps down and isolates; the low-voltage DC bus can
+    be used as it is, or be turned back into 50 Hz AC. The core is small because the frequency is high, as in
+    {{eq:transformer-area-scaling}}; the price is two or three stages of converters where there was one block of iron.
+
+# SPEC (for the builder): Chart. Required core section of a 10 kV winding with N = 500 turns, against frequency.
+#   Formula (registered equation transformer-emf solved for the area): A = sqrt(2) * U / (2 * pi * f * N * B), with
+#   U = 10 000 V and N = 500, i.e. A[m2] = 14142.1 / (3141.59 * f * B) with f in Hz and B in T.
+#   x: frequency, Hz, log, 10 to 50 000, ticks 10, 100, 1k, 10k. y: core section A, cm^2, log, 1 to 10 000
+#   (A[cm2] = 1e4 * A[m2]).
+#   Series: (1) "silicon steel, B = 1.6 T": A[cm2] = 1e4 * 14142.1 / (6.28319 * 500 * f * 1.6), drawn for f from 10 to
+#   1000 Hz only (it is not used above that: core losses). (2) "nanocrystalline or ferrite, B = 0.4 T":
+#   A[cm2] = 1e4 * 14142.1 / (6.28319 * 500 * f * 0.4), drawn for f from 1000 to 50 000 Hz.
+#   Marks: (50 Hz, 562.7 cm2) labelled "50 Hz: 563 cm2" on series 1; (10 000 Hz, 11.25 cm2) labelled "10 kHz: 11 cm2" on
+#   series 2. Optional dashed series (3) "B = 0.4 T at 50 Hz" for reference is NOT wanted (keep two series and two marks).
+#   Check: 50 Hz at 1.6 T: 14142.1/(6.28319*500*50*1.6) = 0.05627 m2 = 562.7 cm2; 10 kHz at 0.4 T: 11.25 cm2; ratio 50.
+- id: fig-mft-core-scaling
+  title: Why a higher frequency shrinks the core
+  kind: computed
+  component: MftCoreScaling
+  symbols: [frequency, area]
+  equations: [transformer-emf, transformer-area-scaling]
+  alt: Core section against frequency on logarithmic axes, for a 10 kilovolt winding of 500 turns. A falling line for silicon steel at 1.6 tesla from 10 to 1000 hertz, passing 563 square centimetres at 50 hertz, and a lower falling line for a high-frequency core material at 0.4 tesla from 1 to 50 kilohertz, passing 11 square centimetres at 10 kilohertz.
+  caption: >-
+    {{eq:transformer-emf}} solved for the section {{sym:area}}: at fixed voltage and turns it is inversely
+    proportional to {{sym:frequency}}. Going from 50 Hz to 10 kHz divides the section by 200; because the
+    high-frequency material runs at a lower flux density, the real gain, {{eq:transformer-area-scaling}}, is 50 here.
+    Assumed numbers: 10 kV, 500 turns.
+
+# SPEC (for the builder): Chart. Switching, conduction and total loss of one switch against switching frequency.
+#   Assumed operating point (state it in the chart note): a 1200 V-class switch in a half-bridge on a 600 V DC bus
+#   (U = 600 V switched), switched current I = 100 A, average duty 0.5.
+#   Switching loss from the registered equation switching-loss, P_sw = 0.5 * U * I * t_sw * f:
+#     Si IGBT: t_sw = 333.3 ns, i.e. 10 mJ per cycle: P_sw = 0.010 * f [W, f in Hz].
+#     SiC MOSFET: t_sw = 66.7 ns, i.e. 2 mJ per cycle: P_sw = 0.002 * f [W].
+#   Conduction loss (constant in f): Si IGBT with V_CE,sat = 1.8 V: 1.8 * 100 * 0.5 = 90 W;
+#     SiC MOSFET with R_on = 15 mOhm: 0.015 * 100^2 * 0.5 = 75 W.
+#   x: switching frequency, Hz, log, 1 000 to 300 000, ticks 1k, 3k, 10k, 30k, 100k, 300k. y: loss per switch, W, log,
+#   1 to 2000.
+#   Series: (1) Si IGBT total: 90 + 0.010*f, tone red, legend "Si IGBT, total". (2) SiC MOSFET total: 75 + 0.002*f, tone
+#   blue, legend "SiC MOSFET, total". (3) Si IGBT switching only: 0.010*f, red dashed, legend "Si, switching".
+#   (4) SiC switching only: 0.002*f, blue dashed, legend "SiC, switching".
+#   hrule at 500 W labelled "assumed cooling limit per switch". Marks: (41 000 Hz, 500 W) "Si: 41 kHz"; (212 500 Hz,
+#   500 W) "SiC: 212 kHz". Checks: 90 + 0.010*41000 = 500; 75 + 0.002*212500 = 500.
+- id: fig-wbg-losses
+  title: Silicon carbide leaves room for a higher switching frequency
+  kind: computed
+  component: WbgLosses
+  symbols: [power, frequency]
+  equations: [switching-loss]
+  alt: Loss per switch in watts against switching frequency from 1 to 300 kilohertz, on logarithmic axes. Two solid curves, a Si IGBT and a SiC MOSFET, start near 100 and 77 watts and rise with frequency; two dashed lines for their switching losses alone rise in proportion to frequency, the silicon one five times higher. A horizontal line at 500 watts is crossed by the silicon curve at 41 kilohertz and by the silicon carbide curve at 212 kilohertz.
+  caption: >-
+    Illustrative numbers for one switch at 100 A and 600 V: the silicon IGBT loses 10 mJ per cycle, the SiC MOSFET
+    2 mJ, and their conduction losses are 90 W and 75 W. By {{eq:switching-loss}} the switching part grows in
+    proportion to the frequency, so a given cooling limit (here 500 W) is reached five times higher with silicon
+    carbide. That margin is what buys a smaller filter, or a faster current loop (see the thesis figure above).
+
+# SPEC (for the builder): Chart. Ideal specific on-resistance against blocking voltage for three materials.
+#   Formula (registered equation specific-on-resistance): R_sp = 4 * U^2 / (eps_r * eps0 * mu * Ec^3), eps0 = 8.854e-12 F/m.
+#   Material data (SI): Si: eps_r 11.7, mu 0.135 m2/Vs, Ec 3.0e7 V/m. 4H-SiC: eps_r 9.7, mu 0.09, Ec 2.5e8.
+#   GaN (bulk): eps_r 9.5, mu 0.10, Ec 3.3e8.  Result in Ohm m2; plot in mOhm cm2: multiply by 1e7.
+#   Compute the curves from the formula (do not hard-code). Check values: at 1200 V: Si 152.5, SiC 0.477, GaN 0.191 mOhm cm2; at 100 V: Si 1.06, SiC 0.0033, GaN 0.0013; at 10 000 V: Si 1.06e4,
+#   SiC 33, GaN 13.2 (all from the formula, use to check).
+#   x: breakdown voltage, V, log, 100 to 10 000, ticks 100, 300, 1k, 3k, 10k. y: R_sp, mOhm cm2, log, 1e-3 to 1e5.
+#   Series: Si (grey or red), SiC (blue), GaN (green); direct labels at the right end (or legend). vrule at 1200 V
+#   labelled "1200 V". Marks: (1200, 152.5) "150", (1200, 0.477) "0.48". Note: "Ideal drift-layer limit: real devices are
+#   several times higher."
+- id: fig-wbg-on-resistance
+  title: The drift-layer limit of silicon, silicon carbide and gallium nitride
+  kind: computed
+  component: WbgOnResistance
+  symbols: [resistanceArea, voltageRms]
+  equations: [specific-on-resistance, drift-layer-thickness]
+  alt: Specific on-resistance against blocking voltage from 100 volts to 10 kilovolts on logarithmic axes. Three parallel rising straight lines, with a slope of two decades per decade of voltage; silicon highest, then silicon carbide, then gallium nitride. At 1200 volts silicon is at about 150 milliohm square centimetres, silicon carbide at 0.48 and gallium nitride at 0.19.
+  caption: >-
+    {{eq:specific-on-resistance}} for the three materials (textbook values of the critical field and mobility, listed
+    in the page). Each line rises as the square of the blocking voltage; the wide-bandgap materials sit two to three
+    orders of magnitude below silicon because their critical field is about ten times higher and enters as its cube.
+    These are ideal limits, not data-sheet values.
+
+# SPEC (for the builder): Chart. Ampacity of an overhead conductor against ambient temperature, from the registered equation
+#   conductor-ampacity: I = sqrt(g * (Tc - Ta) / R'), with g = 1.5 W/(m K) and R' = 7e-5 Ohm/m (0.07 Ohm/km, held constant).
+#   x: ambient temperature Ta, degC, linear, -10 to 50. y: current, A, linear, 0 to 1500.
+#   Series: (1) "Tc = 80 degC (normal rating)": I = sqrt(1.5*(80 - Ta)/7e-5), solid. (2) "Tc = 100 degC (emergency
+#   rating)": I = sqrt(1.5*(100 - Ta)/7e-5), dashed.
+#   Marks on series 1: (0, 1309 A) "1309 A at 0 degC"; (30, 1035 A) "1035 A at 30 degC"; (45, 866 A) "866 A at 45 degC".
+#   Band (vertical, from 30 to 45 degC): "heat wave: -16 %". Note: "Assumed: convective cooling only, no sun, R' fixed."
+#   Values to check: series 1 at Ta = -10: sqrt(1.5*90/7e-5) = 1388.7 A; at Ta = 50: sqrt(1.5*30/7e-5) = 801.8 A;
+#   series 2 at 30 degC: sqrt(1.5*70/7e-5) = 1224.7 A (18 % above series 1 at 30 degC).
+- id: fig-ampacity-ambient
+  title: A heat wave takes capacity off the line
+  kind: computed
+  component: AmpacityAmbient
+  symbols: [currentRms, temperature]
+  equations: [conductor-ampacity, conductor-heat-loss, joule-power]
+  alt: Current in amperes against ambient temperature from minus 10 to 50 degrees Celsius. A solid curve for a conductor limited to 80 degrees falls from about 1390 amperes at minus 10 to about 800 at 50, passing 1309 at 0, 1035 at 30 and 866 at 45. A dashed curve for a 100 degree emergency limit lies above it, at 1225 amperes at 30 degrees.
+  caption: >-
+    From {{eq:conductor-ampacity}}: what the conductor can carry is what its temperature margin can pay for. The warmer
+    the air, the less heat the line can shed for a given temperature, so a hot afternoon, when air conditioning
+    peaks the demand, is also when the line's capacity is lowest. Allowing 100 °C in an emergency buys about 18 % at 30 °C,
+    at the price of sag and faster ageing. Assumed numbers: g_th = 1.5 W/(m·K), R' = 0.07 Ω/km, no sun, no radiation.
+
+# SPEC (for the builder): Chart. Relative ageing rate of transformer insulation against winding hot-spot temperature.
+#   Empirical model of IEEE Std C57.91 (not a registry equation, the page says so): F = exp(15000/383 - 15000/(T + 273)),
+#   T in degC, the hot-spot temperature; F = 1 at the reference 110 degC.
+#   x: hot-spot temperature, degC, linear, 80 to 150. y: relative ageing rate F, log, 0.1 to 50.
+#   Series: one curve in red. Marks: (110, 1) "110 degC: reference"; (120, 2.71) "120 degC: 2.7"; (130, 6.98) "130 degC: 7.0".
+#   hrule at 1 labelled "normal ageing". Check values: T=100: 0.35; T=140: 17.2; T=150: exp(39.164 - 35.461) = 40.6.
+- id: fig-transformer-ageing
+  title: Transformer insulation ages faster when it is hot
+  kind: computed
+  component: TransformerAgeing
+  symbols: [temperature]
+  equations: []
+  alt: Relative ageing rate of transformer insulation, on a logarithmic axis, against hot-spot temperature from 80 to 150 degrees Celsius. A rising curve equal to 1 at 110 degrees, 2.7 at 120 and 7.0 at 130, so about doubling for every 7 degrees.
+  caption: >-
+    An empirical rule from the loading guide IEEE C57.91 (an Arrhenius law, not derived here): the insulating paper's
+    ageing rate roughly doubles for every 6 to 7 K of extra hot-spot temperature. A heat wave that adds 10 K to a
+    heavily loaded transformer therefore spends a few times more of its life each day.
+
+# SPEC (for the builder): hand-drawn schematic, side view, landscape. Elements and positions:
+#   (1) Ground: a wide horizontal band across the lower third of the frame, labelled "Earth (conductivity of the ground)".
+#   (2) Two substations, left and right, standing on the ground: each is a small box, with a three-phase
+#       grounded-wye transformer symbol (three coils joined at a neutral point, neutral going DOWN to a ground rod in the
+#       earth). Label the left one "Substation A" and the right one "Substation B". Each neutral carries a red arrow
+#       (direction in (5)), labelled "I" (registered symbol currentRms) once, at A.
+#   (3) A transmission line: one horizontal conductor drawn above the ground between the two substations, on two
+#       small pylons, from the top of A's transformer to the top of B's; label "Line, length l" (registered symbol length)
+#       with a dimension arrow (Dim) along it. A red arrow along the line pointing from A to B (the GIC direction
+#       follows the field direction).
+#   (4) Earth below: a horizontal arrow inside the earth band pointing left to right, parallel to the line, labelled
+#       "Geoelectric field E" (registered symbol electricField), violet is NOT used; use blue for the field (colour rule).
+#   (5) The GIC loop: a thin red closed path. Direction (reasoning): the induced source acts along E (left to right), and
+#       the line, a much better conductor than the ground, is where the source is in series with the loop; take the current
+#       through the LINE from A to B, i.e. UP out of the ground through A's neutral, through A's windings, along the line,
+#       through B's windings and DOWN B's neutral into the ground. It then returns through the EARTH from B to A (right to
+#       left, a dashed red band, wide because the earth path is broad), closing the loop. Red arrows: at A's neutral pointing
+#       UP, at B's neutral pointing DOWN, one on the line pointing right, one in the earth pointing left. The blue field
+#       arrow of (4) points right.
+#       (A caption note: the sign depends on the field's direction; reversing E reverses every red arrow.)
+#   (6) A small insert at the top-left, a sun with a wavy arrow down to a curved dashed line "ionospheric current" over
+#       the whole frame, labelled "changing magnetic field dB/dt" with a small blue circle with a dot or cross at the
+#       earth surface (field direction into the page). Words only, at most 8 labels in total.
+- id: fig-gic-loop
+  title: The loop of a geomagnetically induced current
+  kind: schematic
+  component: GicLoop
+  symbols: [electricField, currentRms, length]
+  equations: [gic-loop-current, faraday-integral]
+  alt: Two substations, each with a grounded-wye transformer whose neutral is connected to ground, joined by an overhead line above the earth. Inside the earth a blue arrow marks the induced geoelectric field. A red current loop runs out of the neutral at the first substation, along the line to the second, down its neutral and back through the earth.
+  caption: >-
+    A changing magnetic field at the surface induces an electric field {{sym:electricField}} in the ground, by Faraday's
+    law ([[faraday-lenz-law]]). Over a line of length {{sym:length}} it acts as a voltage source, and the
+    current {{sym:currentRms}} of {{eq:gic-loop-current}} flows through the line, the windings of the two transformers
+    and the ground. The loop is closed through each substation's neutral, which is what makes the transformers feel it.
+
+# SPEC (for the builder): Chart. Magnetising current of a transformer with and without a DC offset in the flux (normalised).
+#   x: electrical angle, degrees, 0 to 360, ticks every 90. Two stacked panels sharing x are NOT needed: draw both curves
+#   in one chart with the current on the y axis and the flux as a thin grey curve on the same axis scaled by 1.
+#   Model (state it in the note): flux phi(theta) = 0.9*sin(theta) + d, in per unit, with saturation knee at |phi| = 1;
+#   magnetising current i(theta) = 0.02*phi + 5*max(|phi| - 1, 0)*sign(phi) (pu), which is a linear region (slope 0.02) and
+#   a saturated region (slope 5.02).
+#   Series: (1) flux, d = 0 (grey, thin). (2) current, d = 0 (blue): peak 0.018 pu, no saturation (|phi| <= 0.9).
+#   (3) flux, d = 0.3 (grey dashed). (4) current, d = 0.3 (red): peak at theta = 90 deg: phi = 1.2, i = 0.02*1.2 + 5*0.2 = 1.024
+#   pu; on the negative half cycle phi_min = -0.6, i = -0.012 pu.
+#   y: per unit, -0.1 to 1.1 for the current (flux drawn on a secondary scale -1.5 to 1.5 is NOT wanted: write "flux (pu)"
+#   in the legend and plot it as flux * 0.1 so it fits, stating "flux drawn at one tenth scale").
+#   hrule at 0. Marks: (90, 1.024) "1.02 pu in one half cycle"; (270, -0.012) "almost nothing in the other".
+#   Check: ratio of positive peaks 1.024/0.018 = 57.
+- id: fig-gic-saturation
+  title: A small DC current saturates a transformer on every second half-cycle
+  kind: computed
+  component: GicSaturation
+  symbols: [flux, current]
+  equations: []
+  alt: Magnetising current of a transformer over one cycle, in per unit. Without DC, a small sine of peak 0.018. With a DC offset in the flux, a sharp spike of about 1.02 on the positive half-cycle, where the core saturates, and only about minus 0.012 on the negative half-cycle.
+  caption: >-
+    Illustrative model, in per unit: the core's flux is a sine plus the offset set up by the GIC (here 0.3 of the knee
+    level), and above the knee the magnetising current rises steeply. The positive peak of the flux crosses the
+    knee, and the current spikes to some 57 times its normal peak, in one half-cycle only. The spike is rich in even
+    and odd harmonics and is a large inductive load (see [[harmonics]], [[voltage-control]]).

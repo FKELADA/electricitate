@@ -1,0 +1,63 @@
+# Part III and IV, second wave: markets, hosting capacity, energy communities.
+
+- id: clearing-price
+  title: Uniform clearing price of a marginal-cost auction
+  form: definition
+  latex: '\lambda_\mathrm{p} = c_\mathrm{m}'
+  symbols: [marketPrice, marginalCost]
+  assumptions: [c_m the marginal cost of the last unit that must be accepted to cover the demand (the marginal unit), every unit bids its marginal cost, one price for the whole zone and period, no network constraint inside the zone]
+  note: Every accepted unit is paid this price, whatever it bid. Units whose marginal cost is lower earn the difference, which pays for their fixed costs. The rule is called pay-as-clear, or uniform pricing; a pay-as-bid auction would pay each unit its own bid.
+  page: electricity-markets
+
+- id: pv-hosting-limit
+  title: Photovoltaic power a feeder can host before the voltage limit
+  form: derived
+  latex: 'P_\mathrm{pv} = P_\mathrm{load} + \frac{\Delta U_\mathrm{max}\,U_\mathrm{L} + X\,Q}{R}'
+  symbols: [activePower_pv, activePower_load, voltageDrop_max, lineVoltage, reactance, reactivePower, resistance]
+  derivedFrom: [voltage-drop-approx]
+  assumptions: [one lumped load and one PV plant at the end of a radial feeder, R and X the feeder's total resistance and reactance, P_pv the active power exported (positive), Q the net reactive power drawn at the end (positive when the inverters absorb it), ΔU_max the largest voltage rise allowed between the start and the end of the feeder, line voltage and three-phase totals as in the voltage-drop approximation, the voltage at the start held fixed]
+  derivation:
+    - latex: '\Delta U \approx \frac{R\,P_\mathrm{net} + X\,Q}{U_\mathrm{L}},\qquad P_\mathrm{net} = P_\mathrm{load} - P_\mathrm{pv}'
+      why: The voltage-drop approximation, with the net active power drawn at the end of the feeder; a plant that exports more than the load draws makes P_net negative.
+      uses: [voltage-drop-approx]
+    - latex: '\Delta U = -\Delta U_\mathrm{max}'
+      why: The limit is reached when the "drop" is a rise of the allowed size.
+    - latex: 'R\,(P_\mathrm{load} - P_\mathrm{pv}) + X\,Q = -\Delta U_\mathrm{max}\,U_\mathrm{L}\;\Rightarrow\; P_\mathrm{pv} = P_\mathrm{load} + \frac{\Delta U_\mathrm{max}\,U_\mathrm{L} + X\,Q}{R}'
+      why: Multiply by U_L and solve for P_pv.
+  note: >-
+    On a low-voltage feeder R is larger than X, so the first term dominates: the hosting capacity is set by active power, and absorbing reactive power gains only X Q / R. Local load raises the limit one for one. A larger cable (smaller R) raises it in inverse proportion.
+  page: hosting-capacity
+  relation: { lhs: activePower_pv, rhs: 'activePower_load + (voltageDrop_max * lineVoltage + reactance * reactivePower) / resistance' }
+  solve:
+    activePower_pv: 'activePower_load + (voltageDrop_max * lineVoltage + reactance * reactivePower) / resistance'
+    activePower_load: 'activePower_pv - (voltageDrop_max * lineVoltage + reactance * reactivePower) / resistance'
+    voltageDrop_max: '(resistance * (activePower_pv - activePower_load) - reactance * reactivePower) / lineVoltage'
+    reactivePower: '(resistance * (activePower_pv - activePower_load) - voltageDrop_max * lineVoltage) / reactance'
+
+- id: self-consumption-rate
+  title: Self-consumption rate
+  form: definition
+  latex: '\gamma_\mathrm{sc} = \frac{W_\mathrm{self}}{W_\mathrm{pv}}'
+  symbols: [selfConsumptionRate, energy_self, energy_pv]
+  assumptions: [W_self the local generation consumed locally in the same market period (the smaller of generation and consumption, period by period), W_pv the whole local generation over the same time]
+  note: What share of the sunshine is used on the spot. It falls as the installation grows relative to the load; storage and load shifting raise it. A community is allowed to count the energy of all its members together.
+  page: energy-communities
+  relation: { lhs: selfConsumptionRate, rhs: 'energy_self / energy_pv' }
+  solve:
+    selfConsumptionRate: 'energy_self / energy_pv'
+    energy_self: 'selfConsumptionRate * energy_pv'
+    energy_pv: 'energy_self / selfConsumptionRate'
+
+- id: self-sufficiency-rate
+  title: Self-sufficiency rate
+  form: definition
+  latex: '\gamma_\mathrm{ss} = \frac{W_\mathrm{self}}{W_\mathrm{load}}'
+  symbols: [selfSufficiencyRate, energy_self, energy_load]
+  assumptions: [W_self as in the self-consumption rate, W_load the whole local consumption over the same time]
+  note: What share of the consumption is met locally. A large installation can have a high self-consumption rate only if the load is large too; the two rates move in opposite directions as the installation grows.
+  page: energy-communities
+  relation: { lhs: selfSufficiencyRate, rhs: 'energy_self / energy_load' }
+  solve:
+    selfSufficiencyRate: 'energy_self / energy_load'
+    energy_self: 'selfSufficiencyRate * energy_load'
+    energy_load: 'energy_self / selfSufficiencyRate'

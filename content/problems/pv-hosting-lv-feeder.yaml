@@ -1,0 +1,62 @@
+id: pv-hosting-lv-feeder
+figure: fig-feeder-voltage-profile
+title: How much solar can the end of a street take?
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: modern
+statement: >-
+  A {{U}} low-voltage feeder has a total resistance of {{R}} and a reactance of {{X}}. At its far end, a group of houses draws
+  {{Pl}} at noon and has {{Ppv}} of solar panels working at unity power factor (reactive power {{Q0}}). (a) What is the voltage change between
+  the start and the end of the feeder? (a negative "drop" is a rise). The operator allows a rise of {{dUm}} along the feeder.
+  (b) How much solar can the end host, with the inverters at unity power factor? (c) How much if the inverters absorb {{Qa}}?
+given:
+  - { name: U, symbol: lineVoltage, value: 400, random: [380, 420, 10] }
+  - { name: R, symbol: resistance, value: 0.30, random: [0.1, 0.6, 0.05] }
+  - { name: X, symbol: reactance, value: 0.10, random: [0.05, 0.3, 0.05] }
+  - { name: Pl, symbol: activePower, sub: '\mathrm{load}', value: 6000, show: kW, random: [2000, 15000, 500] }
+  - { name: Ppv, symbol: activePower, sub: '\mathrm{pv}', value: 36000, show: kW, random: [20000, 60000, 1000] }
+  - { name: dUm, symbol: voltageDrop, sub: '\mathrm{max}', value: 16, random: [8, 24, 2] }
+  - { name: Qa, symbol: reactivePower, sub: '\mathrm{abs}', value: 12000, random: [0, 20000, 2000] }
+  - { name: Q0, symbol: reactivePower, sub: '0', value: 0 }
+questions:
+  - label: (a)
+    ask: the voltage drop along the feeder (negative for a rise)
+    answer: dU
+    mistakes:
+      - { expr: '-dU', message: 'Check the sign: with more generation than load the power flows towards the transformer and the voltage rises along the feeder.' }
+  - label: (b)
+    ask: the solar power the end of the feeder can host at unity power factor
+    answer: Pmax0
+    mistakes:
+      - { expr: 'Pmax0 - Pl', message: 'The load at the end already absorbs part of the solar power: only the surplus raises the voltage.' }
+  - label: (c)
+    ask: the solar power it can host if the inverters absorb reactive power
+    answer: Pmax1
+steps:
+  - kind: define
+    text: Net active power drawn at the end of the feeder; negative when the panels export more than the houses use.
+    expr: 'Pl - Ppv'
+    latex: 'P_\mathrm{load} - P_\mathrm{pv}'
+    as: { name: Pnet, symbol: activePower, sub: '\mathrm{net}' }
+  - kind: use
+    text: Voltage change from the start to the end of the feeder, with no reactive power.
+    eq: voltage-drop-approx
+    solveFor: voltageDrop
+    bind: { resistance: R, activePower: Pnet, reactance: X, reactivePower: Q0, lineVoltage: U }
+    as: { name: dU, symbol: voltageDrop }
+  - kind: use
+    text: Largest solar power for the allowed rise, unity power factor.
+    eq: pv-hosting-limit
+    solveFor: activePower_pv
+    bind: { activePower_load: Pl, voltageDrop_max: dUm, lineVoltage: U, reactance: X, reactivePower: Q0, resistance: R }
+    as: { name: Pmax0, symbol: activePower, sub: '\mathrm{pv,0}' }
+  - kind: use
+    text: The same, with the inverters absorbing reactive power.
+    eq: pv-hosting-limit
+    solveFor: activePower_pv
+    bind: { activePower_load: Pl, voltageDrop_max: dUm, lineVoltage: U, reactance: X, reactivePower: Qa, resistance: R }
+    as: { name: Pmax1, symbol: activePower, sub: '\mathrm{pv,1}' }
+checks:
+  - 'About -22.5 V (a rise of 22.5 V, 5.6 % of 400 V, above the 16 V allowed); the end can host about 27.3 kW at unity power factor, and about 31.3 kW with 12 kvar absorbed.'
+  - 'On a low-voltage cable R is three times X here, so absorbing reactive power buys only 4 kW (X Q / R). Active-power curtailment, a thicker cable or storage act on the term that matters.'

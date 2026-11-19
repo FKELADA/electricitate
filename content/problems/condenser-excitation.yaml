@@ -1,0 +1,68 @@
+id: condenser-excitation
+figure: fig-condenser-vcurve
+title: How hard must a condenser be excited?
+kind: multi-law
+difficulty: 3
+minutes: 12
+part: modern
+statement: >-
+  A {{Sb}} synchronous condenser at {{UL}} has a direct-axis synchronous reactance of {{xd}} per unit on its own rating. It spins with no turbine
+  and its losses are neglected. What is its reactance in ohms? What internal EMF, as a phase-to-neutral voltage, must the field current produce for it to deliver its
+  full {{Q1}} to the grid? And what EMF lets it absorb {{Q2}} instead?
+given:
+  - { name: UL, symbol: lineVoltage, value: 11000, show: kV, random: [6000, 20000, 1000] }
+  - { name: Sb, symbol: basePower, value: 1.0e8, show: MVA, random: [5.0e7, 2.0e8, 1.0e7] }
+  - { name: xd, symbol: impedancePu, sub: '\mathrm{d}', value: 1.8, random: [1.2, 2.4, 0.1] }
+  - { name: Q1, symbol: reactivePower, sub: '1', value: 1.0e8, show: Mvar }
+  - { name: Q2, symbol: reactivePower, sub: '2', value: -3.0e7, show: Mvar }
+questions:
+  - label: (a)
+    ask: the base impedance
+    answer: Zb
+  - label: (b)
+    ask: the synchronous reactance in ohms
+    answer: Xd
+    mistakes:
+      - { expr: 'xd', message: 'That is the per-unit value; multiply by the base impedance.' }
+  - label: (c)
+    ask: the internal EMF needed to deliver the full rating
+    answer: E1
+    mistakes:
+      - { expr: 'E1 * sqrt(3)', message: 'The formula uses phase-to-neutral voltages; E1 is already per phase.' }
+  - label: (d)
+    ask: the internal EMF when absorbing the given power
+    answer: E2
+steps:
+  - kind: use
+    text: The impedance that draws the base power at the base voltage.
+    eq: base-impedance
+    solveFor: baseImpedance
+    bind: { baseVoltage: UL, basePower: Sb }
+    as: { name: Zb, symbol: baseImpedance }
+  - kind: use
+    text: Per unit back to ohms.
+    eq: per-unit-impedance
+    solveFor: impedance
+    bind: { impedancePu: xd, baseImpedance: Zb }
+    as: { name: Xd, symbol: impedance, sub: '\mathrm{d}' }
+  - kind: use
+    text: Phase voltage of the grid.
+    eq: line-voltage-star
+    solveFor: voltageRms
+    bind: { lineVoltage: UL }
+    as: { name: U, symbol: voltageRms }
+  - kind: use
+    text: The EMF that makes the machine deliver the full reactive rating.
+    eq: condenser-reactive-power
+    solveFor: internalEmf
+    bind: { reactivePower: Q1, voltageRms: U, synchronousReactance: Xd }
+    as: { name: E1, symbol: internalEmf, sub: '1' }
+  - kind: use
+    text: A negative reactive power is absorbed; the EMF falls below the grid voltage.
+    eq: condenser-reactive-power
+    solveFor: internalEmf
+    bind: { reactivePower: Q2, voltageRms: U, synchronousReactance: Xd }
+    as: { name: E2, symbol: internalEmf, sub: '2' }
+checks:
+  - 'About 1.21 Ω and 2.18 Ω; the phase voltage is 6.35 kV. Delivering 100 Mvar needs an EMF of about 17.8 kV, 2.8 times the grid voltage (1 + x_d, for a rating equal to the base), and absorbing 30 Mvar one of 2.9 kV, 0.46 times it.'
+  - 'The field current, and with it the EMF, has to nearly triple to go from floating to full output: this is why a condenser has a heavy exciter, and why the over-excited limit is a thermal limit of the field and the stator.'

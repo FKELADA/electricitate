@@ -1,0 +1,61 @@
+id: black-start-line-energising
+figure: fig-ferranti-profile
+title: Energising a 400 kV line from a lone unit
+kind: multi-law
+difficulty: 3
+minutes: 10
+part: modern
+statement: >-
+  A {{len}} overhead 400 kV line ({{Lp}} and {{Cp}} per phase, {{w}}) is energised from one end by a black-start unit, with
+  nothing connected at the far end. The sending-end phase voltage is {{U1}}. What is the voltage at the open end? How much
+  reactive power must the unit absorb? And how long a line could it energise if it can absorb {{Qmax}} at most?
+given:
+  - { name: len, symbol: length, value: 2.0e5, show: km, random: [5.0e4, 3.0e5, 1.0e4] }
+  - { name: UL, symbol: lineVoltage, value: 4.0e5, show: kV }
+  - { name: Lp, symbol: inductancePerLength, value: 1.0e-6, show: mH/km }
+  - { name: Cp, symbol: capacitancePerLength, value: 1.2e-11, show: nF/km, random: [9.0e-12, 1.5e-11, 1.0e-12] }
+  - { name: w, symbol: angularSpeed, value: 314.1592653589793 }
+  - { name: U1, symbol: voltageRms, sub: '1', value: 230940, show: kV }
+  - { name: Qmax, symbol: reactivePower, sub: '\mathrm{max}', value: 8.0e7, show: Mvar, random: [4.0e7, 1.2e8, 1.0e7] }
+questions:
+  - label: (a)
+    ask: the phase constant of the line
+    answer: beta
+  - label: (b)
+    ask: the voltage at the open end, as a phase voltage
+    answer: U2
+    mistakes:
+      - { expr: 'U1 * cos(beta * len)', message: 'The voltage rises toward the open end: divide by the cosine, not multiply.' }
+  - label: (c)
+    ask: the reactive power the line produces
+    answer: Q
+  - label: (d)
+    ask: the length of line that the unit can energise within its absorption limit
+    answer: lmax
+steps:
+  - kind: use
+    text: The phase constant of a lossless line.
+    eq: phase-constant
+    solveFor: phaseConstant
+    bind: { angularSpeed: w, inductancePerLength: Lp, capacitancePerLength: Cp }
+    as: { name: beta, symbol: phaseConstant }
+  - kind: use
+    text: Voltage at the open end, in terms of the sending end.
+    eq: ferranti-effect
+    solveFor: voltageRms_2
+    bind: { voltageRms_1: U1, phaseConstant: beta, length: len }
+    as: { name: U2, symbol: voltageRms, sub: '2' }
+  - kind: use
+    text: The capacitance of the line produces reactive power, which the source must take.
+    eq: line-charging-power
+    solveFor: reactivePower
+    bind: { angularSpeed: w, capacitancePerLength: Cp, length: len, lineVoltage: UL }
+    as: { name: Q, symbol: reactivePower }
+  - kind: use
+    text: The same relation solved for the length that matches the unit's absorption limit.
+    eq: line-charging-power
+    solveFor: length
+    bind: { reactivePower: Qmax, angularSpeed: w, capacitancePerLength: Cp, lineVoltage: UL }
+    as: { name: lmax, symbol: length, sub: '\mathrm{max}' }
+checks:
+  - 'β about 1.09e-6 rad/m (0.22 rad over the line), a phase voltage of about 236.5 kV at the open end (+2.4 %, 409.7 kV line to line), 121 Mvar produced, and about 133 km of line for 80 Mvar. A generator absorbs reactive power only in its under-excited range: restoration plans energise short sections, or switch shunt reactors in, before adding length.'

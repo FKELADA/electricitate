@@ -1,0 +1,187 @@
+# Energy-future batch: electrolysers, long-duration storage, fusion, small modular reactors.
+# All entries below are new drawings, to be built by the main session with the layout components.
+
+# SPEC (for the builder): Chart. Polarisation curve of a PEM electrolysis cell. x: current density, 0 to 2.5 A/cm² (linear,
+#   ticks every 0.5; the registry unit of currentDensity is A/m², so plot x_A/m² = 1e4 * j and label the axis in A/cm², or
+#   plot in A/cm² and say so in `unit`). y: cell voltage u, 1.0 to 2.2 V (linear, ticks every 0.2).
+#   Series 1 (solid, red, direct label "PEM cell, 80 °C, illustrative"): u(j) = 1.23 + 0.07*ln(1 + j/0.001) + 0.12*j, with j in
+#   A/cm² and u in V. (Reversible voltage + activation loss as a log term + ohmic loss with 0.12 Ω cm².) Values: 1.40 V at
+#   0.01, 1.57 V at 0.1, 1.83 V at 1.0, 2.00 V at 2.0 A/cm².
+#   Horizontal rules: 1.23 V labelled "reversible 1.23 V" (dashed, blue) and 1.48 V labelled "thermoneutral 1.48 V" (dashed,
+#   violet). Band between the two rules, light blue, label "heat drawn from surroundings"; band above 1.48 V up to the top,
+#   light red, label "heat released". Mark on the curve at j = 1.0 A/cm² (u = 1.83 V), label "typical operating point".
+#   Optional right-hand note: efficiency η = 1.48 / u on the higher heating value = 81 % at 1.83 V.
+- id: fig-polarisation-curve
+  title: The polarisation curve of an electrolysis cell
+  kind: computed
+  component: PolarisationCurve
+  symbols: [voltage, currentDensity]
+  equations: [electrolysis-cell-voltage, electrolyser-efficiency]
+  alt: Cell voltage against current density from 0 to 2.5 amperes per square centimetre. A curve rises steeply from about 1.3 volts, then almost linearly, reaching 1.83 volts at 1 ampere per square centimetre. Two dashed horizontal lines at 1.23 volts (reversible) and 1.48 volts (thermoneutral); the band between them is shaded as heat taken from the surroundings and the area above as heat released.
+  caption: >-
+    Illustrative curve for a PEM cell. Below {{eq:electrolysis-cell-voltage}} with the Gibbs energy, 1.23 V, nothing
+    happens; the curve must climb above it to overcome the slow electrode reactions (the sharp start) and the
+    resistance of the membrane and plates (the straight part). Above the thermoneutral 1.48 V the cell makes heat, and
+    {{eq:electrolyser-efficiency}} gives its efficiency: the higher the working point, the more current for a given
+    cell, and the more energy per kilogram of hydrogen.
+
+# SPEC (for the builder): BlockDiagram. Power-to-X chain. Nodes (id, [col,row], kind, text): grid [0,1] block "Electricity
+#   (renewable surplus)"; elec [1,1] block "Electrolyser (stack + rectifier)"; h2 [2,1] block "Hydrogen"; store [3,0] block
+#   "Storage (cavern, tank)"; power [4,0] block "Fuel cell or turbine"; grid2 [5,0] block "Electricity"; nh3 [3,1] block
+#   "Ammonia (N2 from air, Haber–Bosch)"; meoh [3,2] block "Methanol (CO2 + H2)"; fuels [4,2] block "E-fuels (Fischer–Tropsch)";
+#   O2 [1,2] point or small block "O2". Edges: grid→elec text "≈ 50–55 kWh per kg of H2"; elec→h2 text "≈ 65–70 % (LHV)";
+#   elec→O2 (from bottom, no text); h2→store; store→power; power→grid2 text "round trip ≈ 30–40 %"; h2→nh3; h2→meoh;
+#   meoh→fuels. Colour: electricity blocks red, chemical blocks green. Only these numbers on the drawing.
+- id: fig-power-to-x-chain
+  title: From electricity to hydrogen and the molecules made from it
+  kind: schematic
+  component: PowerToXChain
+  symbols: []
+  equations: [electrolysis-energy, round-trip-efficiency]
+  alt: A flow from left to right. Electricity enters an electrolyser that makes hydrogen and oxygen. Hydrogen goes up to a store and then through a fuel cell or turbine back to electricity, with a round trip of 30 to 40 percent; it also goes to ammonia, to methanol and then to e-fuels.
+  caption: >-
+    Electrolysis is the one step every chain shares: {{eq:electrolysis-energy}} sets its cost in kilowatt hours per
+    kilogram. Hydrogen can then go back to electricity (the lossy loop at the top, see {{eq:round-trip-efficiency}}), or
+    be turned into molecules that are easier to store and carry, ammonia and methanol, or into drop-in liquid fuels. Each
+    arrow to the right is a further loss, accepted where nothing else can do the job (see [[all-electric-world]]).
+
+# SPEC (for the builder): Chart with bands. Long-duration storage technologies in the plane of discharge duration (x) and
+#   power (y). x: duration in hours, log scale from 0.01 h (36 s) to 10 000 h (about 14 months); ticks 1 min, 10 min, 1 h,
+#   10 h, 100 h, 1 000 h (6 weeks), 10 000 h (labels in the unit that reads best). y: rated power in MW, log, 0.1 MW to
+#   10 000 MW (ticks 0.1, 1, 10, 100, 1 000, 10 000). Rectangles (bands), each filled with a pale colour and labelled inside:
+#   flywheels  x 0.01–0.25 h,  y 0.1–20 MW;
+#   lithium-ion  x 0.25–8 h,  y 1–1 000 MW;
+#   vanadium flow  x 4–12 h,  y 0.5–200 MW;
+#   compressed air  x 2–24 h,  y 10–500 MW;
+#   pumped hydro  x 4–100 h,  y 100–3 000 MW;
+#   thermal (Carnot battery, molten salt)  x 5–100 h,  y 1–200 MW;
+#   iron–air  x 50–150 h,  y 1–100 MW;
+#   hydrogen (caverns)  x 100–5 000 h,  y 10–1 000 MW.
+#   Plus dashed diagonal lines of constant energy, y = E / x, for E = 1 MWh, 1 GWh, 1 TWh (E in MWh, x in hours), labelled at
+#   the right end. Bands are indicative ranges of existing and announced projects, to be marked "indicative" in the note.
+- id: fig-ldes-bands
+  title: Storage technologies by discharge duration and power
+  kind: computed
+  component: LdesBands
+  symbols: [activePower, time]
+  equations: [energy-constant-power]
+  alt: A chart with duration on a logarithmic horizontal axis from one minute to over a year and power on a logarithmic vertical axis from 0.1 megawatt to 10 gigawatts. Rectangles mark flywheels at the minutes end, lithium-ion batteries and flow batteries at a few hours, compressed air and thermal stores in the middle, pumped hydro, iron-air batteries and finally hydrogen at the longest durations. Dashed diagonals mark 1 megawatt hour, 1 gigawatt hour and 1 terawatt hour.
+  caption: >-
+    The same two numbers as for a battery ({{eq:energy-constant-power}}), now on log axes. Along a dashed diagonal the
+    stored energy is constant: the further a technology sits to the right, the more cheaply it must store each kilowatt
+    hour, and the less it can afford to spend on the power equipment that fills and empties the store. Ranges are
+    indicative. Compare the coarser map in [[battery-storage]].
+
+# SPEC (for the builder): BlockDiagram. Carnot battery. Nodes: elec_in [0,0] block "Electricity in (surplus)"; hp [1,0]
+#   block "Heat pump or electric heater"; hot [2,1] block "Hot store (molten salt, sand, water)"; cold [2,2] block "Cold
+#   store or ambient"; eng [3,0] block "Heat engine (steam, ORC, gas turbine)"; elec_out [4,0] block "Electricity out".
+#   Edges: elec_in→hp text "charge"; hp→hot text "heat at Θ_h" (typeset temperature symbol with sub h); cold→hp text "heat from Θ_c";
+#   hot→eng text "discharge"; eng→elec_out; eng→cold text "waste heat". Colour: electricity red, heat orange, cold blue.
+- id: fig-carnot-battery
+  title: A Carnot battery
+  kind: schematic
+  component: CarnotBattery
+  symbols: [temperature]
+  equations: [carnot-efficiency]
+  alt: Electricity goes into a heat pump that moves heat from a cold store or ambient to a hot store. On discharge the hot store feeds a heat engine, which produces electricity and rejects waste heat to the cold side.
+  caption: >-
+    Storage without a battery: electricity is spent to push heat uphill, from the temperature $\Theta_\mathrm{c}$ to
+    $\Theta_\mathrm{h}$, and a heat engine later runs it back down. With ideal machines the two Carnot factors, the
+    heat pump's {{eq:carnot-heat-pump}} and the engine's {{eq:carnot-efficiency}}, multiply to exactly one; real machines
+    lose the difference, and the bigger the temperature lift, the more.
+
+# SPEC (for the builder): hand-drawn schematic. The D–T reaction. Left: a deuteron (a circle labelled "D", containing one red
+#   proton disc and one grey neutron disc) and a triton (circle "T", one red, two grey) moving toward each other with
+#   arrows. Centre: a dotted outline "compound nucleus He-5 (10⁻²⁰ s)". Right: a larger helium-4 nucleus (2 red, 2 grey,
+#   label "α, 3.5 MeV") going up-left with a short arrow and a single grey neutron disc (label "n, 14.1 MeV") going
+#   down-right with a long arrow, arrow lengths in the ratio 1 : 4 (momentum conservation, the lighter particle takes four
+#   fifths of the energy). Below the whole drawing a single line: "17.6 MeV = 3.5 + 14.1". Colours: protons red, neutrons
+#   grey, energies in violet.
+- id: fig-dt-reaction
+  title: The deuterium–tritium reaction
+  kind: schematic
+  component: DtReaction
+  symbols: []
+  equations: [mass-energy]
+  alt: A deuteron, one proton and one neutron, and a triton, one proton and two neutrons, approach each other. After the collision a helium-4 nucleus carries 3.5 million electronvolts to one side and a neutron carries 14.1 million electronvolts to the other, the total being 17.6 million electronvolts.
+  caption: >-
+    The reaction that fusion power plants plan to use. The products are lighter than the two starting nuclei by
+    0.375 % of the mass, and by {{eq:mass-energy}} that difference is the 17.6 MeV. Momentum is conserved, so the light
+    neutron takes four fifths of it: the neutron escapes the magnetic field and heats the blanket, and the charged
+    helium stays in the plasma and keeps it hot.
+
+# SPEC (for the builder): hand-drawn schematic. A tokamak, two views side by side. Left: poloidal cross-section. A D-shaped
+#   plasma (red fill, with a few nested closed flux surfaces drawn as thin loops) inside a thick grey vacuum vessel and a
+#   hatched green blanket layer; outside, 4 blue toroidal-field coil sections (small rectangles around the vessel, label
+#   "toroidal field coil"); on the inner side a vertical rectangle "central solenoid"; two horizontal rectangles above and below
+#   labelled "poloidal field coils". Arrow circles for the directions (current out of the page in the plasma, label "plasma
+#   current"). Right: a simple torus in perspective (two ellipses) with the toroidal field coils as D-shaped hoops around it,
+#   and a thin helical line wound around the torus labelled "field line: toroidal + poloidal". All labels are words.
+- id: fig-tokamak
+  title: A tokamak
+  kind: schematic
+  component: Tokamak
+  symbols: []
+  equations: []
+  alt: Two views of a tokamak. On the left a cross-section, with a D-shaped plasma inside a vessel and a blanket, ringed by toroidal field coils, with a central solenoid on the inner side and poloidal field coils above and below. On the right a torus with D-shaped coil hoops around it and a helical magnetic field line wrapped around it.
+  caption: >-
+    Three sets of magnets do three jobs. The toroidal coils make the field that runs round the doughnut. The central
+    solenoid, ramped like the primary of a transformer, drives a current in the plasma, which is the secondary and
+    which adds a poloidal field; together they twist the field lines into helices that keep the plasma off the walls.
+    The outer poloidal coils shape it. A stellarator gets the twist from the shape of its coils alone and has no
+    plasma current, which is why it can run continuously.
+
+# SPEC (for the builder): Chart with bars (use Chart children for the bars). Energy released per kilogram of fuel, on a
+#   horizontal log axis, J/kg from 1e6 to 1e15. One horizontal bar per fuel, longest at the bottom, values and bar labels:
+#   coal 2.4e7 J/kg (24 MJ/kg); petrol/diesel 4.4e7 (44 MJ/kg); hydrogen burnt 1.2e8 (120 MJ/kg, LHV);
+#   uranium-235 fission, all nuclei split 8.2e13 (200 MeV per 235 u: 200*1.602e-13 J / (235*1.6605e-27 kg));
+#   D–T fusion, all fuel fused 3.4e14 (17.6 MeV per 5.03 u: 17.6*1.602e-13 / (5.0302*1.6605e-27)).
+#   Add a vertical rule at the D–T bar end labelled "4 × the fission figure". Highlight the two nuclear bars in violet.
+- id: fig-fuel-energy-density
+  title: Energy per kilogram, from coal to fusion
+  kind: computed
+  component: FuelEnergyDensity
+  symbols: [energy]
+  equations: [mass-energy]
+  alt: Horizontal bars on a logarithmic axis for the energy per kilogram of coal, petrol, burnt hydrogen, fissioned uranium-235 and fused deuterium-tritium. The chemical fuels are around ten to a hundred megajoules per kilogram; the two nuclear bars are seven orders of magnitude longer, with fusion about four times fission.
+  caption: >-
+    A chemical reaction moves electrons and releases about an electronvolt per atom; a nuclear reaction releases millions
+    of them, and by {{eq:mass-energy}} it converts a visible fraction of the mass (0.09 % for fission of uranium-235,
+    0.38 % for D–T). Fusion beats fission per kilogram of fuel by a factor of four, and both beat gasoline by a factor
+    of millions.
+
+# SPEC (for the builder): Chart with bars. Rated electrical power of reactor units, vertical log axis 10 MW to 2 000 MW,
+#   bars left to right with their value above: Akademik Lomonosov (one of its two reactors) 35; NuScale VOYGR module 77;
+#   HTR-PM (one steam turbine for two reactors) 210; BWRX-300 300; a large PWR/EPR unit 1 600. Horizontal dashed rule at
+#   300 MW labelled "IAEA limit for 'small'". Small units drawn in blue, the large one grey.
+- id: fig-reactor-sizes
+  title: How small is small?
+  kind: computed
+  component: ReactorSizes
+  symbols: [activePower]
+  equations: []
+  alt: Bars of rated electric power on a logarithmic axis for four small reactors, 35, 77, 210 and 300 megawatts, and a large 1600 megawatt unit; a dashed line at 300 megawatts marks the IAEA limit for small reactors.
+  caption: >-
+    Small is relative: the largest of the "small" designs, at 300 MW, would still be the biggest unit on many island
+    grids, and a large reactor is five to fifty times bigger. A module of 35 to 77 MW is a large wind farm. For the grid
+    the useful comparison is with the biggest unit already on it, which sets the reserve (see [[frequency-control]]).
+
+# SPEC (for the builder): OneLine. Buses: "SMR site 13.8 kV" (generator bus), "Switchyard 132 kV" (HV bus), "Grid 132 kV
+#   (infinite bus symbol)". Generators: three synchronous generators G1, G2, G3 (each "~", rated 3 × 77 MVA) on the 13.8 kV
+#   bus through generator circuit breakers; each with a label "turbine from one reactor module". Transformer: one step-up
+#   transformer 13.8/132 kV between the generator bus and the switchyard. Lines: two 132 kV lines from the switchyard to the
+#   grid. Loads: a tap from the switchyard to "industrial heat or hydrogen plant" (rectangle, dashed) to show cogeneration.
+#   Label "Auxiliaries and off-site power" on a small load taken from the 13.8 kV bus.
+- id: fig-smr-grid-connection
+  title: A multi-module small reactor on a grid
+  kind: schematic
+  component: SmrGridConnection
+  symbols: []
+  equations: []
+  alt: A single-line diagram. Three synchronous generators, one per reactor module, share a 13.8 kilovolt bus, which is joined by one step-up transformer to a 132 kilovolt switchyard with two lines to the grid and a tap to an industrial heat or hydrogen plant. A small load on the generator bus stands for the plant's own auxiliaries and off-site supply.
+  caption: >-
+    From the grid's side a small modular reactor is a thermal plant like any other: synchronous generators, a step-up
+    transformer, a switchyard and lines. Modules are added one at a time on the same bus. Because the generators are
+    synchronous machines they bring inertia and short-circuit current, and need no grid-forming controls; the
+    differences are in size and in who may place them (near an industrial site, on an island grid, on a retired coal
+    plant's connection).

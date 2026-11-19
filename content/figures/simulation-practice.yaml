@@ -1,0 +1,121 @@
+# Part III, second wave: simulation practice. All four are NEW drawings, to be built by the main session with the layout
+# components (Chart, BlockDiagram). Thesis figures used by these pages are already in thesis.yaml.
+
+# SPEC (for the builder): Chart. x = time {{sym:time}} in ms, linear, 0 to 200 (ticks every 40). y = current in per unit of
+#   {{sym:currentPeak}} (Î), linear, -2 to 2 (ticks every 1), label "i / Î". Parameters: f = 50 Hz, ω = 2π f = 314.16 rad/s,
+#   X/R = 15 so τ_a = X/(ωR) = 15/314.16 = 47.7 ms, φ = arctan(15) = 1.5042 rad (86.2°), inception angle α_i = 0 (voltage
+#   zero, the worst case: sin(α_i − φ) = −0.9978).
+#   Series 1 (tone: blue, solid, legend "EMT: instantaneous current"): i(t)/Î = sin(ωt − 1.5042) + 0.9978·exp(−t/0.0477),
+#     t in seconds. It starts at 0, its first peak is about 1.8 near t = 10 ms, and it settles to a symmetrical sine of
+#     amplitude 1 within about 150 ms.
+#   Series 2 (tone: red, dotted, legend "DC offset"): 0.9978·exp(−t/0.0477), decaying from 1.0 to 0.04 at 150 ms.
+#   Series 3 and 4 (tone: grey, dashed, one legend "RMS (phasor) view: amplitude of the AC part"): the constant lines +1 and −1
+#     (the envelope that a phasor model carries, equal to √2 times the constant RMS value 0.707).
+#   Marks: a point on series 1 at its first peak with the label "first peak ≈ 1.8 Î" (the phasor view says 1.0); a label
+#     "τ_a = 48 ms" next to series 2 where it crosses 0.37 (t = 47.7 ms), with a short vertical rule there.
+#   Formula used: {{eq:fault-current-offset}} with {{eq:dc-offset-time-constant}}.
+- id: fig-fault-current-emt-rms
+  title: The same fault seen by an EMT and a phasor simulation
+  kind: computed
+  component: FaultCurrentEmtRms
+  symbols: [time, current, currentPeak]
+  equations: [fault-current-offset, dc-offset-time-constant]
+  alt: Three curves of current against time over 200 milliseconds. The instantaneous current starts at zero, swings up to a first peak of about 1.8 times the AC amplitude and settles into a sine of amplitude 1 as a decaying offset (dotted, time constant 48 milliseconds) dies out. Two dashed horizontal lines at plus and minus 1 show what a phasor simulation sees, an AC amplitude with no offset.
+  caption: >-
+    A fault on a high-voltage line (X/R = 15, 50 Hz) starting at a voltage zero, from {{eq:fault-current-offset}}. An EMT
+    simulation integrates the instantaneous current and reproduces the decaying DC offset: the first peak is nearly twice the
+    amplitude of the AC current. A phasor (RMS) simulation keeps only the amplitude of the fundamental (dashed): it
+    is the right picture after about three time constants, and an under-estimate of the first peak, which is the one a breaker must withstand.
+
+# SPEC (for the builder): BlockDiagram, left to right in one row (col 0 to 5, row 0), then a feedback lane under it.
+#   Nodes (id, [col,row], kind, text):
+#     data [0,0] block "Network and machine data"
+#     pf [1,0] block "Power flow"
+#     init [2,0] block "Initialise states"
+#     event [3,0] block "Event: fault, then line trip"
+#     solve [4,0] block "Integrate in time"
+#     res [5,0] block "Read results"
+#   Edges: data→pf, pf→init (text "bus voltages"), init→event (text "t = 0"), event→solve, solve→res; plus a feedback edge
+#     res→event in lane 1 with text "scan the clearing time" (dashed if supported).
+#   Words only, no registered symbols.
+- id: fig-simulation-workflow
+  title: The steps of a stability study
+  kind: schematic
+  component: SimulationWorkflow
+  symbols: []
+  equations: []
+  alt: Six boxes in a row, linked left to right with arrows, labelled network and machine data, power flow, initialise states, event (fault, then line trip), integrate in time, and read results. A return arrow from the last box to the event box is labelled scan the clearing time.
+  caption: >-
+    The route of [[simulation-case-study]]. The power flow ([[power-flow]]) gives the voltages from which every machine
+    state is initialised, so that the simulation starts at rest; the event is then applied and the equations integrated
+    ([[time-domain-simulation]]). The loop at the bottom is how a critical clearing time is found: by repeating the run.
+
+# SPEC (for the builder): Chart. x = time {{sym:time}} in s, linear, 0 to 1.0 (ticks every 0.2). y = rotor angle
+#   {{sym:loadAngle}} in degrees, linear, 0 to 200 (ticks every 50). Computed by integrating {{eq:swing-equation-pu}}
+#   for a machine against an infinite bus (RK4, step 1 ms), with P_m = 0.5 pu, P_max = 1 pu (so δ0 = 30°), H = 5 s,
+#   ω_s = 314.16 rad/s, no damping, i.e. δ'' = (ω_s/(2H)) (P_m − P_e) = 31.416 (P_m − P_e) in rad/s², with P_e = 0 during the
+#   fault and P_e = sin δ after it is cleared (the line comes back at t_cl). Start at δ = 30°, δ' = 0.
+#   Series 1 (tone: green, solid, legend "cleared at 100 ms"): t_cl = 0.10 s. During the fault δ = 30° + (7.854 t²) rad,
+#     converted to degrees (4.5° at 100 ms). Peak of the first swing about 48° (equal areas), then it swings back below 30°
+#     (down to about 13°) and keeps oscillating between the two, undamped.
+#   Series 2 (tone: blue, solid, legend "cleared at 300 ms"): t_cl = 0.30 s, first peak about 113°, still stable.
+#   Series 3 (tone: red, solid, legend "cleared at 400 ms"): t_cl = 0.40 s, goes past 150° and keeps rising: loss of synchronism.
+#   Rules/bands: a horizontal dashed rule at 150° labelled "π − δ0 (unstable beyond)"; a vertical dotted rule at 0.333 s
+#     labelled "critical clearing time 0.33 s" (from {{eq:critical-clearing-time}}). Start the plot at t = 0 with all three at 30°.
+#   Numbers check (hand calculation, equal-area criterion): δ_c = arccos[(π − 2δ0) sin δ0 − cos δ0] = 79.6°, t_c = 0.333 s.
+- id: fig-sim-clearing-swings
+  title: Rotor angle swings for three clearing times
+  kind: computed
+  component: SimClearingSwings
+  symbols: [time, loadAngle]
+  equations: [swing-equation-pu, critical-clearing-time, equal-area-criterion]
+  alt: Three curves of rotor angle in degrees against time over one second, all starting at 30 degrees. Cleared after 100 milliseconds, the angle rises to about 48 degrees and swings back. Cleared after 300 milliseconds, it reaches about 113 degrees and returns. Cleared after 400 milliseconds, it passes the 150 degree line and keeps rising. A vertical line marks the critical clearing time of 0.33 seconds.
+  caption: >-
+    What a stability simulation delivers for one machine against an infinite bus, with the values of the problem on
+    [[transient-stability]] (inertia constant 5 s, δ0 = 30°). Clearing at 100 ms leaves a wide margin; at 300 ms the first swing
+    nearly uses it up; at 400 ms, just beyond the critical clearing time, the machine is lost. Real studies read the same
+    curves for every machine of a network, with the clearing time scanned until the first loss of synchronism.
+
+# SPEC (for the builder): BlockDiagram, a closed loop in one row with the device under test at the far end, plus a return lane.
+#   Nodes (id, [col,row], kind, text):
+#     sim [0,0] block "Real-time simulator (network model, fixed step)"
+#     da [1,0] block "D/A converters"
+#     amp [2,0] block "Power amplifier"
+#     dut [3,0] block "Device under test (relay or controller)"
+#     sens [4,0] block "Measurement"
+#     ad [5,0] block "A/D converters"
+#   Edges: sim→da (text "voltages and currents, every step"), da→amp (text "low-level signals"), amp→dut (text "full-power voltages and currents"),
+#     dut→sens (text "response"), sens→ad, ad→sim in lane 1 (text "measured signals and trip commands"). Add a second, thin
+#     branch for the controller HIL case: a dashed edge sim→dut directly (text "controller HIL: signals only, no amplifier")
+#     in lane 2, labelled so. Words only, no registered symbols.
+- id: fig-hil-loop
+  title: A hardware-in-the-loop test
+  kind: schematic
+  component: HilLoop
+  symbols: []
+  equations: []
+  alt: A loop of six boxes. The real-time simulator sends voltages and currents through D/A converters to a power amplifier that feeds the device under test; its measured response goes through an A/D converter back into the simulator, which closes the loop. A dashed shortcut from the simulator to the device is labelled controller hardware-in-the-loop, without amplifier.
+  caption: >-
+    A device sees a simulated grid as if it were connected to a real one. In the *power* version (right of the amplifier) the
+    amplifier delivers real voltages and currents, as for a relay or a converter's power stage. In the *controller* version
+    (dashed) only low-level signals pass, which is enough to test the control software. In both, the loop must be closed
+    every time step, within the deadline of [[real-time-simulation]].
+
+# SPEC (for the builder): hand-drawn schematic (timeline, built with Svg and the kit's Dim, Arrow and T labels). One horizontal
+#   time axis with four equal slots of width Δt, labelled "step k", "k + 1", "k + 2", "k + 3", with a vertical tick (the
+#   deadline) at the end of each slot. In each of the first three slots, a filled bar from the slot's start to about 75 % of
+#   its width, labelled "compute"; then a short bar to the slot's end, labelled "I/O" (only on the first). In the fourth slot,
+#   a bar in red that is longer than the slot and crosses its end tick, labelled "overrun: deadline missed". A dimension
+#   line (Dim) over the first slot labelled with the symbol {{sym:duration}} (Δt), and one over the first compute bar labelled
+#   "t_c" in plain words ("compute time"). Under the axis, the words "simulated time = wall-clock time, step by step".
+- id: fig-real-time-step
+  title: The deadline of a real-time step
+  kind: schematic
+  component: RealTimeStep
+  symbols: [duration]
+  equations: [time-step-count]
+  alt: A timeline cut into four equal steps. In each of the first three, a bar shows the computing time, well within the step, followed by input and output. In the fourth, a red bar runs past the end of the step and is labelled as an overrun.
+  caption: >-
+    In a real-time simulation the clock is not the computer's but the world's: each step of {{sym:duration}} of simulated
+    time must be computed in at most that much real time, and the inputs and outputs of the hardware must fit into the
+    same step. One overrun (right) and the simulated grid is no longer the one that the device is connected to.

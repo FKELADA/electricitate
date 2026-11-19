@@ -1,0 +1,265 @@
+# Part III drawings for the equipment and methods pages (synchronous-condensers, impedance-based-stability,
+# inertia-allocation, short-circuit-calculation, earthing-systems, insulation-coordination).
+# Entries below are SPECS for the builder: the component named in each entry still has to be written in
+# src/figures/ and added to src/figures/index.tsx. Thesis figures of the same pages are in thesis.yaml.
+
+# SPEC (for the builder): Chart. Reactive power and stator current of a synchronous condenser against excitation,
+#   from condenser-reactive-power with U = 1 per unit, S_n = 1 per unit and X_d = 1.8 per unit (assumed, typical).
+#   x axis: E_q / U (dimensionless, per unit of the grid voltage), linear, 0.2 to 2.8, ticks every 0.4 plus 1.
+#   y axis: per unit of the rated apparent power, linear, -0.6 to 1.1.
+#   Series 1 (blue, solid, legend "reactive power Q delivered"): y = (x - 1) / 1.8.
+#   Series 2 (red, dashed, legend "stator current |I| (V-curve)"): y = |x - 1| / 1.8.
+#   Marks: (1.0, 0) labelled "floating: only the losses"; (2.8, 1.0) labelled "rated current, over-excited";
+#   (0.46, -0.3) labelled "under-excited, absorbs reactive power".
+#   Bands: x from 0.2 to 1 "under-excited" (light grey), x from 1 to 2.8 "over-excited" (light blue).
+#   Check: Q(2.8) = 1.0 = rated, Q(0.2) = -0.444, Q(0.46) = -0.3.
+- id: fig-condenser-vcurve
+  title: The V-curve of a synchronous condenser
+  kind: computed
+  component: CondenserVCurve
+  symbols: [reactivePower, internalEmf]
+  equations: [condenser-reactive-power]
+  alt: Two curves against the ratio of the internal EMF to the grid voltage, from 0.2 to 2.8. A straight blue line of reactive power rises from minus 0.44 per unit through zero at a ratio of 1 to plus 1.0 at 2.8; a red dashed V-shaped curve of stator current has its minimum, zero, at the ratio of 1. The left side is shaded as under-excited, the right side as over-excited.
+  caption: >-
+    From {{eq:condenser-reactive-power}} with {{sym:synchronousReactance}} = 1.8 per unit. At a ratio of 1 the internal EMF {{sym:internalEmf}}
+    equals the grid voltage and nothing is exchanged. Raise the field current and the machine delivers reactive power, like a
+    capacitor; lower it and it absorbs it, like a reactor. The stator current, the red V, grows on both sides; its rating
+    sets the limit on the over-excited side.
+
+# SPEC (for the builder): Chart. Output impedance of a DC source with an input filter against the input impedance of a
+#   constant-power load, for the Middlebrook criterion.
+#   x axis: frequency in Hz, log, 10 to 10000, ticks 10, 100, 1000, 10000.
+#   y axis: impedance magnitude in ohm, log, 0.01 to 10, ticks 0.01, 0.1, 1, 10.
+#   Source: a cable (R, L) feeding a capacitor C across the converter's input, L = 200 microhenry, C = 1 millifarad:
+#     |Z_s(f)| = | (R + j w L) / (1 - w^2 L C + j w R C) |, w = 2 pi f.
+#   Series 1 (red, solid, legend "|Z_s|, R = 0.05 ohm"): that formula with R = 0.05. Peak 4.03 ohm at 356 Hz.
+#   Series 2 (blue, solid, legend "|Z_s|, R = 0.15 ohm"): same with R = 0.15. Peak 1.41 ohm at 356 Hz.
+#   Series 3 (black, dashed, legend "|Z_l| = U^2 / P"): the constant 3.6 ohm (U = 600 V, P = 100 kW; the load's
+#     incremental resistance is -3.6 ohm, magnitude 3.6).
+#   Marks: the red peak (356 Hz, 4.03 ohm) labelled "peak above |Z_l|: unstable"; the blue peak (356 Hz, 1.41 ohm)
+#     labelled "peak below |Z_l|: stable". Band: frequencies where series 1 exceeds 3.6 ohm (about 330 to 385 Hz),
+#     light red, labelled "|T_m| > 1".
+#   Check: f0 = 1 / (2 pi sqrt(L C)) = 355.9 Hz; |Z_s(f0)| = sqrt(R^2 + (w0 L)^2) / (w0 R C) = 4.03 and 1.41 ohm.
+- id: fig-middlebrook-impedances
+  title: A filter against a constant-power load
+  kind: computed
+  component: MiddlebrookImpedances
+  symbols: [impedance, frequency]
+  equations: [middlebrook-minor-loop-gain, constant-power-incremental-resistance]
+  alt: Impedance magnitude in ohm against frequency from 10 hertz to 10 kilohertz, both axes logarithmic. A horizontal dashed line at 3.6 ohm is the load. A red curve, the source impedance with a lightly damped input filter, rises to a peak of 4.0 ohm at 356 hertz, above the line. A blue curve, with more resistance, peaks at 1.4 ohm, below it.
+  caption: >-
+    The source side of a DC bus is a cable and a filter capacitor; its impedance peaks where they resonate, near 356 Hz. A
+    converter that keeps its power constant looks, to small disturbances, like a negative resistance of magnitude
+    {{eq:constant-power-incremental-resistance}}, here 3.6 Ω at 100 kW. Where the red peak rises above the dashed line, the minor loop gain
+    {{sym:minorLoopGain}} exceeds 1 in magnitude, and with the phases of a resonance and a negative resistance the loop becomes
+    unstable. More damping in the filter (blue) keeps the peak below the load.
+
+# SPEC (for the builder): Chart. Frequency of an area after a power step, for three pairs of inertia and damping,
+#   from damped-swing-step with f = 50 Hz and Delta P / S = -0.01 (a loss of 1 % of the rating).
+#   x axis: time in s, linear, 0 to 20, ticks every 5.
+#   y axis: frequency deviation in Hz, linear, -0.55 to 0, ticks every 0.1.
+#   y = (50 * -0.01 / D) * (1 - exp(-D t / (2 H))) = (-0.5 / D) * (1 - exp(-D t / (2 H))).
+#   Series 1 (blue, legend "H = 5 s, D = 1"): final -0.50 Hz, time constant 2H/D = 10 s, initial slope -0.05 Hz/s.
+#   Series 2 (orange, legend "H = 2 s, D = 1"): final -0.50 Hz, time constant 4 s, initial slope -0.125 Hz/s.
+#   Series 3 (green, legend "H = 2 s, D = 3"): final -0.167 Hz, time constant 1.33 s, initial slope -0.125 Hz/s.
+#   Marks: the final values as hrules at -0.5 and -0.167 labelled "f dP / (S D)"; a label on series 2 near t = 0
+#     "slope f dP / (2 H S)".
+#   Note: no governor acts, so there is no nadir; this is the first seconds only.
+- id: fig-damped-swing-step
+  title: What inertia and damping do to a frequency step
+  kind: computed
+  component: DampedSwingStep
+  symbols: [frequencyDeviation, time]
+  equations: [damped-swing-step, swing-equation-damped, rocof]
+  alt: Three curves of frequency deviation in hertz against time from 0 to 20 seconds, all falling from zero. With inertia 5 seconds and damping 1 the fall is gentle and ends at minus 0.5 hertz after about 20 seconds; with inertia 2 and damping 1 it falls faster and ends at the same level; with inertia 2 and damping 3 it falls as fast at first but flattens at minus 0.17 hertz.
+  caption: >-
+    A loss of 1 % of an area's rating, with no governor yet acting, from {{eq:damped-swing-step}}. The initial slope is set by the
+    inertia {{sym:inertiaConstant}} alone, the final value by the damping {{sym:loadDamping}} alone, and the time to settle by both. This is the
+    sense in which a grid-forming unit's virtual inertia and damping are two separate knobs, and why the thesis gives each one its
+    own place in the network ([[inertia-allocation]]).
+
+# SPEC (for the builder): Chart. Peak factor of IEC 60909 against R/X.
+#   x axis: R/X, dimensionless, linear, 0 to 1, ticks every 0.2.
+#   y axis: kappa_p, linear, 1.0 to 2.0, ticks every 0.2.
+#   Series 1 (blue, solid, legend "IEC 60909: 1.02 + 0.98 e^(-3 R/X)"): kappa_p = 1.02 + 0.98 * exp(-3 x).
+#   Series 2 (grey, dashed, legend "half-cycle estimate: 1 + e^(-pi R/X)"): kappa = 1 + exp(-pi x).
+#   Marks on series 1: (0.05, 1.864) "HV line side: R/X = 0.05"; (0.1, 1.746) "R/X = 0.1, the 20 kV bus of the problem";
+#     (0.3, 1.419) "R/X = 0.3"; (1.0, 1.069) "resistive".
+#   Rules: hrule at 2.0 labelled "purely inductive: fully offset".
+#   Check: at x = 0.1 the second series is 1.730; at x = 0.3 it is 1.390; the two agree within 2 % up to x = 0.5.
+- id: fig-peak-factor
+  title: The peak factor against R/X
+  kind: computed
+  component: PeakFactor
+  symbols: [peakFactor, resistance]
+  equations: [short-circuit-peak-factor, peak-short-circuit-current]
+  alt: Curve of the peak factor against the ratio of resistance to reactance from 0 to 1. It starts at 2.0 and falls steeply to 1.4 at 0.3 and then slowly to 1.07 at 1.0. A dashed grey curve, the simple half-cycle estimate, lies just below it.
+  caption: >-
+    {{eq:short-circuit-peak-factor}}. A circuit that is nearly all reactance keeps its DC component for many cycles, and the first
+    peak reaches almost twice the symmetrical peak. A resistive one loses it at once. Transmission networks, with R/X of a few
+    hundredths, are near the top; distribution cables, with higher ratios, are lower. The dashed curve is the simple half-cycle
+    estimate behind the standard's fit.
+
+# SPEC (for the builder): Chart. Short-circuit current at an inductive fault with the DC component.
+#   Per unit of the initial symmetrical RMS current I''_k, R/X = 0.1, f = 50 Hz.
+#   x axis: time in ms, linear, 0 to 100, ticks every 20.
+#   y axis: i / I''_k, linear, -2 to 3, ticks every 1.
+#   Series 1 (red, solid, legend "short-circuit current i(t)"): i = sqrt(2) * (exp(-t / tau) - cos(100 pi t)), t in s,
+#     tau = X / (w R) = 10 / (100 pi) = 31.8 ms.
+#   Series 2 (grey, dashed, legend "DC component"): sqrt(2) * exp(-t / tau).
+#   Rules: hrules at +1.414 and -1.414 labelled "peak of the symmetrical current".
+#   Marks: (10 ms, 2.447) labelled "first peak, i_p ≈ 2.45 I''_k (IEC: 2.47)".
+#   Check: kappa = 1.746 (IEC) and sqrt(2) * 1.746 = 2.469; exact RL value at 10 ms is sqrt(2) (1 + e^(-0.314)) = 2.447.
+- id: fig-asymmetric-fault-current
+  title: A short-circuit current with its DC component
+  kind: computed
+  component: AsymmetricFaultCurrent
+  symbols: [current, time]
+  equations: [peak-short-circuit-current, short-circuit-peak-factor, rl-time-constant]
+  alt: A red sine-like curve against time from 0 to 100 milliseconds, starting at zero and swinging between a decaying positive envelope and a negative one; its first peak, at 10 milliseconds, reaches about 2.45 times the initial symmetrical RMS current, and later peaks fall towards 1.41. A grey dashed curve shows the decaying DC component, starting at 1.41.
+  caption: >-
+    Worst-case fault on a circuit with R/X = 0.1. The current is a sinusoid plus a DC component that decays with the time constant
+    L/R, 32 ms here. At the first half-cycle the two add up: the peak, {{sym:peakShortCircuitCurrent}}, reaches 2.45 times {{sym:initialShortCircuitCurrent}} (the standard's
+    factor gives 2.47), against 1.41 for the symmetrical current alone. Breakers must close on this value and bus-bars must withstand its forces.
+
+# SPEC (for the builder): hand-drawn circuit (kit: Svg, Wire, AcSource, Resistor, Inductor, Switch, Arrow, L, T).
+#   Left to right in one row, a closed loop below the row is the return rail (earth).
+#   1) An AC source (circle with a sine) at the far left, labelled with the registered symbols as "c_v U_L / sqrt(3)"
+#      (L voltageFactor, L lineVoltage and T "/ sqrt 3"), return rail below it.
+#   2) A resistor and an inductor in series to its right, grouped by a bracket labelled "Z_k = R + jX" (L impedance, sub k).
+#   3) The fault node F at the right end of the series pair, a dot, then a closing switch (drawn closing, arrow on it)
+#      going down to the return rail, labelled "fault".
+#   4) A red current arrow along the top wire from source to F labelled "I''_k" (L initialShortCircuitCurrent).
+#   5) A dashed rounded rectangle around source and series pair with the words "the whole network, reduced to one source and one impedance".
+#   6) A small note under the source: "all other sources short-circuited".
+- id: fig-ik-equivalent
+  title: The equivalent voltage source at the fault
+  kind: schematic
+  component: IkEquivalent
+  symbols: [voltageFactor, lineVoltage, impedance, initialShortCircuitCurrent]
+  equations: [initial-short-circuit-current]
+  alt: A circuit drawn left to right. An AC source labelled c times the line voltage over root three, then a resistor and an inductor in series labelled Z_k, then a node with a closing switch to the return rail, labelled fault. A red arrow along the top wire is the initial short-circuit current. A dashed box encloses the source and the series impedance and says that it stands for the whole network.
+  caption: >-
+    The method of IEC 60909 in one picture. Whatever the network is made of (grid, lines, transformers, machines), the initial short-circuit current is found
+    by replacing it with a single voltage source, {{sym:voltageFactor}} times the nominal voltage over √3, behind the impedance
+    {{sym:impedance}} (the short-circuit impedance) seen from the fault, with all other sources off: {{eq:initial-short-circuit-current}}.
+
+# SPEC (for the builder): hand-drawn schematic, two rows (a) and (b), kit components Svg, Wire, Switch, Arrow, L, T.
+#   Common elements of one row, left to right:
+#   - SOURCE: a transformer secondary drawn as three coils joined at a star point (Y), the star point at the bottom,
+#     the three line ends going right as horizontal conductors labelled L1, L2, L3 (top to bottom), the star point
+#     continuing as a fourth conductor N below them. The star point is connected to earth (earth symbol) through a
+#     short wire (a solid dot on the connection), labelled "source earthed".
+#   - LOAD at the right: a rectangle ("appliance") whose metal enclosure is drawn as a thick outline labelled
+#     "exposed conductive part".
+#   - FAULT: a red zig-zag arrow from L1 to the enclosure, labelled "fault".
+#   - FAULT PATH: a red dashed line L1 -> fault -> enclosure -> back to the star point along the PE conductor.
+#   Row (a), "TN-S": N and PE are two separate conductors all the way. PE is a green-and-yellow (draw green dashed)
+#     wire from the enclosure straight back to the star point's earth connection. Label "PE" and "N" on them.
+#     The fault loop is metal only: label it "I_f large (short circuit), loop impedance Z_s" (L currentRms sub f,
+#     L impedance sub s).
+#   Row (b), "TN-C-S": a single conductor "PEN" runs from the star point to the installation's origin (a dot), where it
+#     splits into N and PE running to the load. The star point is earthed. A note: "TN-C: PEN all the way to the load".
+#   Rows share one caption; each row has its own tag (a) TN-S, (b) TN-C-S at its top left.
+- id: fig-earthing-tn
+  title: TN earthing systems
+  kind: schematic
+  component: EarthingTn
+  symbols: [currentRms, impedance]
+  equations: [fault-loop-current]
+  alt: Two drawings of a transformer with its secondary in star, the star point earthed, three phase conductors and a neutral going to an appliance with a metal enclosure. In the first, TN-S, a separate protective conductor links the enclosure to the star point; in the second, TN-C-S, one combined PEN conductor runs from the star point and splits into neutral and protective conductors at the installation's origin. A red dashed loop shows the fault current from a phase conductor through the enclosure and back along the protective conductor.
+  caption: >-
+    In TN systems the exposed metal is connected to the star point of the source by a conductor, so an insulation fault becomes a
+    short circuit through metal only, {{eq:fault-loop-current}}, and an ordinary breaker or fuse clears it. TN-S keeps neutral and protective
+    conductors apart all along; TN-C-S combines them upstream (PEN) and separates them at the origin of the installation; TN-C, not drawn, keeps the PEN conductor up to the appliance.
+
+# SPEC (for the builder): hand-drawn schematic, kit components Svg, Wire, Resistor, Arrow, L, T.
+#   SOURCE at the left as in the TN figure (three coils in star, L1, L2, L3, N), but the star point is earthed through
+#   its own electrode: a resistor symbol R_B (L resistance sub B) to an earth symbol at the bottom left.
+#   LOAD at the right: rectangle with a thick metal enclosure, labelled "exposed conductive part". NO conductor joins the
+#   enclosure to the source. The enclosure is earthed through its own electrode: a resistor symbol R_A (L resistance sub A)
+#   to an earth symbol at the bottom right.
+#   Between the two earth symbols, a thin horizontal band "the ground" (light brown).
+#   FAULT from L1 to the enclosure (red zig-zag arrow). RCD: a circle drawn around L1, L2, L3 and N just before the
+#   load (a toroid) with a small relay box labelled "RCD".
+#   FAULT PATH (red dashed): L1 -> fault -> enclosure -> R_A -> ground -> R_B -> star point -> L1. Label the current
+#   "I_f small (about U_0/(R_A+R_B))" (L currentRms sub f, L voltageRms sub 0).
+#   A voltage dimension (Dim) across R_A labelled "U_t touch voltage" (L voltageRms sub t).
+- id: fig-earthing-tt
+  title: TT earthing system
+  kind: schematic
+  component: EarthingTt
+  symbols: [voltageRms, resistance, currentRms]
+  equations: [tt-touch-voltage, rcd-earth-resistance-limit]
+  alt: A transformer with its secondary in star, the star point earthed through an electrode of resistance R_B, three phase conductors and a neutral going to an appliance whose metal enclosure is earthed through a separate electrode of resistance R_A, with no conductor back to the source. A residual-current device surrounds the conductors before the appliance. A red dashed loop shows the fault current returning through the ground between the two electrodes, and a dimension across R_A marks the touch voltage.
+  caption: >-
+    In a TT system the installation has its own earth electrode and no wire back to the source: the fault current returns through the ground, between two
+    electrodes, and is limited by their resistances. The enclosure rises to the voltage of its electrode, {{eq:tt-touch-voltage}}, which can be dangerous while the current is far too small to trip a
+    breaker. A residual-current device, which senses the missing current, closes the gap, and it fixes the largest acceptable electrode resistance, {{eq:rcd-earth-resistance-limit}}.
+
+# SPEC (for the builder): hand-drawn schematic, kit components Svg, Wire, Capacitor, Resistor, Meter, Arrow, L, T.
+#   SOURCE at the left: three coils in star, L1, L2, L3 going right, NO neutral conductor. The star point is NOT
+#   connected to earth: draw it open, with a small dashed box beside it labelled "or a high impedance" and
+#   a break in the line to earth.
+#   An insulation monitoring device: a box "IMD" (a Meter-like circle) connected between the line conductors (through a
+#   dashed connection) and earth, with a small bell/lamp symbol labelled "alarm on first fault".
+#   CABLE CAPACITANCES: small capacitors drawn from each of L1, L2, L3 down to the earth rail (label "C_e, cable to
+#   earth") in light grey.
+#   LOAD at the right: rectangle with thick enclosure "exposed conductive part", earthed through R_A (L resistance sub A)
+#   to the earth rail. FIRST FAULT: red zig-zag from L1 to the enclosure.
+#   FAULT PATH (red dashed): L1 -> fault -> enclosure -> R_A -> earth rail -> through the capacitors of L2 and L3 -> L2, L3 ->
+#   back to the source. Label the current "I_d: a few milliamps" and a text under the figure:
+#   "first fault: no trip, alarm. second fault on another phase: short circuit through the earthing wires, trip."
+#   NO RCD in this figure.
+- id: fig-earthing-it
+  title: IT earthing system
+  kind: schematic
+  component: EarthingIt
+  symbols: [resistance, currentRms, capacitance]
+  equations: []
+  alt: A transformer with its secondary in star and the star point isolated from earth (or earthed through a high impedance), three phase conductors, no neutral. An insulation monitoring device is connected between the lines and earth. Small capacitors from each line to earth represent the cable capacitances. An appliance's metal enclosure is earthed through an electrode. A first insulation fault from one phase to the enclosure produces only a small current, in red dashed, closing through the capacitances of the other two phases, so supply continues and the monitoring device raises an alarm.
+  caption: >-
+    In an IT system the source is isolated from earth, or earthed through a high impedance, and the exposed parts are earthed locally. A first fault has no return path
+    except the small capacitances of the cables to earth, so the current is a few milliamperes: the supply continues and an insulation monitoring device raises an alarm.
+    This is why IT is chosen where an interruption costs more than a maintenance call (operating theatres, process industries, ships). A second fault on another phase would be a short circuit, which is why the first is to be found and cleared.
+
+# SPEC (for the builder): Chart. Standard lightning impulse 1.2/50 microseconds as a double exponential.
+#   x axis: time in microseconds, LOG, 0.1 to 100, ticks 0.1, 1, 10, 100 (the log scale shows the front and the tail).
+#   y axis: u / u_peak, linear, 0 to 1.1, ticks every 0.25 plus 1.
+#   Series (blue, solid, legend "u(t) / u_peak"): y = 1.0373 * (exp(-t / 68.2) - exp(-t / 0.405)), t in microseconds.
+#     (1.0373 = 1 / 0.9641 normalises the peak to 1; 0.9641 = exp(-2.088/68.2) - exp(-2.088/0.405).)
+#   Marks: peak (2.09, 1.0) labelled "peak at 2.1 microseconds"; (0.14, 0.3) and (0.86, 0.9) labelled "30 %" and "90 %" of the
+#     peak; vrule band between 0.14 and 0.86 labelled "T1 = 1.67 x 0.72 = 1.2 microseconds" (front time by the standard's rule:
+#     1.67 times the time from 30 % to 90 %); (49.8, 0.5) labelled "half value at about 50 microseconds (T2)".
+#   Check: u(0.14) = 0.3, u(0.86) = 0.9, u(49.8) = 0.5 (all times in microseconds, times the normalisation).
+- id: fig-lightning-impulse
+  title: The standard lightning impulse
+  kind: computed
+  component: LightningImpulse
+  symbols: [voltage, time]
+  equations: [lightning-impulse-waveform]
+  alt: Curve of voltage as a fraction of its peak against time on a logarithmic axis from 0.1 to 100 microseconds. It rises from zero to its peak of 1 at about 2 microseconds, passes 30 and 90 percent of the peak at 0.14 and 0.86 microseconds, and then decays slowly, reaching half its peak at about 50 microseconds.
+  caption: >-
+    The test waveform of insulation coordination, {{eq:lightning-impulse-waveform}}, with time constants of 68.2 µs and 0.405 µs. The front, 1.2 µs by the standard's
+    rule, is the steep rise that makes the insulation of a transformer behave as a chain of capacitors; the tail, 50 µs to half value, carries the energy.
+    A real stroke has a different shape and peak, which is why the test is a convention, not a record.
+
+# SPEC (for the builder): Chart. Reflection and transmission of a surge at a change of impedance, against Z_2 / Z_c.
+#   x axis: Z_2 / Z_c, dimensionless, LOG, 0.01 to 100, ticks 0.01, 0.1, 1, 10, 100.
+#   y axis: factor, linear, -1 to 2, ticks every 0.5.
+#   Series 1 (red, solid, legend "reflected: Gamma = (r - 1)/(r + 1)"): y = (x - 1) / (x + 1).
+#   Series 2 (blue, dashed, legend "transmitted: u_t/u_i = 2 r/(r + 1)"): y = 2 x / (x + 1).
+#   Marks: (0.1, -0.818) and (0.1, 0.182) labelled "cable (Z_2 = 40 ohm on a 400 ohm line)"; (1, 0) and (1, 1) labelled
+#     "matched: nothing reflected"; (50, 0.961) and (50, 1.961) labelled "transformer seen as 20 kohm (assumed): almost doubled".
+#   Rules: hrules at +1 "open end, Gamma = +1" and -1 "short circuit, Gamma = -1".
+- id: fig-reflection-factors
+  title: What happens to a surge at a change of impedance
+  kind: computed
+  component: ReflectionFactors
+  symbols: [reflectionCoefficient, impedance]
+  equations: [surge-reflection-impedance, surge-transmitted-voltage]
+  alt: Two curves against the ratio of the second impedance to the line's characteristic impedance, on a logarithmic axis from 0.01 to 100. The red reflection coefficient rises from minus 1 through 0 at a ratio of 1 to nearly plus 1. The blue dashed transmitted factor rises from 0 through 1 at a ratio of 1 to nearly 2. Marks show a cable at a ratio of 0.1, a matched end at 1 and a transformer at 50.
+  caption: >-
+    From {{eq:surge-reflection-impedance}} and {{eq:surge-transmitted-voltage}}. A surge that meets a lower impedance, such as a cable (ratio 0.1), is mostly reflected with its
+    sign reversed and little is transmitted. One that meets a higher impedance, such as a transformer, is reflected with the same sign and the voltage there goes up to nearly twice
+    the incident one. That doubling is why arresters are put next to the equipment they protect.

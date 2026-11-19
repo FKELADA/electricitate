@@ -1,0 +1,47 @@
+id: dc-fault-current-rise
+figure: fig-dc-grid-offshore
+title: A short circuit on a DC cable
+kind: estimation
+difficulty: 2
+minutes: 6
+part: modern
+statement: >-
+  A pole-to-pole short circuit appears on a DC cable at {{U}}. The only thing limiting the current in the first milliseconds is
+  the series inductance of the converter arms and smoothing reactors, taken as {{L}} in total. Before the fault the cable carried
+  {{I0}}. How fast does the current rise? What is it {{t}} later, the time for detection and for a fast DC breaker to act? How
+  long does it take to reach {{Imax}}?
+given:
+  - { name: U, symbol: voltage, value: 3.2e5, show: kV, random: [2.0e5, 5.25e5, 2.5e4] }
+  - { name: L, symbol: inductance, value: 0.1, show: mH, random: [0.05, 0.3, 0.05] }
+  - { name: I0, symbol: current, sub: '0', value: 1250 }
+  - { name: t, symbol: time, value: 0.005, show: ms, random: [0.002, 0.01, 0.001] }
+  - { name: Imax, symbol: current, sub: '\mathrm{max}', value: 1.0e4, show: kA }
+questions:
+  - label: (a)
+    ask: the rate of rise of the current
+    answer: rate
+  - label: (b)
+    ask: the current at the given time
+    answer: It
+  - label: (c)
+    ask: the time to reach the given current
+    answer: tmax
+steps:
+  - kind: use
+    text: The converters apply the full DC voltage across the inductance.
+    eq: inductor-voltage
+    solveFor: currentRate
+    bind: { voltage: U, inductance: L }
+    as: { name: rate, symbol: currentRate }
+  - kind: define
+    text: A constant rate means a linear ramp from the pre-fault current.
+    expr: 'I0 + rate * t'
+    latex: 'I_0 + \frac{\mathrm{d}i}{\mathrm{d}t}\,t'
+    as: { name: It, symbol: current }
+  - kind: define
+    text: The same ramp, solved for the time.
+    expr: '(Imax - I0) / rate'
+    latex: '\frac{I_\mathrm{max} - I_0}{\mathrm{d}i/\mathrm{d}t}'
+    as: { name: tmax, symbol: time, sub: '\mathrm{max}' }
+checks:
+  - 'The total inductance is an assumption of order 0.1 H. Then 3.2 kA/ms, about 17 kA after 5 ms and 2.7 ms to reach 10 kA. Unlike an AC fault, the current has no zero crossing to wait for, and it grows by thousands of amperes per millisecond: a DC breaker must open in a few milliseconds, and the cable capacitance, ignored here, adds a discharge current on top.'

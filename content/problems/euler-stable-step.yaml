@@ -1,0 +1,41 @@
+id: euler-stable-step
+figure: fig-euler-vs-trapezoid
+title: How long a step can forward Euler take?
+kind: multi-law
+difficulty: 2
+minutes: 6
+part: modern
+statement: >-
+  A reactor of inductance {{L}} and resistance {{R}} carries a current, then is disconnected from its source and
+  closed on itself, so that its current decays freely. You simulate the decay with forward Euler. What is the time
+  constant of the circuit, and what is the largest time step for which the numerical current also decays?
+given:
+  - { name: L, symbol: inductance, value: 0.2, random: [0.05, 1, 0.05] }
+  - { name: R, symbol: resistance, value: 10, random: [2, 50, 1] }
+questions:
+  - label: (a)
+    ask: the time constant of the circuit
+    answer: tau
+  - label: (b)
+    ask: the largest stable step of forward Euler
+    answer: hmax
+    hints: ['Apply forward Euler to the decay and ask when the factor that multiplies the current at each step has magnitude below one.']
+    mistakes:
+      - { expr: 'tau', message: 'With a step equal to τ the factor 1 − h/τ is zero, so that is stable; the limit is further out, where the factor reaches −1.' }
+      - { expr: 'tau / 2', message: 'That is a safe step, not the limit. The factor 1 − h/τ stays between −1 and 1 up to h = 2τ.' }
+steps:
+  - kind: use
+    text: Time constant of the series RL circuit.
+    eq: rl-time-constant
+    solveFor: timeConstant
+    bind: { inductance: L, resistance: R }
+    as: { name: tau, symbol: timeConstant }
+  - kind: use
+    text: Stability limit of forward Euler on a first-order decay.
+    eq: euler-stability-limit
+    solveFor: timeStep_max
+    bind: { timeConstant: tau }
+    as: { name: hmax, symbol: timeStep_max }
+checks:
+  - 'With L = 0.2 H and R = 10 Ω: τ = 20 ms and h_max = 40 ms. A trapezoidal step of 40 ms would still be stable; in practice, though, one chooses a step of a fraction of the shortest time constant for accuracy, not only for stability.'
+  - 'Units: H/Ω = s.'

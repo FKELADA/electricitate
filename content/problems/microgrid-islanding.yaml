@@ -1,0 +1,70 @@
+id: microgrid-islanding
+figure: fig-microgrid-oneline
+title: The first second of an island
+kind: multi-law
+difficulty: 3
+minutes: 10
+part: modern
+statement: >-
+  A microgrid imports {{Pimp}} from the main grid when its point of common coupling (PCC) opens. The grid-forming units that
+  remain have a total rating of {{S}} and share a droop of {{R}}, with a power-measurement filter of {{wf}}. On a {{f}}
+  system, what inertia constant does that filter amount to? How fast does the frequency fall in the first instants? Where does
+  it settle once the droop has taken the missing power? How long before it has fallen by {{dfLim}} if nothing acted?
+given:
+  - { name: f, symbol: frequency, value: 50 }
+  - { name: Pimp, symbol: powerImbalance, sub: '\mathrm{imp}', value: 2.0e5, show: kW, random: [5.0e4, 4.0e5, 5.0e4] }
+  - { name: S, symbol: apparentPower, value: 1.2e6, show: MVA, random: [8.0e5, 2.0e6, 1.0e5] }
+  - { name: R, symbol: droop, value: 0.04, show: '%', random: [0.02, 0.06, 0.01] }
+  - { name: wf, symbol: angularSpeed, sub: '\mathrm{f}', value: 5, random: [2, 10, 1] }
+  - { name: dfLim, symbol: frequencyDeviation, sub: '\mathrm{lim}', value: -1 }
+questions:
+  - label: (a)
+    ask: the equivalent inertia constant of the filtered droop
+    answer: H
+  - label: (b)
+    ask: the initial rate of change of frequency
+    answer: rate
+    mistakes:
+      - { expr: '-rate', message: 'Losing the import is a deficit of generation: the frequency falls, so the rate is negative.' }
+  - label: (c)
+    ask: the settled frequency deviation
+    answer: dfss
+  - label: (d)
+    ask: the time to fall by the given amount at the initial rate
+    answer: tlim
+steps:
+  - kind: use
+    text: The filter of the droop is its inertia.
+    eq: virtual-inertia-droop
+    solveFor: inertiaConstant
+    bind: { droop: R, angularSpeed_f: wf }
+    as: { name: H, symbol: inertiaConstant }
+  - kind: define
+    text: Opening the PCC removes the imported power from the supply, a deficit.
+    expr: '-Pimp'
+    latex: '\Delta P = -P_\mathrm{imp}'
+    as: { name: dP, symbol: powerImbalance }
+  - kind: use
+    text: The swing equation of the island, in the first instants.
+    eq: rocof
+    solveFor: frequencyRate
+    bind: { frequency: f, powerImbalance: dP, inertiaConstant: H, apparentPower: S }
+    as: { name: rate, symbol: frequencyRate }
+  - kind: define
+    text: The units must raise their output by the imported power; the rating is the same number in watts.
+    expr: 'S'
+    latex: 'P_\mathrm{n} = S'
+    as: { name: Pn, symbol: activePower, sub: '\mathrm{n}' }
+  - kind: use
+    text: Once the droop has acted, the frequency has moved by the share of the rating that the units took over.
+    eq: governor-droop
+    solveFor: frequencyDeviation
+    bind: { droop: R, frequency: f, powerImbalance: Pimp, activePower: Pn }
+    as: { name: dfss, symbol: frequencyDeviation, sub: '\mathrm{ss}' }
+  - kind: define
+    text: A uniform ramp at the initial rate.
+    expr: 'dfLim / rate'
+    latex: '\Delta t = \Delta f_\mathrm{lim} / (\mathrm{d}f/\mathrm{d}t)'
+    as: { name: tlim, symbol: time, sub: '\mathrm{lim}' }
+checks:
+  - 'H = 2.5 s, about -1.7 Hz/s, a settled deviation of about -0.33 Hz, and 0.6 s to reach -1 Hz at the initial rate. A fall of 1.7 Hz/s is above the 1 to 2 Hz/s that many RoCoF relays tolerate: the units must take over in a few tenths of a second, or the island will trip. The settled value, a third of a hertz, is gentle by comparison; the first second is the hard part.'

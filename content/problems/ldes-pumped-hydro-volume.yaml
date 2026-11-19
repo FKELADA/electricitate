@@ -1,0 +1,39 @@
+id: ldes-pumped-hydro-volume
+title: How much water for a gigawatt hour?
+kind: estimation
+difficulty: 1
+minutes: 6
+part: future
+statement: >-
+  A pumped-storage plant must hold {{W}} of electrical energy in an upper reservoir whose net head over the turbines is
+  {{H}}. Turbines and generators together convert with an efficiency of {{eta}}. What mass of water has to be stored, and
+  how long can the plant deliver {{P}} from it?
+given:
+  - { name: W, symbol: energy, value: 3.6e12, show: GWh, random: [1.8e12, 1.8e13, 1.8e12] }
+  - { name: H, symbol: hydraulicHead, value: 400, random: [200, 800, 50] }
+  - { name: eta, symbol: efficiency, value: 0.9, show: '%', random: [0.85, 0.93, 0.01] }
+  - { name: P, symbol: power, value: 2.5e8, show: MW, random: [1.0e8, 5.0e8, 5.0e7] }
+questions:
+  - label: (a)
+    ask: the mass of water to store
+    answer: m
+    mistakes:
+      - { expr: 'm * eta', message: 'The efficiency divides: the water must hold more energy than the plant delivers.' }
+  - label: (b)
+    ask: the duration at the given power
+    answer: tdis
+steps:
+  - kind: use
+    text: The delivered energy of a mass of water falling through the head.
+    eq: pumped-storage-energy
+    solveFor: mass
+    bind: { energy: W, efficiency: eta, hydraulicHead: H }
+    as: { name: m, symbol: mass }
+  - kind: use
+    text: Energy at constant power, solved for the time.
+    eq: energy-constant-power
+    solveFor: time
+    bind: { energy: W, power: P }
+    as: { name: tdis, symbol: time, sub: '\mathrm{dis}' }
+checks:
+  - 'About 1.02 million tonnes of water, a little over a million cubic metres, and 4 h at 250 MW. A gigawatt hour needs a reservoir of about one square kilometre and a metre deep; it is geography (a high head and two sites close together), not physics, that limits pumped hydro.'

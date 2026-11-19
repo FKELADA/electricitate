@@ -1,0 +1,49 @@
+id: gic-two-substations
+title: A geomagnetically induced current between two substations
+kind: estimation
+difficulty: 2
+minutes: 6
+part: future
+statement: >-
+  During a geomagnetic storm the ground carries an electric field of {{E}}, along a transmission line of length {{L}}
+  between two substations with grounded-wye transformers. The DC resistance of the whole loop (line conductors, transformer
+  windings and the two groundings) is {{R}}. Find the quasi-DC current that flows through each neutral, the share carried by
+  each of the three phases of a transformer, and the field that would drive {{Itgt}} through the same loop.
+given:
+  - { name: E, symbol: electricField, value: 1.0e-3, show: V/km, random: [5.0e-4, 1.0e-2, 5.0e-4] }
+  - { name: L, symbol: length, value: 200000, show: km, random: [50000, 400000, 10000] }
+  - { name: R, symbol: resistance, value: 3.0, random: [1.0, 6.0, 0.5] }
+  - { name: Itgt, symbol: currentRms, sub: '\mathrm{tgt}', value: 200 }
+questions:
+  - label: (a)
+    ask: the current in each neutral
+    answer: Ig
+  - label: (b)
+    ask: the current in each phase winding
+    answer: Iph
+    mistakes:
+      - { expr: 'Ig', message: 'The neutral current is the sum of the three phase currents, which are equal and in phase for a quasi-DC current: each carries a third.' }
+  - label: (c)
+    ask: the field needed for the target current
+    answer: Et
+steps:
+  - kind: use
+    text: The induced voltage along the line, E times its length, over the loop's resistance.
+    eq: gic-loop-current
+    solveFor: currentRms
+    bind: { electricField: E, length: L, resistance: R }
+    as: { name: Ig, symbol: currentRms, sub: '\mathrm{GIC}' }
+  - kind: define
+    text: A quasi-DC current splits equally between the three phases of the transformer, whose windings are in parallel between the line and the neutral.
+    expr: 'Ig / 3'
+    latex: '\frac{I_\mathrm{GIC}}{3}'
+    as: { name: Iph, symbol: currentRms, sub: '\mathrm{ph}' }
+  - kind: use
+    text: The same relation solved for the field.
+    eq: gic-loop-current
+    solveFor: electricField
+    bind: { currentRms: Itgt, length: L, resistance: R }
+    as: { name: Et, symbol: electricField, sub: '\mathrm{tgt}' }
+checks:
+  - 'About 67 A in each neutral, 22 A per phase, and 3 V/km for 200 A with the default values.'
+  - 'For a transformer designed to magnetise with a few amperes, tens of amperes of DC is an enormous offset: it saturates the core on one half-cycle of every period (see the page).'

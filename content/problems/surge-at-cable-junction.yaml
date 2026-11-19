@@ -1,0 +1,59 @@
+id: surge-at-cable-junction
+figure: fig-reflection-factors
+title: A lightning surge reaches a cable, and a transformer
+kind: multi-law
+difficulty: 3
+minutes: 10
+part: modern
+statement: >-
+  A lightning surge of {{ui}} travels along an overhead line of characteristic impedance {{Zc}}. At a substation the line continues as a cable of impedance {{Z2}}.
+  Find the reflection coefficient there, the reflected and the transmitted voltages. Then suppose the surge instead reaches a transformer whose impedance to such a fast front is
+  {{Z3}} (an assumed value): how large is the voltage at its terminals?
+given:
+  - { name: ui, symbol: voltage, sub: '\mathrm{i}', value: 8.0e5, show: kV, random: [4.0e5, 1.2e6, 1.0e5] }
+  - { name: Zc, symbol: characteristicImpedance, value: 400, random: [300, 500, 25] }
+  - { name: Z2, symbol: impedance, sub: '2', value: 40, random: [20, 100, 5] }
+  - { name: Z3, symbol: impedance, sub: '3', value: 20000, random: [5000, 50000, 5000] }
+questions:
+  - label: (a)
+    ask: the reflection coefficient at the cable
+    answer: G
+  - label: (b)
+    ask: the reflected voltage
+    answer: ur
+  - label: (c)
+    ask: the voltage transmitted into the cable
+    answer: ut
+    mistakes:
+      - { expr: 'ui + ur * (-1)', message: 'Add the reflected wave with its sign: the transmitted voltage is the incident plus the reflected one.' }
+  - label: (d)
+    ask: the voltage at the transformer's terminals
+    answer: uT
+steps:
+  - kind: use
+    text: Reflection at a change of impedance.
+    eq: surge-reflection-impedance
+    solveFor: reflectionCoefficient
+    bind: { impedance_2: Z2, characteristicImpedance: Zc }
+    as: { name: G, symbol: reflectionCoefficient }
+  - kind: use
+    text: The reflected wave is the incident one times the coefficient.
+    eq: surge-reflection-definition
+    solveFor: voltage_r
+    bind: { reflectionCoefficient: G, voltage_i: ui }
+    as: { name: ur, symbol: voltage, sub: '\mathrm{r}' }
+  - kind: use
+    text: Voltage continuity at the junction.
+    eq: surge-transmitted-voltage
+    solveFor: voltage_t
+    bind: { impedance_2: Z2, characteristicImpedance: Zc, voltage_i: ui }
+    as: { name: ut, symbol: voltage, sub: '\mathrm{t}' }
+  - kind: use
+    text: The same law with the transformer as the second impedance.
+    eq: surge-transmitted-voltage
+    solveFor: voltage_t
+    bind: { impedance_2: Z3, characteristicImpedance: Zc, voltage_i: ui }
+    as: { name: uT, symbol: voltage, sub: '\mathrm{T}' }
+checks:
+  - 'About −0.82, −655 kV, +145 kV, and 1.57 MV. The cable takes only 18 % of the surge; the rest returns with reverse sign. The transformer, a high impedance to the front, almost doubles it: 1.96 times the incident voltage.'
+  - 'Insulation levels are set against such figures: for a 420 kV system the standard lightning withstand is of the order of 1.3 to 1.6 MV, so an unprotected transformer meeting this surge would be at the limit, which is why a surge arrester is fitted at its terminals.' # verify: standard lightning impulse withstand voltages of a 420 kV system (IEC 60071-1: 1300, 1425 or 1550 kV)

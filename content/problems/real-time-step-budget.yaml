@@ -1,0 +1,35 @@
+id: real-time-step-budget
+title: A test bench with a 50 µs deadline
+kind: estimation
+difficulty: 2
+minutes: 6
+part: modern
+statement: >-
+  A real-time simulator runs a converter controller test of {{Ttest}} with a fixed step of {{dt}}. The model takes {{tc}} of
+  computing time per step. How many steps does the test run, and how much time is left in each step before the deadline?
+given:
+  - { name: Ttest, symbol: time, sub: '\mathrm{test}', value: 30, random: [5, 120, 5] }
+  - { name: dt, symbol: duration, value: 5.0e-5, show: us, random: [4.0e-5, 1.0e-4, 5.0e-6] }
+  - { name: tc, symbol: duration, sub: '\mathrm{c}', value: 3.8e-5, show: us, random: [1.0e-5, 3.9e-5, 1.0e-6] }
+questions:
+  - label: (a)
+    ask: the number of steps in the test
+    answer: N
+  - label: (b)
+    ask: the time left in each step
+    answer: margin
+    hints: [The step is a hard deadline: the answer must be positive, or the simulation is no longer real-time.]
+steps:
+  - kind: use
+    text: Test duration divided by the step.
+    eq: time-step-count
+    solveFor: simulationStepCount
+    bind: { time_sim: Ttest, duration: dt }
+    as: { name: N, symbol: simulationStepCount }
+  - kind: define
+    text: Bookkeeping, the part of each step not used by the computation (inputs and outputs of the real hardware also take a share of it).
+    expr: 'dt - tc'
+    latex: '\Delta t - t_\mathrm{c}'
+    as: { name: margin, symbol: duration, sub: '\mathrm{margin}' }
+checks:
+  - 'With the default values: 600 000 steps (20 000 per second) and a margin of 12 µs, about a quarter of the step. A step that needs more than 50 µs is an overrun: a real-time simulator does not slow down, it has to be given a simpler model, a longer step or more processor cores.'

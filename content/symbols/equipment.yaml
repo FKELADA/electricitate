@@ -1,0 +1,89 @@
+# Part III, equipment and methods: impedance-based stability, inertia allocation, short circuits, earthing, surges.
+
+# ---------- impedance-based stability ----------
+- id: minorLoopGain
+  latex: '\mathcal{T}_\mathrm{m}'
+  name: minor loop gain (source impedance over load impedance)
+  unit: ''
+  description: Ratio of the output impedance of the source to the input impedance of the load at one frequency. Middlebrook's criterion asks that its Nyquist curve does not encircle −1.
+  aliases: [{ latex: 'T_\mathrm{m}', where: 'Middlebrook and most power-electronics texts (here T is a torque)' }]
+  sample: [0.01, 5]
+  page: impedance-based-stability
+
+# ---------- inertia allocation ----------
+- id: performanceMetric
+  latex: '\Xi'
+  name: frequency-stability metric (nadir, RoCoF or peak power)
+  unit: ''
+  description: One scalar that summarises a simulated response, for example the frequency nadir in hertz, the largest RoCoF in hertz per second or the peak power of a unit in per unit. It carries the unit of the metric, and its bounds carry the same.
+  sample: [0, 1]
+  page: inertia-allocation
+
+- id: normalisedMetric
+  latex: '\hat{\Xi}'
+  name: normalised metric
+  unit: ''
+  description: A metric rescaled between its lower and upper bound, so that 0 is the best and 1 the worst acceptable value. Above 1 the constraint is broken.
+  sample: [0, 1]
+  page: inertia-allocation
+
+- id: penaltyWeight
+  latex: '\varpi'
+  name: penalty weight of a metric
+  unit: ''
+  description: Non-negative factor that says how much one normalised metric counts in the objective of an allocation.
+  sample: [0, 5]
+  page: inertia-allocation
+
+- id: allocationObjective
+  latex: '\mathcal{J}'
+  name: objective function of an inertia allocation
+  unit: ''
+  description: Weighted sum of the normalised metrics. The lower, the better the response.
+  sample: [0, 10]
+  page: inertia-allocation
+
+# ---------- short circuits ----------
+- id: initialShortCircuitCurrent
+  latex: "I''_\\mathrm{k}"
+  name: initial symmetrical short-circuit current
+  unit: A
+  description: RMS value of the symmetrical AC current at the instant a short circuit occurs, before any decay (IEC 60909).
+  aliases: [{ latex: 'I_\mathrm{k}^{\prime\prime}', where: 'IEC 60909, same quantity' }]
+  sample: [1e3, 1e5]
+  page: short-circuit-calculation
+
+- id: peakShortCircuitCurrent
+  latex: 'i_\mathrm{p}'
+  name: peak short-circuit current
+  unit: A
+  description: Largest instantaneous value of the current after a short circuit, including the decaying DC component (IEC 60909).
+  sample: [1e3, 3e5]
+  page: short-circuit-calculation
+
+- id: voltageFactor
+  latex: 'c_\mathrm{v}'
+  name: voltage factor of the equivalent voltage source
+  unit: ''
+  description: 'IEC 60909 factor c that scales the nominal voltage to the equivalent source at the fault: c_max for the largest currents (1.05 to 1.10), c_min for the smallest (0.95 to 1.00).'
+  aliases: [{ latex: 'c', where: 'IEC 60909 (here c is the speed of light)' }]
+  sample: [0.95, 1.1]
+  page: short-circuit-calculation
+
+- id: peakFactor
+  latex: '\kappa_\mathrm{p}'
+  name: peak factor of a short-circuit current
+  unit: ''
+  description: Ratio of the peak current to the peak of the symmetrical current. 2 for a purely inductive circuit, 1 for a purely resistive one.
+  aliases: [{ latex: '\kappa', where: 'IEC 60909 (here κ is the share of a ZIP load)' }]
+  sample: [1.02, 2]
+  page: short-circuit-calculation
+
+# ---------- surges ----------
+- id: reflectionCoefficient
+  latex: '\Gamma'
+  name: reflection coefficient of a travelling wave
+  unit: ''
+  description: Ratio of the reflected to the incident voltage at a change of impedance. +1 at an open end, −1 at a short circuit, 0 when the line ends on its characteristic impedance.
+  sample: [-0.95, 0.95]
+  page: insulation-coordination

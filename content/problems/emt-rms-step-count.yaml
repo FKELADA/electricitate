@@ -1,0 +1,45 @@
+id: emt-rms-step-count
+title: How many steps for ten seconds of grid?
+kind: estimation
+difficulty: 1
+minutes: 5
+part: modern
+statement: >-
+  A study needs {{Tsim}} of simulated time after a fault. An EMT program takes a step of {{dtE}}, a phasor (RMS) program a step of
+  {{dtR}}. How many steps does each take, and how many times more steps does the EMT run need?
+given:
+  - { name: Tsim, symbol: time, sub: '\mathrm{sim}', value: 10, random: [2, 30, 1] }
+  - { name: dtE, symbol: duration, sub: '\mathrm{EMT}', value: 5.0e-5, show: us, random: [1.0e-5, 1.0e-4, 1.0e-5] }
+  - { name: dtR, symbol: duration, sub: '\mathrm{RMS}', value: 0.01, show: ms, random: [0.005, 0.02, 0.005] }
+questions:
+  - label: (a)
+    ask: the number of EMT steps
+    answer: NE
+  - label: (b)
+    ask: the number of RMS steps
+    answer: NR
+  - label: (c)
+    ask: the ratio of the two
+    answer: ratio
+    mistakes:
+      - { expr: '1 / ratio', message: 'The EMT run is the longer one: it needs more steps, so the ratio of EMT to RMS steps is above 1.' }
+steps:
+  - kind: use
+    text: Simulated time divided by the step, for the EMT run.
+    eq: time-step-count
+    solveFor: simulationStepCount
+    bind: { time_sim: Tsim, duration: dtE }
+    as: { name: NE, symbol: simulationStepCount, sub: '\mathrm{EMT}' }
+  - kind: use
+    text: The same for the phasor run.
+    eq: time-step-count
+    solveFor: simulationStepCount
+    bind: { time_sim: Tsim, duration: dtR }
+    as: { name: NR, symbol: simulationStepCount, sub: '\mathrm{RMS}' }
+  - kind: define
+    text: Bookkeeping, the ratio of the two counts (equal to the ratio of the two steps).
+    expr: 'NE / NR'
+    latex: '\frac{N_\mathrm{EMT}}{N_\mathrm{RMS}}'
+    as: { name: ratio, symbol: simulationStepCount, sub: '\mathrm{ratio}' }
+checks:
+  - 'With the default values: 200 000 EMT steps, 1 000 RMS steps, a ratio of 200. And each EMT step is also heavier, since the network is solved with its inductances and capacitances, so the real cost gap is larger still.'

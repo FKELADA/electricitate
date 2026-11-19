@@ -1,0 +1,37 @@
+# Part III, second wave: simulation practice (EMT and RMS, case study, real time).
+# Reused, not redefined: time t, duration Δt (a time step is a duration), angularSpeed ω, phaseAngle φ, resistance R,
+# inductiveReactance X_L, timeConstant τ (the offset's time constant is the indexed variant timeConstant_a, τ_a).
+
+- id: currentPeak
+  latex: '\hat{\imath}'
+  name: peak current (amplitude)
+  unit: A
+  description: Amplitude of a sinusoidal current, the peak value of its symmetrical (AC) part. The RMS value is the peak divided by √2.
+  aliases: [{ latex: 'I_m', where: 'US textbooks' }, { latex: 'I_\mathrm{max}', where: 'some texts' }]
+  sample: [1, 100000]
+  page: emt-vs-rms
+
+- id: inceptionAngle
+  latex: '\alpha_\mathrm{i}'
+  name: fault inception angle
+  unit: rad
+  description: Phase of the source voltage, u = û sin(ωt + α), at the instant the fault (or the switching) starts, taken as t = 0.
+  aliases: [{ latex: '\theta_0', where: 'some texts' }]
+  sample: [0, 3.1]
+  page: emt-vs-rms
+
+- id: reactanceResistanceRatio
+  latex: '\frac{X}{R}'
+  name: X/R ratio
+  unit: ''
+  description: Ratio of the reactance to the resistance of the fault loop. Around 10 to 20 on high-voltage transmission lines, a few units on distribution cables.
+  sample: [1, 40]
+  page: emt-vs-rms
+
+- id: simulationStepCount
+  latex: 'N_\mathrm{st}'
+  name: number of time steps
+  unit: ''
+  description: How many steps a fixed-step simulation takes to cover its simulated time.
+  sample: [10, 10000000]
+  page: emt-vs-rms

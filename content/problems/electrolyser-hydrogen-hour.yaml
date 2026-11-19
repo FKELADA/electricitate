@@ -1,0 +1,66 @@
+id: electrolyser-hydrogen-hour
+title: Hydrogen from a 100 MW electrolyser in one hour
+kind: multi-law
+difficulty: 2
+minutes: 10
+part: modern
+statement: >-
+  An electrolysis plant draws {{P}} from the grid for {{t}}. Its rectifier and auxiliaries pass the share {{eta}} of that
+  energy to the cell stacks, where each cell works at {{u}}. Each hydrogen molecule takes {{z}} electrons, and the molar
+  mass of hydrogen gas is {{M}}; splitting water takes {{dH}} per mole of hydrogen (higher heating value). How much energy
+  does the plant buy, how much hydrogen does it make, and how efficient are the cells on the higher-heating-value basis?
+given:
+  - { name: P, symbol: activePower, value: 1.0e8, show: MW, random: [5.0e7, 3.0e8, 1.0e7] }
+  - { name: t, symbol: time, value: 3600, show: h }
+  - { name: eta, symbol: efficiency, sub: '\mathrm{conv}', value: 0.97, show: '%', random: [0.9, 0.99, 0.01] }
+  - { name: u, symbol: voltage, sub: '\mathrm{cell}', value: 1.8, random: [1.6, 2.1, 0.05] }
+  - { name: z, symbol: chargeNumber, value: 2 }
+  - { name: M, symbol: molarMass, sub: '\mathrm{H_2}', value: 2.016e-3 }
+  - { name: dH, symbol: molarEnergy, value: 2.858e5 }
+questions:
+  - label: (a)
+    ask: the energy bought from the grid
+    answer: Wgrid
+  - label: (b)
+    ask: the mass of hydrogen produced
+    answer: mH
+    mistakes:
+      - { expr: 'mH * 2', message: 'Check the electrons: z = 2 for each H₂ molecule, so the factor z F is in the denominator of the charge per kilogram.' }
+      - { expr: 'mH / eta', message: 'The conversion losses come before the cells: only the share eta of the energy reaches the stacks.' }
+  - label: (c)
+    ask: the efficiency of the cells, higher-heating-value basis
+    answer: etaCell
+steps:
+  - kind: use
+    text: Energy bought at constant power.
+    eq: energy-constant-power
+    solveFor: energy
+    bind: { power: P, time: t }
+    as: { name: Wgrid, symbol: energy, sub: '\mathrm{grid}' }
+  - kind: use
+    text: Only the share eta of it reaches the stacks (rectifier, pumps and cooling take the rest).
+    eq: round-trip-efficiency
+    solveFor: energy_out
+    bind: { efficiency: eta, energy_in: Wgrid }
+    as: { name: Wstack, symbol: energy, sub: '\mathrm{stack}' }
+  - kind: use
+    text: Faraday's law turns the energy at the cell voltage into a mass of hydrogen.
+    eq: electrolysis-energy
+    solveFor: mass
+    bind: { energy: Wstack, chargeNumber: z, voltage: u, molarMass: M }
+    as: { name: mH, symbol: mass, sub: '\mathrm{H_2}' }
+  - kind: use
+    text: The thermoneutral voltage, at which the electricity alone supplies the heating value of the hydrogen.
+    eq: electrolysis-cell-voltage
+    solveFor: voltage
+    bind: { molarEnergy: dH, chargeNumber: z }
+    as: { name: utn, symbol: voltage, sub: '\mathrm{tn}' }
+  - kind: use
+    text: The thermoneutral voltage over the working voltage.
+    eq: electrolyser-efficiency
+    solveFor: efficiency
+    bind: { voltage_tn: utn, voltage: u }
+    as: { name: etaCell, symbol: efficiency, sub: '\mathrm{cell}' }
+checks:
+  - 'The plant buys 100 MW h and the stacks receive 97 MW h; with the cells at 1.8 V that makes about 2.03 t of hydrogen, so 2 t per hour is the order of magnitude of 100 MW. The thermoneutral voltage is 1.481 V and the cells are 82 % efficient on the higher heating value (70 % on the lower).'
+  - 'Per kilogram the grid supplies about 49 kW h here. Real plants quote 50 to 55 kW h/kg for the system because cells age (the voltage rises), and drying and compression add to it.'

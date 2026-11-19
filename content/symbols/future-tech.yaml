@@ -1,0 +1,50 @@
+# Part IV, future technologies: solid-state transformers, wide-bandgap semiconductors, climate resilience, geomagnetic storms.
+# Subscripted variants (voltageRms_br, electricField_c, length_d, temperature_cond, frequency_1...) reuse registered symbols.
+
+- id: areaRatio
+  latex: 'k_\mathrm{A}'
+  name: ratio of two core sections
+  unit: ''
+  description: Cross-section of a transformer core at one frequency divided by that at another, for the same voltage and number of turns.
+  sample: [0.01, 1000]
+  page: solid-state-transformers
+
+- id: relativePermittivity
+  latex: '\varepsilon_\mathrm{r}'
+  name: relative permittivity
+  unit: ''
+  description: Permittivity of a material divided by that of vacuum; about 11.7 for silicon and 9.7 for 4H silicon carbide.
+  sample: [1, 20]
+  page: wide-bandgap-semiconductors
+
+- id: mobility
+  latex: '\mu_\mathrm{n}'
+  name: electron mobility
+  unit: m^2/(V s)
+  description: Drift speed of electrons per unit electric field in a semiconductor. Silicon about 0.135 m²/(V·s) (1350 cm²/(V·s)) in lightly doped material.
+  sample: [0.01, 0.3]
+  page: wide-bandgap-semiconductors
+
+- id: resistanceArea
+  latex: 'R_\mathrm{on,sp}'
+  name: specific on-resistance
+  unit: ohm m^2
+  description: On-resistance of a power device times its active area, which does not depend on how large the chip is. Data sheets often give it in mΩ·cm² (1 Ω·m² = 10⁷ mΩ·cm²).
+  sample: [1e-10, 1e-3]
+  page: wide-bandgap-semiconductors
+
+- id: thermalConductancePerLength
+  latex: 'g_\mathrm{th}'
+  name: heat loss per metre and per kelvin
+  unit: W/(m K)
+  description: Heat a conductor gives to the surrounding air, per metre of length and per kelvin of temperature difference. Depends on diameter and wind; of the order of 1 to 3 W/(m·K) for a transmission conductor in a light breeze.
+  sample: [0.5, 5]
+  page: climate-resilient-grids
+
+- id: powerPerLength
+  latex: "p'"
+  name: power per unit length
+  unit: W/m
+  description: Heat generated, or lost, per metre of a conductor.
+  sample: [1, 200]
+  page: climate-resilient-grids

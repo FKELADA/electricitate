@@ -1,0 +1,77 @@
+id: allocation-objective-score
+figure: thesis-inertia-allocation-objective
+title: Scoring an allocation of virtual inertia
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: modern
+statement: >-
+  After a disturbance, a simulation of one allocation of virtual inertia and damping gives a frequency nadir of {{x1}} and a largest RoCoF of {{x2}} for the synchronous machines,
+  and peak powers of {{x3}} (machines) and {{x4}} (grid-forming units) in per unit. The metrics are normalised between zero and the bounds {{u1}}, {{u2}}, {{u3}} and {{u4}}
+  (in the units of each metric). What is the objective with all four penalty weights equal to 1? What is it if the RoCoF counts three times as much?
+  (The values are illustrative; the bounds are those of the preliminary analysis in the thesis.)
+given:
+  - { name: x1, symbol: performanceMetric, sub: '1', value: 0.02, random: [0.005, 0.03, 0.005] }
+  - { name: x2, symbol: performanceMetric, sub: '2', value: 0.09, random: [0.03, 0.15, 0.01] }
+  - { name: x3, symbol: performanceMetric, sub: '3', value: 0.04, random: [0.01, 0.1, 0.01] }
+  - { name: x4, symbol: performanceMetric, sub: '4', value: 0.3, random: [0.1, 0.35, 0.05] }
+  - { name: xl, symbol: performanceMetric, sub: '\mathrm{l}', value: 0 }
+  - { name: u1, symbol: performanceMetric, sub: '\mathrm{u},1', value: 0.03 }
+  - { name: u2, symbol: performanceMetric, sub: '\mathrm{u},2', value: 0.15 }
+  - { name: u3, symbol: performanceMetric, sub: '\mathrm{u},3', value: 0.1 }
+  - { name: u4, symbol: performanceMetric, sub: '\mathrm{u},4', value: 0.35 }
+  - { name: w1, symbol: penaltyWeight, value: 1 }
+  - { name: w2, symbol: penaltyWeight, sub: 'new', value: 3, random: [1, 5, 1] }
+questions:
+  - label: (a)
+    ask: the normalised nadir
+    answer: n1
+  - label: (b)
+    ask: the normalised peak power of the grid-forming units
+    answer: n4
+  - label: (c)
+    ask: the objective with equal weights
+    answer: J1
+  - label: (d)
+    ask: the objective with the larger weight on the RoCoF
+    answer: J2
+steps:
+  - kind: use
+    text: Normalise the nadir.
+    eq: metric-normalisation
+    solveFor: normalisedMetric
+    bind: { performanceMetric: x1, performanceMetric_l: xl, performanceMetric_u: u1 }
+    as: { name: n1, symbol: normalisedMetric, sub: '1' }
+  - kind: use
+    text: Normalise the RoCoF.
+    eq: metric-normalisation
+    solveFor: normalisedMetric
+    bind: { performanceMetric: x2, performanceMetric_l: xl, performanceMetric_u: u2 }
+    as: { name: n2, symbol: normalisedMetric, sub: '2' }
+  - kind: use
+    text: Normalise the peak power of the machines.
+    eq: metric-normalisation
+    solveFor: normalisedMetric
+    bind: { performanceMetric: x3, performanceMetric_l: xl, performanceMetric_u: u3 }
+    as: { name: n3, symbol: normalisedMetric, sub: '3' }
+  - kind: use
+    text: Normalise the peak power of the grid-forming units.
+    eq: metric-normalisation
+    solveFor: normalisedMetric
+    bind: { performanceMetric: x4, performanceMetric_l: xl, performanceMetric_u: u4 }
+    as: { name: n4, symbol: normalisedMetric, sub: '4' }
+  - kind: use
+    text: Weighted sum with equal weights.
+    eq: allocation-objective
+    solveFor: allocationObjective
+    bind: { penaltyWeight_1: w1, normalisedMetric_1: n1, penaltyWeight_2: w1, normalisedMetric_2: n2, penaltyWeight_3: w1, normalisedMetric_3: n3, penaltyWeight_4: w1, normalisedMetric_4: n4 }
+    as: { name: J1, symbol: allocationObjective, sub: '1' }
+  - kind: use
+    text: Weighted sum with the RoCoF weighted more.
+    eq: allocation-objective
+    solveFor: allocationObjective
+    bind: { penaltyWeight_1: w1, normalisedMetric_1: n1, penaltyWeight_2: w2, normalisedMetric_2: n2, penaltyWeight_3: w1, normalisedMetric_3: n3, penaltyWeight_4: w1, normalisedMetric_4: n4 }
+    as: { name: J2, symbol: allocationObjective, sub: '2' }
+checks:
+  - 'About 0.67, 0.86, 2.52 and 3.72. The normalised values are 0.67, 0.60, 0.40 and 0.86; weighting the RoCoF three times as much adds twice its normalised value, 1.2.'
+  - 'A candidate allocation is judged by this single number, but only if every normalised metric is at most 1: a lower objective with one metric above 1 is not a solution.'

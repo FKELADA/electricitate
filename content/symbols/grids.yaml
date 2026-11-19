@@ -1,0 +1,27 @@
+# Part III/IV, second wave, "grids" batch: the cost model of a transmission link (supergrids page).
+# The other quantities of these pages (losses, lengths, powers) reuse registered symbols with subscripts
+# (activePower_loss, length_c, length_be, voltageRms_dc, ...).
+
+- id: totalCost
+  latex: '\Pi'
+  name: total cost of a link
+  unit: ''
+  description: In any currency unit; the pages of this encyclopedia use millions of euros. Dimensionless here, so equations on costs are not made live.
+  sample: [10, 10000]
+  page: supergrids
+
+- id: terminalCost
+  latex: '\Upsilon'
+  name: fixed (terminal) cost of a link
+  unit: ''
+  description: What does not depend on length, mostly the stations at both ends (converters for DC, transformers and reactors for AC). Same currency unit as the total cost.
+  sample: [10, 5000]
+  page: supergrids
+
+- id: costPerLength
+  latex: '\Lambda'
+  name: cost per unit length of a link
+  unit: 1/m
+  description: Conductors, towers or cable, laying and rights of way, in the currency unit per metre. One million euros per kilometre is 10⁻³ per metre.
+  sample: [1e-4, 1e-2]
+  page: supergrids

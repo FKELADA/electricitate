@@ -1,0 +1,213 @@
+# Part III, simulation batch: numerical integration, DAE models, Dommel's companion models.
+
+# ---------- numerical integration ----------
+- id: forward-euler
+  title: Forward (explicit) Euler method
+  form: definition
+  latex: '\mathbf{x}_{n+1} = \mathbf{x}_n + h_\mathrm{s}\,\mathbf{f}(\mathbf{x}_n)'
+  symbols: [stateVector_n1, stateVector_n, timeStep, stateFunction]
+  assumptions: ['dx/dt = f(x), a first-order system', h_s the fixed time step, 'x_n the numerical value at t_n = n h_s']
+  note: Follow the tangent at the start of the step. Explicit, so each step is a single evaluation of f, but only conditionally stable. Local error of order h_s², global error of order h_s.
+  page: numerical-integration
+  history: Leonhard Euler, Institutionum calculi integralis, 1768.
+
+- id: backward-euler
+  title: Backward (implicit) Euler method
+  form: definition
+  latex: '\mathbf{x}_{n+1} = \mathbf{x}_n + h_\mathrm{s}\,\mathbf{f}(\mathbf{x}_{n+1})'
+  symbols: [stateVector_n1, stateVector_n, timeStep, stateFunction]
+  assumptions: ['dx/dt = f(x)', 'the unknown x_(n+1) appears on both sides, so each step solves an equation (linear for a linear f, by Newton iteration otherwise)']
+  note: Follow the tangent at the end of the step. Stable for every step on a decaying mode (A-stable), and it damps fast modes completely (L-stable), at the price of the same low accuracy as forward Euler, order one.
+  page: numerical-integration
+
+- id: trapezoidal-rule
+  title: Trapezoidal rule
+  form: definition
+  latex: '\mathbf{x}_{n+1} = \mathbf{x}_n + \frac{h_\mathrm{s}}{2}\left[\mathbf{f}(\mathbf{x}_n) + \mathbf{f}(\mathbf{x}_{n+1})\right]'
+  symbols: [stateVector_n1, stateVector_n, timeStep, stateFunction]
+  assumptions: ['dx/dt = f(x)', implicit like backward Euler]
+  note: Replace the integral of f over the step by the area of a trapezoid, the average of the two ends. Second-order accurate (local error h_s³, global h_s²), A-stable, and for the same reason the basis of Dommel's method. Called Crank–Nicolson in the numerical solution of partial differential equations.
+  page: numerical-integration
+
+- id: runge-kutta-4
+  title: Classical fourth-order Runge–Kutta method
+  form: definition
+  latex: '\mathbf{x}_{n+1} = \mathbf{x}_n + \frac{h_\mathrm{s}}{6}\left(\mathbf{k}_1 + 2\mathbf{k}_2 + 2\mathbf{k}_3 + \mathbf{k}_4\right)'
+  symbols: [stateVector_n1, stateVector_n, timeStep]
+  assumptions: ['dx/dt = f(x)', 'k_1 = f(x_n), k_2 = f(x_n + h_s k_1 / 2), k_3 = f(x_n + h_s k_2 / 2), k_4 = f(x_n + h_s k_3)']
+  note: Four evaluations of f per step, explicit, global error of order h_s⁴. Its stability region on the negative real axis extends to h_s |λ| ≈ 2.79, a little beyond that of forward Euler (2), so it is no remedy against stiffness.
+  page: numerical-integration
+  history: Carl Runge, 1895; Martin Wilhelm Kutta, 1901.
+
+- id: euler-stability-limit
+  title: Stability limit of forward Euler on a decaying mode
+  form: derived
+  latex: 'h_\mathrm{max} = 2\,\tau'
+  symbols: [timeStep_max, timeConstant]
+  derivedFrom: [forward-euler, rl-time-constant]
+  assumptions: ['a first-order decay τ di/dt = −i, as the free response of an RL circuit', 'stable means the numerical solution decays, |1 − h_s/τ| < 1']
+  derivation:
+    - latex: '\tau\,\frac{\mathrm{d}i}{\mathrm{d}t} = -i \;\Rightarrow\; \frac{\mathrm{d}i}{\mathrm{d}t} = -\frac{i}{\tau}'
+      why: The free response of the RL circuit, with the time constant L/R.
+      uses: [rl-time-constant]
+    - latex: 'i_{n+1} = i_n + h_\mathrm{s}\left(-\frac{i_n}{\tau}\right) = \left(1 - \frac{h_\mathrm{s}}{\tau}\right) i_n'
+      why: Apply forward Euler; each step multiplies the current by the same factor.
+      uses: [forward-euler]
+    - latex: '\left|1 - \frac{h_\mathrm{s}}{\tau}\right| < 1 \;\Leftrightarrow\; 0 < h_\mathrm{s} < 2\tau'
+      why: The sequence i_n = (1 − h_s/τ)^n i_0 decays only if the factor has magnitude below one. Beyond h_s = 2τ it is below −1, so the numerical current alternates in sign and grows.
+  note: With h_s = τ the first step already takes the current to zero; with h_s = 2τ it oscillates between ±i_0 for ever; above, it diverges. For a system with several modes the limit is set by the fastest one, 2 divided by the largest |λ|, which is the heart of stiffness. For the trapezoidal rule the factor is (1 − h_s/2τ)/(1 + h_s/2τ), of magnitude below one for every positive step.
+  page: numerical-integration
+  relation: { lhs: timeStep_max, rhs: '2 * timeConstant' }
+  solve:
+    timeStep_max: '2 * timeConstant'
+    timeConstant: 'timeStep_max / 2'
+
+# ---------- DAE model ----------
+- id: dae-power-system
+  title: Differential-algebraic model of a power system
+  form: model
+  latex: '\frac{\mathrm{d}\mathbf{x}}{\mathrm{d}t} = \mathbf{f}(\mathbf{x},\mathbf{y}),\qquad \mathbf{0} = \mathbf{g}(\mathbf{x},\mathbf{y})'
+  symbols: [stateVector, stateFunction, algebraicVector, algebraicFunction]
+  derivedFrom: [swing-equation-pu, nodal-equations]
+  assumptions: [phasor (RMS) model of the network, network and stator transients neglected, x the machine and controller states, y the bus voltages (magnitudes and angles) and the algebraic variables of the machines]
+  derivation:
+    - latex: '\frac{\mathrm{d}\delta}{\mathrm{d}t} = \omega_\mathrm{s}\,\Delta\bar\omega,\qquad 2H\,\frac{\mathrm{d}\Delta\bar\omega}{\mathrm{d}t} = \frac{P_\mathrm{m} - P_\mathrm{e}}{S} - D\,\Delta\bar\omega'
+      why: Every machine, exciter, governor or converter control contributes differential equations of this kind to the state vector x (the swing equation shows the pattern), where the electrical power P_e depends on the bus voltages y.
+      uses: [swing-equation-pu]
+    - latex: '\underline{\mathbf{I}}(\mathbf{x},\mathbf{y}) - \underline{\mathbf{Y}}\,\underline{\mathbf{U}} = \mathbf{0}'
+      why: The network is not dynamic in a phasor model. At each instant, the currents injected by the machines and loads must equal what the admittance matrix lets flow, with the real and imaginary parts of the bus voltages in y. These are the algebraic equations g.
+      uses: [nodal-equations]
+  note: One system, two kinds of equation. The differential part has memory (energy stored in rotors, fluxes, controllers), the algebraic part holds at every instant (Kirchhoff's laws). For a transmission network of 10 000 buses, y has tens of thousands of entries, x several times more, and the algebraic part is sparse.
+  page: dae-power-system-model
+
+- id: dae-state-matrix
+  title: State matrix of a linearised DAE model
+  form: derived
+  latex: '\mathbf{A} = \mathbf{f}_x - \mathbf{f}_y\,\mathbf{g}_y^{-1}\,\mathbf{g}_x'
+  symbols: [stateMatrix]
+  derivedFrom: [dae-power-system, state-space-linearisation]
+  assumptions: ['f_x, f_y, g_x, g_y the Jacobian matrices of f and g with respect to x and y, at the operating point', g_y invertible]
+  derivation:
+    - latex: '\Delta\dot{\mathbf{x}} = \mathbf{f}_x\,\Delta\mathbf{x} + \mathbf{f}_y\,\Delta\mathbf{y},\qquad \mathbf{0} = \mathbf{g}_x\,\Delta\mathbf{x} + \mathbf{g}_y\,\Delta\mathbf{y}'
+      why: First-order Taylor expansion of both sets of equations around the operating point (x_0, y_0) where f = 0 and g = 0.
+      uses: [dae-power-system]
+    - latex: '\Delta\mathbf{y} = -\mathbf{g}_y^{-1}\,\mathbf{g}_x\,\Delta\mathbf{x}'
+      why: Solve the algebraic equation for the algebraic variables; this needs g_y to be invertible.
+    - latex: '\Delta\dot{\mathbf{x}} = \left(\mathbf{f}_x - \mathbf{f}_y\,\mathbf{g}_y^{-1}\,\mathbf{g}_x\right)\Delta\mathbf{x} = \mathbf{A}\,\Delta\mathbf{x}'
+      why: Substitute into the differential equation; the result has the form of the linearised state-space model.
+      uses: [state-space-linearisation]
+  note: This is the state matrix whose eigenvalues are the modes of small-signal stability and modal analysis. A singular g_y means an algebraic loop that cannot be solved for the algebraic variables, and the DAE has no ordinary state-space form. The thesis tool G2ELin pairs a time-domain simulation with a linearised model of the same network, so that the two can be compared.
+  page: dae-power-system-model
+
+# ---------- Dommel's method ----------
+- id: companion-inductor
+  title: Companion model of an inductor (trapezoidal rule)
+  form: derived
+  latex: 'i_{n+1} = G_\mathrm{eq}\,u_{n+1} + i_\mathrm{h},\qquad G_\mathrm{eq} = \frac{h_\mathrm{s}}{2L}'
+  symbols: [conductance_eq, timeStep, inductance, current_n1, voltage_n1, currentHistory]
+  derivedFrom: [trapezoidal-rule, inductor-voltage]
+  assumptions: [constant L, 'the history current is i_h = i_n + G_eq u_n, known at the start of the step']
+  derivation:
+    - latex: '\frac{\mathrm{d}i}{\mathrm{d}t} = \frac{u}{L}'
+      why: The inductor's equation, written as a differential equation for the current.
+      uses: [inductor-voltage]
+    - latex: 'i_{n+1} = i_n + \frac{h_\mathrm{s}}{2L}\left(u_n + u_{n+1}\right)'
+      why: Apply the trapezoidal rule to di/dt = u/L.
+      uses: [trapezoidal-rule]
+    - latex: 'i_{n+1} = \underbrace{\frac{h_\mathrm{s}}{2L}}_{G_\mathrm{eq}}\,u_{n+1} + \underbrace{i_n + \frac{h_\mathrm{s}}{2L}\,u_n}_{i_\mathrm{h}}'
+      why: Separate what depends on the unknown u_(n+1) from what is already known at step n. The first is a conductance, the second a current source.
+  note: >-
+    At each step the inductor is a resistor of 2L/h_s in parallel with a current source that carries its memory. For
+    L = 100 mH and h_s = 50 µs the conductance is 0.25 mS, a resistance of 4 kΩ.
+  page: dommel-emt-method
+  relation: { lhs: conductance_eq, rhs: 'timeStep / (2 * inductance)' }
+  solve:
+    conductance_eq: 'timeStep / (2 * inductance)'
+    timeStep: '2 * inductance * conductance_eq'
+    inductance: 'timeStep / (2 * conductance_eq)'
+
+- id: companion-capacitor
+  title: Companion model of a capacitor (trapezoidal rule)
+  form: derived
+  latex: 'i_{n+1} = G_\mathrm{eq}\,u_{n+1} + i_\mathrm{h},\qquad G_\mathrm{eq} = \frac{2C}{h_\mathrm{s}}'
+  symbols: [conductance_eq, timeStep, capacitance, current_n1, voltage_n1, currentHistory]
+  derivedFrom: [trapezoidal-rule, capacitor-current]
+  assumptions: [constant C, 'the history current is i_h = −G_eq u_n − i_n, known at the start of the step']
+  derivation:
+    - latex: '\frac{\mathrm{d}u}{\mathrm{d}t} = \frac{i}{C}'
+      why: The capacitor's equation, written as a differential equation for the voltage.
+      uses: [capacitor-current]
+    - latex: 'u_{n+1} = u_n + \frac{h_\mathrm{s}}{2C}\left(i_n + i_{n+1}\right)'
+      why: Apply the trapezoidal rule to du/dt = i/C.
+      uses: [trapezoidal-rule]
+    - latex: 'i_{n+1} = \underbrace{\frac{2C}{h_\mathrm{s}}}_{G_\mathrm{eq}}\,u_{n+1} \underbrace{- \frac{2C}{h_\mathrm{s}}\,u_n - i_n}_{i_\mathrm{h}}'
+      why: Solve for the current at the end of the step; again a conductance in parallel with a current source that depends only on the past.
+  note: >-
+    The roles are reversed: the capacitor becomes a large conductance when the step is long and a small one when it is
+    short. For C = 10 µF and h_s = 50 µs it is 0.4 S, a resistance of 2.5 Ω.
+  page: dommel-emt-method
+  relation: { lhs: conductance_eq, rhs: '2 * capacitance / timeStep' }
+  solve:
+    conductance_eq: '2 * capacitance / timeStep'
+    timeStep: '2 * capacitance / conductance_eq'
+    capacitance: 'conductance_eq * timeStep / 2'
+
+- id: emt-nodal
+  title: Nodal equations of an EMT simulation
+  form: model
+  latex: '\mathbf{G}\,\mathbf{u} = \mathbf{i}'
+  symbols: [conductanceMatrix, nodeVoltagesInst, nodeCurrentsInst]
+  derivedFrom: [kcl, companion-inductor, companion-capacitor]
+  assumptions: [every inductor and capacitor replaced by its companion model, G real and built from resistances and companion conductances, i the sources and the history currents at the nodes]
+  derivation:
+    - latex: '\sum_k i_k = 0 \text{ at every node}'
+      why: Kirchhoff's current law at each node of the network, written at the end of the step.
+      uses: [kcl]
+    - latex: 'i_{n+1} = G_\mathrm{eq}\,u_{n+1} + i_\mathrm{h}'
+      why: Each inductor and capacitor contributes a conductance to the matrix and a known current to the right-hand side.
+      uses: [companion-inductor, companion-capacitor]
+  note: Same shape as the phasor equations of a load flow, but with real numbers, solved at every step. With a fixed step and a fixed topology, G is constant and is factorised once; each step then costs only a forward and a backward substitution. A switching operation changes G, which is refactorised.
+  page: dommel-emt-method
+
+- id: line-travel-time
+  title: Travel time of a lossless line
+  form: derived
+  latex: '\tau_\mathrm{d} = \ell\sqrt{L''C''}'
+  symbols: [timeDelay, length, inductancePerLength, capacitancePerLength]
+  derivedFrom: [line-wave-speed]
+  assumptions: [lossless line, uniform parameters]
+  derivation:
+    - latex: '\tau_\mathrm{d} = \frac{\ell}{v},\qquad v = \frac{1}{\sqrt{L''C''}}'
+      why: A wave covers the length ℓ at the wave speed.
+      uses: [line-wave-speed]
+  note: About 3.3 µs per kilometre for an overhead line (0.67 ms for 200 km), about 5 µs per kilometre in a cable. The Bergeron model of a line needs a time step no longer than this.
+  page: dommel-emt-method
+  relation: { lhs: timeDelay, rhs: 'length * sqrt(inductancePerLength * capacitancePerLength)' }
+  solve:
+    timeDelay: 'length * sqrt(inductancePerLength * capacitancePerLength)'
+    length: 'timeDelay / sqrt(inductancePerLength * capacitancePerLength)'
+    inductancePerLength: '(timeDelay / length)^2 / capacitancePerLength'
+    capacitancePerLength: '(timeDelay / length)^2 / inductancePerLength'
+
+- id: bergeron-line
+  title: Bergeron model of a lossless line
+  form: derived
+  latex: 'i_k(t) = \frac{u_k(t)}{Z_\mathrm{c}} - \frac{u_m(t - \tau_\mathrm{d})}{Z_\mathrm{c}} - i_m(t - \tau_\mathrm{d})'
+  symbols: [current_k, voltage_k, characteristicImpedance, voltage_m, timeDelay, current_m]
+  derivedFrom: [telegrapher-pde, line-wave-speed, characteristic-impedance]
+  assumptions: [lossless line, i_k and i_m both counted positive into the line, the same equation holds with k and m exchanged]
+  derivation:
+    - latex: 'u(x,t) + Z_\mathrm{c}\,i(x,t) = \text{constant along } x = x_0 + v\,t'
+      why: For a lossless line the telegrapher's equations split into two travelling waves; the quantity u + Z_c i (with i along +x) is carried unchanged by the forward wave at the speed v.
+      uses: [telegrapher-pde, line-wave-speed, characteristic-impedance]
+    - latex: 'u_m(t) - Z_\mathrm{c}\,i_m(t) = u_k(t - \tau_\mathrm{d}) + Z_\mathrm{c}\,i_k(t - \tau_\mathrm{d})'
+      why: Follow the wave from end k at time t − τ_d to end m at time t. At end m the current along +x is −i_m, since i_m is counted into the line.
+      uses: [line-wave-speed]
+    - latex: 'i_k(t) = \frac{u_k(t)}{Z_\mathrm{c}} - \frac{u_m(t - \tau_\mathrm{d})}{Z_\mathrm{c}} - i_m(t - \tau_\mathrm{d})'
+      why: The same argument with the roles of k and m exchanged (the wave travelling from m to k), solved for i_k.
+  note: >-
+    At end k the line is a resistor Z_c with a current source that depends only on what happened at end m one travel
+    time earlier. No differential equation to integrate, hence no numerical error from the line itself and an exact
+    model of a lossless line. Losses are added by lumping resistance at the ends and in the middle.
+  page: dommel-emt-method
+  history: Louis Bergeron, Du coup de bélier en hydraulique au coup de foudre en électricité, Dunod, 1949 (graphical method of characteristics); used for electrical lines in Dommel's 1969 method.

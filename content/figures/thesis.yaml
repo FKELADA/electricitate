@@ -375,3 +375,132 @@
     date: '2024'
     license: © the author, reproduced with his permission
     source: https://theses.fr/2024GRALT065
+
+# ---------- second wave (2026-11): simulation, inertia allocation, switching ----------
+
+- id: thesis-simulation-tools
+  title: What the simulation tools can do
+  kind: photo
+  file: figures/thesis/simulation-tools.png
+  alt: Comparison table of seven tools (PSAT, DIgSILENT PowerFactory, EMTP-RV, DSATools, PSS/E, PSLF and G2ELin) against open access, power flow, optimal power flow, time-domain simulation type (RMS or EMT), small-signal analysis, synchronous machine models, grid-forming converter models and grid-following converter models.
+  caption: >-
+    The landscape of simulation tools as it stood in 2024. Most planning tools are RMS (phasor) simulators; EMTP-RV
+    and PowerFactory's EMT mode solve the instantaneous waveforms (see [[emt-vs-rms]]). Grid-forming converter models
+    were still missing from several of them. G2ELin is the open tool written for the thesis, which combines an EMT
+    simulation with a detailed linearised model of the same network.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-stability-methods
+  title: The family of stability-analysis methods
+  kind: photo
+  file: figures/thesis/stability-methods.png
+  alt: Flow chart. A physical model is averaged into a continuous model, which goes either to time-domain simulation (RMS or EMT; hardware in the loop from the physical model) or to analytical non-linear methods (Lyapunov direct method, geometric methods). Linearising the continuous model gives a linear model, analysed either by transfer functions and the impedance method (black box, multi-port networks, impedance participation) or by state space, eigenvalue and modal analysis (white box, Lyapunov's first method).
+  caption: >-
+    How the methods relate. [[time-domain-simulation]] solves the non-linear model directly; the linear methods start
+    from a model linearised around an operating point, either as impedances seen at a port
+    ([[impedance-based-stability]], a "black box" that a manufacturer can share without its control code) or as a
+    full state space with its eigenvalues ([[modal-analysis]], a "white box"). The two families check each other.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-emt-current-loop-instability
+  title: An EMT simulation confirms a predicted instability
+  kind: photo
+  file: figures/thesis/emt-current-loop-instability.png
+  alt: Six EMT time plots of active power in per unit. Top row, the WSCC test network with a current-loop settling time of 0.75 ms; the synchronous generator's and the first grid-forming converter's powers oscillate with a growing envelope after the disturbance, while the grid-following converter settles. Bottom row, the CIGRE network with 0.6 ms (solid) and 0.7 ms (dashed); the dashed traces grow to large oscillations within 0.5 s.
+  caption: >-
+    The small-signal model of the thesis predicted that slowing the converters' inner current loop beyond a
+    threshold makes a fast mode unstable. Electromagnetic-transient simulation of the same networks shows the
+    growing oscillation at the predicted settings. This is the usual division of labour: linear analysis finds where
+    to look, EMT simulation confirms it with every non-linearity included (see [[simulation-case-study]]).
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-emt-vs-linear-dc-link
+  title: Linearised model against time-domain simulation
+  kind: photo
+  file: figures/thesis/emt-vs-linear-dc-link.png
+  alt: Six panels of DC-link voltage in per unit after a disturbance at 2 s, for DC-link capacitances of 50 mF, 50, 20, 15, 12 and 11 microfarads. Solid lines are time-domain simulations, dashed lines the linearised model. They coincide for large capacitances; for 15 and 12 microfarads the simulation oscillates more than the linear model; at 11 microfarads only the linear model's trace is shown.
+  caption: >-
+    A linear model is only valid near its operating point. With a large DC-link capacitance the voltage barely moves
+    and both curves coincide; as the capacitance shrinks the excursion grows, the non-linearities matter and the
+    simulation departs from the linearised prediction. Thesis notation: v_dc is the DC-link voltage, C_dc its
+    capacitance ({{sym:capacitance}} here).
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-inertia-optimisation-flowchart
+  title: Optimising where virtual inertia goes
+  kind: photo
+  file: figures/thesis/inertia-optimisation-flowchart.png
+  alt: Flow chart. Initialise the states x and the parameters y; evaluate the frequency metrics f_eta(y) for a disturbance eta with the linearised model; if the boundaries are not respected, update y and repeat; otherwise compute the objective J_eta; if it is not minimised, update y and repeat; otherwise print the result.
+  caption: >-
+    The optimisation loop of the thesis. The parameters y are the virtual inertia and damping given to each
+    grid-forming converter; for each candidate, the linearised network model gives the frequency metrics after a
+    disturbance, the constraints are checked, and an optimiser (MATLAB's fmincon) moves y toward the minimum of the
+    weighted objective J. See [[inertia-allocation]].
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-inertia-cigre-topology
+  title: The test network for inertia allocation
+  kind: photo
+  file: figures/thesis/inertia-cigre-topology.png
+  alt: Network graph of a modified CIGRE medium-voltage network with numbered buses; two synchronous generators SG1 and SG2 (orange), two grid-forming converters GFM1 and GFM2 (green) and two grid-following converters GFL1 and GFL2 (blue). Electrical distances in ohms are written on each line.
+  caption: >-
+    A meshed variant of the CIGRE medium-voltage benchmark with two machines, two grid-forming and two
+    grid-following converters. The numbers on the lines are electrical distances in ohms: what matters for
+    [[inertia-allocation]] is how far each grid-forming unit is from the disturbance and from the machines.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-inertia-allocation-objective
+  title: Same total inertia, different placements
+  kind: photo
+  file: figures/thesis/inertia-allocation-objective.png
+  alt: Bar chart of the objective-function value for nine allocations with a fixed total virtual inertia of 30 MW s/MVA and total damping of 1000 per unit. Splitting inertia evenly (15 and 15) gives the lowest value, about 4.6; shifting damping strongly to one converter (100 and 900, or 900 and 100) gives the highest, above 6. Allocations 1, 6 and 9 are circled in red as infeasible.
+  caption: >-
+    The totals are fixed; only the split between the two grid-forming converters changes. The objective (lower is
+    better) moves by a third, and three of the nine splits break a constraint (red circles). Where inertia and
+    damping are placed matters as much as how much there is. Thesis notation: H_1, H_2 are the virtual inertia
+    constants ({{sym:inertiaConstant}} here), D_1, D_2 the damping coefficients.
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065
+
+- id: thesis-switching-frequency-bandwidth
+  title: A fast current loop needs a fast switch
+  kind: photo
+  file: figures/thesis/switching-frequency-bandwidth.png
+  alt: Chart against the current-loop settling time from 0 to 1 ms. Left axis, the loop bandwidth f_CL from 0 to 7000 Hz; right axis, the minimum switching frequency from 0 to 70 kHz; both follow the same falling curve. Dashed lines mark a 10 kHz limit for high-voltage transmission converters, reached at 0.675 ms, and a 50 kHz limit for medium-voltage distribution converters, reached at 0.135 ms.
+  caption: >-
+    The faster the inner current loop (the shorter its settling time), the higher its bandwidth and the higher the
+    switching frequency it needs, here ten times the bandwidth. The switching frequency a converter can afford
+    therefore bounds how fast its control can be; wide-bandgap devices push that bound up (see
+    [[wide-bandgap-semiconductors]]).
+  credit:
+    artist: Fadi Kelada, PhD thesis (Université Grenoble Alpes)
+    date: '2024'
+    license: © the author, reproduced with his permission
+    source: https://theses.fr/2024GRALT065

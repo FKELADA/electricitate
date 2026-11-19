@@ -1,0 +1,50 @@
+id: inverter-island-inertia
+figure: fig-island-rocof
+title: How much inertia must a 100 % inverter island show?
+kind: inverse
+difficulty: 3
+minutes: 8
+part: future
+statement: >-
+  An island of {{S}} has no synchronous machine: every unit is a grid-forming inverter with a droop of {{R}}. The operator
+  wants the frequency, on a {{f}} system, to fall no faster than {{rateMax}} when the island loses {{dP}}. What inertia constant
+  must the units show together, and what cut-off of the power filter in their droop control gives it, in rad/s and in hertz?
+given:
+  - { name: f, symbol: frequency, value: 50 }
+  - { name: S, symbol: apparentPower, value: 2.5e7, show: MVA, random: [1.5e7, 4.0e7, 5.0e6] }
+  - { name: R, symbol: droop, value: 0.04, show: '%', random: [0.02, 0.06, 0.01] }
+  - { name: dP, symbol: powerImbalance, value: -3.0e6, show: MW, random: [-6.0e6, -1.0e6, 5.0e5] }
+  - { name: rateMax, symbol: frequencyRate, sub: '\mathrm{max}', value: -0.5, random: [-1, -0.25, 0.05] }
+questions:
+  - label: (a)
+    ask: the inertia constant needed
+    answer: H
+  - label: (b)
+    ask: the cut-off of the power filter, in rad/s
+    answer: wf
+  - label: (c)
+    ask: the same cut-off in hertz
+    answer: ff
+    mistakes:
+      - { expr: 'wf', message: 'That is the angular frequency; divide by 2π.' }
+steps:
+  - kind: use
+    text: The initial RoCoF relation solved for the inertia constant.
+    eq: rocof
+    solveFor: inertiaConstant
+    bind: { frequency: f, powerImbalance: dP, frequencyRate: rateMax, apparentPower: S }
+    as: { name: H, symbol: inertiaConstant }
+  - kind: use
+    text: The filtered droop has that inertia if its filter has this cut-off.
+    eq: virtual-inertia-droop
+    solveFor: angularSpeed_f
+    bind: { inertiaConstant: H, droop: R }
+    as: { name: wf, symbol: angularSpeed, sub: '\mathrm{f}' }
+  - kind: use
+    text: Convert to hertz.
+    eq: angular-frequency
+    solveFor: frequency
+    bind: { angularSpeed: wf }
+    as: { name: ff, symbol: frequency, sub: '\mathrm{f}' }
+checks:
+  - 'H = 6 s, then 2.1 rad/s, about 0.33 Hz. A converter has about 3 ms of energy of its own in its DC link (dc-link-time-constant), so these 6 s of "inertia" must be backed by an energy source behind it: 6 s of 3 MW is 18 MJ for this loss, 5 kWh, a small battery. The inertia is a service of the source and of the control together.'

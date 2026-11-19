@@ -1,0 +1,93 @@
+# Part III/IV, second wave, "grids" batch: reach of AC cables, loss of DC links, cost break-even.
+
+- id: apparent-power-pythagoras
+  title: Apparent power from its active and reactive parts
+  form: derived
+  latex: 'S = \sqrt{P^2 + Q^2}'
+  symbols: [apparentPower, activePower, reactivePower]
+  derivedFrom: [apparent-power, active-power, reactive-power]
+  assumptions: [sinusoidal steady state, one frequency]
+  derivation:
+    - latex: 'P = S\cos\varphi,\qquad Q = S\sin\varphi'
+      why: The active and reactive power are the projections of the apparent power S = U I on the axis of the voltage and on the axis at right angles to it.
+      uses: [apparent-power, active-power, reactive-power]
+    - latex: 'P^2 + Q^2 = S^2\left(\cos^2\varphi + \sin^2\varphi\right) = S^2'
+      why: Square and add; the sum of the squares of the cosine and sine is one.
+  note: The power triangle. A cable or a transformer is sized on S, so every var it carries leaves room for fewer watts.
+  page: offshore-grids
+  relation: { lhs: apparentPower, rhs: 'sqrt(activePower^2 + reactivePower^2)' }
+  solve:
+    apparentPower: 'sqrt(activePower^2 + reactivePower^2)'
+    activePower: 'sqrt(apparentPower^2 - reactivePower^2)'
+    reactivePower: 'sqrt(apparentPower^2 - activePower^2)'
+
+- id: cable-critical-length
+  title: Length at which an AC cable is filled by its own charging current
+  form: derived
+  latex: "\\ell_\\mathrm{c} = \\frac{S}{\\omega\\,C'\\,U_\\mathrm{L}^2}"
+  symbols: [length_c, apparentPower, angularSpeed, capacitancePerLength, lineVoltage]
+  derivedFrom: [line-charging-power]
+  assumptions: [cable energised and compensated at its sending end only, voltage close to U_L all along it, S the rating of the cable (U_L times its rated current times √3), charging current at the sending end equal to that of the whole cable]
+  derivation:
+    - latex: "Q = \\omega\\,C'\\,\\ell\\;U_\\mathrm{L}^2 = S \\;\\Rightarrow\\; \\ell_\\mathrm{c} = \\frac{S}{\\omega\\,C'\\,U_\\mathrm{L}^2}"
+      why: The line-charging relation gives the reactive power the cable produces. At the critical length it equals the whole rating, so nothing is left for active power.
+      uses: [line-charging-power]
+  note: >-
+    For a 220 kV submarine cable rated 380 MVA with 0.18 µF/km, about 139 km, whatever the load. Reactors at both ends roughly
+    double it, since each end then carries the charging current of half the cable. The cost: a cable of this kind
+    can never be filled with active power beyond a few tens of kilometres without compensation.
+  page: offshore-grids
+  relation: { lhs: length_c, rhs: 'apparentPower / (angularSpeed * capacitancePerLength * lineVoltage^2)' }
+  solve:
+    length_c: 'apparentPower / (angularSpeed * capacitancePerLength * lineVoltage^2)'
+    apparentPower: 'length_c * angularSpeed * capacitancePerLength * lineVoltage^2'
+    capacitancePerLength: 'apparentPower / (length_c * angularSpeed * lineVoltage^2)'
+
+- id: hvdc-line-loss
+  title: Joule loss of a DC link
+  form: derived
+  latex: "P_\\mathrm{loss} = \\frac{R'\\,\\ell\\,P^2}{U_\\mathrm{dc}^2}"
+  symbols: [activePower_loss, resistancePerLength, length, activePower, voltageRms_dc]
+  derivedFrom: [electric-power, joule-power]
+  assumptions: [bipole or symmetric monopole, U_dc the voltage between the two conductors (twice the ± value), R' the resistance per unit length of both conductors together, voltage taken as constant along the line, converter and earth-electrode losses not counted]
+  derivation:
+    - latex: 'I = \frac{P}{U_\mathrm{dc}}'
+      why: The power sent is the pole-to-pole voltage times the current.
+      uses: [electric-power]
+    - latex: "P_\\mathrm{loss} = R\\,I^2 = (R'\\,\\ell)\\,\\frac{P^2}{U_\\mathrm{dc}^2}"
+      why: Joule heating in the loop resistance R = R' ℓ.
+      uses: [joule-power]
+  note: >-
+    The loss share is R' ℓ P / U_dc², so it grows with distance and with power, and falls with the square of the voltage.
+    For a ±800 kV bipole (U_dc = 1.6 MV) carrying 6 GW over 1000 km with 0.015 Ω/km, 3.5 %, plus about 1 % in each converter station.
+  page: supergrids
+  relation: { lhs: activePower_loss, rhs: 'resistancePerLength * length * activePower^2 / voltageRms_dc^2' }
+  solve:
+    activePower_loss: 'resistancePerLength * length * activePower^2 / voltageRms_dc^2'
+    length: 'activePower_loss * voltageRms_dc^2 / (resistancePerLength * activePower^2)'
+    voltageRms_dc: 'sqrt(resistancePerLength * length * activePower^2 / activePower_loss)'
+
+- id: link-cost
+  title: Cost of a transmission link
+  form: definition
+  latex: '\Pi = \Upsilon + \Lambda\,\ell'
+  symbols: [totalCost, terminalCost, costPerLength, length]
+  assumptions: [cost linear in length (a fixed part plus a part per kilometre), one rating and one technology, same currency unit throughout]
+  note: A planning model, not a law. AC has cheap terminals and a dear line (two or more circuits, compensation stations); DC has dear terminals (converters) and a cheaper line.
+  page: supergrids
+
+- id: break-even-distance
+  title: Break-even distance between AC and DC
+  form: derived
+  latex: '\ell_\mathrm{be} = \frac{\Upsilon_\mathrm{dc} - \Upsilon_\mathrm{ac}}{\Lambda_\mathrm{ac} - \Lambda_\mathrm{dc}}'
+  symbols: [length_be, terminalCost_dc, terminalCost_ac, costPerLength_ac, costPerLength_dc]
+  derivedFrom: [link-cost]
+  assumptions: [Ξ_dc > Ξ_ac and Λ_ac > Λ_dc (otherwise one technology always wins), losses not capitalised]
+  derivation:
+    - latex: '\Upsilon_\mathrm{ac} + \Lambda_\mathrm{ac}\,\ell = \Upsilon_\mathrm{dc} + \Lambda_\mathrm{dc}\,\ell'
+      why: At the break-even distance both links cost the same; write the link-cost model for each.
+      uses: [link-cost]
+    - latex: '\ell_\mathrm{be} = \frac{\Upsilon_\mathrm{dc} - \Upsilon_\mathrm{ac}}{\Lambda_\mathrm{ac} - \Lambda_\mathrm{dc}}'
+      why: Collect the terms in ℓ.
+  note: With the assumed numbers of the figure (Ξ_ac = 150, Ξ_dc = 900 million euros, Λ_ac = 2.0, Λ_dc = 1.0 million euros per kilometre) it is 750 km. Capitalised losses, which favour DC, lower it.
+  page: supergrids

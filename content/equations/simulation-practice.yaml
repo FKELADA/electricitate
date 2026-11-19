@@ -1,0 +1,69 @@
+# Part III, second wave: simulation practice. The solvers themselves (forward-euler, backward-euler, trapezoidal-rule,
+# companion-inductor, companion-capacitor, dae-power-system) are registered with the numerical-methods pages.
+
+- id: fault-current-offset
+  title: Current after a fault on an RL loop, with its DC offset
+  form: derived
+  latex: 'i = \hat{\imath}\left[\sin\left(\omega t + \alpha_\mathrm{i} - \varphi\right) - \sin\left(\alpha_\mathrm{i} - \varphi\right)\mathrm{e}^{-t/\tau_\mathrm{a}}\right]'
+  symbols: [current, currentPeak, angularSpeed, time, inceptionAngle, phaseAngle, timeConstant_a]
+  derivedFrom: [rl-ode, rl-time-constant, phasor-ohm]
+  assumptions: [a source u = û sin(ωt + α) switched onto a series R–L loop at t = 0 (a short circuit at the end of a line fed by a stiff source), no current before t = 0, constant R and L, φ = arctan(ωL/R), τ_a = L/R]
+  derivation:
+    - latex: 'L\frac{\mathrm{d}i}{\mathrm{d}t} + R\,i = \hat{u}\sin\left(\omega t + \alpha_\mathrm{i}\right)'
+      why: The series RL equation of the loop, with a sinusoidal source instead of a DC one. It is a differential equation in the instantaneous current, which is what an EMT simulation integrates.
+      uses: [rl-ode]
+    - latex: 'i_\mathrm{ac} = \hat{\imath}\,\sin\left(\omega t + \alpha_\mathrm{i} - \varphi\right),\quad \hat{\imath} = \frac{\hat{u}}{\sqrt{R^2 + \omega^2 L^2}},\quad \tan\varphi = \frac{\omega L}{R}'
+      why: The sinusoidal steady state, found with the phasor form of Ohm's law, where the loop has the impedance magnitude √(R² + ω²L²) and the current lags the voltage by φ. This is all that a phasor (RMS) model keeps.
+      uses: [phasor-ohm]
+    - latex: 'i_\mathrm{dc} = A\,\mathrm{e}^{-t/\tau_\mathrm{a}},\quad \tau_\mathrm{a} = \frac{L}{R}'
+      why: The solution of the equation without a source, as for the RL circuit. It decays with the time constant of the loop.
+      uses: [rl-time-constant]
+    - latex: 'i(0) = \hat{\imath}\sin\left(\alpha_\mathrm{i} - \varphi\right) + A = 0 \;\Rightarrow\; A = -\hat{\imath}\sin\left(\alpha_\mathrm{i} - \varphi\right)'
+      why: The current in an inductive loop cannot jump, so it starts from zero. The constant A is the offset that cancels the AC part at t = 0.
+    - latex: 'i = i_\mathrm{ac} + i_\mathrm{dc} = \hat{\imath}\left[\sin\left(\omega t + \alpha_\mathrm{i} - \varphi\right) - \sin\left(\alpha_\mathrm{i} - \varphi\right)\mathrm{e}^{-t/\tau_\mathrm{a}}\right]'
+      why: Add the two parts.
+  note: >-
+    The offset is largest when the fault starts at a voltage zero (α = 0) on an inductive loop (φ close to 90°), and absent when it starts at α = φ.
+    The first peak can then reach almost twice î. A phasor model sees only the first term, as an amplitude î; an EMT model has both.
+  page: emt-vs-rms
+
+- id: dc-offset-time-constant
+  title: Decay time constant of the DC offset
+  form: derived
+  latex: '\tau_\mathrm{a} = \frac{X_L}{\omega R}'
+  symbols: [timeConstant_a, inductiveReactance, angularSpeed, resistance]
+  derivedFrom: [rl-time-constant, inductive-reactance]
+  assumptions: [series R–L loop, X_L the reactance of the loop at the angular frequency ω of the source]
+  derivation:
+    - latex: '\tau_\mathrm{a} = \frac{L}{R}'
+      why: Time constant of the series RL circuit.
+      uses: [rl-time-constant]
+    - latex: 'L = \frac{X_L}{\omega}'
+      why: Solve the reactance of an inductor for the inductance.
+      uses: [inductive-reactance]
+    - latex: '\tau_\mathrm{a} = \frac{X_L}{\omega R}'
+      why: Substitute, so that the time constant is read from the X/R ratio of the fault loop, which short-circuit studies give directly.
+  note: >-
+    At 50 Hz, an X/R of 15 gives about 48 ms, three cycles. The higher the X/R, the longer the offset survives, which is why circuit breakers on
+    high-voltage lines are rated for an asymmetrical current, and why phasor models that ignore it under-estimate the first peak.
+  page: emt-vs-rms
+  relation: { lhs: timeConstant_a, rhs: 'inductiveReactance / (angularSpeed * resistance)' }
+  solve:
+    timeConstant_a: 'inductiveReactance / (angularSpeed * resistance)'
+    inductiveReactance: 'timeConstant_a * angularSpeed * resistance'
+    resistance: 'inductiveReactance / (angularSpeed * timeConstant_a)'
+
+- id: time-step-count
+  title: Number of time steps of a fixed-step simulation
+  form: definition
+  latex: 'N_\mathrm{st} = \frac{t_\mathrm{sim}}{\Delta t}'
+  symbols: [simulationStepCount, time_sim, duration]
+  note: >-
+    A bookkeeping relation, but it explains most of the difference between simulation types: 10 s at 50 µs is 200 000 steps, at 10 ms it is 1 000.
+    It also gives the real-time budget: with a step Δt, the computer has Δt of wall-clock time to finish each one.
+  page: emt-vs-rms
+  relation: { lhs: simulationStepCount, rhs: 'time_sim / duration' }
+  solve:
+    simulationStepCount: 'time_sim / duration'
+    time_sim: 'simulationStepCount * duration'
+    duration: 'time_sim / simulationStepCount'

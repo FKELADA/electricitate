@@ -1,0 +1,67 @@
+id: hvdc-link-loss
+figure: fig-ac-dc-capability
+title: Losses of a 2 GW, ±525 kV link over 1000 km
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: future
+statement: >-
+  A symmetric-monopole DC link at ±525 kV (so {{U}} between its two conductors) carries {{P}} over {{len}}. Both conductors
+  together have a resistance of {{Rp}} per kilometre. What current flows? How much power is lost in the line, and what is the
+  line's efficiency? What would the loss be if the same power were sent at half the voltage?
+given:
+  - { name: P, symbol: activePower, value: 2.0e9, show: MW, random: [1.0e9, 4.0e9, 5.0e8] }
+  - { name: U, symbol: voltageRms, sub: 'dc', value: 1.05e6, show: kV, random: [6.4e5, 1.6e6, 5.0e4] }
+  - { name: len, symbol: length, value: 1.0e6, show: km, random: [3.0e5, 3.0e6, 1.0e5] }
+  - { name: Rp, symbol: resistancePerLength, value: 1.6e-5, show: ohm/km, random: [1.0e-5, 3.0e-5, 1.0e-6] }
+questions:
+  - label: (a)
+    ask: the current in the conductors
+    answer: I
+  - label: (b)
+    ask: the power lost in the line
+    answer: Ploss
+  - label: (c)
+    ask: the efficiency of the line
+    answer: eta
+  - label: (d)
+    ask: the loss at half the voltage
+    answer: Phalf
+    mistakes:
+      - { expr: 'Ploss * 2', message: 'Halving the voltage doubles the current, and the loss goes with the square of the current: a factor of four.' }
+steps:
+  - kind: use
+    text: The power sent is the pole-to-pole voltage times the current.
+    eq: electric-power
+    solveFor: current
+    bind: { power: P, voltage: U }
+    as: { name: I, symbol: current }
+  - kind: define
+    text: The loop resistance of the whole link, both conductors.
+    expr: 'Rp * len'
+    latex: "R = R'\\,\\ell"
+    as: { name: R, symbol: resistance }
+  - kind: use
+    text: Joule heating in that resistance.
+    eq: joule-power
+    solveFor: power
+    bind: { resistance: R, current: I }
+    as: { name: Ploss, symbol: power, sub: '\mathrm{loss}' }
+  - kind: define
+    text: What reaches the far end, as a share of what was sent.
+    expr: '1 - Ploss / P'
+    latex: '\eta = 1 - P_\mathrm{loss}/P'
+    as: { name: eta, symbol: efficiency }
+  - kind: define
+    text: Half the voltage.
+    expr: 'U / 2'
+    latex: 'U_\mathrm{dc}/2'
+    as: { name: Uh, symbol: voltageRms, sub: 'h' }
+  - kind: use
+    text: The loss of a DC link, with the halved voltage.
+    eq: hvdc-line-loss
+    solveFor: activePower_loss
+    bind: { resistancePerLength: Rp, length: len, activePower: P, voltageRms_dc: Uh }
+    as: { name: Phalf, symbol: activePower, sub: '\mathrm{loss,h}' }
+checks:
+  - 'About 1.9 kA, 58 MW lost (2.9 %, an efficiency of 97.1 %) and 232 MW (11.6 %) at half the voltage. Add about 1 % for each converter station: some 5 % end to end. The 0.016 ohm/km is an assumed value of roughly two 2500 mm² copper conductors, not that of a particular cable.'

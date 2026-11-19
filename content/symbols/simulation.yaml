@@ -1,0 +1,161 @@
+# Part III, simulation batch: numerical integration, DAE models, companion models (EMTP).
+
+- id: timeStep
+  latex: 'h_\mathrm{s}'
+  name: integration time step
+  unit: s
+  description: Length of one step of a numerical integration method, from t_n to t_(n+1). The step of an EMT program is typically tens of microseconds, that of a phasor (RMS) program a few milliseconds.
+  aliases: [{ latex: 'h', where: 'numerical analysis (here h is the harmonic order)' }, { latex: '\Delta t', where: 'power-system texts (here Δt is a duration)' }]
+  sample: [1.0e-6, 0.1]
+  page: numerical-integration
+
+- id: timeStep_max
+  latex: 'h_\mathrm{max}'
+  name: largest stable time step
+  unit: s
+  description: Largest step for which an explicit method does not blow up on a given decaying mode.
+  sample: [1.0e-3, 1]
+  page: numerical-integration
+
+- id: stateVector
+  latex: '\mathbf{x}'
+  name: vector of state variables
+  unit: ''
+  description: The variables that carry memory in a dynamic model (rotor angles and speeds, fluxes, controller states, inductor currents, capacitor voltages). Their derivatives are given by the differential equations.
+  sample: [1, 2]
+  page: dae-power-system-model
+
+- id: stateVector_n
+  latex: '\mathbf{x}_n'
+  name: state vector at step n
+  unit: ''
+  description: The numerical value of the state vector at the time t_n = n h.
+  sample: [1, 2]
+  page: numerical-integration
+
+- id: stateVector_n1
+  latex: '\mathbf{x}_{n+1}'
+  name: state vector at step n + 1
+  unit: ''
+  description: The numerical value of the state vector one step later, at t_(n+1) = (n + 1) h.
+  sample: [1, 2]
+  page: numerical-integration
+
+- id: stateFunction
+  latex: '\mathbf{f}'
+  name: differential equations (right-hand side)
+  unit: ''
+  description: The function that gives the time derivative of the state, dx/dt = f(x, y) or f(x) alone.
+  sample: [1, 2]
+  page: numerical-integration
+
+- id: algebraicVector
+  latex: '\mathbf{y}'
+  name: vector of algebraic variables
+  unit: ''
+  description: Variables with no memory of their own, fixed at each instant by the state through the algebraic equations (bus voltage magnitudes and angles, injected currents).
+  sample: [1, 2]
+  page: dae-power-system-model
+
+- id: algebraicFunction
+  latex: '\mathbf{g}'
+  name: algebraic equations
+  unit: ''
+  description: The function whose zero gives the algebraic variables, 0 = g(x, y). In a power system it holds the network equations and the machines' stator equations.
+  sample: [1, 2]
+  page: dae-power-system-model
+
+- id: current_n1
+  latex: 'i_{n+1}'
+  name: current at step n + 1
+  unit: A
+  description: Branch current at the end of the step being solved.
+  sample: [0.01, 10]
+  page: dommel-emt-method
+
+- id: voltage_n1
+  latex: 'u_{n+1}'
+  name: voltage at step n + 1
+  unit: V
+  description: Branch voltage at the end of the step being solved.
+  sample: [0.1, 400]
+  page: dommel-emt-method
+
+- id: conductance_eq
+  latex: 'G_\mathrm{eq}'
+  name: equivalent (companion) conductance
+  unit: S
+  description: Conductance of the resistor that replaces an inductor or a capacitor in the companion model of the trapezoidal rule. It depends only on the element and on the time step.
+  sample: [1.0e-6, 10]
+  page: dommel-emt-method
+
+- id: currentHistory
+  latex: 'i_\mathrm{h}'
+  name: history current source
+  unit: A
+  description: Current source in parallel with the companion conductance. It holds everything the element remembers from previous steps, so it is known before the step is solved.
+  sample: [0.01, 10]
+  page: dommel-emt-method
+
+- id: conductanceMatrix
+  latex: '\mathbf{G}'
+  name: nodal conductance matrix (real, instantaneous)
+  unit: ''
+  description: Real matrix of the EMT nodal equations, built from resistors and companion conductances. It is constant as long as the step and the topology do not change.
+  aliases: [{ latex: '\mathbf{Y}', where: 'phasor analysis (underlined, complex, see the admittance matrix)' }]
+  sample: [1, 2]
+  page: dommel-emt-method
+
+- id: nodeVoltagesInst
+  latex: '\mathbf{u}'
+  name: vector of instantaneous node voltages
+  unit: V
+  description: Node voltages at the current time step in an EMT simulation (real numbers, not phasors).
+  sample: [1, 2]
+  page: dommel-emt-method
+
+- id: nodeCurrentsInst
+  latex: '\mathbf{i}'
+  name: vector of instantaneous injected currents
+  unit: A
+  description: Currents injected at the nodes at the current time step in an EMT simulation, including the history current sources of the companion models.
+  sample: [1, 2]
+  page: dommel-emt-method
+
+- id: timeDelay
+  latex: '\tau_\mathrm{d}'
+  name: travel time of a line
+  unit: s
+  description: Time a wave takes to travel from one end of a line to the other. About 3.3 µs per kilometre for an overhead line.
+  sample: [1.0e-5, 1.0e-2]
+  page: dommel-emt-method
+
+- id: current_k
+  latex: 'i_k'
+  name: current into the line at end k
+  unit: A
+  description: Current entering a line at its sending end k, in the Bergeron model.
+  sample: [0.1, 1000]
+  page: dommel-emt-method
+
+- id: current_m
+  latex: 'i_m'
+  name: current into the line at end m
+  unit: A
+  description: Current entering a line at its receiving end m, in the Bergeron model (positive into the line).
+  sample: [0.1, 1000]
+  page: dommel-emt-method
+
+- id: voltage_k
+  latex: 'u_k'
+  name: voltage at end k of a line
+  unit: V
+  sample: [1000, 400000]
+  page: dommel-emt-method
+
+- id: voltage_m
+  latex: 'u_m'
+  name: voltage at end m of a line
+  unit: V
+  sample: [1000, 400000]
+  page: dommel-emt-method

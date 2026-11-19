@@ -1,0 +1,47 @@
+id: fault-offset-decay
+title: How long does the DC offset of a fault last?
+kind: multi-law
+difficulty: 2
+minutes: 7
+part: modern
+statement: >-
+  A short circuit at the end of a high-voltage line is fed through a fault loop of reactance {{XL}} and resistance {{R}} at
+  {{f}}. The fault starts at the worst moment, so that the DC offset is as large as it can be. Find the time constant of the
+  offset, and the X/R ratio of the loop.
+given:
+  - { name: XL, symbol: inductiveReactance, value: 40, random: [10, 80, 5] }
+  - { name: R, symbol: resistance, value: 2.5, random: [1, 5, 0.5] }
+  - { name: f, symbol: frequency, value: 50 }
+questions:
+  - label: (a)
+    ask: the angular frequency
+    answer: w
+  - label: (b)
+    ask: the time constant of the DC offset
+    answer: tau
+    mistakes:
+      - { expr: 'XL / R', message: 'That is the X/R ratio, a pure number. Divide it by ω to get seconds.' }
+  - label: (c)
+    ask: the X/R ratio of the loop
+    answer: xr
+steps:
+  - kind: use
+    text: Angular frequency of the source.
+    eq: angular-frequency
+    solveFor: angularSpeed
+    bind: { frequency: f }
+    as: { name: w, symbol: angularSpeed }
+  - kind: use
+    text: The offset decays with the time constant of the loop, written with the reactance.
+    eq: dc-offset-time-constant
+    solveFor: timeConstant_a
+    bind: { inductiveReactance: XL, angularSpeed: w, resistance: R }
+    as: { name: tau, symbol: timeConstant, sub: '\mathrm{a}' }
+  - kind: define
+    text: Bookkeeping, the ratio that short-circuit studies quote.
+    expr: 'XL / R'
+    latex: '\frac{X_L}{R}'
+    as: { name: xr, symbol: reactanceResistanceRatio }
+checks:
+  - 'About 314 rad/s, 51 ms (2.5 cycles of 50 Hz) and an X/R of 16. After three time constants, 150 ms, 5 % of the initial offset is left: as long as a transmission fault is cleared, the offset is still there.'
+  - 'The same offset, with R four times larger, would last a quarter as long: on a distribution cable, with an X/R of a few units, it is gone in a cycle.'

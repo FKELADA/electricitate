@@ -1,0 +1,55 @@
+id: sst-core-scaling
+title: How small is a medium-frequency core?
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: future
+statement: >-
+  The primary winding of a transformer for {{U}} (RMS) has {{N}} turns. A conventional design runs at {{f1}} with a peak
+  flux density of {{B1}} in silicon steel. A medium-frequency design for a solid-state transformer runs at {{f2}} and, because
+  core losses grow with frequency, at only {{B2}}. Find the core section of each design, and by what factor the
+  medium-frequency core is smaller.
+given:
+  - { name: U, symbol: voltageRms, value: 10000, show: kV, random: [6000, 20000, 1000] }
+  - { name: N, symbol: turns, value: 500, random: [300, 800, 50] }
+  - { name: f1, symbol: frequency, sub: '1', value: 50 }
+  - { name: B1, symbol: Bpeak, sub: '1', value: 1.6 }
+  - { name: f2, symbol: frequency, sub: '2', value: 10000, show: kHz, random: [5000, 20000, 1000] }
+  - { name: B2, symbol: Bpeak, sub: '2', value: 0.4 }
+questions:
+  - label: (a)
+    ask: the core section at the lower frequency
+    answer: A1
+    mistakes:
+      - { expr: 'A1 * sqrt(2)', message: 'The voltage is an RMS value; the peak flux density in the formula is a peak value, which is already accounted for by the factor 2π/√2.' }
+  - label: (b)
+    ask: the core section at the higher frequency
+    answer: A2
+  - label: (c)
+    ask: the factor by which the medium-frequency core is smaller
+    answer: k
+    hints: [Compare with the ratio of the frequencies, 200: the lower flux density gives back a factor 4.]
+    mistakes:
+      - { expr: 'f2 / f1', message: 'That is the gain from frequency alone; the medium-frequency core also runs at a lower flux density, which gives some of it back.' }
+steps:
+  - kind: use
+    text: EMF equation of the winding at the conventional frequency, solved for the core section.
+    eq: transformer-emf
+    solveFor: area
+    bind: { voltageRms: U, frequency: f1, turns: N, Bpeak: B1 }
+    as: { name: A1, symbol: area, sub: '1' }
+  - kind: use
+    text: The same equation at the medium frequency.
+    eq: transformer-emf
+    solveFor: area
+    bind: { voltageRms: U, frequency: f2, turns: N, Bpeak: B2 }
+    as: { name: A2, symbol: area, sub: '2' }
+  - kind: use
+    text: The ratio of sections, as a check on the two results.
+    eq: transformer-area-scaling
+    solveFor: areaRatio
+    bind: { frequency_1: f1, frequency_2: f2, Bpeak_1: B1, Bpeak_2: B2 }
+    as: { name: k, symbol: areaRatio }
+checks:
+  - 'About 563 cm² at 50 Hz and 11.3 cm² at 10 kHz, a factor of 50 with the default values. At equal flux density the factor would be 200, the ratio of the frequencies.'
+  - 'The saving is real but not free: a medium-frequency transformer needs two or three converter stages in front of it, which cost, lose heat and can fail.'

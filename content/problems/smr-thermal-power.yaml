@@ -1,0 +1,60 @@
+id: smr-thermal-power
+title: Heat behind a 300 MW small modular reactor
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: future
+statement: >-
+  A small modular reactor delivers {{P}} of electricity for {{t}}. Its steam is produced at {{Th}} and its heat is
+  rejected at {{Tc}}. The plant's net efficiency is {{eta}}. What is the Carnot limit for these temperatures, what
+  thermal power must the reactor core supply, and how much heat is rejected to the cooling water in that time?
+given:
+  - { name: P, symbol: power, value: 3.0e8, show: MW, random: [5.0e7, 3.0e8, 2.5e7] }
+  - { name: t, symbol: time, value: 86400, show: h }
+  - { name: Th, symbol: temperature, sub: '\mathrm{h}', value: 573.15 }
+  - { name: Tc, symbol: temperature, sub: '\mathrm{c}', value: 303.15 }
+  - { name: eta, symbol: efficiency, value: 0.33, show: '%', random: [0.30, 0.40, 0.01] }
+questions:
+  - label: (a)
+    ask: the Carnot limit
+    answer: etaC
+  - label: (b)
+    ask: the thermal power of the reactor
+    answer: Pth
+    mistakes:
+      - { expr: 'Pth * eta', message: 'Divide the electric power by the efficiency: the heat is the larger number.' }
+  - label: (c)
+    ask: the heat rejected to the cooling water
+    answer: Wrej
+steps:
+  - kind: use
+    text: The best any heat engine can do between these two temperatures (absolute, in kelvin).
+    eq: carnot-efficiency
+    solveFor: efficiency_C
+    bind: { temperature_c: Tc, temperature_h: Th }
+    as: { name: etaC, symbol: efficiency, sub: '\mathrm{C}' }
+  - kind: use
+    text: Electric energy produced in the time t.
+    eq: energy-constant-power
+    solveFor: energy
+    bind: { power: P, time: t }
+    as: { name: Wel, symbol: energy, sub: '\mathrm{el}' }
+  - kind: use
+    text: The heat that must enter the cycle, from the net efficiency (energy out over energy in).
+    eq: round-trip-efficiency
+    solveFor: energy_in
+    bind: { efficiency: eta, energy_out: Wel }
+    as: { name: Wth, symbol: energy, sub: '\mathrm{th}' }
+  - kind: use
+    text: The thermal power of the core, the same energy spread over the same time.
+    eq: energy-constant-power
+    solveFor: power
+    bind: { energy: Wth, time: t }
+    as: { name: Pth, symbol: power, sub: '\mathrm{th}' }
+  - kind: define
+    text: Energy balance; whatever heat did not become electricity is rejected.
+    expr: 'Wth - Wel'
+    latex: 'W_\mathrm{th} - W_\mathrm{el}'
+    as: { name: Wrej, symbol: energy, sub: '\mathrm{rej}' }
+checks:
+  - 'Carnot limit 47 %; with a net efficiency of 33 % the core supplies about 909 MW of heat and 609 MW of it, 14.6 GW h in a day, goes to the cooling water. Two thirds of the nuclear heat is rejected, which is why the site needs a river, the sea or cooling towers, and why a small unit still needs a large cold source for its size.'

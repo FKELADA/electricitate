@@ -1,0 +1,61 @@
+id: damped-frequency-response
+figure: fig-damped-swing-step
+title: Doubling the inertia of an island
+kind: multi-law
+difficulty: 3
+minutes: 12
+part: modern
+statement: >-
+  An island of {{S}} loses {{dP}} of generation. Its equivalent inertia constant is {{H}} and its damping {{D}}; no governor has acted yet and the frequency was {{f}}.
+  What is the initial rate of change of frequency? How far has the frequency fallen after {{t}}? What if a grid-forming battery raised the inertia constant to {{H2}}, at the same damping?
+given:
+  - { name: S, symbol: apparentPower, value: 5.0e9, show: GVA, random: [2.0e9, 1.0e10, 1.0e9] }
+  - { name: dP, symbol: powerImbalance, value: -2.5e8, show: MW, random: [-5.0e8, -5.0e7, 5.0e7] }
+  - { name: H, symbol: inertiaConstant, value: 4, random: [2, 6, 0.5] }
+  - { name: H2, symbol: inertiaConstant, sub: '2', value: 8, random: [6, 16, 1] }
+  - { name: D, symbol: loadDamping, value: 2, random: [1, 3, 0.5] }
+  - { name: f, symbol: frequency, value: 50 }
+  - { name: t, symbol: time, value: 5, random: [2, 10, 1] }
+questions:
+  - label: (a)
+    ask: the initial rate of change of frequency
+    answer: r
+  - label: (b)
+    ask: the frequency deviation after the given time
+    answer: df1
+  - label: (c)
+    ask: the same with the larger inertia
+    answer: df2
+    mistakes:
+      - { expr: 'df1 / 2', message: 'Doubling H halves the initial slope, not the deviation at a later time: the time constant 2H/D also doubles.' }
+  - label: (d)
+    ask: the initial rate of change of frequency with the larger inertia
+    answer: r2
+steps:
+  - kind: use
+    text: RoCoF just after the loss.
+    eq: rocof
+    solveFor: frequencyRate
+    bind: { frequency: f, powerImbalance: dP, inertiaConstant: H, apparentPower: S }
+    as: { name: r, symbol: frequencyRate }
+  - kind: use
+    text: Exponential approach with the time constant 2H/D.
+    eq: damped-swing-step
+    solveFor: frequencyDeviation
+    bind: { frequency: f, powerImbalance: dP, apparentPower: S, loadDamping: D, time: t, inertiaConstant: H }
+    as: { name: df1, symbol: frequencyDeviation, sub: '1' }
+  - kind: use
+    text: The same with the inertia doubled.
+    eq: damped-swing-step
+    solveFor: frequencyDeviation
+    bind: { frequency: f, powerImbalance: dP, apparentPower: S, loadDamping: D, time: t, inertiaConstant: H2 }
+    as: { name: df2, symbol: frequencyDeviation, sub: '2' }
+  - kind: use
+    text: RoCoF with the larger inertia.
+    eq: rocof
+    solveFor: frequencyRate
+    bind: { frequency: f, powerImbalance: dP, inertiaConstant: H2, apparentPower: S }
+    as: { name: r2, symbol: frequencyRate, sub: '2' }
+checks:
+  - 'About −0.31 Hz/s and −0.89 Hz after 5 s; with the larger inertia −0.16 Hz/s and −0.58 Hz. The steady value is the same, −1.25 Hz, since it depends on the damping only: more inertia buys time, not a better final frequency (governors, absent here, fix that).'
+  - 'The numbers are those of an assumed island, with no governor: the real curve turns round at its nadir as the reserves arrive.'

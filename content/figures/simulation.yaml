@@ -1,0 +1,134 @@
+# Part III drawings, simulation batch (to be built in src/figures/ by the main session).
+
+# SPEC (for the builder): Chart. x axis: time in units of the time constant, t/τ (dimensionless, sym `time` not used;
+#   label the axis "t / τ"), range 0 to 10, ticks every 2. y axis: current as a fraction of its initial value,
+#   i / i₀, range −3 to 3, ticks every 1, grid on; the zero line emphasised. Series (all are exact formulas; points
+#   joined by straight lines, with small dots on the stepped ones):
+#   1. "exact", smooth curve, tone neutral (grey), formula y = exp(−x).
+#   2. "forward Euler, h = 0.5 τ", tone blue, dots at x = 0, 0.5, 1, … 10, y = 0.5^n with n = x / 0.5 (so y(0.5) = 0.5,
+#      y(1) = 0.25, y(2) = 0.0625).
+#   3. "forward Euler, h = 2.5 τ", tone red, dots at x = 0, 2.5, 5, 7.5, 10, y = (−1.5)^n, i.e. 1, −1.5, 2.25, −3.375,
+#      5.0625 (the last two leave the plot and are cut at the edge; keep the segment going out of frame).
+#   4. "trapezoidal, h = 2.5 τ", tone green, dots at the same x, y = (−1/9)^n, i.e. 1, −0.1111, 0.01235, −0.001372,
+#      0.000152 (alternates in sign but shrinks; it hugs the zero line).
+#   Rule: a dashed horizontal line at y = 0 is the axis itself. One note under the plot: "h = 2.5 τ is beyond the
+#   limit 2 τ of forward Euler". At most 6 labels in all. Formulas: forward Euler factor 1 − h/τ, trapezoidal factor
+#   (1 − h/2τ) / (1 + h/2τ), with h/τ = 0.5 or 2.5.
+- id: fig-euler-vs-trapezoid
+  title: Forward Euler blows up, the trapezoidal rule does not
+  kind: computed
+  component: EulerVsTrapezoid
+  symbols: []
+  equations: [forward-euler, trapezoidal-rule, euler-stability-limit, rl-step-response]
+  alt: Current of an RL circuit decaying after the source is removed, against time in units of the time constant. A smooth grey exponential is the exact answer. A blue stepped curve (forward Euler, step half a time constant) follows it closely from above and below. A red stepped curve (forward Euler, step two and a half time constants) swings between positive and negative values with growing amplitude, leaving the plot. A green stepped curve (trapezoidal rule, same large step) alternates in sign but collapses towards zero.
+  caption: >-
+    The free decay of an RL circuit, {{eq:rl-step-response}} with the source removed, solved with the same large step
+    {{sym:timeStep}} = 2.5 {{sym:timeConstant}}. Forward Euler multiplies the current by 1 − 2.5 = −1.5 at each step, so
+    it flips sign and grows: it is beyond the limit {{eq:euler-stability-limit}}. The trapezoidal rule multiplies by
+    −1/9, so it decays, although it is wrong in sign (it is stable, not accurate). With a small step both methods
+    follow the exact curve.
+
+# SPEC (for the builder): Chart. x axis: h / τ (dimensionless step size), range 0 to 5, ticks every 1. y axis: magnitude
+#   of the amplification factor per step |R|, range 0 to 2, ticks every 0.5. Series, with z = h/τ:
+#   1. "forward Euler", tone red, y = |1 − z|.
+#   2. "backward Euler", tone blue, y = 1 / (1 + z).
+#   3. "trapezoidal", tone green, y = |(1 − z/2) / (1 + z/2)|  (tends to 1 for large z, passing 0.4286 at z = 5 and 0 at z = 2).
+#   4. "exact, e^(−z)", tone neutral, dashed, y = exp(−z).
+#   Rules: horizontal at y = 1 labelled "stability limit: |R| = 1" (above it the numerical solution grows);
+#   vertical at z = 2 labelled "forward Euler: h = 2 τ". At most 6 labels.
+- id: fig-amplification-factor
+  title: Stability of the three simplest methods
+  kind: computed
+  component: AmplificationFactor
+  symbols: []
+  equations: [forward-euler, backward-euler, trapezoidal-rule, euler-stability-limit]
+  alt: Magnitude of the factor by which one step multiplies a decaying signal, against step size over time constant from 0 to 5. Forward Euler falls to zero at 1, then rises through 1 at 2 and keeps growing. Backward Euler falls steadily from 1 towards 0. The trapezoidal rule falls to zero at 2, then rises slowly towards 1 without crossing it. A dashed exact exponential and a horizontal line at 1 are also shown.
+  caption: >-
+    One step of each method multiplies a decaying mode by a factor R; the solution is stable while |R| is below 1.
+    Forward Euler leaves the stable region at {{sym:timeStep}} = 2 {{sym:timeConstant}}. Backward Euler and the trapezoidal
+    rule never do (A-stability), but they differ for large steps: backward Euler kills the mode, the trapezoidal rule
+    lets |R| creep towards 1, so a fast mode that it cannot resolve rings instead of disappearing.
+
+# SPEC (for the builder): BlockDiagram. Nodes (id, [column, row], kind, text):
+#   pf   [0, 0] block "Power flow";
+#   init [1, 0] block "Initial state x₀, y₀" (typeset x and y with sym stateVector, algebraicVector in the text if the kit allows, else words);
+#   step [2, 0] block "Solve one step to t + h";
+#   chk  [3, 0] block "Event or error too large?".
+#   Edges: pf→init; init→step; step→chk; chk→step in a feedback lane 1, text "no: next step (t ← t + h)"; chk→step in
+#   lane 2, text "yes: change h or apply the event". At most 7 labels in all.
+- id: fig-time-step-loop
+  title: The loop of a time-domain simulation
+  kind: schematic
+  component: TimeStepLoop
+  symbols: []
+  equations: [dae-power-system]
+  alt: Four blocks in a row. A power flow gives the initial state and algebraic variables; one step is solved; a check asks whether an event occurred or the error is too large. Two return arrows go back to the step block, one that simply advances time, and one that first changes the step or applies the event.
+  caption: >-
+    The skeleton of every time-domain simulation. The power flow supplies the starting point, so that the system
+    begins at rest at its operating point. Each pass solves the equations {{eq:dae-power-system}} over one step; a
+    fault, a breaker or a controller limit is an event, and the solver then shortens the step to land exactly on it.
+
+# SPEC (for the builder): BlockDiagram. Nodes:
+#   diff [0, 0] block "Machines and controls: dx/dt = f(x, y)" (the differential part);
+#   int  [1, 0] block "Integrate over the step";
+#   net  [2, 0] block "Network: 0 = g(x, y)" (nodal equations, the algebraic part);
+#   pf   [1, 1] block "Power flow gives x₀, y₀" (initialisation).
+#   Edges: diff→int labelled "dx/dt"; int→net labelled with sym stateVector (x); net→diff in a feedback lane 1 labelled
+#   with sym algebraicVector (y); pf→int, from the top side, labelled "initial values". At most 7 labels.
+- id: fig-dae-loop
+  title: The differential-algebraic loop of a power system
+  kind: schematic
+  component: DaeLoop
+  symbols: [stateVector, algebraicVector]
+  equations: [dae-power-system]
+  alt: Three blocks in a row. Machines and controls, with their differential equations, feed an integration block; its output, the state, goes to the network block with its algebraic equations; the network returns the algebraic variables, the bus voltages, to the machines along a feedback path. A power flow block below supplies the initial values to the integration block.
+  caption: >-
+    The two halves of {{eq:dae-power-system}}. The machines integrate their own states {{sym:stateVector}}; the
+    network is solved, at every instant, for the voltages {{sym:algebraicVector}} they impose, and those voltages feed
+    back into the machines' equations. A power flow provides the starting values of both.
+
+# SPEC (for the builder): hand-drawn schematic, two panels side by side, each in the form "element ⇒ equivalent",
+#   all in IEC 60617 style with the kit's Wire, Resistor, Inductor, Capacitor, Arrow, and a current-source symbol
+#   (circle with an arrow inside, to be drawn by hand because the kit has none). Left panel, the inductor:
+#   (a) an inductor, vertical, with its top terminal marked by a dot, current arrow i_(n+1) on the wire above it
+#   pointing down into the element, and voltage u_(n+1) shown as a dimension arrow beside it, top (+) to bottom;
+#   (b) an arrow "⇒" to its right; (c) the equivalent: the same two terminals, the same i_(n+1) arrow into the top
+#   terminal, and between the terminals two parallel vertical branches: a resistor labelled G_eq = h_s / 2L, and a
+#   current source labelled i_h with its arrow pointing down (same direction as i_(n+1)). Right panel, the capacitor,
+#   same layout, with the capacitor in place of the inductor and the resistor labelled G_eq = 2C / h_s. Under each
+#   panel one line of text: "i_(n+1) = G_eq u_(n+1) + i_h". Physics: both branches carry current from top to bottom,
+#   so i_(n+1) = G_eq u_(n+1) (resistor) + i_h (source), which is the companion equation. Labels with sym: current_n1,
+#   voltage_n1, conductance_eq, currentHistory, inductance, capacitance, timeStep.
+- id: fig-companion-models
+  title: Companion models of an inductor and a capacitor
+  kind: schematic
+  component: CompanionModels
+  symbols: [current_n1, voltage_n1, conductance_eq, currentHistory, inductance, capacitance, timeStep]
+  equations: [companion-inductor, companion-capacitor, trapezoidal-rule]
+  alt: Two panels. On the left an inductor is replaced, at each time step, by a resistor in parallel with a current source; on the right a capacitor is replaced in the same way. The same current into the top terminal and the same voltage across the pair appear in both, and the resistor's conductance is written under each, h over 2L for the inductor and 2C over h for the capacitor.
+  caption: >-
+    The trapezoidal rule turns each storage element into a resistor and a current source for the duration of a step:
+    {{eq:companion-inductor}} and {{eq:companion-capacitor}}. The conductance {{sym:conductance_eq}} depends only on the
+    element and the step; the source {{sym:currentHistory}} carries all that the element remembers, and is computed
+    from the previous step. Once every inductor and capacitor is replaced, the network is a purely resistive circuit.
+
+# SPEC (for the builder): Chart. x axis: step number n after the current is interrupted, range 0 to 10, integer ticks.
+#   y axis: voltage across the inductor, in units of 2 L i₀ / h (dimensionless; label "u / (2 L i₀ / h)"), range −1.5 to
+#   1.5, ticks every 0.5. Series (dots joined by lines): 1. "trapezoidal rule", tone red, y_n = (−1)^n for n ≥ 1 and
+#   y_0 = 0, i.e. 0, −1, +1, −1, +1, …; 2. "backward Euler", tone blue, y_0 = 0, y_1 = −0.5, y_n = 0 for n ≥ 2.
+#   Note (below the plot): "ideal inductor of current i₀ suddenly forced to zero; exact voltage is a single spike,
+#   not a sustained alternation". Derivation used: trapezoidal u_{n+1} = (i_{n+1} − i_n)/G_eq − u_n with i_{n+1} = 0 for
+#   n ≥ 0 and u_0 = 0, G_eq = h/2L, so u_1 = −i₀/G_eq = −2L i₀/h and u_{n+1} = −u_n afterwards; backward Euler
+#   u_{n+1} = (i_{n+1} − i_n) L/h, so u_1 = −L i₀/h = −0.5 in the same unit, then 0. At most 5 labels.
+- id: fig-trapezoidal-ringing
+  title: Numerical oscillation of the trapezoidal rule
+  kind: computed
+  component: TrapezoidalRinging
+  symbols: [voltage]
+  equations: [companion-inductor, trapezoidal-rule, backward-euler]
+  alt: Voltage across an inductor whose current is suddenly forced to zero, plotted step by step. With the trapezoidal rule the voltage alternates between minus one and plus one at every step and never dies out; with backward Euler it takes minus one half at the first step and zero afterwards.
+  caption: >-
+    A classic failure of the trapezoidal rule, seen when a switch interrupts an inductor's current. The rule is
+    stable, but it does not damp the part of the solution that the step cannot resolve, so the voltage flips sign at
+    every step. Backward Euler damps it at once. This is why EMT programs detect a switching event and take a
+    step or two of backward Euler, the critical-damping adjustment, before returning to the trapezoidal rule.

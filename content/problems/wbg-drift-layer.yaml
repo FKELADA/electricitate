@@ -1,0 +1,62 @@
+id: wbg-drift-layer
+title: A 1200 V drift layer in silicon and in silicon carbide
+kind: multi-law
+difficulty: 3
+minutes: 10
+part: future
+statement: >-
+  A unipolar power device must block {{Ubr}}. Take the textbook properties of silicon (relative permittivity {{erSi}},
+  electron mobility {{muSi}}, critical field {{EcSi}}) and of 4H silicon carbide ({{erSiC}}, {{muSiC}}, {{EcSiC}}). For each
+  material, how thick must the drift layer be, and what is the ideal specific on-resistance (on-resistance times area)
+  of that layer?
+given:
+  - { name: Ubr, symbol: voltageRms, sub: '\mathrm{br}', value: 1200, random: [600, 3300, 100] }
+  - { name: erSi, symbol: relativePermittivity, sub: '\mathrm{Si}', value: 11.7 }
+  - { name: muSi, symbol: mobility, sub: '\mathrm{Si}', value: 0.135 }
+  - { name: EcSi, symbol: electricField, sub: '\mathrm{c,Si}', value: 3.0e7 }
+  - { name: erSiC, symbol: relativePermittivity, sub: '\mathrm{SiC}', value: 9.7 }
+  - { name: muSiC, symbol: mobility, sub: '\mathrm{SiC}', value: 0.09 }
+  - { name: EcSiC, symbol: electricField, sub: '\mathrm{c,SiC}', value: 2.5e8 }
+questions:
+  - label: (a)
+    ask: the drift-layer thickness in silicon
+    answer: lSi
+    mistakes:
+      - { expr: 'lSi / 2', message: 'The field is not uniform: it falls linearly to zero across the layer, so the voltage is half of E_c times the thickness, which doubles the thickness.' }
+  - label: (b)
+    ask: the drift-layer thickness in silicon carbide
+    answer: lSiC
+  - label: (c)
+    ask: the ideal specific on-resistance of silicon
+    answer: RSi
+  - label: (d)
+    ask: the ideal specific on-resistance of silicon carbide
+    answer: RSiC
+steps:
+  - kind: use
+    text: Thickness needed to block the voltage in silicon.
+    eq: drift-layer-thickness
+    solveFor: length_d
+    bind: { voltageRms_br: Ubr, electricField_c: EcSi }
+    as: { name: lSi, symbol: length, sub: '\mathrm{d,Si}' }
+  - kind: use
+    text: Thickness in silicon carbide.
+    eq: drift-layer-thickness
+    solveFor: length_d
+    bind: { voltageRms_br: Ubr, electricField_c: EcSiC }
+    as: { name: lSiC, symbol: length, sub: '\mathrm{d,SiC}' }
+  - kind: use
+    text: Ideal specific on-resistance of silicon.
+    eq: specific-on-resistance
+    solveFor: resistanceArea
+    bind: { voltageRms_br: Ubr, relativePermittivity: erSi, mobility: muSi, electricField_c: EcSi }
+    as: { name: RSi, symbol: resistanceArea, sub: '\mathrm{Si}' }
+  - kind: use
+    text: Ideal specific on-resistance of silicon carbide.
+    eq: specific-on-resistance
+    solveFor: resistanceArea
+    bind: { voltageRms_br: Ubr, relativePermittivity: erSiC, mobility: muSiC, electricField_c: EcSiC }
+    as: { name: RSiC, symbol: resistanceArea, sub: '\mathrm{SiC}' }
+checks:
+  - 'About 80 µm in silicon and 9.6 µm in silicon carbide with the default values.'
+  - 'About 1.5e-5 Ω·m² (150 mΩ·cm²) for silicon and 4.8e-8 Ω·m² (0.48 mΩ·cm²) for silicon carbide: a factor of about 320. Real devices are several times above these ideal limits, but the ratio is why a 1200 V SiC MOSFET is so much smaller than a silicon one, and why silicon needs a bipolar device (the IGBT) at that voltage.'

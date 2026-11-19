@@ -1,0 +1,120 @@
+# Energy-future batch: electrolysis (Faraday's laws), efficiency of an electrolyser, energy of a pumped-storage reservoir.
+
+- id: faraday-electrolysis
+  title: Faraday's law of electrolysis
+  form: canonical
+  latex: 'm = \frac{M_\mathrm{m}\,q}{z_\mathrm{e}\,\mathcal{F}}'
+  symbols: [mass, molarMass, charge, chargeNumber, faradayConstant]
+  assumptions: [m the mass of substance deposited or released at an electrode, q the charge that passed through the cell, every electron used by the electrode reaction (no side reaction, a Faradaic efficiency of 1)]
+  note: >-
+    Michael Faraday, 1833–1834: the mass released is proportional to the charge that passed, and for a given charge
+    the masses of different substances are in the ratio of their molar masses divided by the electrons they need. It
+    is a canonical law here, a statement of fact about matter (one electron, one atom's worth of reaction). For
+    hydrogen, M = 2.016 g/mol and z = 2, so one ampere hour releases 0.0376 g, and one kilogram needs about 26.6 kA h.
+  page: electrolysers-power-to-x
+  relation: { lhs: mass, rhs: 'molarMass * charge / (chargeNumber * faradayConstant)' }
+  solve:
+    mass: 'molarMass * charge / (chargeNumber * faradayConstant)'
+    charge: 'mass * chargeNumber * faradayConstant / molarMass'
+
+- id: electrolysis-cell-voltage
+  title: Voltage that supplies a reaction energy
+  form: derived
+  latex: 'u = \frac{\Delta H_\mathrm{m}}{z_\mathrm{e}\,\mathcal{F}}'
+  symbols: [voltage, molarEnergy, chargeNumber, faradayConstant]
+  derivedFrom: [faraday-electrolysis, battery-energy]
+  assumptions: [ΔH_m the energy per mole of product, z_e = 2 for water splitting, the cell voltage u the one at which the electricity alone supplies that energy]
+  derivation:
+    - latex: 'q = z_\mathrm{e}\,\mathcal{F}\quad\text{for}\quad m = M_\mathrm{m}'
+      why: One mole of product has the mass M_m, so by Faraday's law of electrolysis it takes the charge z_e F.
+      uses: [faraday-electrolysis]
+    - latex: '\Delta H_\mathrm{m} = u\,q = u\,z_\mathrm{e}\,\mathcal{F} \;\Rightarrow\; u = \frac{\Delta H_\mathrm{m}}{z_\mathrm{e}\,\mathcal{F}}'
+      why: The electrical energy is the voltage times the charge, W = U q; set it equal to the reaction energy of that mole.
+      uses: [battery-energy]
+  note: >-
+    With the Gibbs energy of water splitting, 237.1 kJ/mol, this is the reversible voltage, 1.23 V: the least that can
+    split water at 25 °C, the rest of the energy coming as heat from the surroundings. With the enthalpy (higher heating
+    value), 285.8 kJ/mol, it is the thermoneutral voltage, 1.48 V: the cell neither heats nor cools. Above 1.48 V the
+    surplus is heat.
+  page: electrolysers-power-to-x
+  relation: { lhs: voltage, rhs: 'molarEnergy / (chargeNumber * faradayConstant)' }
+  solve:
+    voltage: 'molarEnergy / (chargeNumber * faradayConstant)'
+    molarEnergy: 'voltage * chargeNumber * faradayConstant'
+
+- id: electrolysis-energy
+  title: Electrical energy to make a mass of product
+  form: derived
+  latex: 'W = m\,\frac{z_\mathrm{e}\,\mathcal{F}\,u}{M_\mathrm{m}}'
+  symbols: [energy, mass, chargeNumber, faradayConstant, voltage, molarMass]
+  derivedFrom: [faraday-electrolysis, battery-energy]
+  assumptions: [u the average voltage per cell (all cells of a stack in series carry the same current, so the stack's energy per kilogram is that of one cell at its own voltage), Faradaic efficiency 1]
+  derivation:
+    - latex: 'q = \frac{m\,z_\mathrm{e}\,\mathcal{F}}{M_\mathrm{m}}'
+      why: Faraday's law of electrolysis solved for the charge needed to make the mass m.
+      uses: [faraday-electrolysis]
+    - latex: 'W = u\,q = m\,\frac{z_\mathrm{e}\,\mathcal{F}\,u}{M_\mathrm{m}}'
+      why: Electrical energy is the average voltage times the charge that goes through.
+      uses: [battery-energy]
+  note: >-
+    For hydrogen the factor z F / M is 95.7 MC/kg, so the energy per kilogram is 26.6 kW h/kg for every volt: 32.7 at
+    1.23 V, 39.4 at 1.48 V (the higher heating value of hydrogen), 47.9 at 1.8 V. Practical plants quote 50 to 55 kW h/kg
+    for the whole system, adding the rectifier, pumps, drying and compression to the stack.
+  page: electrolysers-power-to-x
+  relation: { lhs: energy, rhs: 'mass * chargeNumber * faradayConstant * voltage / molarMass' }
+  solve:
+    energy: 'mass * chargeNumber * faradayConstant * voltage / molarMass'
+    mass: 'energy * molarMass / (chargeNumber * faradayConstant * voltage)'
+    voltage: 'energy * molarMass / (mass * chargeNumber * faradayConstant)'
+
+- id: electrolyser-efficiency
+  title: Efficiency of an electrolysis cell
+  form: derived
+  latex: '\eta = \frac{u_\mathrm{tn}}{u}'
+  symbols: [efficiency, voltage_tn, voltage]
+  derivedFrom: [round-trip-efficiency, electrolysis-energy, electrolysis-cell-voltage]
+  assumptions: [η on the higher-heating-value basis (energy content of the hydrogen over electrical energy), u_tn the thermoneutral voltage (1.48 V), u the cell voltage in operation, no gas crossover or other Faradaic loss]
+  derivation:
+    - latex: '\eta = \frac{W_\mathrm{out}}{W_\mathrm{in}} = \frac{m\,\Delta H_\mathrm{m}/M_\mathrm{m}}{W}'
+      why: Efficiency as energy out over energy in; the energy out is the heating value of the mass m of hydrogen.
+      uses: [round-trip-efficiency]
+    - latex: 'W = m\,\frac{z_\mathrm{e}\,\mathcal{F}\,u}{M_\mathrm{m}}\;\Rightarrow\;\eta = \frac{\Delta H_\mathrm{m}}{z_\mathrm{e}\,\mathcal{F}\,u}'
+      why: Substitute the electrical energy needed; the mass cancels.
+      uses: [electrolysis-energy]
+    - latex: '\eta = \frac{u_\mathrm{tn}}{u},\qquad u_\mathrm{tn} = \frac{\Delta H_\mathrm{m}}{z_\mathrm{e}\,\mathcal{F}}'
+      why: The numerator is the thermoneutral voltage of the previous equation.
+      uses: [electrolysis-cell-voltage]
+  note: >-
+    A cell at 1.8 V is 82 % efficient on the higher heating value, one at 2.0 V is 74 %. On the lower heating value
+    (33.3 kW h/kg) the same cells read 70 % and 63 %. Always check which of the two a quoted efficiency refers to:
+    the higher heating value is 18 % above the lower one, the latent heat of the water vapour.
+  page: electrolysers-power-to-x
+  relation: { lhs: efficiency, rhs: 'voltage_tn / voltage' }
+  solve:
+    efficiency: 'voltage_tn / voltage'
+    voltage_tn: 'efficiency * voltage'
+    voltage: 'voltage_tn / efficiency'
+
+- id: pumped-storage-energy
+  title: Energy of a pumped-storage reservoir
+  form: derived
+  latex: 'W = \eta\,m\,g\,H_\mathrm{n}'
+  symbols: [energy, efficiency, mass, g, hydraulicHead]
+  derivedFrom: [hydro-power, energy-constant-power]
+  assumptions: [m the mass of water that passes through the turbines, H_n the net head (constant during the discharge), η turbine and generator together; in pumping mode the same equation with the pump efficiency in the denominator]
+  derivation:
+    - latex: 'P = \eta\,\rho_\mathrm{m}\,g\,q_V\,H_\mathrm{n}'
+      why: The power of a hydro plant.
+      uses: [hydro-power]
+    - latex: 'W = P\,t = \eta\,g\,H_\mathrm{n}\,(\rho_\mathrm{m}\,q_V\,t) = \eta\,m\,g\,H_\mathrm{n}'
+      why: Energy at constant power; the water mass flow ρ_m q_V times the time is the mass m that has fallen.
+      uses: [energy-constant-power]
+  note: >-
+    A tonne of water falling 400 m is worth 1.09 kW h before losses. One gigawatt hour therefore takes about a million
+    tonnes, a million cubic metres, between two reservoirs 400 m apart: a lake of 1 km × 1 km and a metre deep.
+  page: long-duration-storage
+  relation: { lhs: energy, rhs: 'efficiency * mass * g * hydraulicHead' }
+  solve:
+    energy: 'efficiency * mass * g * hydraulicHead'
+    mass: 'energy / (efficiency * g * hydraulicHead)'
+    hydraulicHead: 'energy / (efficiency * mass * g)'

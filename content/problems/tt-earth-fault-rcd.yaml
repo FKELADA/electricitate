@@ -1,0 +1,59 @@
+id: tt-earth-fault-rcd
+figure: fig-earthing-tt
+title: A phase touches the case, in a TT installation
+kind: real-case
+difficulty: 2
+minutes: 8
+part: modern
+statement: >-
+  In a TT installation on a {{U0}} phase-to-earth network, the source's star point is earthed through {{RB}} and the appliances' frames through {{RA}}. A phase conductor touches the metal frame of an appliance.
+  Find the fault current and the voltage on the frame. Would a circuit breaker see this current? A residual-current device of {{In}} is fitted: what is the largest electrode resistance it allows if {{Ulim}} is the touch voltage to be avoided, and is the installation within it?
+given:
+  - { name: U0, symbol: voltageRms, sub: '0', value: 230, random: [220, 240, 5] }
+  - { name: RB, symbol: resistance, sub: '\mathrm{B}', value: 10, random: [5, 20, 1] }
+  - { name: RA, symbol: resistance, sub: '\mathrm{A}', value: 40, random: [10, 100, 5] }
+  - { name: Ulim, symbol: voltageRms, sub: '\mathrm{lim}', value: 50 }
+  - { name: In, symbol: currentRms, sub: '\mathrm{n}', value: 0.3, random: [0.03, 0.5, 0.03] }
+questions:
+  - label: (a)
+    ask: the resistance of the fault loop
+    answer: Rloop
+  - label: (b)
+    ask: the fault current
+    answer: If
+  - label: (c)
+    ask: the voltage on the frame
+    answer: Ut
+    mistakes:
+      - { expr: 'If * RB', message: 'The frame sits at the voltage of the installation''s electrode, R_A times the current, not that of the source''s.' }
+  - label: (d)
+    ask: the largest electrode resistance with the device
+    answer: Rmax
+steps:
+  - kind: use
+    text: The two electrodes are in series in the fault loop.
+    eq: series-resistance
+    solveFor: resistance
+    bind: { resistance_1: RA, resistance_2: RB }
+    as: { name: Rloop, symbol: resistance, sub: '\mathrm{loop}' }
+  - kind: use
+    text: Ohm's law across the loop.
+    eq: ohm-law
+    solveFor: current
+    bind: { voltage: U0, resistance: Rloop }
+    as: { name: If, symbol: current, sub: '\mathrm{f}' }
+  - kind: use
+    text: The frame is at the middle of the divider formed by the two electrodes.
+    eq: tt-touch-voltage
+    solveFor: voltageRms_t
+    bind: { voltageRms_0: U0, resistance_A: RA, resistance_B: RB }
+    as: { name: Ut, symbol: voltageRms, sub: '\mathrm{t}' }
+  - kind: use
+    text: The device trips at its rated residual current at the latest.
+    eq: rcd-earth-resistance-limit
+    solveFor: resistance_max
+    bind: { voltageRms_lim: Ulim, currentRms_n: In }
+    as: { name: Rmax, symbol: resistance, sub: '\mathrm{max}' }
+checks:
+  - 'About 50 Ω, 4.6 A, 184 V, and 167 Ω. A fault current of 4.6 A is a fraction of the 16 A of a small circuit breaker, which needs several times its rating to trip within the required time: the breaker does not see it, while the frame is held at 184 V, far above 50 V.'
+  - 'The earth resistance of 40 Ω is below the 167 Ω allowed, and the 4.6 A is far above the 0.3 A of the device, so it trips: the installation is within the rule. With a 30 mA device the limit would be 1.67 kΩ.'

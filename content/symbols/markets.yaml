@@ -1,0 +1,45 @@
+# Part III and IV, second wave: markets, communities, electric vehicles.
+# Money is not an SI quantity: prices carry no unit here (unit '') and are written in euros per megawatt-hour in prose.
+
+- id: marketPrice
+  latex: '\lambda_\mathrm{p}'
+  name: market clearing price
+  unit: ''
+  displayUnit: '€/MWh'
+  description: Price paid for each megawatt-hour delivered in one market period and one bidding zone, in euros per megawatt-hour. It is a money quantity, not an SI one, so it carries no dimension in the registry.
+  aliases: [{ latex: '\pi', where: 'some economics texts' }, { latex: 'LMP', where: 'North American nodal markets (locational marginal price)' }]
+  sample: [10, 300]
+  page: electricity-markets
+
+- id: marginalCost
+  latex: 'c_\mathrm{m}'
+  name: marginal cost of a generating unit
+  unit: ''
+  displayUnit: '€/MWh'
+  description: Cost of producing one more megawatt-hour with a unit that is already running, in euros per megawatt-hour. Mostly fuel, carbon allowances and variable maintenance; close to zero for wind and solar.
+  sample: [0, 250]
+  page: electricity-markets
+
+- id: selfConsumptionRate
+  latex: '\gamma_\mathrm{sc}'
+  name: self-consumption rate
+  unit: ''
+  description: Share of the local generation that is consumed locally, in the same market period.
+  sample: [0.1, 1]
+  page: energy-communities
+
+- id: selfSufficiencyRate
+  latex: '\gamma_\mathrm{ss}'
+  name: self-sufficiency rate
+  unit: ''
+  description: Share of the local consumption that is covered by local generation, in the same market period.
+  sample: [0.1, 1]
+  page: energy-communities
+
+- id: stateOfCharge
+  latex: '\mathrm{SoC}'
+  name: state of charge of a battery
+  unit: ''
+  description: Energy in the battery as a fraction of its usable capacity, between 0 (empty) and 1 (full). Often given in percent.
+  sample: [0.1, 0.95]
+  page: ev-charging-v2g

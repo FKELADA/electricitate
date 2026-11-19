@@ -1,0 +1,47 @@
+id: black-start-load-pickup
+figure: fig-black-start-block
+title: The first block of load on a black-start unit
+kind: multi-law
+difficulty: 2
+minutes: 8
+part: modern
+statement: >-
+  A gas turbine of {{P}} (rating {{S}}, inertia constant {{H}}) has been started alone, with a droop of {{R}} on a {{f}} island.
+  The operator accepts a settled frequency drop of {{dfMax}}. How large a block of load can be connected at once? What is the rate
+  of change of frequency at the instant it is connected?
+given:
+  - { name: f, symbol: frequency, value: 50 }
+  - { name: P, symbol: activePower, value: 5.0e7, show: MW, random: [3.0e7, 8.0e7, 1.0e7] }
+  - { name: S, symbol: apparentPower, value: 6.0e7, show: MVA, random: [4.0e7, 1.0e8, 1.0e7] }
+  - { name: H, symbol: inertiaConstant, value: 3, random: [2, 6, 0.5] }
+  - { name: R, symbol: droop, value: 0.05, show: '%', random: [0.03, 0.06, 0.01] }
+  - { name: dfMax, symbol: frequencyDeviation, sub: '\mathrm{max}', value: -1, random: [-2, -0.5, 0.1] }
+questions:
+  - label: (a)
+    ask: the largest block the droop allows within the limit
+    answer: block
+    mistakes:
+      - { expr: 'block * R', message: 'Solve the droop law for the power: the block is the frequency drop over f and over R, times the rating.' }
+  - label: (b)
+    ask: the initial rate of change of frequency when that block is connected
+    answer: rate
+steps:
+  - kind: use
+    text: The droop law solved for the power change that gives the allowed frequency drop.
+    eq: governor-droop
+    solveFor: powerImbalance
+    bind: { droop: R, frequencyDeviation: dfMax, frequency: f, activePower: P }
+    as: { name: block, symbol: powerImbalance }
+  - kind: define
+    text: Connecting the block is a deficit of generation.
+    expr: '-block'
+    latex: '\Delta P = -\Delta P_\mathrm{block}'
+    as: { name: dP, symbol: powerImbalance, sub: '\mathrm{L}' }
+  - kind: use
+    text: The swing equation, in the first instants, before the governor acts.
+    eq: rocof
+    solveFor: frequencyRate
+    bind: { frequency: f, powerImbalance: dP, inertiaConstant: H, apparentPower: S }
+    as: { name: rate, symbol: frequencyRate }
+checks:
+  - 'A block of 20 MW, 40 % of the rating, and a rate of about -2.8 Hz/s at the instant it is closed. The settled drop is acceptable, the first instants are not: the governor must act within a fraction of a second, or the block must be smaller. In practice restoration plans pick up blocks of a few percent to some tens of percent of a unit, in steps, and check the frequency between them.'

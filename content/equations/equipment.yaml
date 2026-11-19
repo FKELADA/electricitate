@@ -1,0 +1,326 @@
+# Part III, equipment and methods: synchronous condensers, impedance-based stability, inertia allocation,
+# short circuits (IEC 60909), earthing and surges.
+
+# ---------- synchronous condensers ----------
+- id: condenser-reactive-power
+  title: Reactive power of a synchronous condenser
+  form: derived
+  latex: 'Q = \frac{3\,U\,(E_\mathrm{q} - U)}{X_\mathrm{d}}'
+  symbols: [reactivePower, voltageRms, internalEmf, synchronousReactance]
+  derivedFrom: [synchronous-machine-phasor, reactive-power]
+  assumptions: [balanced three-phase, round rotor, no turbine so no active power apart from the small losses (load angle taken as zero and the stator resistance neglected), U the grid's phase voltage, E_q the internal EMF set by the field current, Q positive when delivered to the grid, magnetic saturation neglected]
+  derivation:
+    - latex: '\underline{I} = \frac{E_\mathrm{q} - U}{\mathrm{j}X_\mathrm{d}}'
+      why: The steady-state phasor model with R = 0 and the EMF in phase with the grid voltage, both on the same axis.
+      uses: [synchronous-machine-phasor]
+    - latex: 'Q = 3\,\mathrm{Im}\left(U\,\underline{I}^*\right) = \frac{3\,U\,(E_\mathrm{q} - U)}{X_\mathrm{d}}'
+      why: The current is 90° out of phase with the voltage, so the exchange is purely reactive; three phases.
+      uses: [reactive-power]
+  note: Over-excited (E_q above U) the machine delivers reactive power, like a capacitor; under-excited it absorbs it, like a reactor. The stator current is |E_q − U| / X_d, which gives the V-shaped curve of current against field current. Real machines are limited by the stator current when over-excited and by stability when under-excited.
+  page: synchronous-condensers
+  relation: { lhs: reactivePower, rhs: '3 * voltageRms * (internalEmf - voltageRms) / synchronousReactance' }
+  solve:
+    reactivePower: '3 * voltageRms * (internalEmf - voltageRms) / synchronousReactance'
+    internalEmf: 'voltageRms + reactivePower * synchronousReactance / (3 * voltageRms)'
+    synchronousReactance: '3 * voltageRms * (internalEmf - voltageRms) / reactivePower'
+
+# ---------- impedance-based stability ----------
+- id: middlebrook-minor-loop-gain
+  title: Minor loop gain of a source and a load
+  form: definition
+  latex: '\mathcal{T}_\mathrm{m} = \frac{Z_\mathrm{s}}{Z_\mathrm{l}}'
+  symbols: [minorLoopGain, impedance_s, impedance_l]
+  assumptions: [Z_s the output impedance of the source and Z_l the input impedance of the load at the same frequency and the same port, each stable when connected to an ideal partner, both complex and functions of frequency]
+  note: Middlebrook (1976). The interconnection is stable if the Nyquist curve of T_m does not encircle −1. A simple sufficient condition is |Z_s| < |Z_l| at every frequency (|T_m| < 1), which is conservative.
+  page: impedance-based-stability
+  relation: { lhs: minorLoopGain, rhs: 'impedance_s / impedance_l' }
+  solve:
+    minorLoopGain: 'impedance_s / impedance_l'
+    impedance_s: 'minorLoopGain * impedance_l'
+    impedance_l: 'impedance_s / minorLoopGain'
+
+- id: constant-power-incremental-resistance
+  title: Incremental resistance of a constant-power load
+  form: derived
+  latex: 'R_\mathrm{inc} = \frac{\mathrm{d}U}{\mathrm{d}I} = -\frac{U^2}{P}'
+  symbols: [resistance_inc, voltageRms, activePower]
+  derivedFrom: [electric-power]
+  assumptions: [a load that keeps its power P constant at its terminals (a converter with a fast regulated output), small variations around the operating point U, DC or at frequencies below the load's control bandwidth]
+  derivation:
+    - latex: 'I = \frac{P}{U}'
+      why: Constant power at the terminals, from the definition of electric power.
+      uses: [electric-power]
+    - latex: 'R_\mathrm{inc} = \frac{\mathrm{d}U}{\mathrm{d}I} = \left(\frac{\mathrm{d}I}{\mathrm{d}U}\right)^{-1} = \left(-\frac{P}{U^2}\right)^{-1} = -\frac{U^2}{P}'
+      why: Differentiate I = P/U with respect to U and invert. A rise of the voltage makes the load draw less current.
+      uses: [electric-power]
+  note: A negative resistance. The load gives its energy back to a disturbance instead of damping it. At 600 V and 100 kW it is −3.6 Ω, whatever the load's real resistance U/I = 3.6 Ω; the magnitude is the same but the sign is opposite.
+  page: impedance-based-stability
+  relation: { lhs: resistance_inc, rhs: '-voltageRms^2 / activePower' }
+  solve:
+    resistance_inc: '-voltageRms^2 / activePower'
+    activePower: '-voltageRms^2 / resistance_inc'
+    voltageRms: 'sqrt(-resistance_inc * activePower)'
+
+# ---------- inertia allocation ----------
+- id: swing-equation-damped
+  title: Swing equation with damping, for the speed deviation
+  form: model
+  latex: '2H\,\frac{\mathrm{d}\Delta\bar\omega}{\mathrm{d}t} = \frac{P_\mathrm{m} - P_\mathrm{e}}{S} - D\,\Delta\bar\omega'
+  symbols: [inertiaConstant, angularSpeed, activePower, apparentPower, loadDamping]
+  derivedFrom: [swing-equation-pu]
+  assumptions: [Δω̄ the speed (or frequency) deviation in per unit, P_m the power the source supplies and P_e the power consumed, damping power proportional to the speed deviation (frequency-dependent loads, damper windings, or the damping of a grid-forming converter), small deviations]
+  derivation:
+    - latex: '\frac{2H}{\omega_\mathrm{s}}\,\frac{\mathrm{d}^2\delta}{\mathrm{d}t^2} = \frac{P_\mathrm{m} - P_\mathrm{e}}{S},\qquad \Delta\bar\omega = \frac{1}{\omega_\mathrm{s}}\frac{\mathrm{d}\delta}{\mathrm{d}t}'
+      why: The swing equation in per unit; the speed deviation is the rate of change of the angle in per unit.
+      uses: [swing-equation-pu]
+    - latex: '2H\,\frac{\mathrm{d}\Delta\bar\omega}{\mathrm{d}t} = \frac{P_\mathrm{m} - P_\mathrm{e}}{S} - D\,\Delta\bar\omega'
+      why: Add a damping power D Δω̄ (per unit of S) that opposes the speed deviation.
+  note: The same form describes a synchronous machine, an area, and a grid-forming converter. For a converter, H and D are set by the control (see the equivalent inertia of a filtered droop), not by a rotor. In the thesis the coefficients of the second and the first derivative of the angle are written H_v = 2H and D_v = D.
+  page: inertia-allocation
+
+- id: damped-swing-step
+  title: Frequency after a power step, with inertia and damping
+  form: solution
+  latex: '\Delta f(t) = \frac{f\,\Delta P}{S\,D}\left(1 - \mathrm{e}^{-D\,t/(2H)}\right)'
+  symbols: [frequencyDeviation, frequency, powerImbalance, apparentPower, loadDamping, time, inertiaConstant]
+  derivedFrom: [swing-equation-damped]
+  assumptions: [a constant power imbalance ΔP (negative after a loss) applied at t = 0 to an area of rating S, no governor and no other control acting (the first seconds), the area represented by one equivalent machine of inertia constant H and damping D, Δf measured against the nominal frequency f]
+  derivation:
+    - latex: '2H\,\frac{\mathrm{d}\Delta\bar\omega}{\mathrm{d}t} + D\,\Delta\bar\omega = \frac{\Delta P}{S},\qquad \Delta\bar\omega(0) = 0'
+      why: The damped swing equation with P_m − P_e = ΔP constant.
+      uses: [swing-equation-damped]
+    - latex: '\Delta\bar\omega(t) = \frac{\Delta P}{S\,D}\left(1 - \mathrm{e}^{-D t/(2H)}\right),\qquad \Delta f = f\,\Delta\bar\omega'
+      why: A first-order linear equation with the time constant 2H/D; its solution rises to the steady value ΔP/(S D).
+  note: Three numbers from one curve. The initial slope is f ΔP / (2 H S), the RoCoF. The final value is f ΔP / (S D), set by the damping alone. The time to get there, 2H/D, is set by both. With governors the real curve turns round at the nadir; this one shows what inertia and damping do before they act.
+  page: inertia-allocation
+  relation: { lhs: frequencyDeviation, rhs: 'frequency * powerImbalance / (apparentPower * loadDamping) * (1 - exp(-loadDamping * time / (2 * inertiaConstant)))' }
+  solve:
+    frequencyDeviation: 'frequency * powerImbalance / (apparentPower * loadDamping) * (1 - exp(-loadDamping * time / (2 * inertiaConstant)))'
+    powerImbalance: 'frequencyDeviation * apparentPower * loadDamping / (frequency * (1 - exp(-loadDamping * time / (2 * inertiaConstant))))'
+
+- id: metric-normalisation
+  title: Normalisation of a frequency-stability metric
+  form: definition
+  latex: '\hat{\Xi} = \frac{\Xi - \Xi_\mathrm{l}}{\Xi_\mathrm{u} - \Xi_\mathrm{l}}'
+  symbols: [normalisedMetric, performanceMetric, performanceMetric_l, performanceMetric_u]
+  assumptions: [Ξ_l and Ξ_u the lower and upper bounds chosen for the metric, in the same unit as Ξ]
+  note: Puts metrics of different units (hertz, hertz per second, per unit of power) on a common scale from 0 to 1, as in the optimisation of Kelada (2024). A value above 1 breaks the bound.
+  page: inertia-allocation
+  relation: { lhs: normalisedMetric, rhs: '(performanceMetric - performanceMetric_l) / (performanceMetric_u - performanceMetric_l)' }
+  solve:
+    normalisedMetric: '(performanceMetric - performanceMetric_l) / (performanceMetric_u - performanceMetric_l)'
+    performanceMetric: 'normalisedMetric * (performanceMetric_u - performanceMetric_l) + performanceMetric_l'
+
+- id: allocation-objective
+  title: Weighted objective of an inertia and damping allocation
+  form: definition
+  latex: '\mathcal{J} = \varpi_1\,\hat{\Xi}_1 + \varpi_2\,\hat{\Xi}_2 + \varpi_3\,\hat{\Xi}_3 + \varpi_4\,\hat{\Xi}_4'
+  symbols: [allocationObjective, penaltyWeight_1, normalisedMetric_1, penaltyWeight_2, normalisedMetric_2, penaltyWeight_3, normalisedMetric_3, penaltyWeight_4, normalisedMetric_4]
+  assumptions: [four classes of metric, here taken one unit per class, 1 the frequency nadir of the synchronous machines, 2 their largest RoCoF, 3 their peak power, 4 the peak power of the grid-forming units, the thesis sums the same terms over every unit of each class with a vector of weights per class]
+  note: The weighted sum of Kelada (2024), chapter 5. Lower is better. It is minimised over the virtual inertia and damping of the grid-forming units, subject to a total budget of each, and to every normalised metric staying between 0 and 1.
+  page: inertia-allocation
+  relation: { lhs: allocationObjective, rhs: 'penaltyWeight_1 * normalisedMetric_1 + penaltyWeight_2 * normalisedMetric_2 + penaltyWeight_3 * normalisedMetric_3 + penaltyWeight_4 * normalisedMetric_4' }
+  solve:
+    allocationObjective: 'penaltyWeight_1 * normalisedMetric_1 + penaltyWeight_2 * normalisedMetric_2 + penaltyWeight_3 * normalisedMetric_3 + penaltyWeight_4 * normalisedMetric_4'
+
+# ---------- short circuits (IEC 60909) ----------
+- id: initial-short-circuit-current
+  title: Initial symmetrical short-circuit current (equivalent voltage source)
+  form: derived
+  latex: "I''_\\mathrm{k} = \\frac{c_\\mathrm{v}\\,U_\\mathrm{L}}{\\sqrt{3}\\,Z_\\mathrm{k}}"
+  symbols: [initialShortCircuitCurrent, voltageFactor, lineVoltage, impedance_k]
+  derivedFrom: [phasor-ohm, line-voltage-star]
+  assumptions: [three-phase short circuit with no fault impedance, the network replaced by one equivalent voltage source c U_n/√3 (c the voltage factor) at the fault with every other source short-circuited (IEC 60909), U_L here the nominal line voltage U_n of the network, Z_k the short-circuit impedance seen from the fault, loads and line capacitances neglected]
+  derivation:
+    - latex: "\\underline{U}_\\mathrm{eq} = \\frac{c_\\mathrm{v}\\,U_\\mathrm{L}}{\\sqrt{3}}"
+      why: The standard's rule. Before the fault the voltage at the fault point is about the nominal one, within a tolerance that c takes up (1.10 at most in medium and high voltage). The fault is represented by the same voltage, applied by an equivalent source with the other sources off (superposition).
+      uses: [line-voltage-star]
+    - latex: "I''_\\mathrm{k} = \\frac{U_\\mathrm{eq}}{Z_\\mathrm{k}} = \\frac{c_\\mathrm{v}\\,U_\\mathrm{L}}{\\sqrt{3}\\,Z_\\mathrm{k}}"
+      why: Ohm's law across the short-circuit impedance, per phase.
+      uses: [phasor-ohm]
+  note: Z_k collects, in ohms and at one voltage level, the grid, the transformers, the lines and the machines, each with its correction factor. The short-circuit power of the bus is then S''_k = √3 U_n I''_k.
+  page: short-circuit-calculation
+  relation: { lhs: initialShortCircuitCurrent, rhs: 'voltageFactor * lineVoltage / (sqrt(3) * impedance_k)' }
+  solve:
+    initialShortCircuitCurrent: 'voltageFactor * lineVoltage / (sqrt(3) * impedance_k)'
+    impedance_k: 'voltageFactor * lineVoltage / (sqrt(3) * initialShortCircuitCurrent)'
+    lineVoltage: 'sqrt(3) * impedance_k * initialShortCircuitCurrent / voltageFactor'
+
+- id: short-circuit-peak-factor
+  title: Peak factor of a short-circuit current (IEC 60909)
+  form: model
+  latex: '\kappa_\mathrm{p} = 1.02 + 0.98\,\mathrm{e}^{-3R/X}'
+  symbols: [peakFactor, resistance, reactance]
+  derivedFrom: [rl-ode, rl-time-constant]
+  assumptions: [R and X the resistance and reactance of the short-circuit impedance seen from the fault (at the fundamental frequency), fault occurring at the instant that gives the largest DC component, the formula is the fit to that worst case given in IEC 60909]
+  derivation:
+    - latex: 'i(t) = \sqrt{2}\,I\left[\sin(\omega t - \varphi) + \sin\varphi\,\mathrm{e}^{-t/\tau}\right],\qquad \tau = \frac{L}{R} = \frac{X}{\omega R}'
+      why: The current in an R–L circuit closed on a sinusoidal source. It is the sum of the symmetrical current and a DC component that decays with the time constant L/R, and the DC component is largest when the circuit is inductive.
+      uses: [rl-ode, rl-time-constant]
+    - latex: '\kappa \approx 1 + \mathrm{e}^{-\pi R/X} \;\longrightarrow\; \kappa_\mathrm{p} = 1.02 + 0.98\,\mathrm{e}^{-3R/X}'
+      why: The first peak comes about half a period after the fault, when the DC component has decayed by exp(−π R/X). The standard replaces this by a fit that is slightly conservative at high R/X, which is why it differs a little from the simple expression.
+  note: κ_p = 2 for a purely inductive circuit (R/X = 0), where the current is fully offset, and tends to 1 for a resistive one. For R/X = 0.1 it is 1.75, for 0.3 it is 1.42.
+  page: short-circuit-calculation
+  relation: { lhs: peakFactor, rhs: '1.02 + 0.98 * exp(-3 * resistance / reactance)' }
+  solve:
+    peakFactor: '1.02 + 0.98 * exp(-3 * resistance / reactance)'
+
+- id: peak-short-circuit-current
+  title: Peak short-circuit current
+  form: derived
+  latex: "i_\\mathrm{p} = \\kappa_\\mathrm{p}\\,\\sqrt{2}\\,I''_\\mathrm{k}"
+  symbols: [peakShortCircuitCurrent, peakFactor, initialShortCircuitCurrent]
+  derivedFrom: [rms-sine]
+  assumptions: [the symmetrical current constant at its initial value I''_k over the first half-cycle, which holds far from generators]
+  derivation:
+    - latex: "\\hat{i} = \\sqrt{2}\\,I''_\\mathrm{k}"
+      why: The peak of a sinusoidal current of RMS value I''_k.
+      uses: [rms-sine]
+    - latex: "i_\\mathrm{p} = \\kappa_\\mathrm{p}\\,\\hat{i}"
+      why: The DC component adds to the first peak by the factor κ_p, which is what that factor means.
+  note: This is the current that the electrodynamic forces on bus-bars and the making capacity of breakers are checked against. The factor κ_p √2 lies between 1.41 (resistive circuit) and 2.83 (inductive circuit).
+  page: short-circuit-calculation
+  relation: { lhs: peakShortCircuitCurrent, rhs: 'peakFactor * sqrt(2) * initialShortCircuitCurrent' }
+  solve:
+    peakShortCircuitCurrent: 'peakFactor * sqrt(2) * initialShortCircuitCurrent'
+    initialShortCircuitCurrent: 'peakShortCircuitCurrent / (peakFactor * sqrt(2))'
+    peakFactor: 'peakShortCircuitCurrent / (sqrt(2) * initialShortCircuitCurrent)'
+
+# ---------- earthing ----------
+- id: fault-loop-current
+  title: Earth-fault current in a TN system
+  form: derived
+  latex: 'I_\mathrm{f} = \frac{U_0}{Z_\mathrm{s}}'
+  symbols: [currentRms_f, voltageRms_0, impedance_s]
+  derivedFrom: [phasor-ohm]
+  assumptions: [a fault of negligible impedance between a phase conductor and an exposed conductive part, U_0 the phase-to-earth voltage (230 V in a 230/400 V network), Z_s the impedance of the fault loop (the source, the phase conductor and the protective conductor back to the source)]
+  derivation:
+    - latex: 'U_0 = Z_\mathrm{s}\,I_\mathrm{f}'
+      why: The fault closes a loop through metal only (phase conductor out, protective conductor back), so Ohm's law applies to the loop with the phase voltage across it.
+      uses: [phasor-ohm]
+  note: In a TN system the fault is a short circuit, large enough to trip an ordinary breaker or fuse; the installation is protected if I_f exceeds the current that opens the device within the required time (IEC 60364-4-41). That sets the largest loop impedance that the cable length allows.
+  page: earthing-systems
+  relation: { lhs: currentRms_f, rhs: 'voltageRms_0 / impedance_s' }
+  solve:
+    currentRms_f: 'voltageRms_0 / impedance_s'
+    impedance_s: 'voltageRms_0 / currentRms_f'
+    voltageRms_0: 'currentRms_f * impedance_s'
+
+- id: tt-touch-voltage
+  title: Touch voltage in a TT system
+  form: derived
+  latex: 'U_\mathrm{t} = U_0\,\frac{R_\mathrm{A}}{R_\mathrm{A} + R_\mathrm{B}}'
+  symbols: [voltageRms_t, voltageRms_0, resistance_A, resistance_B]
+  derivedFrom: [voltage-divider]
+  assumptions: [a fault of negligible impedance from a phase to an exposed conductive part, R_B the earth electrode of the source's star point, R_A the electrode of the installation, the earth between them of negligible resistance, the impedances of the conductors negligible beside the electrodes]
+  derivation:
+    - latex: 'U_\mathrm{t} = U_0\,\frac{R_\mathrm{A}}{R_\mathrm{B} + R_\mathrm{A}}'
+      why: The fault current returns through the ground, so the two earth electrodes are in series across the phase voltage; the exposed part sits at the voltage of the installation's electrode, the middle point of the divider.
+      uses: [voltage-divider]
+  note: With 10 Ω and 40 Ω the exposed part rises to 184 V in a 230 V network, far above the 50 V accepted as safe, and the fault current, 4.6 A, is too small for the circuit breaker to see. That is why a TT installation needs a residual-current device.
+  page: earthing-systems
+  relation: { lhs: voltageRms_t, rhs: 'voltageRms_0 * resistance_A / (resistance_A + resistance_B)' }
+  solve:
+    voltageRms_t: 'voltageRms_0 * resistance_A / (resistance_A + resistance_B)'
+    resistance_A: 'voltageRms_t * resistance_B / (voltageRms_0 - voltageRms_t)'
+    resistance_B: 'resistance_A * (voltageRms_0 - voltageRms_t) / voltageRms_t'
+    voltageRms_0: 'voltageRms_t * (resistance_A + resistance_B) / resistance_A'
+
+- id: rcd-earth-resistance-limit
+  title: Largest earth electrode resistance with a residual-current device
+  form: derived
+  latex: 'R_\mathrm{max} = \frac{U_\mathrm{lim}}{I_\mathrm{n}}'
+  symbols: [resistance_max, voltageRms_lim, currentRms_n]
+  derivedFrom: [ohm-law]
+  assumptions: [TT system, R_B small beside R_A, U_lim the touch voltage accepted as safe (50 V, or 25 V in special locations), I_n the rated residual operating current of the device, the device trips when the earth-fault current reaches I_n]
+  derivation:
+    - latex: 'U_\mathrm{t} \approx R_\mathrm{A}\,I_\mathrm{f} \le U_\mathrm{lim},\qquad I_\mathrm{f} \ge I_\mathrm{n} \;\Rightarrow\; R_\mathrm{A} \le \frac{U_\mathrm{lim}}{I_\mathrm{n}}'
+      why: Ohm's law across the installation's electrode. The device trips at I_n at the latest, so the touch voltage stays below the limit if R_A I_n does.
+      uses: [ohm-law]
+  note: For 50 V a 300 mA device allows 167 Ω, a 30 mA one 1.67 kΩ. The rule makes a poor earth electrode acceptable, so long as it is stable, and is why the sensitivity of the device sets the cost of the earthing.
+  page: earthing-systems
+  relation: { lhs: resistance_max, rhs: 'voltageRms_lim / currentRms_n' }
+  solve:
+    resistance_max: 'voltageRms_lim / currentRms_n'
+    currentRms_n: 'voltageRms_lim / resistance_max'
+    voltageRms_lim: 'resistance_max * currentRms_n'
+
+# ---------- surges and insulation coordination ----------
+- id: surge-reflection-definition
+  title: Reflection coefficient of a travelling wave
+  form: definition
+  latex: '\Gamma = \frac{u_\mathrm{r}}{u_\mathrm{i}}'
+  symbols: [reflectionCoefficient, voltage_r, voltage_i]
+  assumptions: [u_i the incident and u_r the reflected voltage wave at the same point and instant, at a discontinuity of the line]
+  note: The reflected wave is the incident one multiplied by Γ. The transmitted wave is the incident one plus the reflected one, because the voltage is continuous.
+  page: insulation-coordination
+  relation: { lhs: reflectionCoefficient, rhs: 'voltage_r / voltage_i' }
+  solve:
+    reflectionCoefficient: 'voltage_r / voltage_i'
+    voltage_r: 'reflectionCoefficient * voltage_i'
+    voltage_i: 'voltage_r / reflectionCoefficient'
+
+- id: surge-reflection-impedance
+  title: Reflection coefficient at a change of impedance
+  form: derived
+  latex: '\Gamma = \frac{Z_2 - Z_\mathrm{c}}{Z_2 + Z_\mathrm{c}}'
+  symbols: [reflectionCoefficient, impedance_2, characteristicImpedance]
+  derivedFrom: [surge-reflection-definition, characteristic-impedance, kvl, kcl]
+  assumptions: [lossless line of characteristic impedance Z_c, ended or continued by a linear impedance Z_2 (a second line, a cable, a transformer, a resistor), the first instants after the wave arrives (a capacitor then acts as a short circuit and an inductor as an open circuit)]
+  derivation:
+    - latex: 'i_\mathrm{i} = \frac{u_\mathrm{i}}{Z_\mathrm{c}},\qquad i_\mathrm{r} = -\frac{u_\mathrm{r}}{Z_\mathrm{c}},\qquad i_\mathrm{t} = \frac{u_\mathrm{t}}{Z_2}'
+      why: On a line each wave travelling alone has u/i = Z_c, with the sign reversed for the wave going backwards. The termination, which has no further line behind it, sees u_t across Z_2.
+      uses: [characteristic-impedance]
+    - latex: 'u_\mathrm{i} + u_\mathrm{r} = u_\mathrm{t},\qquad i_\mathrm{i} + i_\mathrm{r} = i_\mathrm{t}'
+      why: Kirchhoff's laws at the junction, the voltage and the current being continuous.
+      uses: [kvl, kcl]
+    - latex: '\frac{u_\mathrm{i} - u_\mathrm{r}}{Z_\mathrm{c}} = \frac{u_\mathrm{i} + u_\mathrm{r}}{Z_2} \;\Rightarrow\; \Gamma = \frac{u_\mathrm{r}}{u_\mathrm{i}} = \frac{Z_2 - Z_\mathrm{c}}{Z_2 + Z_\mathrm{c}}'
+      why: Eliminate u_t and i_t, and solve for the ratio of the reflected to the incident voltage.
+      uses: [surge-reflection-definition]
+  note: An open end (Z_2 → ∞) gives Γ = +1, the wave returns with the same sign and the voltage there doubles. A short circuit (Z_2 = 0) gives −1. A matched end (Z_2 = Z_c) gives 0. Overhead lines are 300 to 500 Ω, cables 30 to 60 Ω, so a surge entering a cable is mostly reflected with reverse sign.
+  page: insulation-coordination
+  relation: { lhs: reflectionCoefficient, rhs: '(impedance_2 - characteristicImpedance) / (impedance_2 + characteristicImpedance)' }
+  solve:
+    reflectionCoefficient: '(impedance_2 - characteristicImpedance) / (impedance_2 + characteristicImpedance)'
+    impedance_2: 'characteristicImpedance * (1 + reflectionCoefficient) / (1 - reflectionCoefficient)'
+    characteristicImpedance: 'impedance_2 * (1 - reflectionCoefficient) / (1 + reflectionCoefficient)'
+
+- id: surge-transmitted-voltage
+  title: Voltage transmitted at a change of impedance
+  form: derived
+  latex: 'u_\mathrm{t} = \frac{2\,Z_2}{Z_2 + Z_\mathrm{c}}\,u_\mathrm{i}'
+  symbols: [voltage_t, impedance_2, characteristicImpedance, voltage_i]
+  derivedFrom: [surge-reflection-impedance, surge-reflection-definition]
+  assumptions: [same as for the reflection coefficient]
+  derivation:
+    - latex: 'u_\mathrm{t} = u_\mathrm{i} + u_\mathrm{r} = (1 + \Gamma)\,u_\mathrm{i}'
+      why: The voltage is continuous at the junction, and the reflected wave is Γ times the incident one.
+      uses: [surge-reflection-definition]
+    - latex: '1 + \Gamma = \frac{2\,Z_2}{Z_2 + Z_\mathrm{c}}'
+      why: Insert the reflection coefficient of the change of impedance.
+      uses: [surge-reflection-impedance]
+  note: At most twice the incident voltage, at an open end (a transformer, whose impedance to a fast front is very high). A cable takes a small fraction of it.
+  page: insulation-coordination
+  relation: { lhs: voltage_t, rhs: '2 * impedance_2 * voltage_i / (impedance_2 + characteristicImpedance)' }
+  solve:
+    voltage_t: '2 * impedance_2 * voltage_i / (impedance_2 + characteristicImpedance)'
+    voltage_i: 'voltage_t * (impedance_2 + characteristicImpedance) / (2 * impedance_2)'
+
+- id: lightning-impulse-waveform
+  title: Double-exponential model of a lightning impulse
+  form: model
+  latex: 'u(t) = u_0\left(\mathrm{e}^{-t/\tau_\mathrm{tail}} - \mathrm{e}^{-t/\tau_\mathrm{front}}\right)'
+  symbols: [voltage, voltage_0, time, timeConstant_tail, timeConstant_front]
+  derivedFrom: [rlc-ode]
+  assumptions: [τ_tail much longer than τ_front, the waveform of an impulse generator (a capacitor discharged through a damping resistance, with a wave-tail resistor and the load's capacitance), a fit of the standard shape not a record of a real stroke]
+  derivation:
+    - latex: 'L\,\ddot{q} + R\,\dot{q} + \frac{q}{C} = 0 \;\Rightarrow\; q(t) = A\,\mathrm{e}^{s_1 t} + B\,\mathrm{e}^{s_2 t}\ \text{ with real roots } s_1, s_2 < 0'
+      why: An overdamped R–L–C circuit, which is how an impulse generator is built, has two real roots, hence two exponentials of different time constants.
+      uses: [rlc-ode]
+    - latex: 'u(t) = u_0\left(\mathrm{e}^{-t/\tau_\mathrm{tail}} - \mathrm{e}^{-t/\tau_\mathrm{front}}\right),\qquad \tau_\mathrm{tail} = -\frac{1}{s_1},\ \tau_\mathrm{front} = -\frac{1}{s_2}'
+      why: Fixing u(0) = 0 gives the two terms equal amplitudes and opposite signs; the slow root shapes the tail, the fast one the front.
+  note: With τ_tail = 68.2 µs and τ_front = 0.405 µs the curve peaks at 0.964 u_0 after about 2.1 µs, rises from 30 % to 90 % of its peak in 0.72 µs (front time 1.2 µs) and falls to half its peak after 50 µs, the standard 1.2/50 µs impulse.
+  page: insulation-coordination
+  relation: { lhs: voltage, rhs: 'voltage_0 * (exp(-time / timeConstant_tail) - exp(-time / timeConstant_front))' }
+  solve:
+    voltage: 'voltage_0 * (exp(-time / timeConstant_tail) - exp(-time / timeConstant_front))'

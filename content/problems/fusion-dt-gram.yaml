@@ -1,0 +1,52 @@
+id: fusion-dt-gram
+title: The energy in one gram of deuterium–tritium fuel
+kind: multi-law
+difficulty: 3
+minutes: 12
+part: future
+statement: >-
+  The reaction D + T → He-4 + n starts from a deuterium atom of mass {{mD}} and a tritium atom of mass {{mT}}, and ends
+  with a helium-4 atom of mass {{mHe}} and a neutron of mass {{mn}} (atomic masses, so the electrons cancel). How much energy does
+  one reaction release? A fuel charge of {{mf}} is a mixture of deuterium and tritium atoms in equal numbers: how much
+  energy is released if all of it fuses?
+given:
+  - { name: mD, symbol: mass, sub: '\mathrm{D}', value: 3.34449e-27 }
+  - { name: mT, symbol: mass, sub: '\mathrm{T}', value: 5.00827e-27 }
+  - { name: mHe, symbol: mass, sub: '\mathrm{He}', value: 6.64648e-27 }
+  - { name: mn, symbol: mass, sub: '\mathrm{n}', value: 1.67493e-27 }
+  - { name: mf, symbol: mass, sub: '\mathrm{fuel}', value: 1.0e-3 }
+  - { name: c, symbol: speedOfLight, value: 299792458 }
+questions:
+  - label: (a)
+    ask: the energy released by one reaction
+    answer: W1
+  - label: (b)
+    ask: the energy released by the whole fuel charge
+    answer: Wtot
+    mistakes:
+      - { expr: 'Wtot * 1000', message: 'Check the units: the fuel mass is 1 g = 10⁻³ kg, in kilograms.' }
+steps:
+  - kind: define
+    text: The mass that disappears in one reaction, reactants minus products.
+    expr: 'mD + mT - mHe - mn'
+    latex: 'm_\mathrm{D} + m_\mathrm{T} - m_\mathrm{He} - m_\mathrm{n}'
+    as: { name: dm, symbol: mass, sub: '\Delta' }
+  - kind: use
+    text: The energy of that mass defect, for one reaction.
+    eq: mass-energy
+    solveFor: energy
+    bind: { mass: dm, speedOfLight: c }
+    as: { name: W1, symbol: energy, sub: '1' }
+  - kind: define
+    text: The mass that disappears when the whole charge fuses, in proportion to the mass of one pair of atoms.
+    expr: 'mf * dm / (mD + mT)'
+    latex: 'm_\mathrm{fuel}\,\frac{\Delta m}{m_\mathrm{D} + m_\mathrm{T}}'
+    as: { name: mc, symbol: mass, sub: '\mathrm{lost}' }
+  - kind: use
+    text: The same equation for the mass of the whole charge.
+    eq: mass-energy
+    solveFor: energy
+    bind: { mass: mc, speedOfLight: c }
+    as: { name: Wtot, symbol: energy, sub: '\mathrm{tot}' }
+checks:
+  - 'The mass defect is 3.14e-29 kg, 0.375 % of the fuel mass; one reaction releases 2.82e-12 J, which is 17.6 MeV. One gram of fuel gives about 3.4e11 J, 337 GJ or 94 MW h: about 8 tonnes of oil equivalent, and more than ten million times the energy of a gram of coal.'

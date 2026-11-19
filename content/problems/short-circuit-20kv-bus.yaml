@@ -1,0 +1,81 @@
+id: short-circuit-20kv-bus
+figure: fig-asymmetric-fault-current
+title: Short-circuit currents on a 20 kV bus
+kind: multi-law
+difficulty: 3
+minutes: 14
+part: modern
+statement: >-
+  Seen from a {{UL}} bus, the network has a positive- and negative-sequence impedance of {{R}} resistance and {{X}} reactance, and a zero-sequence reactance of {{X0}}.
+  With a voltage factor of {{c}}, find the initial symmetrical current of a three-phase fault, its peak value, and the current of a single-phase fault to earth
+  (the sequence impedances taken as pure reactances for this last one).
+given:
+  - { name: UL, symbol: lineVoltage, value: 20000, show: kV }
+  - { name: c, symbol: voltageFactor, value: 1.1, random: [1.0, 1.1, 0.05] }
+  - { name: R, symbol: resistance, value: 0.08, random: [0.02, 0.3, 0.02] }
+  - { name: X, symbol: reactance, value: 0.8, random: [0.4, 1.6, 0.1] }
+  - { name: X0, symbol: reactance, sub: '0', value: 2.4, random: [0.8, 4.8, 0.4] }
+questions:
+  - label: (a)
+    ask: the magnitude of the short-circuit impedance
+    answer: Zk
+  - label: (b)
+    ask: the initial symmetrical short-circuit current
+    answer: Ik
+    mistakes:
+      - { expr: 'Ik * sqrt(3)', message: 'The equivalent source is c U_n / √3, a phase voltage; do not forget the √3.' }
+  - label: (c)
+    ask: the peak factor
+    answer: kp
+  - label: (d)
+    ask: the peak short-circuit current
+    answer: ip
+    mistakes:
+      - { expr: 'Ik * sqrt(2)', message: 'The DC component raises the first peak above the peak of the symmetrical current; multiply by the peak factor too.' }
+  - label: (e)
+    ask: the single-phase earth-fault current
+    answer: If
+steps:
+  - kind: define
+    text: Magnitude of the impedance R + jX.
+    expr: 'sqrt(R^2 + X^2)'
+    latex: 'Z_\mathrm{k} = \sqrt{R^2 + X^2}'
+    as: { name: Zk, symbol: impedance, sub: '\mathrm{k}' }
+  - kind: use
+    text: The equivalent voltage source of IEC 60909 behind the short-circuit impedance.
+    eq: initial-short-circuit-current
+    solveFor: initialShortCircuitCurrent
+    bind: { voltageFactor: c, lineVoltage: UL, impedance_k: Zk }
+    as: { name: Ik, symbol: initialShortCircuitCurrent }
+  - kind: use
+    text: The DC component decays with R/X; the standard's fit gives the factor.
+    eq: short-circuit-peak-factor
+    solveFor: peakFactor
+    bind: { resistance: R, reactance: X }
+    as: { name: kp, symbol: peakFactor }
+  - kind: use
+    text: Peak of the symmetrical current times the peak factor.
+    eq: peak-short-circuit-current
+    solveFor: peakShortCircuitCurrent
+    bind: { peakFactor: kp, initialShortCircuitCurrent: Ik }
+    as: { name: ip, symbol: peakShortCircuitCurrent }
+  - kind: define
+    text: The voltage of the equivalent source, line to line.
+    expr: 'c * UL'
+    latex: 'U_\mathrm{eq} = c\,U_\mathrm{L}'
+    as: { name: Ueq, symbol: lineVoltage, sub: '\mathrm{eq}' }
+  - kind: use
+    text: Phase voltage of that source.
+    eq: line-voltage-star
+    solveFor: voltageRms
+    bind: { lineVoltage: Ueq }
+    as: { name: U, symbol: voltageRms }
+  - kind: use
+    text: The three sequence networks in series.
+    eq: slg-fault-current
+    solveFor: currentRms_f
+    bind: { voltageRms: U, reactance_1: X, reactance_2: X, reactance_0: X0 }
+    as: { name: If, symbol: currentRms, sub: '\mathrm{f}' }
+checks:
+  - 'About 0.80 Ω, 15.8 kA, a peak factor of 1.75, 39.0 kA, and 9.5 kA for the earth fault. R/X = 0.1, so the DC component adds three quarters of the symmetrical peak to the first peak.'
+  - 'This bus is close to the limits of common medium-voltage switchgear (16 kA breaking, 40 kA making). The earth fault is smaller here because the zero-sequence reactance is three times the positive one; with X_0 = X_1 it would equal the three-phase fault.' # verify: common 20 kV switchgear ratings of 16 kA short-circuit breaking current and 40 kA peak making current (IEC 62271-1, peak = 2.5 x rated for 50 Hz)

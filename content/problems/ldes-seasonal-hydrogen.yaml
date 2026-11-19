@@ -1,0 +1,63 @@
+id: ldes-seasonal-hydrogen
+title: The price of a winter lull, paid in summer surplus
+kind: multi-law
+difficulty: 3
+minutes: 10
+part: future
+statement: >-
+  During a windless winter spell a hydrogen plant must deliver {{P}} for {{t}}. The hydrogen comes from summer surplus
+  electricity. The fuel-cell or turbine stage converts the stored hydrogen's energy to electricity with an efficiency of
+  {{eta3}}; compression and storage in a cavern keep {{eta2}} of the energy; the electrolyser turns electricity into
+  hydrogen's energy with an efficiency of {{eta1}} (lower heating value). How much surplus electricity must have been
+  spent, and what is the round-trip efficiency of the chain?
+given:
+  - { name: P, symbol: power, value: 2.0e8, show: MW, random: [1.0e8, 5.0e8, 5.0e7] }
+  - { name: t, symbol: time, value: 172800, show: h }
+  - { name: eta3, symbol: efficiency, sub: '3', value: 0.55, show: '%', random: [0.4, 0.62, 0.01] }
+  - { name: eta2, symbol: efficiency, sub: '2', value: 0.9, show: '%', random: [0.85, 0.95, 0.01] }
+  - { name: eta1, symbol: efficiency, sub: '1', value: 0.68, show: '%', random: [0.6, 0.75, 0.01] }
+questions:
+  - label: (a)
+    ask: the energy delivered to the grid
+    answer: Wout
+  - label: (b)
+    ask: the surplus electricity needed in summer
+    answer: Win
+    mistakes:
+      - { expr: 'Wout / eta1', message: 'Work backwards through every stage: each one divides by its own efficiency.' }
+  - label: (c)
+    ask: the round-trip efficiency
+    answer: etaRt
+steps:
+  - kind: use
+    text: Energy to deliver, at constant power.
+    eq: energy-constant-power
+    solveFor: energy
+    bind: { power: P, time: t }
+    as: { name: Wout, symbol: energy, sub: '\mathrm{out}' }
+  - kind: use
+    text: Stage 3, back to electricity. What must leave the store.
+    eq: round-trip-efficiency
+    solveFor: energy_in
+    bind: { efficiency: eta3, energy_out: Wout }
+    as: { name: W3, symbol: energy, sub: '3' }
+  - kind: use
+    text: Stage 2, compression and cavern. What must be made as hydrogen.
+    eq: round-trip-efficiency
+    solveFor: energy_in
+    bind: { efficiency: eta2, energy_out: W3 }
+    as: { name: W2, symbol: energy, sub: '2' }
+  - kind: use
+    text: Stage 1, electrolysis. What must be bought as electricity.
+    eq: round-trip-efficiency
+    solveFor: energy_in
+    bind: { efficiency: eta1, energy_out: W2 }
+    as: { name: Win, symbol: energy, sub: '\mathrm{in}' }
+  - kind: use
+    text: The chain as a whole, energy out over energy in.
+    eq: round-trip-efficiency
+    solveFor: efficiency
+    bind: { energy_out: Wout, energy_in: Win }
+    as: { name: etaRt, symbol: efficiency, sub: '\mathrm{rt}' }
+checks:
+  - 'About 9.6 GW h delivered, 28.5 GW h of surplus electricity, and a round-trip efficiency of 34 %, the product 0.68 × 0.90 × 0.55. Two thirds of the surplus is lost, which is acceptable only if the surplus is nearly free and the alternative is nothing at all for the lull.'

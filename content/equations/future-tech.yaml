@@ -1,0 +1,160 @@
+# Part IV, future technologies: solid-state transformers, wide-bandgap semiconductors, climate resilience, geomagnetic storms.
+
+# ---------- solid-state transformers ----------
+- id: transformer-area-scaling
+  title: Core section against frequency
+  form: derived
+  latex: 'k_\mathrm{A} = \frac{A_1}{A_2} = \frac{f_2\,\hat{B}_2}{f_1\,\hat{B}_1}'
+  symbols: [areaRatio, area_1, area_2, frequency_1, frequency_2, Bpeak_1, Bpeak_2]
+  derivedFrom: [transformer-emf]
+  assumptions: [same RMS voltage U and same number of turns N in the two designs, sinusoidal flux, "A_1 and B̂_1 belong to frequency f_1, A_2 and B̂_2 to f_2"]
+  derivation:
+    - latex: 'A_1 = \frac{\sqrt{2}\,U}{2\pi\,f_1\,N\,\hat{B}_1},\qquad A_2 = \frac{\sqrt{2}\,U}{2\pi\,f_2\,N\,\hat{B}_2}'
+      why: The EMF equation of a winding solved for the core section, once for each design.
+      uses: [transformer-emf]
+    - latex: '\frac{A_1}{A_2} = \frac{f_2\,\hat{B}_2}{f_1\,\hat{B}_1}'
+      why: Divide. U, N and the factor 2π/√2 cancel; only the product f B̂ matters.
+  note: >-
+    At equal peak flux density, a core for 10 kHz is 200 times smaller in section than one for 50 Hz. In practice the
+    medium-frequency core runs at a lower B̂ (core losses grow with frequency), so the gain is more like 20 to 100.
+  page: solid-state-transformers
+  relation: { lhs: areaRatio, rhs: 'frequency_2 * Bpeak_2 / (frequency_1 * Bpeak_1)' }
+  solve:
+    areaRatio: 'frequency_2 * Bpeak_2 / (frequency_1 * Bpeak_1)'
+    frequency_2: 'areaRatio * frequency_1 * Bpeak_1 / Bpeak_2'
+    frequency_1: 'frequency_2 * Bpeak_2 / (areaRatio * Bpeak_1)'
+
+# ---------- wide-bandgap semiconductors ----------
+- id: drift-layer-thickness
+  title: Thickness of the drift layer of a power device
+  form: model
+  latex: '\ell_\mathrm{d} = \frac{2\,U_\mathrm{br}}{E_\mathrm{c}}'
+  symbols: [length_d, voltageRms_br, electricField_c]
+  derivedFrom: [gauss-law-local, potential-gradient]
+  assumptions: [one-dimensional abrupt junction, uniformly doped drift layer fully depleted at breakdown, "breakdown when the peak field reaches the critical field E_c of the material", "U_br the blocking (breakdown) voltage"]
+  derivation:
+    - latex: '\frac{\mathrm{d}E}{\mathrm{d}x} = \frac{\rho}{\varepsilon} = \text{constant},\qquad E(0) = E_\mathrm{c},\quad E(\ell_\mathrm{d}) = 0'
+      why: Gauss's law in the depleted layer, with the fixed charge of the dopants (permittivity ε = ε_r ε_0 in a dielectric). The field falls linearly from its peak at the junction to zero at the end of the layer.
+      uses: [gauss-law-local]
+    - latex: 'U_\mathrm{br} = \int_0^{\ell_\mathrm{d}} E\,\mathrm{d}x = \tfrac{1}{2}\,E_\mathrm{c}\,\ell_\mathrm{d}'
+      why: The blocking voltage is the integral of the field across the layer (E = -dV/dx), the area of a triangle.
+      uses: [potential-gradient]
+    - latex: '\ell_\mathrm{d} = \frac{2\,U_\mathrm{br}}{E_\mathrm{c}}'
+      why: Solve for the thickness.
+  note: >-
+    For 1200 V, silicon (E_c about 0.3 MV/cm) needs about 80 µm of drift layer; silicon carbide (about 2.5 MV/cm), about
+    10 µm. Real devices are somewhat thicker, to keep a margin below breakdown.
+  page: wide-bandgap-semiconductors
+  relation: { lhs: length_d, rhs: '2 * voltageRms_br / electricField_c' }
+  solve:
+    length_d: '2 * voltageRms_br / electricField_c'
+    voltageRms_br: 'length_d * electricField_c / 2'
+    electricField_c: '2 * voltageRms_br / length_d'
+
+- id: specific-on-resistance
+  title: Ideal specific on-resistance of a unipolar power device
+  form: model
+  latex: 'R_\mathrm{on,sp} = \frac{4\,U_\mathrm{br}^2}{\varepsilon_\mathrm{r}\,\varepsilon_0\,\mu_\mathrm{n}\,E_\mathrm{c}^3}'
+  symbols: [resistanceArea, voltageRms_br, relativePermittivity, eps0, mobility, electricField_c]
+  derivedFrom: [drift-layer-thickness, gauss-law-local, resistance-conductor]
+  assumptions: [only the drift layer counts (channel, substrate and contact resistances ignored), same one-dimensional junction as for the drift-layer thickness, electron conduction with constant mobility, ideal limit of a unipolar device (MOSFET or Schottky diode)]
+  derivation:
+    - latex: 'q N_\mathrm{d} = \frac{\varepsilon_\mathrm{r}\,\varepsilon_0\,E_\mathrm{c}}{\ell_\mathrm{d}}'
+      why: Gauss's law across the drift layer, with the doping N_d and the elementary charge q, gives the slope of the field, E_c over ℓ_d.
+      uses: [gauss-law-local]
+    - latex: '\sigma = q\,N_\mathrm{d}\,\mu_\mathrm{n} = \frac{\varepsilon_\mathrm{r}\,\varepsilon_0\,\mu_\mathrm{n}\,E_\mathrm{c}}{\ell_\mathrm{d}}'
+      why: Conductivity of a semiconductor with N_d free electrons per unit volume. The charge q drops out.
+    - latex: 'R_\mathrm{on,sp} = R\,A = \frac{\ell_\mathrm{d}}{\sigma} = \frac{\ell_\mathrm{d}^2}{\varepsilon_\mathrm{r}\,\varepsilon_0\,\mu_\mathrm{n}\,E_\mathrm{c}}'
+      why: Resistance of a uniform layer of thickness ℓ_d and section A, times A.
+      uses: [resistance-conductor]
+    - latex: 'R_\mathrm{on,sp} = \frac{4\,U_\mathrm{br}^2}{\varepsilon_\mathrm{r}\,\varepsilon_0\,\mu_\mathrm{n}\,E_\mathrm{c}^3}'
+      why: Substitute ℓ_d = 2 U_br / E_c.
+      uses: [drift-layer-thickness]
+  note: >-
+    The critical field enters to the third power, which is why a material with ten times the critical field of silicon has
+    a specific on-resistance hundreds of times lower at the same voltage (about 150 mΩ·cm² for silicon and 0.5 mΩ·cm² for
+    4H-SiC at 1200 V, with the data used in the problem). Known as the Baliga limit; real devices are several times above
+    it. The resistance also grows as the square of the blocking voltage.
+  page: wide-bandgap-semiconductors
+  relation: { lhs: resistanceArea, rhs: '4 * voltageRms_br^2 / (relativePermittivity * eps0 * mobility * electricField_c^3)' }
+  solve:
+    resistanceArea: '4 * voltageRms_br^2 / (relativePermittivity * eps0 * mobility * electricField_c^3)'
+    electricField_c: '(4 * voltageRms_br^2 / (relativePermittivity * eps0 * mobility * resistanceArea))^(1/3)'
+    voltageRms_br: 'sqrt(resistanceArea * relativePermittivity * eps0 * mobility * electricField_c^3 / 4)'
+
+# ---------- climate-resilient grids ----------
+- id: conductor-heat-loss
+  title: Heat a conductor gives to the air
+  form: definition
+  latex: "p' = g_\\mathrm{th}\\,\\left(\\Theta_\\mathrm{cond} - \\Theta_\\mathrm{a}\\right)"
+  symbols: [powerPerLength, thermalConductancePerLength, temperature_cond, temperature_amb]
+  assumptions: [steady state, heat leaves by convection, in proportion to the temperature difference (Newton's law of cooling), radiation neglected and no sunshine]
+  note: >-
+    Defines g_th, the heat lost per metre and per kelvin. It grows with the conductor's diameter and with the wind across
+    it; about 1.5 W/(m·K) is a reasonable figure for a large aluminium conductor in a light breeze. IEEE 738 adds
+    radiation, solar heating and the wind's angle, but keeps the same balance.
+  page: climate-resilient-grids
+  relation: { lhs: powerPerLength, rhs: 'thermalConductancePerLength * (temperature_cond - temperature_amb)' }
+  solve:
+    powerPerLength: 'thermalConductancePerLength * (temperature_cond - temperature_amb)'
+    thermalConductancePerLength: 'powerPerLength / (temperature_cond - temperature_amb)'
+    temperature_cond: 'temperature_amb + powerPerLength / thermalConductancePerLength'
+    temperature_amb: 'temperature_cond - powerPerLength / thermalConductancePerLength'
+
+- id: conductor-ampacity
+  title: Ampacity of an overhead conductor
+  form: model
+  latex: "I = \\sqrt{\\frac{g_\\mathrm{th}\\,\\left(\\Theta_\\mathrm{cond} - \\Theta_\\mathrm{a}\\right)}{R'}}"
+  symbols: [currentRms, thermalConductancePerLength, temperature_cond, temperature_amb, resistancePerLength]
+  derivedFrom: [joule-power, conductor-heat-loss]
+  assumptions: [steady state, one conductor, "R' constant (in reality it rises with temperature by about 0.4 % per kelvin)", Θ_cond the maximum allowed conductor temperature, no sun and no radiation]
+  derivation:
+    - latex: "p' = R'\\,I^2"
+      why: Joule heating, per metre of conductor (R' is its resistance per metre).
+      uses: [joule-power]
+    - latex: "R'\\,I^2 = g_\\mathrm{th}\\,\\left(\\Theta_\\mathrm{cond} - \\Theta_\\mathrm{a}\\right)"
+      why: In steady state the heat generated equals the heat given to the air.
+      uses: [conductor-heat-loss]
+    - latex: "I = \\sqrt{\\frac{g_\\mathrm{th}\\,\\left(\\Theta_\\mathrm{cond} - \\Theta_\\mathrm{a}\\right)}{R'}}"
+      why: Solve for the current.
+  note: >-
+    The ampacity falls with the square root of the available temperature margin. With Θ_cond = 80 °C, g_th = 1.5 W/(m·K)
+    and R' = 0.07 Ω/km it is about 1310 A at 0 °C, 1035 A at 30 °C and 866 A at 45 °C: a heat wave of 15 K takes 16 % off
+    the line's capacity just when demand for cooling is highest.
+  page: climate-resilient-grids
+  relation: { lhs: currentRms, rhs: 'sqrt(thermalConductancePerLength * (temperature_cond - temperature_amb) / resistancePerLength)' }
+  solve:
+    temperature_cond: 'temperature_amb + resistancePerLength * currentRms^2 / thermalConductancePerLength'
+    currentRms: 'sqrt(thermalConductancePerLength * (temperature_cond - temperature_amb) / resistancePerLength)'
+    temperature_amb: 'temperature_cond - resistancePerLength * currentRms^2 / thermalConductancePerLength'
+    resistancePerLength: 'thermalConductancePerLength * (temperature_cond - temperature_amb) / currentRms^2'
+
+# ---------- geomagnetic storms ----------
+- id: gic-loop-current
+  title: Geomagnetically induced current in a grounded line
+  form: model
+  latex: 'I = \frac{E\,\ell}{R}'
+  symbols: [currentRms, electricField, length, resistance]
+  derivedFrom: [faraday-integral, ohm-law]
+  assumptions: [uniform geoelectric field E along the line (same direction and size over its length ℓ), field slowly varying (seconds to minutes), so that the circuit is a DC one, "R the total DC resistance of the loop: the line conductors in parallel, the transformer windings to the neutral, and the grounding of both substations", the current closes through the ground]
+  derivation:
+    - latex: '\oint_C \mathbf{E}\cdot\mathrm{d}\boldsymbol{\ell} = -\frac{\mathrm{d}\Phi}{\mathrm{d}t}'
+      why: Faraday's law around the loop made of the line and its return path through the ground. The right-hand side is the voltage induced in the loop by the changing magnetic field at the surface.
+      uses: [faraday-integral]
+    - latex: 'u_\mathrm{ind} = \int_\text{line} \mathbf{E}\cdot\mathrm{d}\boldsymbol{\ell} = E\,\ell'
+      why: The ground's return path is wide and of low resistance, so the induced voltage acts as a source along the line, the line integral of the field. For a uniform field along the line it is E ℓ.
+    - latex: 'I = \frac{u_\mathrm{ind}}{R} = \frac{E\,\ell}{R}'
+      why: Ohm's law for the loop, the induced voltage over its DC resistance.
+      uses: [ohm-law]
+  note: >-
+    The GIC is a quasi-DC current: it does not feel the line's inductance, and it flows through the neutral of every
+    grounded-wye transformer on the path, a third of it in each phase. With E = 1 V/km, ℓ = 200 km and R = 3 Ω, I is
+    67 A. The model is the standard one of Lehtinen and Pirjola (1985); real networks are solved as a whole, with the
+    nodal-admittance matrix of their DC resistances.
+  page: geomagnetic-storms
+  relation: { lhs: currentRms, rhs: 'electricField * length / resistance' }
+  solve:
+    currentRms: 'electricField * length / resistance'
+    electricField: 'currentRms * resistance / length'
+    length: 'currentRms * resistance / electricField'
+    resistance: 'electricField * length / currentRms'

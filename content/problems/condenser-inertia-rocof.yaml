@@ -1,0 +1,66 @@
+id: condenser-inertia-rocof
+figure: thesis-sm-cross-section
+title: How much inertia do ten condensers add?
+kind: multi-law
+difficulty: 2
+minutes: 10
+part: modern
+statement: >-
+  A synchronous condenser has a rotor of moment of inertia {{J}} turning at {{w}} and a rating of {{Sc}}. Ten of them, {{S2}} in all, are added to an area of
+  {{S1}} of generation with an average inertia constant of {{H1}}. What is the inertia constant of one condenser, and of the area after the addition?
+  What is the initial rate of change of frequency when the area loses {{dP}}, before and after?
+given:
+  - { name: J, symbol: momentOfInertia, value: 12000, random: [8000, 20000, 1000] }
+  - { name: w, symbol: angularSpeed, value: 157.08 }
+  - { name: Sc, symbol: apparentPower, sub: '\mathrm{c}', value: 1.0e8, show: MVA }
+  - { name: S2, symbol: apparentPower, sub: '2', value: 1.0e9, show: GVA, random: [5.0e8, 3.0e9, 5.0e8] }
+  - { name: S1, symbol: apparentPower, sub: '1', value: 2.0e10, show: GVA, random: [1.0e10, 4.0e10, 5.0e9] }
+  - { name: H1, symbol: inertiaConstant, sub: '1', value: 2, random: [1.5, 4, 0.5] }
+  - { name: dP, symbol: powerImbalance, value: -1.0e9, show: MW }
+  - { name: f, symbol: frequency, value: 50 }
+questions:
+  - label: (a)
+    ask: the inertia constant of one condenser
+    answer: Hc
+  - label: (b)
+    ask: the inertia constant of the area after the addition
+    answer: H
+  - label: (c)
+    ask: the RoCoF before
+    answer: r0
+  - label: (d)
+    ask: the RoCoF after
+    answer: r1
+steps:
+  - kind: use
+    text: Kinetic energy of the rotor in seconds of rated power.
+    eq: inertia-constant
+    solveFor: inertiaConstant
+    bind: { momentOfInertia: J, angularSpeed: w, apparentPower: Sc }
+    as: { name: Hc, symbol: inertiaConstant, sub: '\mathrm{c}' }
+  - kind: use
+    text: The stored energies add and so do the ratings; the condensers have the inertia of Hc.
+    eq: system-inertia
+    solveFor: inertiaConstant
+    bind: { inertiaConstant_1: H1, apparentPower_1: S1, inertiaConstant_2: Hc, apparentPower_2: S2 }
+    as: { name: H, symbol: inertiaConstant }
+  - kind: define
+    text: Total rating after the addition.
+    expr: 'S1 + S2'
+    latex: 'S = S_1 + S_2'
+    as: { name: S, symbol: apparentPower }
+  - kind: use
+    text: RoCoF of the original area.
+    eq: rocof
+    solveFor: frequencyRate
+    bind: { frequency: f, powerImbalance: dP, inertiaConstant: H1, apparentPower: S1 }
+    as: { name: r0, symbol: frequencyRate, sub: '0' }
+  - kind: use
+    text: RoCoF with the condensers.
+    eq: rocof
+    solveFor: frequencyRate
+    bind: { frequency: f, powerImbalance: dP, inertiaConstant: H, apparentPower: S }
+    as: { name: r1, symbol: frequencyRate, sub: '1' }
+checks:
+  - 'About 1.48 s for one condenser, 1.98 s for the area, and −0.625 Hz/s before and −0.603 Hz/s after. One thousand MVA of condensers, ten machines, lower the initial RoCoF by less than 4 % in a 20 GVA area.'
+  - 'The inertia of a condenser is real but small: its H, 1 to 2 s, is at the low end of that of large generators, and it carries no generation. Condensers are bought first for voltage and fault current; the inertia is a bonus, or is raised with a flywheel.'

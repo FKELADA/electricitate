@@ -1,0 +1,38 @@
+# Part III/IV, energy-future batch: electrolysis (Faraday's laws of electrolysis).
+# Voltages of a cell use the existing `voltage` (u) with an index: voltage_tn (thermoneutral), voltage_rev (reversible).
+
+- id: molarMass
+  latex: 'M_\mathrm{m}'
+  name: molar mass
+  unit: kg/mol
+  description: Mass of one mole of a substance. Hydrogen gas H₂ 2.016 g/mol, water 18.015 g/mol.
+  aliases: [{ latex: 'M', where: 'chemistry texts (here M is a mutual inductance)' }]
+  sample: [0.001, 0.2]
+  page: electrolysers-power-to-x
+
+- id: chargeNumber
+  latex: 'z_\mathrm{e}'
+  name: number of electrons exchanged per molecule
+  unit: ''
+  description: Electrons transferred in the electrode reaction for one molecule of product; 2 for hydrogen, H⁺ + e⁻ → ½ H₂ twice.
+  aliases: [{ latex: 'z', where: 'electrochemistry texts (here z is a position)' }, { latex: 'n', where: 'some texts' }]
+  sample: [1, 6]
+  page: electrolysers-power-to-x
+
+- id: faradayConstant
+  latex: '\mathcal{F}'
+  name: Faraday constant
+  unit: C/mol
+  value: 96485.33212
+  description: Charge of one mole of electrons, the elementary charge times the Avogadro number (exact since the 2019 SI redefinition).
+  aliases: [{ latex: 'F', where: 'most texts (here F is a force)' }]
+  page: electrolysers-power-to-x
+
+- id: molarEnergy
+  latex: '\Delta H_\mathrm{m}'
+  name: molar reaction energy
+  unit: J/mol
+  description: Energy per mole of product of a reaction, an enthalpy (heat of reaction) or a Gibbs energy. Splitting water takes 285.8 kJ/mol as enthalpy (higher heating value) and 237.1 kJ/mol as Gibbs energy, at 25 °C.
+  aliases: [{ latex: '\Delta G', where: 'when it is the Gibbs energy (the reversible, minimum electrical work)' }]
+  sample: [1e5, 5e5]
+  page: electrolysers-power-to-x

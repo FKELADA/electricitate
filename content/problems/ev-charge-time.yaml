@@ -1,0 +1,68 @@
+id: ev-charge-time
+figure: fig-charging-time-power
+title: Charging a 60 kWh battery at home and on the motorway
+kind: multi-law
+difficulty: 1
+minutes: 6
+part: modern
+statement: >-
+  An electric car has a usable battery of {{Cap}}. The driver charges it from {{s0}} to {{s1}}. At a home charger of {{P1}} the
+  energy that reaches the battery is {{e1}} of what the meter records; at a motorway charger of {{P2}} it is {{e2}}. How much
+  energy does the battery take in, how much does the grid deliver, and how long does it take in each case? (Take the power
+  as constant; real chargers taper it near the top.)
+given:
+  - { name: Cap, symbol: energy, sub: '\mathrm{cap}', value: 2.16e8, show: kWh, random: [1.08e8, 3.6e8, 1.8e7] }
+  - { name: s0, symbol: stateOfCharge, sub: '0', value: 0.2, show: '%', random: [0.05, 0.4, 0.05] }
+  - { name: s1, symbol: stateOfCharge, sub: '1', value: 0.8, show: '%', random: [0.6, 0.95, 0.05] }
+  - { name: P1, symbol: power, sub: '1', value: 11000, show: kW, random: [3700, 22000, 100] }
+  - { name: e1, symbol: efficiency, sub: '1', value: 0.90, show: '%', random: [0.8, 0.95, 0.01] }
+  - { name: P2, symbol: power, sub: '2', value: 150000, show: kW, random: [50000, 350000, 10000] }
+  - { name: e2, symbol: efficiency, sub: '2', value: 0.95, show: '%', random: [0.9, 0.98, 0.01] }
+questions:
+  - label: (a)
+    ask: the energy the battery takes in
+    answer: Wb
+  - label: (b)
+    ask: the energy the grid delivers at the home charger
+    answer: Win1
+    mistakes:
+      - { expr: 'Win1 * e1^2', message: 'The grid delivers more than the battery takes in: divide by the efficiency.' }
+  - label: (c)
+    ask: the charging time at home
+    answer: t1
+  - label: (d)
+    ask: the charging time at the motorway charger
+    answer: t2
+steps:
+  - kind: define
+    text: Energy added to the battery, as a fraction of its capacity.
+    expr: 'Cap * (s1 - s0)'
+    latex: 'W_\mathrm{cap}\,(\mathrm{SoC}_1 - \mathrm{SoC}_0)'
+    as: { name: Wb, symbol: energy, sub: '\mathrm{bat}' }
+  - kind: use
+    text: Energy drawn from the grid at the home charger.
+    eq: round-trip-efficiency
+    solveFor: energy_in
+    bind: { efficiency: e1, energy_out: Wb }
+    as: { name: Win1, symbol: energy, sub: '\mathrm{in},1' }
+  - kind: use
+    text: Time at constant power, home.
+    eq: energy-constant-power
+    solveFor: time
+    bind: { energy: Win1, power: P1 }
+    as: { name: t1, symbol: time, sub: '1' }
+  - kind: use
+    text: Energy drawn from the grid at the motorway charger.
+    eq: round-trip-efficiency
+    solveFor: energy_in
+    bind: { efficiency: e2, energy_out: Wb }
+    as: { name: Win2, symbol: energy, sub: '\mathrm{in},2' }
+  - kind: use
+    text: Time at constant power, motorway.
+    eq: energy-constant-power
+    solveFor: time
+    bind: { energy: Win2, power: P2 }
+    as: { name: t2, symbol: time, sub: '2' }
+checks:
+  - 'The battery takes in 36 kWh. At home the grid delivers 40 kWh and the charge takes 3.64 h (3 h 38 min); on the motorway the grid delivers 37.9 kWh and, at a constant 150 kW, the charge would take 0.253 h, about 15 min.'
+  - 'A real battery cannot accept 150 kW all the way from 20 to 80 %: the power tapers as the cells fill, so the real time is longer. The home charge is flat-out for 3.6 hours, which at the evening peak is the grid''s concern, not the car''s.'
