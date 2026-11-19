@@ -19,3 +19,6 @@ dist
 .env
 .env.*
 !.env.example
+
+# Fadi's thesis sources (private, used to render figures)
+Manuscript_KELADA_Final.zip
