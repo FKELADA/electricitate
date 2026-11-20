@@ -1,0 +1,12 @@
+% Generated from content/problems/capacitor-bank-step.yaml. Do not edit.
+\begin{workedexample}{Switching a capacitor bank}\label{pb:capacitor-bank-step}
+At a $U_\mathrm{L} = 225\,\mathrm{kV}$ substation the grid's impedance, seen from the bus, is $Z = 10\,\Omega$. The operator switches in a capacitor bank of $Q = 100\,\mathrm{Mvar}$. What is the short-circuit power of the bus, and how much does the voltage rise?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the short-circuit power.
+\item[(b)] Find the voltage step.
+\end{enumerate}
+\solution
+\pbstep{Grid strength at the bus. (\eqr{short-circuit-power})}{{S}_{\mathrm{sc}} = \frac{{{U_\mathrm{L}}}^{2}}{{Z}}}{{S}_{\mathrm{sc}} = \frac{{{225\,\mathrm{k}\mathrm{V}}}^{2}}{{10\,\Omega}}}{{S}_{\mathrm{sc}} = 5.06\times10^{9}\,\mathrm{VA}}
+\pbstep{The step is the bank's share of the short-circuit power. (\eqr{shunt-voltage-step})}{\Delta U = \frac{{Q}\cdot{U_\mathrm{L}}}{{{S}_{\mathrm{sc}}}}}{\Delta U = \frac{{1\times10^{8}\,\mathrm{var}}\cdot{225\,\mathrm{k}\mathrm{V}}}{{5.06\times10^{9}\,\mathrm{VA}}}}{\Delta U = 4.44\,\mathrm{k}\mathrm{V}}
+\pbcheck{About 5.1 GVA and 4.4 kV (2 \%). On a weak bus of 1 GVA the same bank would move the voltage by 10 \%, far beyond what grid codes allow.}
+\end{workedexample}

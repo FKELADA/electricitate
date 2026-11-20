@@ -1,0 +1,12 @@
+% Generated from content/problems/real-time-step-budget.yaml. Do not edit.
+\begin{workedexample}{A test bench with a 50 µs deadline}\label{pb:real-time-step-budget}
+A real-time simulator runs a converter controller test of ${t}_{\mathrm{test}} = 30\,\mathrm{s}$ with a fixed step of $\Delta t = 50\,\mu\mathrm{s}$. The model takes ${\Delta t}_{\mathrm{c}} = 38\,\mu\mathrm{s}$ of computing time per step. How many steps does the test run, and how much time is left in each step before the deadline?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the number of steps in the test.
+\item[(b)] Find the time left in each step.
+\end{enumerate}
+\solution
+\pbstep{Test duration divided by the step. (\eqr{time-step-count})}{N_\mathrm{st} = \frac{{{t}_{\mathrm{test}}}}{{\Delta t}}}{N_\mathrm{st} = \frac{{30\,\mathrm{s}}}{{50\,\mu \mathrm{s}}}}{N_\mathrm{st} = 6\times10^{5}}
+\pbstep{Bookkeeping, the part of each step not used by the computation (inputs and outputs of the real hardware also take a share of it).}{{\Delta t}_{\mathrm{margin}} = \Delta t - t_\mathrm{c}}{{\Delta t}_{\mathrm{margin}} = {50\,\mu \mathrm{s}}-{38\,\mu \mathrm{s}}}{{\Delta t}_{\mathrm{margin}} = 12\,\mu \mathrm{s}}
+\pbcheck{With the default values: 600 000 steps (20 000 per second) and a margin of 12 µs, about a quarter of the step. A step that needs more than 50 µs is an overrun: a real-time simulator does not slow down, it has to be given a simpler model, a longer step or more processor cores.}
+\end{workedexample}

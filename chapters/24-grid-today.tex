@@ -1,0 +1,311 @@
+\chapter{How a grid is built today}
+\label{chap:grid-today}
+
+The chapters of Part~II built the tools: the circuit laws, the three-phase system, the line, the synchronous machine, stability, and the joining of networks into continental grids. This chapter opens Part~III with a plainer question. Put together, what does a grid look like now, from the generator to the socket in a kitchen?
+
+The answer is a journey with a fixed order. Power leaves a station at a few tens of kilovolts, climbs a staircase of voltages, crosses a country on a meshed backbone, descends into a tree of feeders and reaches a home at a voltage that a non-specialist may handle. Behind the wires stand the companies and institutions that run them, and the chapter ends with their roles and with the studies that each of them runs. Most of the equations needed on the way were displayed in earlier chapters and are only recalled here.
+
+\section{A staircase of voltages}
+
+Electricity from a power station does not go straight to a home. It climbs a staircase of voltages and then goes down it again, with a transformer at each step. The names and values differ between Europe and North America, but the structure is the same.
+
+\begin{enumerate}
+  \item \textbf{Generation, \qtyrange{10}{27}{\kilo\volt}.} A large synchronous generator is wound for a few tens of kilovolts at most, since the insulation in a slot full of copper has little room.
+  \item \textbf{Extra-high-voltage transmission.} A step-up transformer at the plant brings the voltage to \qty{400}{\kilo\volt} (and \qty{225}{\kilo\volt}) in continental Europe, and to 345, 500 or \qty{765}{\kilo\volt} in North America. China operates \qty{1000}{\kilo\volt} AC and \qty{1100}{\kilo\volt} DC ultra-high-voltage lines. These lines carry the large flows over hundreds of kilometres.
+  \item \textbf{High-voltage sub-transmission,} \qtyrange{63}{150}{\kilo\volt} in Europe and \qtyrange{69}{138}{\kilo\volt} in North America. They bring power to regional substations and to large industrial sites.
+  \item \textbf{Medium-voltage distribution.} Primary substations step the voltage down to \qtyrange{10}{33}{\kilo\volt} in Europe, typically \qty{20}{\kilo\volt} in France, and \qtyrange{12.47}{34.5}{\kilo\volt} in the United States. Feeders run through towns and countryside.
+  \item \textbf{Low voltage.} A last transformer, on a pole, in a kiosk or in a basement, gives \qty{400}{\volt} between phases and \qty{230}{\volt} between phase and neutral in Europe, and 120/\qty{240}{\volt}, or 208/\qty{120}{\volt}, in North America, to homes, shops and small businesses.
+\end{enumerate}
+\todo{check: every voltage in this list (generator terminal voltages 10--27 kV; Europe 400 and 225 kV; North America 345, 500, 765 kV; China 1000 kV AC from 2009 and 1100 kV DC from 2019; HV levels 63, 90, 150 kV in France and 69, 115, 138 kV in the US; MV levels incl. 15 kV in France and 12.47, 13.8, 24.9, 34.5 kV in the US)}
+
+\fig{voltage-levels}
+
+The rest of the chapter follows this staircase down, one step at a time.
+
+Each level has its own customers. Large power plants feed the transmission level directly. Large wind farms and solar parks connect at high or medium voltage, depending on size, and rooftop installations at low voltage. Heavy industry, such as steelworks and railways, is supplied at high voltage or at the top of the medium-voltage range. Small businesses use medium or low voltage, and homes low voltage.
+
+\subsection*{Why go up}
+
+A line of resistance~$R$ carrying a power~$p$ at a voltage~$u$ loses a power given by the loss law, \eqr{line-loss}, first met with the Joule effect in \cref{chap:ohm-and-joule}. At the same power, doubling the voltage divides the loss by four. This is the argument that settled the war of the currents (\cref{chap:war-of-the-currents}), and it still holds at every step: the further the power goes, the higher the voltage must be. Equivalently, for the same loss in percent, a higher voltage allows a smaller conductor section, or a longer line.
+
+\subsection*{Why come down}
+
+The loss law gives only half of the picture. The other half is cost and safety: the insulation, the clearances and the protection of equipment all grow with the voltage. Distributing at \qty{400}{\kilo\volt} would need larger clearances, taller towers, longer insulators and larger air gaps in the substations. Such a line is only worth building for large flows. For a street, the line would cost more than the power it carries.
+
+A level is therefore a compromise between the cost of the losses (and of the copper or aluminium) and the cost of the insulation, for a given power and distance. Higher power over longer distance pushes the compromise upward; lower power over shorter distance pushes it downward. This is why there are several levels and not one.
+
+\subsection*{The transformer at each step}
+
+Each change of level is made with a transformer (\cref{chap:war-of-the-currents}). In the ideal case its voltage ratio, \eqi{transformer-voltage-ratio}, is the ratio of the numbers of turns (\eqr{transformer-voltage-ratio}). The power is conserved, so the current changes in the opposite direction: stepping the voltage up by 20 divides the current by 20. Transformers work only in alternating current. This is the reason for the whole structure to be AC, and the reason for the three-phase systems of \cref{chap:three-phase} used at every level. The line voltage~\sym{lineVoltage} is the one quoted as the nominal voltage of a three-phase level: \enquote{\qty{400}{\kilo\volt}} means \qty{400}{\kilo\volt} between phases.
+
+\subsection*{Typical sizes}
+
+The usual orders of magnitude of the power carried by one circuit are: a few gigawatts for the highest levels, hundreds of megawatts at \qtyrange{150}{400}{\kilo\volt}, tens of megawatts at \qtyrange{63}{150}{\kilo\volt}, a few megawatts at \qty{20}{\kilo\volt} and a few tens of kilowatts at \qty{400}{\volt}.
+\todo{check: capacities per level, against RTE and Enedis sources, and give them as ranges}
+
+\section{The transmission network}
+
+\subsection{A mesh, not a tree}
+
+The transmission network carries bulk power from large plants and interconnectors to the distribution networks near the consumers. In Europe it operates at roughly \qtyrange{220}{400}{\kilo\volt}, in North America at roughly \qtyrange{230}{765}{\kilo\volt}. \todo{check: typical transmission voltage classes (Europe 220, 380/400 kV; North America 230, 345, 500, 765 kV)} Unlike a distribution network, which is a tree, it is meshed: substations are joined by several lines, so power can reach any point by more than one path.
+
+The reason is security. Operators plan so that the loss of any single element (a line, a transformer, a generator) leaves every consumer supplied and no other element overloaded. This is the $N-1$ criterion. A tree cannot satisfy it, because cutting a branch cuts off everything downstream. The price of the mesh is that power flows by itself along all paths, in proportion to their impedances, and cannot be directed freely (\cref{chap:lines-and-networks}).
+
+\fig{transmission-mesh}
+
+\subsection{Substations}
+
+A substation is the node where lines, transformers and sometimes generators meet at a \emph{busbar}, a set of heavy conductors. The layout of the busbars decides how much can be switched without interrupting supply. A \emph{double busbar} lets a bay be moved from one bar to the other. \emph{Breaker-and-a-half} uses three breakers for two circuits and keeps both in service when a breaker is out for maintenance. \todo{check: breaker-and-a-half description (three breakers per two circuits)} The main equipment is:
+
+\begin{itemize}
+  \item \textbf{circuit breakers}, which interrupt fault currents (tens of kiloamperes) within a few cycles;
+  \item \textbf{disconnectors}, which isolate equipment visibly once the current is already interrupted, and cannot open a load;
+  \item \textbf{power transformers}, which link voltage levels; typical units are \qtyrange{100}{1000}{\mega\volt\ampere}; \todo{check: typical rating range of 400/225 kV and 400/150 kV transformers}
+  \item \textbf{instrument transformers}, which scale currents and voltages down to values that protection relays and meters can read;
+  \item \textbf{shunt reactors and capacitor banks}, which absorb or supply reactive power to keep voltages within limits.
+\end{itemize}
+
+\subsection{Lines and cables}
+
+Most of the length of a transmission network is overhead. A \qty{400}{\kilo\volt} circuit carries three phases, each made of a \emph{bundle} of 2 to 4 sub-conductors a few tens of centimetres apart. \todo{check: 2--4 sub-conductors per phase on 380/400 kV lines} Bundling lowers the electric field at the surface of the conductor, which reduces corona losses and noise, and lowers the inductance of the line. Steel lattice pylons carry one or two circuits, with one or two \emph{earth wires} above them that intercept lightning. The thermal rating of one \qty{400}{\kilo\volt} circuit is roughly \qtyrange{1.5}{2.5}{\kilo\ampere}, depending on the conductor and the weather. \todo{check: thermal rating range of a 400 kV circuit}
+
+At \qty{50}{\hertz} or \qty{60}{\hertz}, a line of \qty{300}{\kilo\metre} is a noticeable fraction of the wavelength (about \qty{6000}{\kilo\metre} at \qty{50}{\hertz}), so it cannot be treated as a point. It is described per unit length by the resistance~\sym{resistancePerLength}, the inductance~\sym{inductancePerLength} and the capacitance~\sym{capacitancePerLength}, together with a small conductance, in the model of the telegrapher's equations (\eqr{telegrapher-pde}, \cref{chap:heaviside-telegraph}). For a \qty{400}{\kilo\volt} overhead line, typical values are a few hundredths of an ohm per kilometre for the resistance, about \qtyrange{0.3}{0.4}{\ohm\per\kilo\metre} for the series reactance and about \qty{10}{\nano\farad\per\kilo\metre} for the capacitance. \todo{check: typical 400 kV line parameters per km (R' 0.02--0.04 ohm, X' 0.3--0.4 ohm, C' 10--13 nF)} The line is therefore mostly inductive, which matters below.
+
+Cables are used in cities, under water and where overhead lines are refused. A cable has its conductors close to an earthed screen, so its capacitance per unit length is some twenty to forty times that of an overhead line (a few hundred \unit{\nano\farad\per\kilo\metre} against about \qty{10}{\nano\farad\per\kilo\metre}). In alternating current this capacitance draws a charging current all along the cable, which uses up its rating and raises the voltage. Beyond a few tens of kilometres at high voltage, compensation is needed, or a direct-current link.
+
+Lines to neighbouring countries make the mesh continental (\cref{chap:interconnection}). Synchronous AC ties join networks that run at the same frequency; direct-current links join networks that do not, or that are separated by sea.
+
+\subsection{Current and reactive power}
+
+A balanced three-phase flow is described by \eqr{three-phase-power} (\cref{chap:three-phase}), where \sym{lineVoltage} is the line-to-line voltage, \sym{currentRms} the line current and \sym{phaseAngle} the angle between voltage and current. A \qty{1}{\giga\watt} plant at \qty{400}{\kilo\volt} and unity power factor sends a line current near \qty{1.4}{\kilo\ampere}, close to the rating of one circuit. The problem below works this out and shows how the number of circuits follows from it.
+
+\problem{transmission-line-current}
+
+Lines and transformers are inductive, so carrying current through them consumes reactive power (\eqr{reactive-power}, \cref{chap:complex-numbers-phasors}), and the flow of reactive power is tied to the voltage drop along the line. Reactive power does no work, but it loads the conductors with current, and it cannot be carried far without large voltage deviations. It is therefore produced locally, by generators, capacitor banks or power electronics, and the voltage is held within about $\pm$\qty{5}{\percent} at \qty{400}{\kilo\volt}. \todo{check: typical operating voltage band at 400 kV (e.g. 380--420 kV)}
+
+\subsection{The control centre}
+
+The network is operated from a control centre. SCADA (supervisory control and data acquisition) collects measurements and breaker positions from the substations and sends commands. The energy management system (EMS) uses them in a \emph{state estimator}, which computes the most likely voltages at every node from redundant, noisy measurements, and then runs contingency analysis: what would happen if each element were lost now.
+\todo{notebook: Fadi's own experience of a control room or of contingency analysis, if any}
+
+\subsection{What the operator studies}
+
+The control centre and the planning office run a handful of calculations on a model of this network; \cref{chap:operator-studies} lists them by time horizon.
+
+The $N-1$ security study asks, for every element on a list, what the flows and voltages would be if it were lost, and what to do now so that the answer is acceptable. It is computed with the DC power flow for speed and the AC load flow for accuracy (\cref{chap:operator-studies}). It starts from the \emph{state estimate}, the best fit of voltages to the redundant, noisy telemetry (\cref{chap:operator-studies}).
+
+Short-circuit studies give the fault current at every substation, which fixes the rating of the breakers and the settings of the protection (\cref{chap:faults-and-earthing}, \cref{chap:protection-digital}). Stability studies check that angles, voltages and frequency stay in bounds after a fault or a loss of plant (\cref{chap:stability}, \cref{chap:stability-classes}, \cref{chap:low-inertia}). Capacity calculation turns all of this into the power that markets may exchange across each corridor and border without breaking $N-1$ (\cref{chap:markets-and-new-loads}, \cref{chap:interconnection}).
+
+\section{The distribution network}
+
+\subsection{From the backbone to the street}
+
+The transmission network ends at \emph{primary substations}, where the voltage is lowered to medium voltage (MV). In France the usual steps are \qty{63}{\kilo\volt} or \qty{90}{\kilo\volt} to \qty{20}{\kilo\volt}. In the United States a common one is \qty{115}{\kilo\volt} to \qty{12.47}{\kilo\volt}, with feeders of \qtyrange{4}{35}{\kilo\volt} in use. The primary transformer, typically \qtyrange{20}{60}{\mega\volt\ampere}, supplies a busbar from which several MV feeders leave. \todo{check: HV/MV primary transformations in France (63/20, 90/20, also 225/20 kV), US primary voltages, and the 20--60 MVA rating}
+
+\fig{distribution-feeder}
+
+Unlike the transmission mesh, a distribution network is operated as a tree: each consumer has one path back to the substation. This keeps protection simple, since current flows one way and a fault is cleared by the nearest device upstream. In rural areas the feeders are overhead lines, long (tens of kilometres) and cheap. In towns they are underground cables, arranged in \emph{loops} between two substations or two feeders. The loop is operated \emph{open}: a switch, the \emph{normally open point}, splits it into two radial halves. After a fault, the faulty section is isolated and the open point is moved, so that the customers downstream are re-supplied from the other end. \todo{check: general description of the open-loop operation of French urban MV networks}
+
+On overhead feeders most faults are temporary (lightning, a branch). A \emph{recloser} is a circuit breaker that opens on a fault and closes again after a fraction of a second or a few seconds, and only locks out if the fault persists. \emph{Fault passage indicators} are small devices on lines and cables that show whether the fault current passed through them, so that crews or remote control can locate the faulty section quickly.
+
+\subsection{Currents on a feeder}
+
+All the MV feeders of a primary substation leave from the same busbar. Charge does not accumulate on a busbar, so the current in the incoming transformer is the sum of the currents of the outgoing feeders, each with its own phase: \eqi{kcl}, Kirchhoff's current law (\eqr{kcl}, \cref{chap:circuits}). This is a phasor sum, not an arithmetic sum, but for loads of similar power factor the difference is small. It is how an operator checks, from the transformer reading, that the feeders add up.
+
+With \eqr{three-phase-power}, a feeder serving \qty{5}{\mega\watt} at \qty{20}{\kilo\volt} and a power factor near 0.95 carries roughly \qty{150}{\ampere} per phase. Comparing this with the thermal limit of the cable or conductor, typically a few hundred amperes, shows why feeders are limited to a few megawatts or a few tens of megawatts. \todo{check: typical MV feeder capacity in France, about 5--10 MW overhead and up to 10--15 MW underground}
+
+\problem{mv-feeder-current}
+
+\subsection{Voltage drop}
+
+Each feeder section has a series impedance of resistance and reactance, whose magnitude is given by \eqr{series-impedance} for a series circuit of the kind met in \cref{chap:complex-numbers-phasors}. A current through it produces a voltage drop along the feeder. To a first approximation, the drop is proportional to the current, the length and the impedance per unit length, and depends on the power factor. On MV and LV lines the resistance is comparable to or larger than the reactance, so active power drives the drop (the converse of the transmission network). Injecting power at the end, as solar panels do, has the opposite sign and raises the voltage. The precise treatment belongs to the power-flow equations of \cref{chap:lines-and-networks}.
+
+Customers must receive a voltage within given bounds. In Europe, EN~50160 requires the low-voltage supply to be within $\pm$\qty{10}{\percent} of the nominal \qty{230}{\volt} for \qty{95}{\percent} of the week (10-minute mean values). In the United States, ANSI C84.1 sets Range~A at about $-5$ to $+$\qty{5}{\percent} of \qty{120}{\volt} (\qtyrange{114}{126}{\volt}) at the service point. \todo{check: EN 50160 limits (also +10 \%/-15 \% for 100 \% of the time) and ANSI C84.1 Range A}
+
+\subsection{The last stretch}
+
+Medium-voltage to low-voltage transformers bring the voltage to the level of the buildings. In Europe a typical unit is \qty{20}{\kilo\volt}/\qty{400}{\volt}, \qtyrange{250}{1000}{\kilo\volt\ampere}, in a small kiosk or building, serving a few tens to a few hundred customers through several low-voltage (LV) feeders. In North America, a pole-mounted single-phase transformer of \qtyrange{25}{100}{\kilo\volt\ampere} serves a few houses with a split 120/\qty{240}{\volt} supply. Low-voltage feeders are short, a few hundred metres. \todo{check: transformer ratings and numbers of customers or houses served, Europe and US}
+
+The LV neutral is connected to earth in a way that defines the \emph{earthing system}, with consequences for safety and protection. In the TT system, common in France, the consumer has its own earth electrode and residual-current devices protect against shocks. In the TN systems, widespread in the United Kingdom (as TN-C-S), Germany and many other countries, the consumer's metalwork is connected to the neutral of the supply. At MV, the neutral may be earthed through a resistance or a coil, or left isolated, depending on the country and the network. \todo{check: countries using TT and TN variants, and MV neutral earthing practice by country}
+
+\subsection{A tree under change}
+
+The tree was designed for one-way flow and slowly growing consumption. That is changing.
+
+\begin{itemize}
+  \item \textbf{Rooftop solar} injects power at the end of LV feeders, where it raises the voltage. On a sunny day the highest voltage can be at the customer rather than at the substation, and the flow can reverse up through the transformer.
+  \item \textbf{Electric vehicle charging} adds loads of \qtyrange{3}{22}{\kilo\watt}, concentrated in the evening. \todo{check: typical home charging power, 3.7--22 kW}
+  \item \textbf{Heat pumps} electrify heating, raising winter peaks.
+  \item \textbf{Smart meters} measure voltage and consumption in near real time, and give the operator a visibility on the LV level that it did not have before.
+\end{itemize}
+
+These new loads and sources raise questions about voltage control and protection that the original design did not anticipate. They are the daily work of the distribution system operator, introduced at the end of this chapter.
+
+\subsection{What the operator studies}
+
+A distribution operator runs a small set of studies on this tree, for each feeder and each connection request, again and again. \Cref{chap:operator-studies} puts them next to those of a transmission operator.
+
+\begin{itemize}
+  \item \textbf{Load estimation.} Most feeders have no measurement at each hour, so the peak of a feeder is estimated from the energy billed to its customers, standard load profiles and a coincidence factor, today improved by smart-meter data (\cref{chap:distribution-planning}, \cref{chap:markets-and-new-loads}).
+  \item \textbf{The voltage plan.} The $\pm$\qty{10}{\percent} allowed at the customer is shared between the substation, the medium-voltage feeder, the transformer and the street, and checked at peak load and at minimum load with generation (\cref{chap:distribution-planning}).
+  \item \textbf{Hosting capacity.} How much generation or new load a feeder can take before the voltage, the current, the protection or the quality limit is crossed (\cref{chap:distribution-planning}).
+  \item \textbf{Short-circuit and earth-fault protection settings.} The fault current at each point, from the short-circuit power of the grid and the impedances along the feeder, decides which relay sees which fault (\cref{chap:three-phase-tools}, \cref{chap:faults-and-earthing}). Most faults on a medium-voltage feeder involve earth, so the settings of the earth-fault protection depend on how the neutral is earthed (\cref{chap:faults-and-earthing}, \cref{chap:protection-digital}).
+  \item \textbf{Reliability.} Two indices summarise how often and how long customers lose supply: SAIFI, the average number of interruptions per customer per year, and SAIDI, the average total duration of interruptions per customer per year, usually in minutes. \todo{check: SAIDI and SAIFI definitions as in IEEE 1366; in France the average outage time per customer (critère B) is of the order of an hour per year, excluding exceptional events} The studies above, with the layout of the loops and the speed of fault location (\cref{chap:protection-digital}), are what the operator changes to move them.
+\end{itemize}
+
+\begin{magnitudes}
+\begin{itemize}
+  \item In France, RTE operates about \num{106000} \unit{\kilo\metre} of lines and some 2\,800 substations (2024).
+  \item Transmission lines are \qtyrange{10}{300}{\kilo\metre} long. A large network is loaded to a fraction of its thermal limit in normal operation, so that it can absorb the loss of a neighbour.
+  \item A \qty{1}{\giga\watt} plant at \qty{400}{\kilo\volt}: about \qty{1.4}{\kilo\ampere} per phase. A \qty{5}{\mega\watt} feeder at \qty{20}{\kilo\volt}: about \qty{150}{\ampere}.
+  \item A primary transformer: \qtyrange{20}{60}{\mega\volt\ampere}; a secondary one in Europe: \qtyrange{250}{1000}{\kilo\volt\ampere}.
+\end{itemize}
+\end{magnitudes}
+
+\section{Electricity at home}
+
+\subsection{What arrives at the door}
+
+At the end of the distribution network, a home is connected at low voltage. The details differ between continents, but the idea is the same: a few kilowatts of power are available, shared among all the appliances, at a voltage low enough to be handled by non-specialists.
+
+In Europe, a home is usually supplied with single-phase alternating current at \qty{230}{\volt} and \qty{50}{\hertz}. Larger homes, or those with heavy loads such as electric heating or a fast car charger, may have a three-phase supply: \qty{400}{\volt} between phases and \qty{230}{\volt} between each phase and neutral (\cref{chap:three-phase}). The limit of what the home may draw is a contract, not a physical property: in France the \emph{puissance souscrite} is typically 6 to \qty{12}{\kilo\volt\ampere} for a single-phase supply, and a breaker at the meter enforces it. \todo{check: typical subscribed power in France, 3--12 kVA single-phase, 9--36 kVA three-phase}
+
+In North America, the utility transformer outside the house gives a \emph{split-phase} supply: two live conductors at \qty{120}{\volt} each with respect to a centre-tapped neutral, \qty{240}{\volt} between them, at \qty{60}{\hertz}. Lamps and sockets use \qty{120}{\volt}; the dryer, the oven and the car charger use \qty{240}{\volt}. The service rating is typically \qtyrange{100}{200}{\ampere}, that is, about \qtyrange{24}{48}{\kilo\volt\ampere} at \qty{240}{\volt}. \todo{check: typical US residential service ratings (100, 150, 200 A)}
+
+\subsection{Power or energy}
+
+Two quantities are easily mixed up. \emph{Power}, in watts, is how fast energy is being used at a given moment. \emph{Energy}, in joules or, more often at home, in kilowatt-hours ($\qty{1}{\kilo\watt\hour}=\qty{3.6}{\mega\joule}$), is the total used over a duration. For an appliance drawing a constant power~\sym{power} during a time~\sym{time}, the energy~\sym{energy} follows from \eqr{energy-constant-power}. A \qty{2}{\kilo\watt} kettle running for three minutes uses \qty{0.1}{\kilo\watt\hour}. The meter, and the bill, count energy; the fuse, the cable and the breaker care about power.
+
+The same home does not use the same power all day. A fridge draws a few hundred watts when its compressor runs and nothing in between: its average is much lower than its rating. A kettle draws \qtyrange{2}{3}{\kilo\watt}, ten times more than a fridge, but only for a few minutes a day. So the kettle is the greater load on the breaker, and the fridge the greater load on the bill. The grid sees the same thing at a larger scale: it must be sized for the evening peak, when many homes cook, heat and charge at once, even though the average is far below it.
+
+\subsection{What the appliances are}
+
+A kettle, a toaster, an oven element or an electric shower is a resistor: all the electric power (\eqr{electric-power}, \cref{chap:ohm-and-joule}) becomes heat by the Joule effect. Others, such as a heat pump, move heat instead of creating it, and deliver two to four times more heat than the electric energy they consume. A power-electronics supply (phone charger, television, laptop) converts the voltage first and then feeds a small, well-controlled load.
+
+Typical values for a European or North American home are listed below. They vary a lot with the model, the age and the use; ranges are indicative.
+
+\begin{longtable}{@{}p{0.31\textwidth}p{0.30\textwidth}p{0.33\textwidth}@{}}
+\hline
+\textbf{Appliance} & \textbf{Typical power} & \textbf{Typical energy} \\
+\hline
+\endhead
+LED lamp & \qtyrange{5}{10}{\watt} & \qtyrange{0.02}{0.05}{\kilo\watt\hour} per evening (\qtyrange{4}{5}{\hour}) \\
+Phone charger & \qtyrange{5}{20}{\watt} while charging, under \qty{0.5}{\watt} idle & \qtyrange{0.01}{0.02}{\kilo\watt\hour} per full charge \\
+Laptop & \qtyrange{30}{65}{\watt} & \qtyrange{0.1}{0.4}{\kilo\watt\hour} per day of use \\
+Television (LED, 40 to 55-inch) & \qtyrange{50}{150}{\watt} & \qtyrange{0.2}{0.6}{\kilo\watt\hour} per day (\qty{4}{\hour}) \\
+Fridge-freezer & \qtyrange{80}{150}{\watt} while the compressor runs, \qtyrange{30}{60}{\watt} average & \qtyrange{0.3}{0.8}{\kilo\watt\hour} per day \\
+Washing machine & \qtyrange{0.5}{2.2}{\kilo\watt} peak (heating phase) & \qtyrange{0.5}{1.2}{\kilo\watt\hour} per cycle \\
+Dishwasher & \qtyrange{1.2}{2.4}{\kilo\watt} peak & \qtyrange{0.8}{1.5}{\kilo\watt\hour} per cycle \\
+Electric oven & \qtyrange{2}{3}{\kilo\watt} & \qtyrange{1}{2}{\kilo\watt\hour} per hour of use \\
+Kettle & \qtyrange{2}{3}{\kilo\watt} & \qtyrange{0.1}{0.2}{\kilo\watt\hour} per litre boiled \\
+Induction hob & \qtyrange{1.5}{3.7}{\kilo\watt} per zone, up to \qty{7}{\kilo\watt} in total & \qtyrange{0.5}{1.5}{\kilo\watt\hour} per meal \\
+Electric shower & \qtyrange{5}{10}{\kilo\watt} & \qtyrange{1}{2}{\kilo\watt\hour} per shower \\
+Electric water heater (tank, \qtyrange{150}{300}{\litre}) & \qtyrange{1.5}{3}{\kilo\watt} & \qtyrange{3}{8}{\kilo\watt\hour} per day for a family \\
+Heat pump (air-to-water or air-to-air) & \qtyrange{1}{5}{\kilo\watt} electric & \qtyrange{5}{30}{\kilo\watt\hour} per day in winter, depending heavily on climate and house \\
+Electric-vehicle charger, home & \qtyrange{3.7}{11}{\kilo\watt} (AC, single or three-phase) & \qtyrange{10}{60}{\kilo\watt\hour} per charge \\
+Standby loads (box, television in standby, chargers) & \qtyrange{20}{60}{\watt} for the whole home & \qtyrange{0.5}{1.5}{\kilo\watt\hour} per day \\
+\hline
+\end{longtable}
+\todo{check: every row of the table is a typical-range estimate from manufacturer and agency data (ADEME, EU energy labels, US DOE); check the heat pump, water heater and shower rows against a source, and the standby total}
+
+\fig{appliance-powers}
+
+\subsection{A year at home}
+
+A household in the European Union uses, on average, in the order of \qtyrange{3000}{4500}{\kilo\watt\hour} of electricity a year. French homes, many of which are heated electrically, are in the upper part of that range, and often above it. In the United States, the average home uses about \qtyrange{10000}{11000}{\kilo\watt\hour} a year, because of larger homes, more air conditioning and more electric heating and water heating. \todo{check: EU average household electricity use (Eurostat), French average (RTE, Enedis, SDES) and US average (EIA, around 10\,500--10\,800 kWh per year in the early 2020s)} Dividing by \num{8760} hours in a year, \qty{4000}{\kilo\watt\hour} corresponds to a continuous average of about \qty{460}{\watt}: the average home runs at much less than a single kettle.
+
+\problem{household-day-energy}
+
+\begin{magnitudes}
+\begin{itemize}
+  \item Supply: \qty{230}{\volt}, \qty{50}{\hertz} in Europe; 120/\qty{240}{\volt}, \qty{60}{\hertz} in North America.
+  \item Appliances: from a few watts for a lamp to \qty{11}{\kilo\watt} for a car charger.
+  \item Annual use: \qtyrange{3000}{4500}{\kilo\watt\hour} for an average European Union household, \qtyrange{10000}{11000}{\kilo\watt\hour} for an average American one; \qty{4000}{\kilo\watt\hour} a year is a continuous \qty{460}{\watt}.
+\end{itemize}
+\end{magnitudes}
+
+\section{Who runs the wires}
+
+A grid is a physical network and a set of roles: who runs the wires, who balances the system, who sells the energy. Europe and the United States answer differently.
+
+\subsection{Wires and market}
+
+Historically, in most countries, one company generated, transported and sold electricity in a region: a vertically integrated utility. The physical grid and the business were one. Three reasons led to a separation in many countries from the 1990s: the wish to introduce competition in generation and retail, the observation that wires are a natural monopoly (nobody builds two lines to the same town), and the need for a neutral party to run a grid used by competing companies.
+
+\dated{1996}
+In Europe the European Union did this in three packages of directives, in 1996 (Directive 96/92/EC), 2003 (2003/54/EC) and 2009 (2009/72/EC). The principle is that the networks, a monopoly, are separated from generation and supply, which are competitive. The third package made this separation stricter for the transmission level: ownership unbundling, or the use of an independent system operator. \todo{check: the three electricity directives and their years; a fourth \enquote{Clean energy} package followed in 2019}
+
+\subsection{The transmission system operator}
+
+The transmission system operator (TSO) runs the high-voltage grid described above: RTE in France, Terna in Italy, Amprion, TenneT, 50Hertz and TransnetBW in Germany, National Grid ESO (now NESO) in Great Britain. \todo{check: current names of TSOs, in particular NESO replacing National Grid ESO in 2024} Its duties are:
+
+\begin{itemize}
+  \item \textbf{balancing} generation and demand at every instant, and the frequency control that follows from it;
+  \item \textbf{security of supply}, which means planning the grid so that it withstands the loss of any one element, and operating it with margins;
+  \item \textbf{cross-border exchanges}, in coordination with its neighbours (\cref{chap:interconnection});
+  \item \textbf{grid development}, by building and renewing lines and substations, according to a regulated ten-year plan.
+\end{itemize}
+
+Their association, ENTSO-E, has 40 members from 36 countries (since 2024) and coordinates network codes, the ten-year network development plan and the operation of the synchronous areas. A TSO does not usually own the power plants, and it does not sell energy to households.
+
+\subsection{The distribution system operator}
+
+The distribution system operator (DSO) runs the medium- and low-voltage networks: Enedis in most of France, with some local companies, and several hundred in Germany and thousands in the United States. \todo{check: Enedis covers about 95 \% of mainland France; number of German DSOs, around 800--900} It connects customers and generators, installs and reads the meters (such as Linky in France), repairs outages and maintains the lines.
+
+Its newer role is \emph{active management}. With rooftop solar, heat pumps and electric vehicles, the DSO sees local congestion and voltage problems that did not exist when flows were one way, and it increasingly uses flexibility offered by customers to solve them.
+
+\subsection{Other roles}
+
+\emph{Generators} produce and sell. \emph{Suppliers} (retailers) sell to final customers and handle the contract and the bill, without owning the wire. A \emph{balance responsible party} (BRP) commits to the TSO that the injections and withdrawals of its portfolio match over each settlement period, and pays for the imbalance. The \emph{market operator} or \emph{power exchange} (EPEX SPOT, Nord Pool) matches offers and bids, notably for the day-ahead market, where the price is set for each hour or quarter-hour of the next day. \emph{Regulators} approve network tariffs and supervise the operators: CRE in France, national authorities elsewhere, ACER at EU level.
+
+\begin{longtable}{@{}p{0.22\textwidth}p{0.40\textwidth}p{0.30\textwidth}@{}}
+\hline
+\textbf{Role} & \textbf{Does} & \textbf{Examples} \\
+\hline
+\endhead
+Generator & Produces energy, sells on markets or by contract & EDF, Engie, wind and solar operators \\
+TSO & Operates the high-voltage grid, balances, plans development & RTE, Terna, TenneT \\
+DSO & Connects, meters, operates and repairs medium and low voltage & Enedis, local DSOs \\
+Supplier or retailer & Sells to final customers, handles billing & EDF, TotalEnergies, local suppliers \\
+Balance responsible party & Keeps its portfolio balanced, pays imbalances & Large suppliers and traders \\
+Market operator & Runs the exchange where energy is traded & EPEX SPOT, Nord Pool \\
+Regulator & Sets or approves tariffs, supervises operators & CRE (France), ACER (EU) \\
+\hline
+\end{longtable}
+
+All these roles rest on two physical facts. Supply and demand must balance at every instant, or the frequency moves (\cref{chap:stability}). And the flows over lines are governed by the network and by Kirchhoff's laws (\cref{chap:circuits}, \cref{chap:lines-and-networks}), not by contracts: a market trade between two places is only a financial commitment, while the actual power takes every path available. Much of the work of an operator is making what the market has agreed feasible on the physical network, by redispatch, by limits on cross-border capacity, or by a change of topology.
+
+\subsection{The United States}
+
+Many American utilities were, and some still are, vertically integrated: one company generates, transmits, distributes and sells in a state, regulated by the state's public utility commission. Interstate wholesale markets and transmission are regulated by the Federal Energy Regulatory Commission (FERC). Since FERC Order 888 (1996) and Order 2000 (1999), a large part of the country is operated by independent system operators (ISOs) or regional transmission organisations (RTOs). \todo{check: FERC Orders 888 (1996) and 2000 (1999) and their role in ISOs and RTOs} PJM, in the Mid-Atlantic and Midwest, MISO, ISO New England, NYISO, CAISO in California and SPP are examples. ERCOT, in Texas, runs a grid that is mostly not synchronously connected to the rest, and so is largely outside FERC jurisdiction. An ISO or RTO operates the transmission and the wholesale markets, similar to a TSO plus a market operator, but does not necessarily own the lines.
+
+Reliability is the job of the North American Electric Reliability Corporation (NERC), which writes mandatory reliability standards under FERC oversight. The mandatory regime was created after the blackout of August 2003. \todo{check: Energy Policy Act 2005 and FERC certification of NERC as Electric Reliability Organization in 2006}
+
+The two models differ in structure but meet the same physical problems.
+
+The two operators meet at the interface, where the behaviour of the DSO, with reverse flows and reactive power, changes what the TSO sees.
+
+\begin{towardgrid}
+Power flows were once one way, from the top of the staircase to the bottom. With generation connected at medium and low voltage, flows may go up. The levels also differ in how they are operated: the high levels are meshed and run by a transmission system operator, the lower ones are mostly radial and run by distribution operators. Direct-current links are another way of crossing a level boundary.
+
+A home is no longer only a load. A rooftop installation of photovoltaic panels makes it a producer at midday, and a battery lets it shift energy to the evening. An electric vehicle or a heat pump adds a few kilowatts that can be moved in time. The distribution operator, who built the network for a one-way flow and a modest average load, now has to accommodate both.
+\end{towardgrid}
+
+The studies named in this chapter, one list for each operator, are the subject of the next. \Cref{chap:operator-studies} takes the operator's seat and sets them by time horizon, from the estimate of the present state of the network to the $N-1$ analysis of what its next loss would do.
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item T.~P. Hughes, \emph{Networks of Power: Electrification in Western Society, 1880--1930}, Johns Hopkins University Press, 1983.
+  \item J.~D. Glover, M.~S. Sarma, T.~J. Overbye, \emph{Power System Analysis and Design}, Cengage, 6th ed., 2017.
+  \item P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994.
+  \item W.~H. Kersting, \emph{Distribution System Modeling and Analysis}, CRC Press, 4th ed., 2017.
+  \item IEC 60038, \emph{IEC standard voltages}; ANSI C84.1, \emph{American National Standard for Electric Power Systems and Equipment: Voltage Ratings (60 Hz)}; EN 50160, \emph{Voltage characteristics of electricity supplied by public electricity networks}.
+  \item Directives 96/92/EC, 2003/54/EC and 2009/72/EC of the European Parliament and of the Council, \emph{Official Journal of the European Union}.
+  \item FERC, \emph{Order No.~888} (1996) and \emph{Order No.~2000} (1999); NERC, \emph{Reliability Standards}, nerc.com.
+  \item ENTSO-E, \emph{Who we are}, \emph{Network codes}, \emph{Operation Handbook} and \emph{Transmission System Operation} publications, entsoe.eu.
+  \item RTE, \emph{Bilan électrique}, \emph{Schéma décennal de développement du réseau} and network descriptions, annual publications; Enedis, \emph{Référentiel technique} and network descriptions; ENTSO-E and CEER publications on distribution.
+  \item S. Hunt, \emph{Making Competition Work in Electricity}, Wiley, 2002.
+  \item ADEME, \emph{Guide pratique: la consommation d'électricité des appareils domestiques}, various editions; Eurostat, \emph{Energy consumption in households}, Statistics Explained; U.S. Energy Information Administration, \emph{Residential Energy Consumption Survey (RECS)}.
+  \item D.~J.~C. MacKay, \emph{Sustainable Energy -- Without the Hot Air}, UIT Cambridge, 2009.
+\end{itemize}

@@ -1,0 +1,16 @@
+% Generated from content/problems/cold-spell-peak.yaml. Do not edit.
+\begin{workedexample}{How much extra peak does a cold spell bring?}\label{pb:cold-spell-peak}
+\figinline{fig-load-vs-temperature}
+On a normal winter weekday evening, when the national mean temperature is ${\Theta}_{\mathrm{n}} = 276\,\mathrm{K}$ (kelvin; subtract 273.15 for degrees Celsius), the peak demand of a country is ${P}_{\mathrm{n}} = 82\,\mathrm{GW}$. Below ${\Theta}_{\mathrm{th}} = 288\,\mathrm{K}$ the load rises by $\beta_\Theta = 2.4\times10^{9}\,\mathrm{W}/\mathrm{K}$ per kelvin of cooling. (a) What part of the peak does not depend on temperature? (b) What would the peak be in a cold spell at ${\Theta}_{\mathrm{c}} = 272\,\mathrm{K}$? (c) How much extra peak is that?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the temperature-independent part of the peak.
+\item[(b)] Find the peak in the cold spell.
+\item[(c)] Find the extra peak.
+\end{enumerate}
+\solution
+\pbstep{At the normal temperature the peak is the base plus the heating term; solve for the base. (\eqr{thermosensitive-load})}{{P}_{\mathrm{b}} = {{P}_{\mathrm{n}}}-{\beta_\Theta}\cdot\left({{\Theta}_{\mathrm{th}}}-{{\Theta}_{\mathrm{n}}}\right)}{{P}_{\mathrm{b}} = {82\,\mathrm{G}\mathrm{W}}-{2.4\times10^{9}\,\mathrm{W}/\mathrm{K}}\cdot\left({288\,\mathrm{K}}-{276\,\mathrm{K}}\right)}{{P}_{\mathrm{b}} = 53.2\,\mathrm{G}\mathrm{W}}
+\pbstep{The same base, with the cold-spell temperature. (\eqr{thermosensitive-load})}{{P}_{\mathrm{cold}} = {{P}_{\mathrm{b}}}+{\beta_\Theta}\cdot\left({{\Theta}_{\mathrm{th}}}-{{\Theta}_{\mathrm{c}}}\right)}{{P}_{\mathrm{cold}} = {53.2\,\mathrm{G}\mathrm{W}}+{2.4\times10^{9}\,\mathrm{W}/\mathrm{K}}\cdot\left({288\,\mathrm{K}}-{272\,\mathrm{K}}\right)}{{P}_{\mathrm{cold}} = 91.6\,\mathrm{G}\mathrm{W}}
+\pbstep{Difference between the two peaks.}{{P}_{\mathrm{extra}} = P_\mathrm{cold} - P_\mathrm{n}}{{P}_{\mathrm{extra}} = {91.6\,\mathrm{G}\mathrm{W}}-{82\,\mathrm{G}\mathrm{W}}}{{P}_{\mathrm{extra}} = 9.6\,\mathrm{G}\mathrm{W}}
+\pbcheck{About 53.2 GW of temperature-independent load, a cold-spell peak of 91.6 GW and an extra 9.6 GW (2.4 GW per kelvin times 4 K).}
+\pbcheck{The extra is the sensitivity times the temperature difference, whatever the base. A few kelvin of cold is worth several large power plants, which is why adequacy studies use a cold-winter reference as well as a normal one.}
+\end{workedexample}

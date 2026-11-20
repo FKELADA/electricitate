@@ -1,0 +1,18 @@
+% Generated from content/problems/damped-frequency-response.yaml. Do not edit.
+\begin{workedexample}{Doubling the inertia of an island}\label{pb:damped-frequency-response}
+\figinline{fig-damped-swing-step}
+An island of $S = 5\,\mathrm{GVA}$ loses $\Delta P = -250\,\mathrm{MW}$ of generation. Its equivalent inertia constant is $H = 4\,\mathrm{s}$ and its damping $D = 2$; no governor has acted yet and the frequency was $f = 50\,\mathrm{Hz}$. What is the initial rate of change of frequency? How far has the frequency fallen after $t = 5\,\mathrm{s}$? What if a grid-forming battery raised the inertia constant to ${H}_{2} = 8\,\mathrm{s}$, at the same damping?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the initial rate of change of frequency.
+\item[(b)] Find the frequency deviation after the given time.
+\item[(c)] Find the same with the larger inertia.
+\item[(d)] Find the initial rate of change of frequency with the larger inertia.
+\end{enumerate}
+\solution
+\pbstep{RoCoF just after the loss. (\eqr{rocof})}{\frac{\mathrm{d}f}{\mathrm{d}t} = \frac{{f}\cdot{\Delta P}}{2\cdot{H}\cdot{S}}}{\frac{\mathrm{d}f}{\mathrm{d}t} = \frac{{50\,\mathrm{Hz}}\cdot\left(-250\,\mathrm{M}\mathrm{W}\right)}{2\cdot{4\,\mathrm{s}}\cdot{5\times10^{9}\,\mathrm{VA}}}}{\frac{\mathrm{d}f}{\mathrm{d}t} = -0.313\,\mathrm{Hz}/\mathrm{s}}
+\pbstep{Exponential approach with the time constant 2H/D. (\eqr{damped-swing-step})}{{\Delta f}_{1} = \frac{{f}\cdot{\Delta P}}{{S}\cdot{D}}\cdot\left(1-\exp\left(\frac{-{D}\cdot{t}}{2\cdot{H}}\right)\right)}{{\Delta f}_{1} = \frac{{50\,\mathrm{Hz}}\cdot\left(-250\,\mathrm{M}\mathrm{W}\right)}{{5\times10^{9}\,\mathrm{VA}}\cdot{2}}\cdot\left(1-\exp\left(\frac{-{2}\cdot{5\,\mathrm{s}}}{2\cdot{4\,\mathrm{s}}}\right)\right)}{{\Delta f}_{1} = -892\,\mathrm{m}\mathrm{Hz}}
+\pbstep{The same with the inertia doubled. (\eqr{damped-swing-step})}{{\Delta f}_{2} = \frac{{f}\cdot{\Delta P}}{{S}\cdot{D}}\cdot\left(1-\exp\left(\frac{-{D}\cdot{t}}{2\cdot{{H}_{2}}}\right)\right)}{{\Delta f}_{2} = \frac{{50\,\mathrm{Hz}}\cdot\left(-250\,\mathrm{M}\mathrm{W}\right)}{{5\times10^{9}\,\mathrm{VA}}\cdot{2}}\cdot\left(1-\exp\left(\frac{-{2}\cdot{5\,\mathrm{s}}}{2\cdot{8\,\mathrm{s}}}\right)\right)}{{\Delta f}_{2} = -581\,\mathrm{m}\mathrm{Hz}}
+\pbstep{RoCoF with the larger inertia. (\eqr{rocof})}{{\frac{\mathrm{d}f}{\mathrm{d}t}}_{2} = \frac{{f}\cdot{\Delta P}}{2\cdot{{H}_{2}}\cdot{S}}}{{\frac{\mathrm{d}f}{\mathrm{d}t}}_{2} = \frac{{50\,\mathrm{Hz}}\cdot\left(-250\,\mathrm{M}\mathrm{W}\right)}{2\cdot{8\,\mathrm{s}}\cdot{5\times10^{9}\,\mathrm{VA}}}}{{\frac{\mathrm{d}f}{\mathrm{d}t}}_{2} = -0.156\,\mathrm{Hz}/\mathrm{s}}
+\pbcheck{About −0.31 Hz/s and −0.89 Hz after 5 s; with the larger inertia −0.16 Hz/s and −0.58 Hz. The steady value is the same, −1.25 Hz, since it depends on the damping only: more inertia buys time, not a better final frequency (governors, absent here, fix that).}
+\pbcheck{The numbers are those of an assumed island, with no governor: the real curve turns round at its nadir as the reserves arrive.}
+\end{workedexample}

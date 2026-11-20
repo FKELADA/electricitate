@@ -56,15 +56,30 @@ parts:
       - id: lines-and-networks
         title: Lines and networks
         pages: [transmission-lines, network-graph, power-flow]
+      - id: network-models
+        title: Modelling the network
+        pages: [per-unit-system, transformer-model, line-models]
       - id: three-phase-tools
         title: Fortescue and Park
-        pages: [symmetrical-components, park-transform]
+        pages: [symmetrical-components, fault-types, park-transform]
       - id: synchronous-machine
         title: The synchronous machine and the swing equation
         pages: [synchronous-machine, swing-equation]
+      - id: power-stations
+        title: Power stations
+        pages: [thermal-power-plants, hydropower]
+      - id: machine-models
+        title: Models of machines and loads
+        pages: [synchronous-machine-model, model-order-reduction, machine-model-orders, induction-machine-model, load-models]
       - id: stability
         title: Stability
         pages: [transient-stability, lyapunov-stability, small-signal-stability]
+      - id: modes-and-regulators
+        title: Modes and regulators
+        pages: [modal-analysis, excitation-and-governors]
+      - id: stability-classes
+        title: Voltage, frequency and the classes of stability
+        pages: [stability-classification, voltage-stability, frequency-stability]
       - id: interconnection
         title: Interconnected grids
         pages: [interconnection]
@@ -74,33 +89,75 @@ parts:
       - id: grid-today
         title: How a grid is built today
         pages: [network-levels, transmission-network, distribution-network, system-operators, household-appliances]
+      - id: operator-studies
+        title: The operator's view
+        pages: [operator-studies, state-estimation, contingency-analysis]
+      - id: grid-simulation
+        title: Simulating the grid in time
+        pages: [time-domain-simulation, numerical-integration, dae-power-system-model, simulation-case-study]
       - id: power-electronics
         title: Power electronics and HVDC
-        planned: [power-semiconductors, converters, hvdc]
+        pages: [power-semiconductors, converters, hvdc, facts, harmonics]
+      - id: generation
+        title: How electricity is generated
+        pages: [generation-technologies, nuclear-power, geothermal-power, marine-energy]
       - id: renewables-storage
         title: Wind, sun and storage
-        planned: [wind-power, photovoltaics, battery-storage]
+        pages: [wind-power, offshore-grids, photovoltaics, concentrated-solar-power, battery-storage, flexibility]
+      - id: markets-and-new-loads
+        title: Markets, meters and new loads
+        pages: [electricity-markets, smart-meters-demand-response, ev-charging-v2g, electrolysers-power-to-x]
+      - id: grid-forming
+        title: Following the grid or forming it
+        pages: [grid-following-forming, grid-following, grid-forming, microgrids]
       - id: low-inertia
         title: Grids without inertia
-        planned: [grid-following-forming, low-inertia-grids, frequency-control, voltage-control]
+        pages: [low-inertia-grids, frequency-control, voltage-control, synchronous-condensers, inertia-allocation]
+      - id: distribution-planning
+        title: Planning the distribution grid
+        pages: [load-forecasting-scenarios, distribution-voltage-regulation, hosting-capacity]
+      - id: converter-stability
+        title: Instabilities of the converter age
+        pages: [converter-driven-stability, resonance-stability, impedance-based-stability]
+      - id: electromagnetic-transients
+        title: Electromagnetic transients
+        pages: [emt-vs-rms, dommel-emt-method, real-time-simulation]
+      - id: faults-and-earthing
+        title: Short circuits, earthing and lightning
+        pages: [short-circuit-calculation, neutral-earthing, earthing-systems, insulation-coordination]
       - id: protection-digital
         title: Protection and the digital substation
-        planned: [protection, pmu-wams, digital-substation]
+        pages: [protection, earth-fault-protection, pmu-wams, digital-substation]
       - id: blackouts
         title: Major blackouts
-        planned: [major-blackouts]
+        pages: [major-blackouts, iberian-blackout-2025, black-start-restoration]
 
   - id: future
     chapters:
+      - id: converter-grids
+        title: Grids of converters
+        pages: [inverter-only-grids, wide-bandgap-semiconductors, solid-state-transformers]
       - id: ai-and-cyber
         title: Intelligence and security
-        planned: [ai-for-power-systems, ai-electricity-demand, grid-cybersecurity, digital-twins]
+        pages: [ai-for-power-systems, digital-twins, grid-cybersecurity]
+      - id: superconductors-quantum
+        title: Superconductors and qubits
+        pages: [superconducting-grids, quantum-computing-grids]
+      - id: storing-and-sharing
+        title: Storing and sharing
+        pages: [long-duration-storage, supergrids, energy-communities]
+      - id: new-nuclear
+        title: Small reactors and fusion
+        pages: [small-modular-reactors, fusion-power]
+      - id: weather-and-storms
+        title: Heat, floods and solar storms
+        pages: [climate-resilient-grids, geomagnetic-storms]
       - id: beyond-the-wire
         title: Beyond the wire
-        planned: [wireless-power, space-solar-power, superconducting-grids, quantum-computing-grids]
+        pages: [wireless-power, space-solar-power]
       - id: all-electric
         title: An all-electric world
-        planned: [all-electric-world]
+        pages: [ai-electricity-demand, all-electric-world]
 
 # Where an equation is displayed first, when the page that introduces it in the encyclopedia
 # is not the right place in a linear reading. Chapter ids.

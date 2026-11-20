@@ -1,0 +1,19 @@
+% Generated from content/problems/compensated-cable-network.yaml. Do not edit.
+\begin{workedexample}{A Petersen coil for a 20 kV cable network}\label{pb:compensated-cable-network}
+\figinline{fig-petersen-compensation}
+A $U_\mathrm{L} = 20\,\mathrm{kV}$ network is made of $\ell = 60\,\mathrm{km}$ of underground cable, each phase having a capacitance of $C' = 250\,\mathrm{nF/km}$ to earth. The neutral is isolated. Find the capacitance of one phase to earth for the whole network and the current of a solid earth fault. Then find the inductance of the Petersen coil that would cancel this current, and the residual current if the coil, instead, were set to ${L}_{\mathrm{s}} = 250\,\mathrm{m}\mathrm{H}$.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the capacitance of one phase to earth, for the whole network.
+\item[(b)] Find the earth-fault current of the isolated network.
+\item[(c)] Find the inductance of the coil that cancels it.
+\item[(d)] Find the residual reactive current with the coil set to the given inductance.
+\end{enumerate}
+\solution
+\pbstep{The cables are in parallel, so their capacitances to earth add up (a length times a capacitance per length).}{{C}_{0} = C_0 = C' \ell}{{C}_{0} = {2.5\times10^{-10}\,\mathrm{F}/\mathrm{m}}\cdot{60\,\mathrm{k}\mathrm{m}}}{{C}_{0} = 15\,\mu \mathrm{F}}
+\pbstep{Phase voltage from the line voltage. (\eqr{line-voltage-star})}{U = \frac{{U_\mathrm{L}}}{\sqrt{3}}}{U = \frac{{20\,\mathrm{k}\mathrm{V}}}{\sqrt{3}}}{U = 11.5\,\mathrm{k}\mathrm{V}}
+\pbstep{The healthy phases charge through the capacitances; the fault carries their sum. (\eqr{isolated-neutral-earth-current})}{{I}_{\mathrm{f}} = 3\cdot{\omega}\cdot{{C}_{0}}\cdot{U}}{{I}_{\mathrm{f}} = 3\cdot{314\,\mathrm{rad}/\mathrm{s}}\cdot{15\,\mu \mathrm{F}}\cdot{11.5\,\mathrm{k}\mathrm{V}}}{{I}_{\mathrm{f}} = 163\,\mathrm{A}}
+\pbstep{The coil is tuned on the capacitances. (\eqr{petersen-coil-inductance})}{{L}_{\mathrm{p}} = \frac{1}{3\cdot{{\omega}}^{2}\cdot{{C}_{0}}}}{{L}_{\mathrm{p}} = \frac{1}{3\cdot{{314\,\mathrm{rad}/\mathrm{s}}}^{2}\cdot{15\,\mu \mathrm{F}}}}{{L}_{\mathrm{p}} = 225\,\mathrm{m}\mathrm{H}}
+\pbstep{The coil current and the capacitive current subtract. (\eqr{compensated-residual-current})}{{I}_{\mathrm{r}} = {U}\cdot\sqrt{{\left(3\cdot{\omega}\cdot{{C}_{0}}-\frac{1}{{\omega}\cdot{{L}_{\mathrm{s}}}}\right)}^{2}}}{{I}_{\mathrm{r}} = {11.5\,\mathrm{k}\mathrm{V}}\cdot\sqrt{{\left(3\cdot{314\,\mathrm{rad}/\mathrm{s}}\cdot{15\,\mu \mathrm{F}}-\frac{1}{{314\,\mathrm{rad}/\mathrm{s}}\cdot{250\,\mathrm{m}\mathrm{H}}}\right)}^{2}}}{{I}_{\mathrm{r}} = 16.2\,\mathrm{A}}
+\pbcheck{About 15 µF, 163 A, 0.225 H and 16 A. With 60 km of 20 kV cable the capacitive current is far above what an arc can extinguish by itself, which is why such networks are compensated or earthed through a resistance. A coil 11 \% too large in inductance (0.25 H) leaves about a tenth of it, 16 A: the closer the tuning, the smaller the residual current.}
+\pbcheck{The coil carries 163 A at the phase voltage of 11.5 kV while the fault lasts, so it handles about 1.9 MVA.}
+\end{workedexample}

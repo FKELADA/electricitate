@@ -1,0 +1,275 @@
+\chapter{Modelling the network}
+\label{chap:network-models}
+
+The previous chapter described the line as a distributed circuit, the network as a graph with its admittance matrix, and the power flow that runs on it. It used the transformer and the line as ready-made branches. This chapter opens those branches. Three questions come in turn. How can devices as different as a gigawatt generator and a household motor be written in one set of numbers? Which circuit stands for a real transformer, and which defects of it can be left out for a given study? And which model of a line fits which length and which time scale? The first answer is the per-unit system, the second is the family of transformer models, and the third is the family of line models.
+
+\section{The per-unit system}
+
+\subsection{A network of many scales}
+
+A power system contains a \qty{1000}{\mega\volt\ampere} generator, a \qty{40}{\mega\volt\ampere} transformer, a \qty{400}{\kilo\volt} line and a \qty{400}{\volt} motor. Written in ohms and amperes, the data of such a network are a jumble. The same physical current appears as \qty{1.4}{\kilo\ampere} on one side of a transformer and \qty{140}{\ampere} on the other, and a reactance of \qty{50}{\ohm} means something very different at \qty{400}{\kilo\volt} than at \qty{20}{\kilo\volt}.
+
+The remedy is to express each quantity as a fraction of a reference value of the same kind, its \emph{base}. The result has no unit, hence the name \emph{per unit} (pu); multiplied by 100 it is a percentage. The practice is old and was not invented by one person. It grew with the hand calculation of networks, and it became a necessity with the network analysers, the AC calculating boards of the late 1920s and the 1930s, on which a whole grid was reproduced with small scaled-down components and the voltages and currents were read off meters. \todo{check: AC network analyser (calculating board) first built about 1929 (MIT / General Electric / Westinghouse); the link with per-unit practice is plausible but not documented} Such a board has one voltage level and one scale, so every machine and every line had to be reduced to a common base first. Per unit is the same reduction done on paper.
+
+The practice outlived the boards. When digital computers took over network calculation from the 1950s, the per-unit data stayed: manufacturers quote nameplate values in it, standards give typical ranges in it, and engineers have a feel for the numbers. \todo{check: per-unit data format retained in the first digital load-flow and short-circuit programs of the 1950s and 1960s} A reactance of \num{0.15} pu says ``a small drop'' at a glance; \qty{3.7}{\ohm} says nothing until the voltage is known.
+
+\subsection{Choosing the bases}
+
+Voltage, current, power and impedance are tied by two relations, $S = \sqrt3\,U I$ and $U = \sqrt3\,Z I$ for line values, so only two bases are free. The usual choice is the base power \sym{basePower} and the base voltage \sym{baseVoltage}, both three-phase and line-to-line. The base current is then $I_\mathrm{b} = S_\mathrm{b}/(\sqrt3\,U_\mathrm{b})$, and the base impedance follows:
+
+\eqn{base-impedance}
+
+This is the impedance that, in each phase of a star, draws the base power at the base voltage. With $U_\mathrm{b}=\qty{400}{\kilo\volt}$ and $S_\mathrm{b}=\qty{100}{\mega\volt\ampere}$, the base impedance is \qty{1600}{\ohm} and the base current \qty{144}{\ampere}.
+
+The base power is chosen once for the whole network, \qty{100}{\mega\volt\ampere} being a common choice. The base voltage is chosen per voltage zone, usually the nominal line voltage of that zone. Across a transformer it changes in the ratio of the turns: a transformer with a \qty{400}{\kilo\volt}/\qty{20}{\kilo\volt} ratio links a zone with base \qty{400}{\kilo\volt} to one with base \qty{20}{\kilo\volt}. That is the whole trick, and it has a consequence. With such bases the ideal transformer has a ratio of 1 in per unit and disappears from the diagram. The factor by which a transformer refers an impedance from one side to the other, met below in \cref{sec:transformer-model}, is absorbed in the base impedances.
+
+\fig{fig-per-unit-zones}
+
+An impedance \sym{impedance} in ohms becomes
+
+\eqn{per-unit-impedance}
+
+with \sym{baseImpedance} the base impedance of the zone where it sits. Three-phase balanced systems are handled as one phase, so the same per-unit number holds for a phase-to-neutral or a line-to-line calculation, and a power in pu is the same for one phase and for three.
+
+\subsection{Nameplate base and system base}
+
+A manufacturer gives a machine's impedance on its own rating: a \qty{600}{\mega\volt\ampere} generator with $X''_\mathrm{d}=\num{0.18}$ means \num{0.18} of its own base impedance, set by its \qty{600}{\mega\volt\ampere} and its rated voltage. In a network study all the impedances must sit on the common system base. The ohmic value is the same whatever the base, which gives
+
+\derive{per-unit-base-change}
+
+A machine five times bigger than the base power has, on the system base, an impedance five times smaller than on its own base. It is stiffer, because the same fraction of a larger rating is a smaller impedance. The voltage ratio matters only when the rated voltage differs from the zone's base voltage, for instance a generator rated \qty{21}{\kilo\volt} on a \qty{20}{\kilo\volt} bus.
+
+\problem{pu-transformer-base-change}
+
+Two traps are worth naming. First, a base change applies to the impedance as a \emph{number} in per unit: it must not be applied to an impedance already in ohms. Second, the base voltages must follow the transformer ratios \emph{as built}. If a transformer is rated \qty{400}{\kilo\volt}/\qty{21}{\kilo\volt} and the low-voltage zone is chosen at \qty{20}{\kilo\volt}, the ratio of the bases is not the ratio of the nameplate, and the transformer shows up in the diagram with an off-nominal ratio.
+
+\subsection{What the numbers look like}
+
+The point of the system is that very different devices end up with similar values. A generator's synchronous reactance \sym{synchronousReactance} lies typically between 1 and 2 pu on its own rating, its transient reactance \sym{transientReactance} between \num{0.2} and \num{0.4}, and its subtransient reactance \sym{subtransientReactance} between \num{0.15} and \num{0.25}. A transformer's short-circuit voltage \sym{shortCircuitVoltage} lies between \num{0.04} and \num{0.20}. \todo{check: typical ranges of generator reactances and transformer short-circuit voltage (Kundur 1994, chapters 3 and 6; IEEE Std 1110); to be taken as indications}
+
+The line is a calculation, not a nameplate value. A reactance of about \qty{0.3}{\ohm\per\kilo\metre} divided by \qty{1600}{\ohm} gives about $2\times10^{-4}$ pu per kilometre for a \qty{400}{\kilo\volt} overhead line on \qty{100}{\mega\volt\ampere}, so \qty{100}{\kilo\metre} of it is about \num{0.02} pu. \todo{check: line reactance about 0.3 ohm/km at 400 kV; check against a standard line type} The \qty{600}{\mega\volt\ampere} generator's \num{0.18} pu becomes \num{0.03} pu on the same base. A long line and a large generator are of the same order, and that is exactly what the common base makes visible.
+
+Bus voltages are normally kept near 1.0 pu, usually between \num{0.95} and \num{1.05}. A line current of \num{0.5} pu is half the base current, whichever side of a transformer it is observed on.
+
+With the per-unit bases in hand, the power-flow results of \cref{chap:lines-and-networks} on the WSCC 9-bus system can be checked on one line by hand.
+
+\problem{wscc9-line-flow}
+
+\section{Transformer models}
+\label{sec:transformer-model}
+
+\subsection{One device, four levels of detail}
+
+\Cref{chap:war-of-the-currents} treated the ideal transformer: no losses, perfect coupling, a voltage ratio equal to the turns ratio. A real transformer has resistance in its windings, flux that does not link both windings, and a core that needs some current to be magnetised. Which of these defects matters depends on the question. For the efficiency of a distribution transformer, the losses matter. For a short-circuit current, only the leakage matters. For a stability study, the transformer is almost a single reactance.
+
+The equivalent circuit was set out in the 1890s, in the same years as the induction motor equivalent circuit, by Steinmetz among others, who brought the complex-number method to AC engineering (\cref{chap:complex-numbers-phasors}). \todo{check: Steinmetz 1890s transformer equivalent circuit and induction motor circuit; the complex method of 1893 is the anchor, the attribution of the transformer circuit is to be checked} The circuit below is the one still in textbooks.
+
+\subsection{From the ideal transformer to the T circuit}
+
+The T-equivalent circuit starts from the ideal transformer and adds what the real one has:
+
+\fig{fig-transformer-equivalent}
+
+\begin{itemize}
+  \item the \emph{winding resistances} $R_1$ and $R_2$, one per winding;
+  \item the \emph{leakage reactances} $X_1$ and $X_2$, from the flux that links only one winding;
+  \item the \emph{magnetising branch}, a reactance $X_\mathrm{m}$ for the core flux, in parallel with a resistance $R_\mathrm{fe}$ for the core losses (hysteresis and eddy currents).
+\end{itemize}
+
+The secondary is drawn \emph{referred} to the primary. A secondary impedance seen from the primary side, with $N_1$ and $N_2$ the numbers of turns, is
+
+\derive{transformer-referred-impedance}
+
+Primed quantities ($R'_2$, $X'_2$) in the figure are the secondary's values multiplied by this ratio squared. In per unit with base voltages in the turns ratio, the factor disappears, as seen in the first section.
+
+\subsection{The two tests}
+
+Two tests identify the circuit. In the \emph{open-circuit} test the rated voltage is applied to one winding, the other being open. The current is the magnetising current, small, typically \qtyrange{0.5}{2}{\percent} of the rated current, and the power is the iron loss $P_\mathrm{fe}$. \todo{check: magnetising current 0.5 to 2 \% of rated current for power transformers} This identifies the parallel branch.
+
+In the \emph{short-circuit} test one winding is short-circuited and the voltage on the other is raised until the rated current flows. That voltage, as a fraction of the rated voltage, is the short-circuit voltage \sym{shortCircuitVoltage}, written on the nameplate in percent. The power measured is the load loss $P_\mathrm{k}$. The magnetising branch carries almost no current at this low voltage and can be ignored, so the test identifies the series branch. With the transformer's rated power $S_\mathrm{b}$ and the voltage $U_\mathrm{b}$ of the side considered, the series impedance is
+
+\derive{short-circuit-impedance}
+
+Large transformers have $u_\mathrm{k}$ of 10 to \qty{20}{\percent}, almost all reactance, because the resistance is much smaller than the leakage reactance. This is intentional: the impedance limits the fault current to about $1/u_\mathrm{k}$ times the rated current, that is 5 to 10 times. \todo{check: fault-current limiting ratio of a transformer, 1/uk}
+
+\problem{transformer-short-circuit}
+
+\subsection{Losses and efficiency}
+
+The losses are of two kinds. The iron losses $P_\mathrm{fe}$ depend on the voltage, which is almost constant, so they are there day and night. The load (copper) losses grow with the square of the current, hence of the load at constant voltage:
+
+\derive{copper-loss-scaling}
+
+The efficiency, the output power divided by the input power, is
+
+\eqn{transformer-efficiency}
+
+It is typically above \qty{99}{\percent} for large transformers, and its maximum is reached when the load losses equal the iron losses. \todo{check: efficiency above 99 \% for large power transformers; maximum efficiency where $P_\mathrm{cu} = P_\mathrm{fe}$ is a textbook result} A utility's transformer sits energised all year while loaded only part of the time. That is why modern designs trade a larger core for lower no-load losses, and why transformers are sized to run near that optimum on average, not at full load.
+
+\problem{transformer-efficiency-load}
+
+\subsection{The simplified circuits}
+
+Since the magnetising current is small, the parallel branch can be moved to the primary terminals (the \emph{approximate}, or cantilever, circuit) with little error. For network studies it can be dropped altogether, and the transformer is a series impedance $R + \mathrm{j}X$, usually with $X \gg R$ for a power transformer. This is the model of the power flow of \cref{chap:lines-and-networks}, and of short-circuit and stability calculations.
+
+\begin{center}
+\begin{tabular}{ll}
+\hline
+Study & Model \\
+\hline
+Efficiency, no-load behaviour, losses & T or approximate circuit \\
+Short-circuit currents, voltage drop & series impedance \\
+Power flow, stability (phasors) & series impedance, ratio in per unit \\
+Inrush, ferroresonance, lightning & non-linear EMT model with core saturation \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Taps and phase shifters}
+
+A transformer has windings with taps, which let the turns ratio change by a few percent. An \emph{on-load tap changer} does it under current, in steps of about 1 to \qty{1.5}{\percent} over a total of about $\pm10$ to $\pm15$ percent, and is the grid's slow voltage regulator: a control keeps the voltage on the secondary side inside a band by moving the ratio. \todo{check: usual tap step 1 to 1.5 \% and range of $\pm$10 to $\pm$15 \%} When the ratio differs from the nominal one (the \emph{off-nominal} ratio), the transformer is no longer a series impedance alone. A $\pi$ circuit models it: the series branch carries the impedance divided by the ratio, and the two shunt branches, of opposite signs, depend on how far the ratio is from nominal and vanish when it is nominal. Tap changers matter for voltage stability (\cref{chap:stability-classes}). After a voltage drop they restore the voltage at the load, which restores the load's power but also raises the current in the network, and in unfavourable cases this speeds up a collapse.
+
+If the ratio is made \emph{complex}, the voltage on the secondary is shifted in phase as well. A phase-shifting transformer adds a controlled angle between its two sides and thereby controls the active power flowing in a meshed network, since the angle drives the flow, as in the power-transfer law of \cref{chap:lines-and-networks}.
+
+\subsection{Connections, vector groups and the zero sequence}
+
+A three-phase transformer connects its windings in star (Y) or delta (D). The usual name on a plate, for example Dyn11, reads: primary in delta, secondary in star with the neutral brought out, and a secondary voltage that leads the primary by \qty{30}{\degree}. The ``11'' is an hour on a clock face: each hour is \qty{30}{\degree}, and 11 o'clock is \qty{30}{\degree} before 12. \todo{check: Dyn11 phase displacement, LV leading HV by 30 degrees (IEC 60076-1 clock notation)} The shift of \qty{30}{\degree} is invisible in single-phase per-unit calculations, but has to be tracked in a meshed network.
+
+The method of symmetrical components (\cref{chap:three-phase-tools}) sets the positive and negative sequences against the zero sequence. The first two see the same series impedance. The zero sequence does not: its path depends on the connection. A delta winding traps zero-sequence currents, and a grounded star lets them flow. The zero-sequence impedance, and with it the earth-fault current, is then a property of the connection, not just of the leakage.
+
+\subsection{What the linear model leaves out}
+
+All of the above assumes a linear core. Above the rated voltage the core saturates, and the magnetising current rises sharply and distorts, with harmonics. When a transformer is energised, the flux can start with an offset and drive the core far into saturation. The \emph{inrush current} can reach several times the rated current, for several cycles, with a high second harmonic. \todo{check: inrush up to 5 to 10 times rated current, high second-harmonic content} The phasor model cannot show it. Such phenomena, as well as ferroresonance and lightning overvoltages, belong to electromagnetic-transient (EMT) studies, where the core's magnetisation curve is part of the model and the time step is microseconds.
+
+\section{Line models}
+
+\subsection{Ferranti's cables and the hyperbolic functions}
+
+\dated{1890}In about 1890 Sebastian de Ferranti's Deptford station fed London over \qty{10}{\kilo\volt} cables, an ambitious scheme for the time. \todo{check: Deptford, 10 kV, about 1890 (anchor given); that the voltage rise was first met on these cables} The cables had a large capacitance, and with little load the voltage at the far end came out higher than at the station. The voltage rise at the open end of a line bears his name, and it is a first sign that a line is not just a resistance in series with an inductance.
+
+The exact steady-state solution of the distributed line uses hyperbolic functions of a complex argument. \dated{1912}A.~E. Kennelly applied them to the long-line problem in his 1912 book, \emph{The Application of Hyperbolic Functions to Electrical Engineering Problems}. Calculating them by hand was laborious, so for a century engineers worked with approximations by simple circuits, valid up to a given length. Those approximations are still the lines of every power-flow program. For fast phenomena, Louis Bergeron's graphical method of 1949, born from water hammer, and then Hermann Dommel's EMTP of 1969, put the travelling wave itself at the centre. \todo{check: Bergeron 1949 book title and its adaptation to electrical lines; Dommel, IEEE Trans.\ PAS 88 (1969)} The wave itself was the subject of \cref{chap:heaviside-telegraph} and of \cref{chap:lines-and-networks}.
+
+\subsection{The distributed line}
+
+A uniform line is described by four parameters per unit length: a series resistance \sym{resistancePerLength} and inductance \sym{inductancePerLength}, and a shunt conductance \sym{conductancePerLength} and capacitance \sym{capacitancePerLength}, for one phase to neutral in balanced operation. In sinusoidal steady state the telegrapher's equations (\cref{chap:heaviside-telegraph}) have for solutions waves travelling in both directions, whose rate of attenuation and phase change per unit length are given by
+
+\derive{propagation-constant}
+
+Its real part is the attenuation and its imaginary part the phase constant \sym{phaseConstant}. With the characteristic impedance \sym{characteristicImpedance}, the ratio of voltage to current of a wave travelling in one direction, this leads to the exact link between the two ends.
+
+\subsection{The exact model}
+
+The voltage and current at the sending end 1 follow from those at the receiving end 2:
+
+\derive{long-line-equations}
+
+This is an exact two-port for a uniform line, valid for any length, in sinusoidal steady state. Its four coefficients are the ABCD parameters of the line. It is the model to use when length matters in the phasor sense: long overhead lines, of several hundred kilometres, and long cables.
+
+For a line without resistance the propagation constant is purely imaginary, and the phase constant is
+
+\derive{phase-constant}
+
+For an overhead line at \qty{50}{\hertz}, $\beta$ is about \qty{0.06}{\degree} per kilometre, so a wavelength is about \qty{6000}{\kilo\metre}: \qty{300}{\kilo\metre} is a twentieth of a wavelength, or \qty{18}{\degree} of phase.
+
+\subsection{The equivalent \texorpdfstring{$\pi$}{π} and the nominal \texorpdfstring{$\pi$}{π}}
+
+For simulation, the exact two-port can be replaced by a circuit with the same coefficients: a series branch with two shunt branches, one at each end, whose values contain hyperbolic correction factors. It gives exactly the same voltages and currents at the terminals. This is the \emph{equivalent} $\pi$.
+
+When $|\gamma\ell|\ll1$ the correction factors are close to 1, and the series impedance and shunt admittance can be taken directly, without them:
+
+\derive{nominal-pi}
+
+with half the capacitance at each end. The condition holds for lines shorter than about \qty{250}{\kilo\metre} at \qty{50}{\hertz}. \todo{check: validity limit about 250 km for the nominal pi at 50 Hz (textbook rule, 200 to 250 km)} This is the \emph{nominal} $\pi$, the model of overhead lines in the power flow, shown in \cref{fig:pi-line-model}. In per unit, the series reactance of a \qty{400}{\kilo\volt} line is $2\times10^{-4}$ pu per kilometre on \qty{100}{\mega\volt\ampere}, as computed in the first section. \todo{check: pi-line-model figure is already displayed in chapter 14; not repeated here}
+
+Below about \qty{80}{\kilo\metre} at these voltages the capacitance can be neglected too, and a series $R+\mathrm{j}X$ is enough. \todo{check: short line below about 80 km (textbook rule)} This is also the right model for most distribution lines, where the capacitance is small and the voltage low.
+
+\begin{center}
+\begin{tabular}{ll}
+\hline
+Length (overhead line, \qty{50}{\hertz}) & Model \\
+\hline
+below about \qty{80}{\kilo\metre} & series impedance \\
+about 80 to \qty{250}{\kilo\metre} & nominal $\pi$ \\
+above about \qty{250}{\kilo\metre}, or long cables & equivalent $\pi$ or ABCD (exact) \\
+fast transients & distributed, travelling waves \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{The line's own reactive power}
+
+The capacitance of a line produces reactive power, and at a fixed voltage the amount is proportional to the length:
+
+\derive{line-charging-power}
+
+For a \qty{400}{\kilo\volt} overhead line this is about \qty{0.6}{\mega\var\per\kilo\metre}, so \qty{100}{\kilo\metre} produce about \qty{60}{\mega\var}. For a cable, which has a much higher capacitance because the conductors are close together and surrounded by insulation, the figure is ten times larger or more.
+
+A line also has a \emph{surge impedance loading}, the power it carries when the load is the characteristic impedance. The reactive power produced by its capacitance is then equal to the one absorbed by its inductance, and the voltage profile is flat. Typically a \qty{400}{\kilo\volt} overhead line has a surge impedance loading of a few hundred megawatts. \todo{check: SIL of 400 kV line, about 400 to 600 MW} Loaded below it, the line produces reactive power and the voltage rises; above it, the line consumes reactive power and the voltage drops.
+
+\problem{cable-charging}
+
+In the extreme case of a lossless line open at the receiving end, the exact model gives the Ferranti effect, with $U_1$ at the sending end and $U_2$ at the open end:
+
+\fig{fig-ferranti-profile}
+
+\derive{ferranti-effect}
+
+With $\beta\ell$ equal to \qty{18}{\degree} (\qty{300}{\kilo\metre} at \qty{50}{\hertz}) the ratio is about \num{1.05}, a rise of \qty{5}{\percent}. Long lines of this kind are equipped with \emph{shunt reactors}, which absorb the charging power, and operators energise lines with care to avoid overvoltages. The effect is the greater the longer and the lighter loaded the line, and the closer to resonance, which would come at $\beta\ell = \qty{90}{\degree}$, a quarter wavelength (about \qty{1500}{\kilo\metre} at \qty{50}{\hertz}).
+
+\problem{ferranti-long-line}
+
+Cables need compensation for a related reason. Ten times \qty{0.6}{\mega\var\per\kilo\metre} is already \qty{6}{\mega\var} per kilometre, so \qty{50}{\kilo\metre} of \qty{400}{\kilo\volt} cable produce some \qty{300}{\mega\var}. The current needed just to charge the cable takes up a large part of its thermal capacity, and beyond a critical length the cable carries nothing but its own charging current. \todo{check: order of magnitude of the critical length of HVAC cables, about 100 km or less at 400 kV} Hence shunt reactors along the route and, for long submarine links, direct current (\cref{chap:power-electronics}), which has no charging current in steady state.
+
+\subsection{Dynamic and quasi-stationary networks}
+
+A line has an inductance and a capacitance, so its current and voltage obey differential equations, with terms $L\,\mathrm{d}i/\mathrm{d}t$ and $C\,\mathrm{d}u/\mathrm{d}t$. There are two options.
+
+\begin{itemize}
+  \item \emph{Keep them.} The network is a dynamic system with its own fast states, with time constants of milliseconds or less. With the machines' stator fluxes and the converters' filters kept as well, this is an electromagnetic-transient (EMT) simulation, with time steps of microseconds, needed for switching surges, lightning, harmonics, resonances and the fast interactions of converters.
+  \item \emph{Make them algebraic}, with $\mathrm{d}/\mathrm{d}t \to 0$ and phasor relations at the system frequency. This is a quasi-stationary (phasor, or RMS) network, with the network equations the algebraic ones of the power flow, and a time step of milliseconds. It is a singular-perturbation reduction (\cref{chap:machine-models}): the states that are faster than the study become algebraic.
+\end{itemize}
+
+The consistency rule is that a phasor network must go with units whose stator flux is also algebraic. A model keeping only one of the two produces spurious modes. The choice is determined by the phenomenon. The electromechanical swings of generators, of the order of a second, do not need the network's dynamics. The interaction of a converter's control with a grid resonance in the range of tens to hundreds of hertz does.
+
+\subsection{Travelling waves and frequency dependence}
+
+For a lossless line, the solution in the time domain is a pair of waves that travel without distortion: the voltage and current at one end at time $t$ come from those at the other end at time $t-\tau$, with $\tau$ the travel time. This is the idea behind Bergeron's method, which the EMTP uses. The line is reduced to a current source and a resistance at each end, with a history term, and losses are lumped in at a few places. The method handles reflections, which are the origin of the overvoltages on switching or lightning.
+
+In reality, resistance and inductance depend on frequency (skin effect, return through earth), so a wave is distorted as it travels. Frequency-dependent line models represent this, with the response fitted by rational functions. They are used for fast transients, and are of no use in a phasor study at a single frequency.
+
+\begin{towardgrid}
+Every network study on the grid today starts in per unit: power-flow data files, short-circuit calculations, the dynamic models of synchronous machines (\cref{chap:machine-models}). A converter-based generator is given its current limit in pu of its rated current, and its short-circuit contribution, often limited to \num{1.1} to \num{1.5} pu of rated current, becomes a design parameter. \todo{check: converter current limit about 1.1 to 1.5 pu in grid-code fault-current requirements; varies by grid code}
+
+In a stability study the transformer is a constant series reactance with a control on its ratio, and the slow dynamics of tap changers, a minute or more per cycle of operation, appear in \cref{chap:stability-classes}. The series reactance of a transformer is also the main element of the grid connection of a power plant. The same equivalent circuit, with a moving secondary, is the model of the induction motor (\cref{chap:machine-models}).
+
+The $\pi$ circuit is the line of every power-flow program and of every stability study in phasors. The exact model is used for long lines and cables, and the travelling-wave models for switching and fault transients. As the share of converters rises, studies in the range from a few hertz to a few kilohertz, where the network dynamics interact with controls, are more and more done in EMT, with the network kept dynamic. This is the case for tools such as G2ELin, which offers both linearised and EMT models of a network. \todo{check: G2ELin capability statement, check docs at https://fkelada-g2elin-docs.static.hf.space}
+\end{towardgrid}
+
+\begin{magnitudes}
+\begin{itemize}
+  \item Generator, on its own rating: synchronous reactance \numrange{1}{2} pu, transient \numrange{0.2}{0.4} pu, subtransient \numrange{0.15}{0.25} pu.
+  \item Transformer short-circuit voltage: \numrange{0.04}{0.20} pu; large units \qtyrange{10}{20}{\percent}, limiting a fault to 5 to 10 times the rated current.
+  \item \qty{400}{\kilo\volt} line on \qty{100}{\mega\volt\ampere}: about $2\times10^{-4}$ pu per kilometre, about \num{0.02} pu for \qty{100}{\kilo\metre}.
+  \item Bus voltages: between \num{0.95} and \num{1.05} pu.
+  \item Magnetising current: \qtyrange{0.5}{2}{\percent} of the rated current; efficiency of a large transformer above \qty{99}{\percent}.
+  \item On-load tap changer: steps of 1 to \qty{1.5}{\percent}, total range about $\pm10$ to $\pm\qty{15}{\percent}$.
+  \item Overhead line at \qty{50}{\hertz}: phase constant about \qty{0.06}{\degree} per kilometre, wavelength about \qty{6000}{\kilo\metre}.
+  \item Charging power of a \qty{400}{\kilo\volt} overhead line: about \qty{0.6}{\mega\var\per\kilo\metre}; a cable, ten times more or beyond.
+  \item Ferranti rise on an open \qty{300}{\kilo\metre} line: about \qty{5}{\percent}.
+\end{itemize}
+\end{magnitudes}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item A. E. Kennelly, \emph{The Application of Hyperbolic Functions to Electrical Engineering Problems}, University of London Press, 1912.
+  \item L. Bergeron, \emph{Du coup de bélier en hydraulique au coup de foudre en électricité}, Dunod, 1949.
+  \item H. W. Dommel, ``Digital computer solution of electromagnetic transients in single- and multiphase networks'', \emph{IEEE Transactions on Power Apparatus and Systems}, 88, 1969.
+  \item C. P. Steinmetz, ``Complex quantities and their use in electrical engineering'', \emph{Proceedings of the International Electrical Congress}, Chicago, 1893.
+  \item P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994, chapters 6 and 7.
+  \item J. D. Glover, M. S. Sarma and T. J. Overbye, \emph{Power System Analysis and Design}, Cengage, 5th ed., 2012, chapter 3.
+  \item A. E. Fitzgerald, C. Kingsley and S. D. Umans, \emph{Electric Machinery}, McGraw-Hill, 6th ed., 2003 (chapter on transformers).
+  \item J. Machowski, J. W. Bialek and J. R. Bumby, \emph{Power System Dynamics}, 2nd ed., Wiley, 2008.
+  \item IEEE Std 1110, \emph{Guide for synchronous generator modeling practices and parameter verification}, 2019 (typical generator reactances).
+  \item P. Kokotović, H. Khalil and J. O'Reilly, \emph{Singular Perturbation Methods in Control}, SIAM, 1999.
+\end{itemize}

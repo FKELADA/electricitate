@@ -1,0 +1,12 @@
+% Generated from content/problems/transformer-efficiency-load.yaml. Do not edit.
+\begin{workedexample}{How efficient is a distribution transformer?}\label{pb:transformer-efficiency-load}
+A ${S}_{\mathrm{n}} = 630\,\mathrm{kVA}$ distribution transformer has no-load losses of ${P}_{\mathrm{fe}} = 0.6\,\mathrm{kW}$ and load losses of ${P}_{\mathrm{k}} = 6.5\,\mathrm{kW}$ at rated current. On a winter evening it carries $S = 400\,\mathrm{kVA}$ and delivers $P = 380\,\mathrm{kW}$. Find its load losses and its efficiency.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the load (copper) losses at this load.
+\item[(b)] Find the efficiency.
+\end{enumerate}
+\solution
+\pbstep{Copper losses scale with the square of the load. (\eqr{copper-loss-scaling})}{{P}_{\mathrm{cu}} = {{P}_{\mathrm{k}}}\cdot\left({\frac{{S}}{{{S}_{\mathrm{n}}}}}\right)^{2}}{{P}_{\mathrm{cu}} = {6.5\,\mathrm{k}\mathrm{W}}\cdot\left({\frac{{4\times10^{5}\,\mathrm{VA}}}{{6.3\times10^{5}\,\mathrm{VA}}}}\right)^{2}}{{P}_{\mathrm{cu}} = 2.62\,\mathrm{k}\mathrm{W}}
+\pbstep{Output over output plus losses. (\eqr{transformer-efficiency})}{\eta = \frac{{P}}{{P}+{{P}_{\mathrm{fe}}}+{{P}_{\mathrm{cu}}}}}{\eta = \frac{{380\,\mathrm{k}\mathrm{W}}}{{380\,\mathrm{k}\mathrm{W}}+{600\,\mathrm{W}}+{2.62\,\mathrm{k}\mathrm{W}}}}{\eta = 0.992}
+\pbcheck{About 2.6 kW of load losses and an efficiency above 99 \%. At night, at 10 \% load, the iron losses dominate and the efficiency falls, which is why European rules cap no-load losses.}
+\end{workedexample}

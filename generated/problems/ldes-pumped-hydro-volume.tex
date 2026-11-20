@@ -1,0 +1,12 @@
+% Generated from content/problems/ldes-pumped-hydro-volume.yaml. Do not edit.
+\begin{workedexample}{How much water for a gigawatt hour?}\label{pb:ldes-pumped-hydro-volume}
+A pumped-storage plant must hold $W = 1\,\mathrm{GWh}$ of electrical energy in an upper reservoir whose net head over the turbines is $H_\mathrm{n} = 400\,\mathrm{m}$. Turbines and generators together convert with an efficiency of $\eta = 90\,\%$. What mass of water has to be stored, and how long can the plant deliver $p = 250\,\mathrm{MW}$ from it?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the mass of water to store.
+\item[(b)] Find the duration at the given power.
+\end{enumerate}
+\solution
+\pbstep{The delivered energy of a mass of water falling through the head. (\eqr{pumped-storage-energy})}{m = \frac{{W}}{{\eta}\cdot{g}\cdot{H_\mathrm{n}}}}{m = \frac{{3600\,\mathrm{G}\mathrm{J}}}{{0.9}\cdot{9.81\,\mathrm{m}/\mathrm{s}^{2}}\cdot{400\,\mathrm{m}}}}{m = 1.02\times10^{9}\,\mathrm{kg}}
+\pbstep{Energy at constant power, solved for the time. (\eqr{energy-constant-power})}{{t}_{\mathrm{dis}} = \frac{{W}}{{p}}}{{t}_{\mathrm{dis}} = \frac{{3600\,\mathrm{G}\mathrm{J}}}{{250\,\mathrm{M}\mathrm{W}}}}{{t}_{\mathrm{dis}} = 14.4\,\mathrm{k}\mathrm{s}}
+\pbcheck{About 1.02 million tonnes of water, a little over a million cubic metres, and 4 h at 250 MW. A gigawatt hour needs a reservoir of about one square kilometre and a metre deep; it is geography (a high head and two sites close together), not physics, that limits pumped hydro.}
+\end{workedexample}

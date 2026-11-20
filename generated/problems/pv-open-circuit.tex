@@ -1,0 +1,15 @@
+% Generated from content/problems/pv-open-circuit.yaml. Do not edit.
+\begin{workedexample}{A solar cell and a solar roof}\label{pb:pv-open-circuit}
+\figinline{fig-pv-iv-curve}
+In full sun a silicon cell makes a photocurrent of ${I}_{\mathrm{ph}} = 10\,\mathrm{A}$. Its diode has a saturation current of ${I}_{0} = 1\,\mathrm{n}\mathrm{A}$ and a thermal voltage (with ideality factor) of $U_\mathrm{T} = 30\,\mathrm{mV}$. What is its open-circuit voltage? A module of efficiency $\eta = 21.5\,\%$ and area $A = 1.95\,\mathrm{m}^{2}$ receives $G = 1000\,\mathrm{W}/\mathrm{m}^{2}$: what does it produce, and how much roof does a ${P}_{\mathrm{roof}} = 6\,\mathrm{kW}$ installation need?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the open-circuit voltage of the cell.
+\item[(b)] Find the output of the module.
+\item[(c)] Find the roof area for the installation, at 1000 W/m².
+\end{enumerate}
+\solution
+\pbstep{At open circuit the diode carries the whole photocurrent. (\eqr{shockley-diode})}{{U}_{\mathrm{oc}} = {U_\mathrm{T}}\cdot\ln\left(\frac{{{I}_{\mathrm{ph}}}}{{{I}_{0}}}+1\right)}{{U}_{\mathrm{oc}} = {30\,\mathrm{m}\mathrm{V}}\cdot\ln\left(\frac{{10\,\mathrm{A}}}{{1\,\mathrm{n}\mathrm{A}}}+1\right)}{{U}_{\mathrm{oc}} = 691\,\mathrm{m}\mathrm{V}}
+\pbstep{Module output from its efficiency. (\eqr{pv-module-power})}{{P}_{\mathrm{m}} = {\eta}\cdot{G}\cdot{A}}{{P}_{\mathrm{m}} = {0.215}\cdot{1000\,\mathrm{W}/\mathrm{m}^{2}}\cdot{1.95\,\mathrm{m}^{2}}}{{P}_{\mathrm{m}} = 419\,\mathrm{W}}
+\pbstep{The area for the installation's rated power. (\eqr{pv-module-power})}{{A}_{\mathrm{roof}} = \frac{{{P}_{\mathrm{roof}}}}{{\eta}\cdot{G}}}{{A}_{\mathrm{roof}} = \frac{{6\,\mathrm{k}\mathrm{W}}}{{0.215}\cdot{1000\,\mathrm{W}/\mathrm{m}^{2}}}}{{A}_{\mathrm{roof}} = 27.9\,\mathrm{m}^{2}}
+\pbcheck{About 0.69 V, 420 W and 28 m². Sixty to seventy-two cells in series give a module 40 to 50 V on open circuit.}
+\end{workedexample}

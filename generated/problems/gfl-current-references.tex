@@ -1,0 +1,16 @@
+% Generated from content/problems/gfl-current-references.yaml. Do not edit.
+\begin{workedexample}{Current references of a solar inverter}\label{pb:gfl-current-references}
+\figinline{thesis-gfl-control}
+A grid-following solar inverter is connected to a $U_\mathrm{L} = 690\,\mathrm{V}$ bus (line-to-line, RMS). Its PLL has locked, so the d axis is aligned with the voltage. The plant must deliver $P = 2\,\mathrm{MW}$ of active power and $Q = 0.6\,\mathrm{Mvar}$ of reactive power. What current references i\_d and i\_q does the outer control send to the current loop (amplitude-invariant Park transform)?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the d-axis voltage (the peak of the phase voltage).
+\item[(b)] Find the d-axis current reference.
+\item[(c)] Find the q-axis current reference.
+\end{enumerate}
+\solution
+\pbstep{Phase voltage from the line voltage. (\eqr{line-voltage-star})}{U = \frac{{U_\mathrm{L}}}{\sqrt{3}}}{U = \frac{{690\,\mathrm{V}}}{\sqrt{3}}}{U = 398\,\mathrm{V}}
+\pbstep{With the amplitude-invariant transform and u\_q = 0, u\_d is the peak of the phase voltage. (\eqr{rms-sine})}{\hat{u} = {U}\cdot\sqrt{2}}{\hat{u} = {398\,\mathrm{V}}\cdot\sqrt{2}}{\hat{u} = 563\,\mathrm{V}}
+\pbstep{Active power in the dq frame, with u\_q = 0 after locking. (\eqr{dq-active-power})}{{i}_{d} = \frac{\frac{{P}}{1.5}-0\cdot0}{{\hat{u}}}}{{i}_{d} = \frac{\frac{{2\,\mathrm{M}\mathrm{W}}}{1.5}-0\cdot0}{{563\,\mathrm{V}}}}{{i}_{d} = 2.37\,\mathrm{k}\mathrm{A}}
+\pbstep{Reactive power in the dq frame, with u\_q = 0. (\eqr{dq-reactive-power})}{{i}_{q} = \frac{0\cdot{{i}_{d}}-\frac{{Q}}{1.5}}{{\hat{u}}}}{{i}_{q} = \frac{0\cdot{2.37\,\mathrm{k}\mathrm{A}}-\frac{{6\times10^{5}\,\mathrm{var}}}{1.5}}{{563\,\mathrm{V}}}}{{i}_{q} = -710\,\mathrm{A}}
+\pbcheck{About 563 V, 2370 A and −711 A for the default values. The current magnitude is √(i\_d² + i\_q²) ≈ 2470 A peak, which the inverter must be rated for; if it were not, the outer loop would clip the references, usually keeping i\_d first in normal operation and i\_q first during a fault.}
+\end{workedexample}

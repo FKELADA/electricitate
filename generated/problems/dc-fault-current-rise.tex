@@ -1,0 +1,15 @@
+% Generated from content/problems/dc-fault-current-rise.yaml. Do not edit.
+\begin{workedexample}{A short circuit on a DC cable}\label{pb:dc-fault-current-rise}
+\figinline{fig-dc-grid-offshore}
+A pole-to-pole short circuit appears on a DC cable at $u = 320\,\mathrm{kV}$. The only thing limiting the current in the first milliseconds is the series inductance of the converter arms and smoothing reactors, taken as $L = 100\,\mathrm{mH}$ in total. Before the fault the cable carried ${i}_{0} = 1.25\,\mathrm{k}\mathrm{A}$. How fast does the current rise? What is it $t = 5\,\mathrm{ms}$ later, the time for detection and for a fast DC breaker to act? How long does it take to reach ${i}_{\mathrm{max}} = 10\,\mathrm{kA}$?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the rate of rise of the current.
+\item[(b)] Find the current at the given time.
+\item[(c)] Find the time to reach the given current.
+\end{enumerate}
+\solution
+\pbstep{The converters apply the full DC voltage across the inductance. (\eqr{inductor-voltage})}{\frac{\mathrm{d}i}{\mathrm{d}t} = \frac{{u}}{{L}}}{\frac{\mathrm{d}i}{\mathrm{d}t} = \frac{{320\,\mathrm{k}\mathrm{V}}}{{100\,\mathrm{m}\mathrm{H}}}}{\frac{\mathrm{d}i}{\mathrm{d}t} = 3.2\,\mathrm{M}\mathrm{A/s}}
+\pbstep{A constant rate means a linear ramp from the pre-fault current.}{i = I_0 + \frac{\mathrm{d}i}{\mathrm{d}t}\,t}{i = {1.25\,\mathrm{k}\mathrm{A}}+{3.2\,\mathrm{M}\mathrm{A/s}}\cdot{5\,\mathrm{m}\mathrm{s}}}{i = 17.3\,\mathrm{k}\mathrm{A}}
+\pbstep{The same ramp, solved for the time.}{{t}_{\mathrm{max}} = \frac{I_\mathrm{max} - I_0}{\mathrm{d}i/\mathrm{d}t}}{{t}_{\mathrm{max}} = \frac{{10\,\mathrm{k}\mathrm{A}}-{1.25\,\mathrm{k}\mathrm{A}}}{{3.2\,\mathrm{M}\mathrm{A/s}}}}{{t}_{\mathrm{max}} = 2.73\,\mathrm{m}\mathrm{s}}
+\pbcheck{The total inductance is an assumption of order 0.1 H. Then 3.2 kA/ms, about 17 kA after 5 ms and 2.7 ms to reach 10 kA. Unlike an AC fault, the current has no zero crossing to wait for, and it grows by thousands of amperes per millisecond: a DC breaker must open in a few milliseconds, and the cable capacitance, ignored here, adds a discharge current on top.}
+\end{workedexample}

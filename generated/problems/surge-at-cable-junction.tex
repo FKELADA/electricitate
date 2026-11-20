@@ -1,0 +1,18 @@
+% Generated from content/problems/surge-at-cable-junction.yaml. Do not edit.
+\begin{workedexample}{A lightning surge reaches a cable, and a transformer}\label{pb:surge-at-cable-junction}
+\figinline{fig-reflection-factors}
+A lightning surge of ${u}_{\mathrm{i}} = 800\,\mathrm{kV}$ travels along an overhead line of characteristic impedance $Z_\mathrm{c} = 400\,\Omega$. At a substation the line continues as a cable of impedance ${Z}_{2} = 40\,\Omega$. Find the reflection coefficient there, the reflected and the transmitted voltages. Then suppose the surge instead reaches a transformer whose impedance to such a fast front is ${Z}_{3} = 20\,\mathrm{k}\Omega$ (an assumed value): how large is the voltage at its terminals?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the reflection coefficient at the cable.
+\item[(b)] Find the reflected voltage.
+\item[(c)] Find the voltage transmitted into the cable.
+\item[(d)] Find the voltage at the transformer's terminals.
+\end{enumerate}
+\solution
+\pbstep{Reflection at a change of impedance. (\eqr{surge-reflection-impedance})}{\Gamma = \frac{{{Z}_{2}}-{Z_\mathrm{c}}}{{{Z}_{2}}+{Z_\mathrm{c}}}}{\Gamma = \frac{{40\,\Omega}-{400\,\Omega}}{{40\,\Omega}+{400\,\Omega}}}{\Gamma = -0.818}
+\pbstep{The reflected wave is the incident one times the coefficient. (\eqr{surge-reflection-definition})}{{u}_{\mathrm{r}} = {\Gamma}\cdot{{u}_{\mathrm{i}}}}{{u}_{\mathrm{r}} = \left(-0.818\right)\cdot{800\,\mathrm{k}\mathrm{V}}}{{u}_{\mathrm{r}} = -655\,\mathrm{k}\mathrm{V}}
+\pbstep{Voltage continuity at the junction. (\eqr{surge-transmitted-voltage})}{{u}_{\mathrm{t}} = \frac{2\cdot{{Z}_{2}}\cdot{{u}_{\mathrm{i}}}}{{{Z}_{2}}+{Z_\mathrm{c}}}}{{u}_{\mathrm{t}} = \frac{2\cdot{40\,\Omega}\cdot{800\,\mathrm{k}\mathrm{V}}}{{40\,\Omega}+{400\,\Omega}}}{{u}_{\mathrm{t}} = 145\,\mathrm{k}\mathrm{V}}
+\pbstep{The same law with the transformer as the second impedance. (\eqr{surge-transmitted-voltage})}{{u}_{\mathrm{T}} = \frac{2\cdot{{Z}_{3}}\cdot{{u}_{\mathrm{i}}}}{{{Z}_{3}}+{Z_\mathrm{c}}}}{{u}_{\mathrm{T}} = \frac{2\cdot{20\,\mathrm{k}\Omega}\cdot{800\,\mathrm{k}\mathrm{V}}}{{20\,\mathrm{k}\Omega}+{400\,\Omega}}}{{u}_{\mathrm{T}} = 1.57\,\mathrm{M}\mathrm{V}}
+\pbcheck{About −0.82, −655 kV, +145 kV, and 1.57 MV. The cable takes only 18 \% of the surge; the rest returns with reverse sign. The transformer, a high impedance to the front, almost doubles it: 1.96 times the incident voltage.}
+\pbcheck{Insulation levels are set against such figures: for a 420 kV system the standard lightning withstand is of the order of 1.3 to 1.6 MV, so an unprotected transformer meeting this surge would be at the limit, which is why a surge arrester is fitted at its terminals.}
+\end{workedexample}

@@ -1,0 +1,17 @@
+% Generated from content/problems/pv-hosting-lv-feeder.yaml. Do not edit.
+\begin{workedexample}{How much solar can the end of a street take?}\label{pb:pv-hosting-lv-feeder}
+\figinline{fig-feeder-voltage-profile}
+A $U_\mathrm{L} = 400\,\mathrm{V}$ low-voltage feeder has a total resistance of $R = 300\,\mathrm{m}\Omega$ and a reactance of $X = 100\,\mathrm{m}\Omega$. At its far end, a group of houses draws ${P}_{\mathrm{load}} = 6\,\mathrm{kW}$ at noon and has ${P}_{\mathrm{pv}} = 36\,\mathrm{kW}$ of solar panels working at unity power factor (reactive power ${Q}_{0} = 0\,\mathrm{var}$). (a) What is the voltage change between the start and the end of the feeder? (a negative “drop” is a rise). The operator allows a rise of ${\Delta U}_{\mathrm{max}} = 16\,\mathrm{V}$ along the feeder. (b) How much solar can the end host, with the inverters at unity power factor? (c) How much if the inverters absorb ${Q}_{\mathrm{abs}} = 12000\,\mathrm{var}$?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the voltage drop along the feeder (negative for a rise).
+\item[(b)] Find the solar power the end of the feeder can host at unity power factor.
+\item[(c)] Find the solar power it can host if the inverters absorb reactive power.
+\end{enumerate}
+\solution
+\pbstep{Net active power drawn at the end of the feeder; negative when the panels export more than the houses use.}{{P}_{\mathrm{net}} = P_\mathrm{load} - P_\mathrm{pv}}{{P}_{\mathrm{net}} = {6\,\mathrm{k}\mathrm{W}}-{36\,\mathrm{k}\mathrm{W}}}{{P}_{\mathrm{net}} = -30\,\mathrm{k}\mathrm{W}}
+\pbstep{Voltage change from the start to the end of the feeder, with no reactive power. (\eqr{voltage-drop-approx})}{\Delta U = \frac{{R}\cdot{{P}_{\mathrm{net}}}+{X}\cdot{{Q}_{0}}}{{U_\mathrm{L}}}}{\Delta U = \frac{{300\,\mathrm{m}\Omega}\cdot\left(-30\,\mathrm{k}\mathrm{W}\right)+{100\,\mathrm{m}\Omega}\cdot{0\,\mathrm{var}}}{{400\,\mathrm{V}}}}{\Delta U = -22.5\,\mathrm{V}}
+\pbstep{Largest solar power for the allowed rise, unity power factor. (\eqr{pv-hosting-limit})}{{P}_{\mathrm{pv,0}} = {{P}_{\mathrm{load}}}+\frac{{{\Delta U}_{\mathrm{max}}}\cdot{U_\mathrm{L}}+{X}\cdot{{Q}_{0}}}{{R}}}{{P}_{\mathrm{pv,0}} = {6\,\mathrm{k}\mathrm{W}}+\frac{{16\,\mathrm{V}}\cdot{400\,\mathrm{V}}+{100\,\mathrm{m}\Omega}\cdot{0\,\mathrm{var}}}{{300\,\mathrm{m}\Omega}}}{{P}_{\mathrm{pv,0}} = 27.3\,\mathrm{k}\mathrm{W}}
+\pbstep{The same, with the inverters absorbing reactive power. (\eqr{pv-hosting-limit})}{{P}_{\mathrm{pv,1}} = {{P}_{\mathrm{load}}}+\frac{{{\Delta U}_{\mathrm{max}}}\cdot{U_\mathrm{L}}+{X}\cdot{{Q}_{\mathrm{abs}}}}{{R}}}{{P}_{\mathrm{pv,1}} = {6\,\mathrm{k}\mathrm{W}}+\frac{{16\,\mathrm{V}}\cdot{400\,\mathrm{V}}+{100\,\mathrm{m}\Omega}\cdot{12000\,\mathrm{var}}}{{300\,\mathrm{m}\Omega}}}{{P}_{\mathrm{pv,1}} = 31.3\,\mathrm{k}\mathrm{W}}
+\pbcheck{About -22.5 V (a rise of 22.5 V, 5.6 \% of 400 V, above the 16 V allowed); the end can host about 27.3 kW at unity power factor, and about 31.3 kW with 12 kvar absorbed.}
+\pbcheck{On a low-voltage cable R is three times X here, so absorbing reactive power buys only 4 kW (X Q / R). Active-power curtailment, a thicker cable or storage act on the term that matters.}
+\end{workedexample}

@@ -1,0 +1,233 @@
+\chapter{Simulating the grid in time}
+\label{chap:grid-simulation}
+
+The previous chapter described the studies an operator runs, and among them the analysis of contingencies: what happens to the grid if a given line or generator is lost. A load flow answers the first half of that question, the state in which the grid settles. It does not say how the grid gets there, nor whether it gets there at all. Operators and planners need to follow the seconds that come after the event, with the machines swinging, the controls acting and the voltages dipping and recovering. That is the work of time-domain simulation.
+
+This chapter follows it in four steps. The first writes the model that a simulation integrates: differential equations for what has memory, algebraic equations for what has none. The second explains how a differential equation becomes a recipe for a computer, and why the choice of recipe decides whether the answer can be trusted. The third assembles the recipe and the model into a simulation, with its initial state, its events and its step. The fourth runs one on a small test network.
+
+\section{The grid as differential and algebraic equations}
+
+\subsection{Two kinds of physics}
+
+In a power system some things have memory and others do not. A rotor stores kinetic energy, so its speed cannot jump. A field winding stores magnetic energy, so its flux cannot jump. A controller has integrators. These quantities are the \emph{states} of the system, and their rates of change obey differential equations: the swing equation of \cref{chap:synchronous-machine}, the machine models of \cref{chap:machine-models}, the exciters and governors of \cref{chap:modes-and-regulators}.
+
+The network of lines and transformers, in a phasor model, stores nothing that matters on the time scale of a swing. Its electrical transients die out in a few cycles and are not in the model. Its equations are Kirchhoff's laws written with the admittance matrix, \eqr{nodal-equations} of \cref{chap:lines-and-networks}, and they hold at every instant, with no time derivative. They are \emph{algebraic}.
+
+The early stability studies, done on network calculators, reduced the problem to one machine against an infinite bus, or to a few machines whose loads were converted to constant impedances. The network could then be eliminated by what is called Kron reduction, which leaves only differential equations. \todo{check: Kron reduction (Gabriel Kron, \emph{Tensor Analysis of Networks}, 1939) used to eliminate the network in classical stability models} With digital computers, and with load models that are not constant impedances (\cref{chap:machine-models}), the network could no longer be eliminated. It was kept as algebraic equations and solved together with the differential ones. That is the differential-algebraic form, on which the programs used for planning studies have worked since the 1970s. \todo{check: DAE formulation as the basis of modern power-system dynamic programs, as in Milano (2010) and Kundur (1994)}
+
+\subsection{The form}
+
+Collect the states of the machines, exciters, governors and converters in a vector \sym{stateVector}, and the bus voltages (magnitudes and angles) and other variables without memory in a vector \sym{algebraicVector}. The model is then:
+
+\derive{dae-power-system}
+
+The first set of equations gives \sym{stateFunction}: for each machine the swing equation (rotor angle and speed), the flux equations of the rotor windings, the exciter and its regulator, the governor and turbine, and the controls of converters. The second set gives \sym{algebraicFunction}: at each bus, the current that the machines and loads inject equals the current that the network carries away, and the stator equations of the machines tie their terminal quantities to their states. Each machine thus couples the two parts. It reads the voltage \sym{algebraicVector} from the network and returns a current that depends on its states \sym{stateVector}.
+
+\fig{fig-dae-loop}
+
+The system is not a plain ordinary differential equation. Solving the algebraic part for \sym{algebraicVector} and substituting it would give one, namely $\mathrm{d}\sym{stateVector}/\mathrm{d}t = \sym{stateFunction}(\sym{stateVector}, \sym{algebraicVector}(\sym{stateVector}))$. In practice \sym{algebraicFunction} is large, sparse and non-linear (loads of constant power, saturations), so it is never solved explicitly for \sym{algebraicVector}. The sparse structure is kept, and the two parts are solved together by Newton's method, or one after the other, as described later in this chapter. The Jacobian of \sym{algebraicFunction} with respect to \sym{algebraicVector} must be invertible. That is the same as saying that the network equations have a solution at the operating point. When it fails, as in a voltage collapse (\cref{chap:stability-classes}), the model has no valid solution and a simulation stops there.
+
+\subsection{Initialisation}
+
+A study starts from equilibrium: $\sym{stateFunction}(\sym{stateVector}_0, \sym{algebraicVector}_0) = \mathbf{0}$ and $\sym{algebraicFunction}(\sym{stateVector}_0, \sym{algebraicVector}_0) = \mathbf{0}$. The power flow of \cref{chap:lines-and-networks} gives the bus voltages and the active and reactive power of each machine. It therefore gives $\sym{algebraicVector}_0$ and the algebraic part of the problem. The states of each machine are then found by working backwards, from the terminal voltage and current to the rotor angle, the field current and the references of the controllers. The rotor angle follows from the internal voltage behind the machine's reactance, the exciter states from the voltage reference that balances the field voltage, and the governor from the mechanical power. All the derivatives vanish at that point, and anything left over means an inconsistent initialisation.
+
+Done carelessly, the system starts out of equilibrium and drifts during the first seconds, which can be mistaken for a result. A good test is to simulate \qty{5}{\second} with no disturbance and check that nothing moves.
+
+\subsection{Linearisation}
+
+For small deviations around $(\sym{stateVector}_0, \sym{algebraicVector}_0)$, both sets of equations can be expanded to first order. Let $\mathbf{f}_x$, $\mathbf{f}_y$, $\mathbf{g}_x$ and $\mathbf{g}_y$ be the Jacobian matrices, the matrices of partial derivatives of \sym{stateFunction} and \sym{algebraicFunction} with respect to \sym{stateVector} and \sym{algebraicVector}. The algebraic equation gives $\Delta\mathbf{y} = -\mathbf{g}_y^{-1}\mathbf{g}_x\,\Delta\mathbf{x}$. Substituting it into the differential equation leaves the ordinary linear system \eqr{state-space-linearisation} of \cref{chap:modes-and-regulators}, whose matrix is:
+
+\derive{dae-state-matrix}
+
+The eigenvalues of \sym{stateMatrix} are the modes of the system. The real part of each gives its decay, negative meaning stable, the imaginary part gives its frequency, and together they give the damping ratio (\cref{chap:stability}). The term $\mathbf{f}_y\,\mathbf{g}_y^{-1}\,\mathbf{g}_x$ is the effect of the network on the machines. Without it each machine would be studied alone. With it the inter-area modes appear, in which machines swing against each other through the lines.
+
+The same equations therefore serve two ends. Integrated step after step, they give the non-linear response to any disturbance. Linearised, they give modes, participation factors and sensitivities for the whole grid in a single computation. The thesis of F.~Kelada uses both on the same network model, so that each checks the other. \Cref{fig:thesis-emt-vs-linear-dc-link}, from that thesis, compares them: for a large DC-link capacitance the linear model reproduces the simulated DC voltage, and for a small one the non-linearities show.
+
+\fig{thesis-emt-vs-linear-dc-link}
+
+\subsection{An ordinary equation again, in EMT}
+
+A model of the instantaneous voltages and currents, with a differential equation for every inductor and capacitor, has no algebraic part, apart from the loops of purely resistive elements. The whole model has states only, though a large number of them, and very fast ones. It is the starting point of the method treated in \cref{chap:electromagnetic-transients}, where the differential equations of the network are turned back into algebraic ones at each time step.
+
+\section{From equations to numbers}
+
+\subsection{Why a recipe}
+
+Most differential equations of a power system have no closed-form solution. The RL circuit of \cref{chap:circuits} is the exception, and that is why it is a good test case: its answer, \eqr{rl-step-response}, is known exactly, so every numerical method can be compared with it. A numerical method gives up continuous time. It chooses a step \sym{timeStep}, computes the state at $t_1 = h_\mathrm{s}$, then at $t_2 = 2h_\mathrm{s}$, and so on, each value from the previous ones.
+
+\dated{1768}The simplest recipe is due to Leonhard Euler, who described it in his \emph{Institutionum calculi integralis} of 1768 (\cref{chap:complex-numbers-phasors}). \todo{check: Euler's tangent method, \emph{Institutionum calculi integralis}, vol.~1, 1768} Carl Runge and Martin Kutta gave the first families of higher-order methods around 1900. \todo{check: Runge 1895 (\emph{Mathematische Annalen}), Heun 1900, Kutta 1901 (\emph{Zeitschrift f\"ur Mathematik und Physik})} The trapezoidal rule is the oldest quadrature rule of all. Applied to differential equations it is known in the numerical solution of heat-flow problems as the Crank--Nicolson scheme, from 1947. \todo{check: Crank and Nicolson, 1947, \emph{Proc. Cambridge Philos. Soc.}} In the 1950s, chemists met equations whose solutions needed absurdly small steps, and Curtiss and Hirschfelder called them stiff. \todo{check: Curtiss and Hirschfelder, ``Integration of stiff equations'', PNAS, 1952} \dated{1963}Germund Dahlquist gave the problem its theory in 1963, with the concept of A-stability.
+
+\subsection{Three one-step recipes}
+
+For $\mathrm{d}\sym{stateVector}/\mathrm{d}t = \sym{stateFunction}(\sym{stateVector})$, let \sym{stateVector_n} be the value at step $n$. Three recipes need only the previous step.
+
+\eqn{forward-euler}
+
+\eqn{backward-euler}
+
+\eqn{trapezoidal-rule}
+
+Forward Euler follows the tangent at the start of the step. Backward Euler follows the tangent at the end. The trapezoidal rule takes the average of the two, which is the area of a trapezoid under \sym{stateFunction}. The last two are implicit: the unknown \sym{stateVector_n1} is on both sides, so each step solves an equation. For a linear system that is one linear solve, and for a non-linear one it takes a Newton iteration. Forward Euler is explicit, with no equation to solve, and that is its attraction.
+
+\begin{derivation}[Where the trapezoid comes from]
+Integrate $\mathrm{d}\sym{stateVector}/\mathrm{d}t = \sym{stateFunction}$ exactly over one step: $\sym{stateVector_n1} = \sym{stateVector_n} + \int_{t_n}^{t_{n+1}} \sym{stateFunction}\,\mathrm{d}t$. Approximating \sym{stateFunction} by its value at the left end gives the forward Euler rule, and by its value at the right end, backward Euler. By the straight line between the two ends, it gives the trapezoid area $\tfrac{h_\mathrm{s}}{2}(\sym{stateFunction}_n + \sym{stateFunction}_{n+1})$. The line is a better fit than a constant, which is why the error is one order smaller.
+\end{derivation}
+
+Explicit methods can gain accuracy by evaluating \sym{stateFunction} several times per step. The classical fourth-order Runge--Kutta method does so four times, at the start, twice in the middle and at the end, and averages the four slopes $\mathbf{k}_1$ to $\mathbf{k}_4$ with weights 1, 2, 2, 1.
+
+\eqn{runge-kutta-4}
+
+\subsection{Accuracy}
+
+After one step the local error of forward and backward Euler is of order $h_\mathrm{s}^2$, that of the trapezoidal rule $h_\mathrm{s}^3$, and that of the fourth-order method $h_\mathrm{s}^5$. Errors accumulate over $T/h_\mathrm{s}$ steps, so the global error is one order lower: $h_\mathrm{s}$, $h_\mathrm{s}^2$ and $h_\mathrm{s}^4$.
+
+Take the RL decay, $\mathrm{d}i/\mathrm{d}t = -i/\tau$, with $i_0 = 1$ and a step of $0.5\,\tau$. At $t = \tau$ the exact value is $\mathrm{e}^{-1} = 0.3679$. Forward Euler gives $0.5^2 = 0.2500$, backward Euler $(1/1.5)^2 = 0.4444$, the trapezoidal rule $0.6^2 = 0.3600$ and the fourth-order method $0.3682$. Halving the step again reduces the error of the first two by about two, and that of the trapezoidal rule by four.
+
+\fig{fig-euler-vs-trapezoid}
+
+\subsection{Stability: the real question}
+
+Accuracy says how fast the error shrinks as the step goes to zero. Stability says what happens at a given step. Apply forward Euler to the decay: each step multiplies the current by $1 - h_\mathrm{s}/\tau$, so the numerical solution decays only if $|1 - h_\mathrm{s}/\tau| < 1$. That condition sets a limit on the step:
+
+\derive{euler-stability-limit}
+
+Above it, the current alternates in sign and grows: a perfectly stable circuit gives an unstable simulation. The trapezoidal rule multiplies by $(1 - h_\mathrm{s}/2\tau)/(1 + h_\mathrm{s}/2\tau)$ and backward Euler by $1/(1 + h_\mathrm{s}/\tau)$. Their magnitudes are below one for every positive step. They are called A-stable: stable whenever the true solution is. The limit of the fourth-order method is $h_\mathrm{s} \approx 2.79\,\tau$, only a little better. \todo{check: RK4 stability interval on the negative real axis, about $-2.785$ (Hairer, N\o rsett, Wanner)}
+
+\problem{euler-stable-step}
+
+\fig{fig-amplification-factor}
+
+\subsection{Stiffness}
+
+A system with a fast mode of time constant $\tau_\mathrm{f}$ and a slow one $\tau_\mathrm{s}$ is stiff when $\tau_\mathrm{s} \gg \tau_\mathrm{f}$. The fast mode dies out in a few $\tau_\mathrm{f}$ and is then invisible, but an explicit method must still keep the step below $2\tau_\mathrm{f}$ to survive. It crawls through a long slow phase at a tiny step. In general the limit is set by the eigenvalue of largest magnitude of the linearised system (\cref{chap:modes-and-regulators}): the step must stay below $2/|\lambda|_\mathrm{max}$ on the real axis, which is \eqr{euler-stability-limit} with $\tau = 1/|\lambda|$. An implicit A-stable method lets the step follow the slow mode, which is what the study is after. A power system is very stiff: a rotor's swing takes a second, a stator or line transient a millisecond.
+
+Not all A-stable methods are equal. For a very large step, backward Euler multiplies by nearly zero, a property called L-stability: the unresolved fast mode is wiped out. The trapezoidal rule multiplies by nearly $-1$. It keeps the unresolved mode alive with alternating sign, a numerical oscillation. Dahlquist also proved that no A-stable multistep method has an order above two, and that the trapezoidal rule is the best of that order. The consequences for circuits are the subject of \cref{chap:electromagnetic-transients}.
+
+\section{The simulation loop}
+
+\subsection{What a simulation answers}
+
+Small-signal stability (\cref{chap:stability}) asks whether the grid returns to its operating point after a small disturbance. A time-domain simulation answers the broader question: what happens, second by second, after a given disturbance of any size, such as a short circuit cleared in \qty{100}{\milli\second}, a generator tripping or a line switched out. It gives waveforms of angles, frequency, voltages and currents. From them one reads whether the machines stay in step (transient stability), how deep the frequency falls and how well the oscillations are damped. It is the ancestor of every dynamic study and, with the progress of computers, the most general: no linearisation, and no approximation of the disturbance.
+
+Until the 1960s, networks were studied on analogue models, the network analysers and transient network analysers, miniature copies of the grid built with real inductors, capacitors and resistors. \todo{check: transient network analysers (TNA) used for switching-surge studies until digital programs replaced them in the 1970s and 1980s} Digital programs took over as computers allowed it. Two lines were born. One computes instantaneous voltages and currents with a small step, for lightning and switching: it is the line of Dommel's EMTP, met in \cref{chap:electromagnetic-transients}. The other computes the slower electromechanical dynamics, with phasors, for stability, and it is the line of Stott's survey of power-system dynamic response calculations of 1979. \todo{check: B. Stott, ``Power system dynamic response calculations'', \emph{Proc. IEEE} 67(2), 219--241, 1979} The difference in modelling, instantaneous or phasor, is also discussed in \cref{chap:electromagnetic-transients}. The loop described here is the same in both.
+
+\fig{thesis-stability-methods}
+
+\Cref{fig:thesis-stability-methods}, from the thesis of F.~Kelada, places simulation among the other methods. It solves the non-linear model of \eqr{dae-power-system} directly, whereas the linear methods start by linearising it around an operating point.
+
+\fig{fig-time-step-loop}
+
+\subsection{Events}
+
+The disturbance is not a smooth function of time. A fault starts at a time $t_\mathrm{f}$, a breaker opens at a time $t_\mathrm{c}$, a controller reaches a limit. These are discontinuities. A step that straddles one is wrong, whatever the method, because the methods of the previous section assume a smooth right-hand side. The solver therefore treats events as scheduled, like a fault at a fixed time, or detected, like a limit crossed within a step. In both cases it shortens the step to end exactly on the event.
+
+After the event the states are continuous: a rotor's angle and an inductor's current cannot jump. The algebraic variables do jump. Bus voltages fall as the short circuit appears. They are recomputed by solving the algebraic equations again with the new network, and integration resumes.
+
+\subsection{Step size}
+
+A fixed step is simple and standard for EMT programs, whose network matrix then needs factorising only once. For stability studies a variable step pays off. After a fault the dynamics are fast, then they relax, and the step can grow tenfold. The controller compares two estimates of the same step, a full step against two half steps or two methods of different order, and accepts it if their difference is below a tolerance, otherwise halving it. The step is limited from above by accuracy and, for explicit methods, by stability, since forward Euler is stable only below twice the shortest time constant (\eqr{euler-stability-limit}). It is limited from below by cost.
+
+\subsection{Explicit or implicit, simultaneous or partitioned}
+
+An explicit method is cheap per step and needs a small one when the system is stiff. An implicit method, backward Euler or the trapezoidal rule, solves a system of equations at each step, usually by Newton's method, whose Jacobian has the same sparsity as the network. On a stiff power system it can take steps many times longer than the stability limit of an explicit method, which more than makes up for the cost. For this reason implicit trapezoidal integration is the usual choice in large-scale programs. \todo{check: trapezoidal rule commonly used in transient-stability programs, e.g.\ PSS/E and PowerFactory offer it; Stott 1979; Dommel and Sato 1972}
+
+The unknowns \sym{stateVector} and \sym{algebraicVector} can be solved together or in turn.
+
+\begin{itemize}
+  \item \emph{Simultaneous} (or implicit): discretise the differential equations with an implicit rule, put them with the algebraic ones into one non-linear system in $(\sym{stateVector_n1}, \sym{algebraicVector}_{n+1})$, and solve by Newton's method. This is robust and as accurate as the order of the method, but each iteration involves one large Jacobian.
+  \item \emph{Partitioned} (or alternating): integrate the machines with the network voltages held at their last values, then solve the network equations with the new machine states, and repeat. Each part is small and simple, but the interface introduces a lag of one step. It can cost accuracy and even stability, notably with fast controls and converters, unless the iteration is carried to convergence at each step.
+\end{itemize}
+
+\subsection{Checking the answer}
+
+A simulation can be verified in three ways. The first is against a known solution, such as an RL circuit or a machine against an infinite bus. The second is by halving the step and seeing that the result no longer changes. The third is against the eigenvalues of the linearised model (\cref{chap:modes-and-regulators}), whose frequencies and damping must match those seen in the small-signal part of the waveform. The thesis uses this last test to validate its linearised model of converters against EMT simulations, as in \cref{fig:thesis-emt-vs-linear-dc-link}, where the two agree for a large DC-link capacitance and diverge as it shrinks, because the linear model is valid only near the operating point.
+
+\section{A fault on the nine-bus network}
+
+\subsection{From the formula to the run}
+
+In \cref{chap:stability}, one machine and one line gave a closed formula for the critical clearing time. A real network has several machines, a fault that changes its topology, and controls. There is no formula, and the answer comes from a simulation. The case that follows shows each element of this chapter at work: the power flow of \cref{chap:lines-and-networks} gives the starting point, the nodal equations \eqr{nodal-equations} give the network, the swing equation of \cref{chap:synchronous-machine} gives the machines, and the integration methods move them forward in time.
+
+The network is the one used for the power flow: the WSCC nine-bus system of Anderson and Fouad (1977). \todo{check: Anderson and Fouad, \emph{Power System Control and Stability}, 1977, as the source of the 9-bus case} It has three generators, three transformers, six lines and three loads of $125 + \mathrm{j}50$, $90 + \mathrm{j}30$ and $100 + \mathrm{j}35$ \unit{\mega\volt\ampere}. It is small enough to follow, and it is the network on which the thesis of F.~Kelada checks its EMT simulations. \todo{check: WSCC 9-bus network used in the thesis's EMT validation (thesis-emt-current-loop-instability)}
+
+\fig{fig-wscc9}
+
+\fig{fig-simulation-workflow}
+
+\subsection{Six steps}
+
+\emph{Step 1, the data.} Three kinds are needed. For the network, the series and shunt admittance of every line and transformer, in per unit on a common base (\cref{chap:network-models}), which build the admittance matrix of \eqr{nodal-equations}. For the machines, an inertia constant \sym{inertiaConstant} and a reactance at least and, if the study asks for it, the time constants, the exciter and the governor (\cref{chap:machine-models}, \cref{chap:modes-and-regulators}). For the loads, a power at each bus and, as the next steps assume, a model of how it varies with voltage. For the WSCC case, the usual machine data are inertia constants of about \qty{23.6}{\second}, \qty{6.4}{\second} and \qty{3.0}{\second} for the three generators, and transient reactances of 0.06, 0.12 and 0.18 per unit. \todo{check: WSCC 9-bus dynamic data (H = 23.64, 6.4, 3.01 s on the machine base; X'd = 0.0608, 0.1198, 0.1813 pu) as in Anderson and Fouad; the values differ between published versions}
+
+\emph{Step 2, the power flow.} The pre-fault state comes from the power flow, with \eqr{power-flow-equations}. For this case it gives the voltages of the power-flow chapter: bus 2 at \qty{9.3}{\degree} and bus 3 at \qty{4.7}{\degree} ahead of the slack, a lowest voltage of 0.996 per unit at bus 5, and the slack generator at \qty{71.6}{\mega\watt}. The other two generators carry \qty{163}{\mega\watt} and \qty{85}{\mega\watt}. \todo{check: WSCC 9-bus generator set points P2 = 163 MW, P3 = 85 MW} With the loads and the losses of \qty{4.6}{\mega\watt}, they balance: $71.6 + 163 + 85 \approx 315 + 4.6$.
+
+\emph{Step 3, initialisation.} The simulation must start at rest, with every derivative at zero, as set out in the first section. The power flow gives each generator's terminal voltage and current, and every state is computed backwards from them. For the classical machine model, \eqr{classical-model}, the internal voltage \sym{transientEmf} is the terminal voltage plus the drop across the transient reactance, and the initial rotor angle is its angle, so that the electrical power equals the mechanical power. The mechanical power is set equal to it, and the loads, converted to the chosen model, are in balance. With more detailed machines, the same idea sets the flux, the field voltage and the exciter and governor states. A first check is worth making: run the simulation without any event for a few seconds. Nothing must move. If something drifts, the initialisation is wrong, not the physics.
+
+\emph{Step 4, the event.} A scenario is a list of timed events, as in \cref{chap:stability}. A usual one: at $t = \qty{1}{\second}$, a three-phase fault at bus 7, at the end of the line 5--7, then the tripping of that line by the protection at \qty{100}{\milli\second}, which clears the fault (\cref{chap:protection-digital}), and the simulation goes on for \qty{10}{\second}. \todo{check: usual WSCC 9-bus scenario (fault at bus 7 on line 5--7, cleared by opening it); the clearing time here is chosen in the range of 100 to 150 ms of transmission protection} A bolted fault is a very small impedance to ground at the bus, which in the nodal equations is a change of one diagonal term, so the admittance matrix is modified. Clearing the line is another change: the line's admittance is removed. In an RMS program each change means a new matrix. The program solves the algebraic network again and the new voltages jump, instantly, at the change. In an EMT program the change is a switch in the circuit, and the currents of the inductances continue, which produces the offset discussed in \cref{chap:electromagnetic-transients}.
+
+\emph{Step 5, integration.} The program solves, at every step, the machine equations and the network equations together, that is \eqr{dae-power-system}. The standard in RMS programs is an implicit rule of second order, the trapezoidal rule \eqr{trapezoidal-rule}, with steps of \qty{5}{\milli\second} to \qty{10}{\milli\second} and shorter steps around an event. \todo{check: typical RMS step and event handling} For each step, the machine states and the bus voltages are found together by Newton iterations, as in the power flow, since the algebraic part is non-linear (loads of constant power, machines with saturation). An EMT program has no algebraic network equation: it solves the same system by the companion models of \cref{chap:electromagnetic-transients}, with much shorter steps. For the same \qty{10}{\second}, one is 1\,000 steps and the other 200\,000. \todo{check: the pack gives ``steps 100 times shorter'' together with 200\,000 steps against 1\,000; these two figures do not agree (100 times would give 100\,000), see the problem of the EMT chapter}
+
+\emph{Step 6, reading the results.} The raw output is time series: rotor angles, speeds, bus voltages, line flows and the frequency. A few judgements are drawn from them.
+
+\begin{itemize}
+  \item \emph{Rotor angles.} Each machine's angle is compared with that of the others, or with the centre of inertia. If they swing together and come back, the system is stable. If one runs away from the others, it has lost synchronism. For a single machine, the same curves are in \cref{fig:fig-sim-clearing-swings}, from the swing equation \eqr{swing-equation-pu}.
+  \item \emph{Critical clearing time.} The run is repeated with a longer clearing time each time. The longest one for which the system stays stable is the critical clearing time, found by bisection between a stable and an unstable run, usually within a few milliseconds. For one machine, \eqr{critical-clearing-time} gives it by hand and is a check on the program. The margin between the real clearing time of the protection and this one is the measure of safety. \todo{Fadi: run the 9-bus case in G2ELin with a three-phase fault at bus 7 cleared by tripping line 5--7, and record the critical clearing time and the maximum rotor-angle excursions (RMS model) to quote here}
+  \item \emph{Voltage and frequency.} During the fault, the voltages near it fall. The dip that follows the trip decides whether motors and converters stay connected, which is the subject of \cref{chap:stability-classes} and of the grid codes' fault ride-through requirements.
+\end{itemize}
+
+\fig{fig-sim-clearing-swings}
+
+The hand check that goes with this step, for one machine against an infinite bus, is the worked example of \cref{pb:critical-clearing} in \cref{chap:stability}: its critical clearing time is the number that the bisection of the program must reproduce on the same simplified case.
+
+\begin{magnitudes}
+\begin{itemize}
+  \item A stability study simulates \qty{10}{\second} to \qty{20}{\second} at steps of \qty{5}{\milli\second} to \qty{10}{\milli\second}, so 1\,000 to 4\,000 steps, over a model of thousands of machines and tens of thousands of buses. \todo{check: typical transient stability window 10 to 20 s, longer for frequency or voltage studies}
+  \item An EMT study of a switching surge covers \qty{50}{\milli\second} to \qty{500}{\milli\second} at \qty{10}{\micro\second} to \qty{50}{\micro\second}, which is 10\,000 steps or more. \todo{check: typical steps, EMT 10 to 100 \textmu s; RMS 5 to 10 ms or a quarter cycle}
+  \item The cost per step grows with the number of nodes, and the cost of a study with the number of steps.
+  \item A fault is typically cleared in 4 to 6 cycles, \qty{80}{\milli\second} to \qty{120}{\milli\second} at \qty{50}{\hertz}, and a transmission fault in \qty{100}{\milli\second} to \qty{150}{\milli\second} against a critical clearing time of a few hundred milliseconds for a machine of moderate loading. A first-swing peak of the angle is several tens of degrees. \todo{check: typical fault clearing time, shorter on EHV}
+  \item A frequency study of a loss of generation looks at \qty{30}{\second} to several minutes.
+  \item For a \qty{100}{\milli\henry} reactor with \qty{10}{\ohm}, $\tau = \qty{10}{\milli\second}$ and the limit of forward Euler is \qty{20}{\milli\second}. In a system with a \qty{1}{\milli\second} and a \qty{1}{\second} mode, explicit methods need steps below \qty{2}{\milli\second} to cover \qty{1}{\second}: 500 steps where a few dozen would do.
+  \item A machine with its exciter and governor has between 6 and 15 states, depending on its model. A large planning model has thousands of machines and tens of thousands of buses, so tens of thousands of states and, with two real variables per bus, as many algebraic ones. \todo{check: typical model order of a generator with excitation and governor}
+  \item The state matrix \sym{stateMatrix} is then sparse and of that order, but only the modes in a range of interest, 0.1 to \qty{2}{\hertz} for electromechanical oscillations, are computed, with specialised eigenvalue methods rather than a full decomposition. \todo{check: electromechanical modes 0.1 to 2 Hz, inter-area 0.1 to 1 Hz}
+  \item The run of the nine-bus case takes seconds of computation on a laptop, and an interconnection of thousands of buses runs about as fast as real time. \todo{check: indicative computation speed claims; replace with measured values}
+\end{itemize}
+\end{magnitudes}
+
+\fig{thesis-emt-current-loop-instability}
+
+\begin{towardgrid}
+\emph{Models must fit the question.} A phasor simulation cannot see what takes place faster than about one cycle, and low-inertia grids are creating that kind of phenomenon. Control interactions of converters, whose time constants are a few milliseconds, can be unstable while an RMS model shows a healthy grid. Converters are in the model too: their controls add states (PLL, current and voltage loops, droop) and their ports add algebraic equations. Their fast loops make the system stiffer and weaken the phasor assumption behind it (\cref{chap:converter-stability}, \cref{chap:grid-forming}). A finding of the thesis is that some interactions only appear when the network's own dynamics are kept in the model. The discipline is to use phasors for the wide, slow questions and EMT for the narrow, fast ones, and to know where one stops being valid.
+
+On the nine-bus network, the pure machine case gives the same rotor angles in RMS and in EMT over the first seconds, up to the details of the fault, since the electromechanical swings are slow and the quasi-static assumption holds. They differ in the first cycles: the EMT run shows the DC offset and the fast transients of the network, and the RMS run does not. \todo{Fadi: superimpose the RMS and EMT rotor angles of the same run in G2ELin and check this claim, then quote the difference at the first peak}
+
+Put converters into the network, as the thesis does in its version of this test network, and the swings can look acceptable in a phasor model, while the EMT simulation shows a growing oscillation when the current loop of the converters is too slow (\cref{fig:thesis-emt-current-loop-instability}). \todo{check: thesis result for the WSCC network (current-loop settling time of 0.75 ms), and that an RMS model does not show it}
+
+The two runs are not in contradiction. They answer different questions with different models, and the RMS model had assumed away the part of the network where the interaction takes place. The conclusion for a study is to run the RMS model for the swings, the linear model for where to look, and the EMT model to confirm.
+
+The same discipline applies to the reconstruction of a real incident. For the blackout of April 2025 (\cref{chap:blackouts}), the ENTSO-E Expert Panel rebuilt the event from recorded data and ran simulations to test hypotheses, among them that more inertia would not have prevented it. \todo{check: Expert Panel simulations and their conclusion on inertia (final report, 20 March 2026)} What such a simulation must represent is not the swing of the rotors but the voltage: the dynamic response of the voltage controls of the plants, the reactive power of the lines and of the converters, and the protection settings that tripped units one after another. A model with the wrong control or protection would have given the wrong story, and a model that cannot represent them could not have given the right one. The case above is small, but its six steps (data, power flow, initialisation, event, integration, reading) are those of the large ones, and the risk is the same: a result is only as good as the data and the model behind it.
+
+The same models, run with a fixed step against the clock, are what test real equipment, with a physical controller plugged into the simulation (\cref{chap:electromagnetic-transients}), and a digital twin runs one alongside the real grid (\cref{chap:ai-and-cyber}). A model with tens of thousands of states is also too big for some analyses, and model order reduction (\cref{chap:machine-models}) keeps the states that matter for the question asked. Methods against methods: a simulation hides the eigenvalues and a linearised model shows them (\cref{chap:stability}). The eigenvalue of largest magnitude tells which step an explicit method needs, and an unstable simulation at a small step reveals an unstable mode of the model, not of the method. Phasor simulators for stability studies have long favoured the implicit trapezoidal rule, with the network equations solved together with the dynamics or in alternation, while explicit Runge--Kutta variants remain in use when stiffness is moderate. EMT programs use the trapezoidal rule almost exclusively, for its A-stability and its simple companion form, with remedies against its oscillations. \todo{check: trapezoidal rule as the standard implicit method in power-system stability programs (Dommel and Sato 1972; Stott 1979)}
+\end{towardgrid}
+
+The next chapter turns to the equipment that makes the fastest of these dynamics: the converters of power electronics and the direct-current links built from them (\cref{chap:power-electronics}).
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item B. Stott, ``Power system dynamic response calculations'', \emph{Proceedings of the IEEE}, 67(2), 1979.
+  \item P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994 (chapter 13, transient stability simulation).
+  \item P.~W. Sauer and M.~A. Pai, \emph{Power System Dynamics and Stability}, Prentice Hall, 1998.
+  \item F. Milano, \emph{Power System Modelling and Scripting}, Springer, 2010.
+  \item P.~M. Anderson and A.~A. Fouad, \emph{Power System Control and Stability}, Iowa State University Press, 1977 (the nine-bus system and its data).
+  \item E. Hairer, S.~P. N\o rsett and G. Wanner, \emph{Solving Ordinary Differential Equations I: Nonstiff Problems}, Springer, 2nd ed., 1993.
+  \item E. Hairer and G. Wanner, \emph{Solving Ordinary Differential Equations II: Stiff and Differential-Algebraic Problems}, Springer, 2nd ed., 1996.
+  \item J.~C. Butcher, \emph{Numerical Methods for Ordinary Differential Equations}, Wiley, 3rd ed., 2016.
+  \item G. Dahlquist, ``A special stability problem for linear multistep methods'', \emph{BIT Numerical Mathematics}, 3, 1963.
+  \item C.~F. Curtiss and J.~O. Hirschfelder, ``Integration of stiff equations'', \emph{Proceedings of the National Academy of Sciences}, 38, 1952.
+  \item L. Euler, \emph{Institutionum calculi integralis}, vol.~1, St Petersburg, 1768.
+  \item G. Kron, \emph{Tensor Analysis of Networks}, Wiley, 1939.
+  \item H.~W. Dommel and N. Sato, ``Fast transient stability solutions'', \emph{IEEE Transactions on Power Apparatus and Systems}, 91(4), 1972. \todo{check: title and issue}
+  \item N. Watson and J. Arrillaga, \emph{Power Systems Electromagnetic Transients Simulation}, IET, 2003.
+  \item F. Kelada, \emph{Study of dynamics and stability in low inertia power systems with high penetration of inverter-based resources}, PhD thesis, Universit\'e Grenoble Alpes, 2024, \url{https://theses.fr/2024GRALT065} (figures reproduced from it).
+  \item ENTSO-E Expert Panel, \emph{Final report on the 28 April 2025 blackout in the Iberian Peninsula}, 20 March 2026. \todo{check: title, date and chapter on simulations}
+  \item G2ELin, an open-access tool for EMT simulation and linearisation, \url{https://github.com/FKELADA/G2ELin}.
+\end{itemize}

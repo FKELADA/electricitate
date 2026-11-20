@@ -1,0 +1,22 @@
+% Generated from content/problems/short-circuit-20kv-bus.yaml. Do not edit.
+\begin{workedexample}{Short-circuit currents on a 20 kV bus}\label{pb:short-circuit-20kv-bus}
+\figinline{fig-asymmetric-fault-current}
+Seen from a $U_\mathrm{L} = 20\,\mathrm{kV}$ bus, the network has a positive- and negative-sequence impedance of $R = 80\,\mathrm{m}\Omega$ resistance and $X = 800\,\mathrm{m}\Omega$ reactance, and a zero-sequence reactance of ${X}_{0} = 2.4\,\Omega$. With a voltage factor of $c_\mathrm{v} = 1.1$, find the initial symmetrical current of a three-phase fault, its peak value, and the current of a single-phase fault to earth (the sequence impedances taken as pure reactances for this last one).
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the magnitude of the short-circuit impedance.
+\item[(b)] Find the initial symmetrical short-circuit current.
+\item[(c)] Find the peak factor.
+\item[(d)] Find the peak short-circuit current.
+\item[(e)] Find the single-phase earth-fault current.
+\end{enumerate}
+\solution
+\pbstep{Magnitude of the impedance R + jX.}{{Z}_{\mathrm{k}} = Z_\mathrm{k} = \sqrt{R^2 + X^2}}{{Z}_{\mathrm{k}} = \sqrt{{{80\,\mathrm{m}\Omega}}^{2}+{{800\,\mathrm{m}\Omega}}^{2}}}{{Z}_{\mathrm{k}} = 804\,\mathrm{m}\Omega}
+\pbstep{The equivalent voltage source of IEC 60909 behind the short-circuit impedance. (\eqr{initial-short-circuit-current})}{I''_\mathrm{k} = \frac{{c_\mathrm{v}}\cdot{U_\mathrm{L}}}{\sqrt{3}\cdot{{Z}_{\mathrm{k}}}}}{I''_\mathrm{k} = \frac{{1.1}\cdot{20\,\mathrm{k}\mathrm{V}}}{\sqrt{3}\cdot{804\,\mathrm{m}\Omega}}}{I''_\mathrm{k} = 15.8\,\mathrm{k}\mathrm{A}}
+\pbstep{The DC component decays with R/X; the standard's fit gives the factor. (\eqr{short-circuit-peak-factor})}{\kappa_\mathrm{p} = 1.02+0.98\cdot\exp\left(\frac{-3\cdot{R}}{{X}}\right)}{\kappa_\mathrm{p} = 1.02+0.98\cdot\exp\left(\frac{-3\cdot{80\,\mathrm{m}\Omega}}{{800\,\mathrm{m}\Omega}}\right)}{\kappa_\mathrm{p} = 1.75}
+\pbstep{Peak of the symmetrical current times the peak factor. (\eqr{peak-short-circuit-current})}{i_\mathrm{p} = {\kappa_\mathrm{p}}\cdot\sqrt{2}\cdot{I''_\mathrm{k}}}{i_\mathrm{p} = {1.75}\cdot\sqrt{2}\cdot{15.8\,\mathrm{k}\mathrm{A}}}{i_\mathrm{p} = 39\,\mathrm{k}\mathrm{A}}
+\pbstep{The voltage of the equivalent source, line to line.}{U_{\mathrm{L},\mathrm{eq}} = U_\mathrm{eq} = c\,U_\mathrm{L}}{U_{\mathrm{L},\mathrm{eq}} = {1.1}\cdot{20\,\mathrm{k}\mathrm{V}}}{U_{\mathrm{L},\mathrm{eq}} = 22\,\mathrm{k}\mathrm{V}}
+\pbstep{Phase voltage of that source. (\eqr{line-voltage-star})}{U = \frac{{U_{\mathrm{L},\mathrm{eq}}}}{\sqrt{3}}}{U = \frac{{22\,\mathrm{k}\mathrm{V}}}{\sqrt{3}}}{U = 12.7\,\mathrm{k}\mathrm{V}}
+\pbstep{The three sequence networks in series. (\eqr{slg-fault-current})}{{I}_{\mathrm{f}} = \frac{3\cdot{U}}{{X}+{X}+{{X}_{0}}}}{{I}_{\mathrm{f}} = \frac{3\cdot{12.7\,\mathrm{k}\mathrm{V}}}{{800\,\mathrm{m}\Omega}+{800\,\mathrm{m}\Omega}+{2.4\,\Omega}}}{{I}_{\mathrm{f}} = 9.53\,\mathrm{k}\mathrm{A}}
+\pbcheck{About 0.80 Ω, 15.8 kA, a peak factor of 1.75, 39.0 kA, and 9.5 kA for the earth fault. R/X = 0.1, so the DC component adds three quarters of the symmetrical peak to the first peak.}
+\pbcheck{This bus is close to the limits of common medium-voltage switchgear (16 kA breaking, 40 kA making). The earth fault is smaller here because the zero-sequence reactance is three times the positive one; with X\_0 = X\_1 it would equal the three-phase fault.}
+\end{workedexample}

@@ -1,0 +1,17 @@
+% Generated from content/problems/wbg-drift-layer.yaml. Do not edit.
+\begin{workedexample}{A 1200 V drift layer in silicon and in silicon carbide}\label{pb:wbg-drift-layer}
+A unipolar power device must block ${U}_{\mathrm{br}} = 1.2\,\mathrm{k}\mathrm{V}$. Take the textbook properties of silicon (relative permittivity $\varepsilon_{\mathrm{r},\mathrm{Si}} = 11.7$, electron mobility $\mu_{\mathrm{n},\mathrm{Si}} = 0.135\,\mathrm{m}^{2}/\mathrm{(V}\mathrm{s)}$, critical field ${E}_{\mathrm{c,Si}} = 3\times10^{7}\,\mathrm{V}/\mathrm{m}$) and of 4H silicon carbide ($\varepsilon_{\mathrm{r},\mathrm{SiC}} = 9.7$, $\mu_{\mathrm{n},\mathrm{SiC}} = 0.09\,\mathrm{m}^{2}/\mathrm{(V}\mathrm{s)}$, ${E}_{\mathrm{c,SiC}} = 2.5\times10^{8}\,\mathrm{V}/\mathrm{m}$). For each material, how thick must the drift layer be, and what is the ideal specific on-resistance (on-resistance times area) of that layer?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the drift-layer thickness in silicon.
+\item[(b)] Find the drift-layer thickness in silicon carbide.
+\item[(c)] Find the ideal specific on-resistance of silicon.
+\item[(d)] Find the ideal specific on-resistance of silicon carbide.
+\end{enumerate}
+\solution
+\pbstep{Thickness needed to block the voltage in silicon. (\eqr{drift-layer-thickness})}{{\ell}_{\mathrm{d,Si}} = \frac{2\cdot{{U}_{\mathrm{br}}}}{{{E}_{\mathrm{c,Si}}}}}{{\ell}_{\mathrm{d,Si}} = \frac{2\cdot{1.2\,\mathrm{k}\mathrm{V}}}{{3\times10^{7}\,\mathrm{V}/\mathrm{m}}}}{{\ell}_{\mathrm{d,Si}} = 80\,\mu \mathrm{m}}
+\pbstep{Thickness in silicon carbide. (\eqr{drift-layer-thickness})}{{\ell}_{\mathrm{d,SiC}} = \frac{2\cdot{{U}_{\mathrm{br}}}}{{{E}_{\mathrm{c,SiC}}}}}{{\ell}_{\mathrm{d,SiC}} = \frac{2\cdot{1.2\,\mathrm{k}\mathrm{V}}}{{2.5\times10^{8}\,\mathrm{V}/\mathrm{m}}}}{{\ell}_{\mathrm{d,SiC}} = 9.6\,\mu \mathrm{m}}
+\pbstep{Ideal specific on-resistance of silicon. (\eqr{specific-on-resistance})}{R_{\mathrm{on,sp},\mathrm{Si}} = \frac{4\cdot{{{U}_{\mathrm{br}}}}^{2}}{{\varepsilon_{\mathrm{r},\mathrm{Si}}}\cdot{\varepsilon_0}\cdot{\mu_{\mathrm{n},\mathrm{Si}}}\cdot{{{E}_{\mathrm{c,Si}}}}^{3}}}{R_{\mathrm{on,sp},\mathrm{Si}} = \frac{4\cdot{{1.2\,\mathrm{k}\mathrm{V}}}^{2}}{{11.7}\cdot{8.85\times10^{-12}\,\mathrm{F}/\mathrm{m}}\cdot{0.135\,\mathrm{m}^{2}/\mathrm{(V}\mathrm{s)}}\cdot{{3\times10^{7}\,\mathrm{V}/\mathrm{m}}}^{3}}}{R_{\mathrm{on,sp},\mathrm{Si}} = 1.53\times10^{-5}\,\Omega\mathrm{m}^{2}}
+\pbstep{Ideal specific on-resistance of silicon carbide. (\eqr{specific-on-resistance})}{R_{\mathrm{on,sp},\mathrm{SiC}} = \frac{4\cdot{{{U}_{\mathrm{br}}}}^{2}}{{\varepsilon_{\mathrm{r},\mathrm{SiC}}}\cdot{\varepsilon_0}\cdot{\mu_{\mathrm{n},\mathrm{SiC}}}\cdot{{{E}_{\mathrm{c,SiC}}}}^{3}}}{R_{\mathrm{on,sp},\mathrm{SiC}} = \frac{4\cdot{{1.2\,\mathrm{k}\mathrm{V}}}^{2}}{{9.7}\cdot{8.85\times10^{-12}\,\mathrm{F}/\mathrm{m}}\cdot{0.09\,\mathrm{m}^{2}/\mathrm{(V}\mathrm{s)}}\cdot{{2.5\times10^{8}\,\mathrm{V}/\mathrm{m}}}^{3}}}{R_{\mathrm{on,sp},\mathrm{SiC}} = 4.77\times10^{-8}\,\Omega\mathrm{m}^{2}}
+\pbcheck{About 80 µm in silicon and 9.6 µm in silicon carbide with the default values.}
+\pbcheck{About 1.5e-5 Ω·m² (150 mΩ·cm²) for silicon and 4.8e-8 Ω·m² (0.48 mΩ·cm²) for silicon carbide: a factor of about 320. Real devices are several times above these ideal limits, but the ratio is why a 1200 V SiC MOSFET is so much smaller than a silicon one, and why silicon needs a bipolar device (the IGBT) at that voltage.}
+\end{workedexample}

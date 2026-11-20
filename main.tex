@@ -1,6 +1,6 @@
 % Build: latexmk (see .latexmkrc), PDF in build/main.pdf
 % Structure: book.yaml -> generated/chapters.tex (node tools/export.mjs)
-\documentclass[11pt,paper=17cm:24cm,DIV=11,BCOR=8mm,twoside,open=right,
+\documentclass[fontsize=10.5pt,paper=17cm:24cm,DIV=11,BCOR=8mm,twoside,open=right,
   headings=small,bibliography=totoc,index=totoc]{scrbook}
 \usepackage{preamble/book}
 \input{generated/registry}
@@ -30,4 +30,5 @@
 
 \backmatter
 \printbibliography
+\printtodos
 \end{document}

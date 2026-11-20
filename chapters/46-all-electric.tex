@@ -1,0 +1,173 @@
+\chapter{An all-electric world}
+\label{chap:all-electric}
+
+The previous chapter looked at ways of moving power without a wire and of collecting it from space. This last chapter returns to the ground and to demand. Two changes are in progress on the load side. A new kind of consumer, the data centre that runs artificial intelligence, is small in total but large at each site and quick in its behaviour. A much older ambition, to move cars, heating and industry from burning fuel to using electricity, would make the grid carry a larger part of the world's energy than it ever has. The two are taken in turn, with one rule kept throughout: what is already real is kept apart from what is plausible, and both from what is speculative.
+
+\section{A new load: the data centre}
+
+\subsection{Small in total, large at each site}
+
+Computing has always used electricity. What has changed in the last few years is the pace. The training and the daily use of large AI models need many specialised processors (graphics processing units and similar accelerators) running together, and each rack of them draws far more power than the servers of a decade ago. Data centres are built or extended to host them, and they are asked to connect to the grid in months, while the lines and substations that supply them take years.
+
+Grid engineers care about this load for three reasons, none of which is the global total. The total is still a few per cent of world electricity at most. The load is \emph{concentrated}, in a few regions and often in a single substation area. It is \emph{large per site}: one campus can ask for hundreds of megawatts, comparable to a large industrial plant or a small city. And it is \emph{new}: a transmission operator that has planned for flat or falling demand for fifteen years suddenly receives connection requests that exceed its forecast.
+
+Two uncertainties must be kept apart. Part of the variation among estimates is \emph{measurement}: operators publish little, so even the present value is estimated. Part is \emph{projection}: how many accelerators will be installed, how efficient they will be, and how much of the demand software efficiency will absorb. Each figure below is given with the kind of number it is.
+
+\subsection{The power chain}
+
+A data centre is a building of computers with a power supply and a cooling system attached. Electricity enters from the grid at medium or high voltage and is stepped down by transformers. It passes through an \emph{uninterruptible power supply} (UPS), batteries that carry the load for the seconds or minutes before generators start, and is distributed to racks, where power supplies convert it to the low direct voltages that chips use. Nearly all of the electricity ends as heat. The cooling system (chillers, fans, pumps, sometimes liquid cooling of the chips) has to remove that heat, and uses electricity in turn.
+
+\fig{fig-data-centre-chain}
+
+The standard measure of the overhead is the \emph{power usage effectiveness}, the ratio of the energy entering the facility to the energy used by the IT equipment itself:
+
+\eqn{power-usage-effectiveness}
+
+A value of 1 would mean that everything goes to computing; the excess over 1 is what goes to cooling, conversion losses, lighting and the like. The best hyperscale sites report values of about 1.1, while surveys of the industry as a whole have given averages of roughly 1.5 to 1.6. \todo{check: best hyperscale PUE around 1.1 (operator-published figures) and Uptime Institute global survey averages of about 1.5 to 1.6; year of each survey}
+
+The metric has limits. It says nothing about how much computation is obtained per kilowatt-hour of IT energy, and it can be improved by moving energy from the facility to the IT side, for example with fans inside the servers rather than in the room. It also ignores water use, which for evaporative cooling is a separate and important constraint.
+
+The energy a site uses over a period follows from its power and the time, as in \eqr{energy-constant-power}. That holds for constant power. A real data centre is nearly constant during a training run and varies with the time of day for inference. As an illustration with assumed numbers, a site with an IT load of \qty{100}{\mega\watt} and a PUE of 1.3 draws \qty{130}{\mega\watt} from the grid. Over a year of \qty{8760}{\hour} at that constant power it uses $130 \times 8760$ megawatt-hours, about \qty{1.14}{\tera\watt\hour}.
+
+\problem{data-centre-energy}
+
+\subsection{Training, inference and the global figures}
+
+\emph{Training} builds the model. It runs on a cluster of thousands of accelerators, for weeks, at a high and nearly constant power. \emph{Inference} is the use of the model to answer queries. Each query needs far less energy than training, but there are very many of them, and their number is the part that grows with adoption. Published estimates differ on which of the two dominates over a model's life, and the answer depends on how widely the model is used. \todo{check: that estimates of the training and inference split differ, and that inference is argued to be the larger share for widely used models; cite a source}
+
+The International Energy Agency (IEA) published a report, \emph{Energy and AI}, in April 2025. It estimates that data centres used about \qty{415}{\tera\watt\hour} of electricity in 2024, roughly 1.5 per cent of world electricity consumption, and projects about \qty{945}{\tera\watt\hour} by 2030 in its base case. \todo{check: IEA, \emph{Energy and AI}, April 2025: about 415 TWh in 2024, about 1.5 per cent of global electricity, about 945 TWh by 2030 in the base case; wording and the shares of the United States, China and Europe} The projection is a scenario, not a forecast. The report itself gives other cases, with higher and lower growth, and the spread comes from assumptions about hardware, efficiency and demand. The 2024 figure is an estimate with an uncertainty of its own, and the 2030 figure is a conditional one.
+
+\subsection{Concentration}
+
+The load is not spread like the population. In the United States, northern Virginia is the largest data-centre region in the world, and its utility and the regional transmission operator have had to plan for a very large increase in connected load. \todo{check: Northern Virginia as the largest data-centre market; Dominion Energy and PJM load forecasts including data centres} In Ireland, data centres accounted for about a fifth of the country's metered electricity consumption in recent years, according to the national statistics office. \todo{check: Ireland Central Statistics Office, share of metered electricity used by data centres (about 21 per cent in 2023); year and figure} The operator there has introduced rules on where new data centres can connect and what they must provide, because the grid of the Dublin area could not supply more. \todo{check: EirGrid restriction on new data-centre connections in the Dublin area, and the regulator's decision of 2021--2022 on a connection policy; dates and wording}
+
+Queues are a related problem. In many regions the time from a connection request to energisation is several years, because it needs new lines, transformers and generation, and because many requests are speculative: the same project may be requested at several sites. \todo{check: that connection queues and duplicate or speculative requests are a reported problem for data-centre load in the US; cite a utility or regulator} A queue that counts every request overstates the real growth, which is another reason for caution with load forecasts.
+
+\subsection{How the load behaves}
+
+A conventional industrial load changes slowly, and a population of homes averages out. A data centre differs in two ways.
+
+The first is \emph{sudden loss of load}. Data centres protect their computers with UPS systems and generators, and are set to disconnect from the grid and run on their own supply if the grid voltage is disturbed. If many are in the same area, a fault on a transmission line can make them all disconnect at once. An incident review by NERC, the North American reliability organisation, describes such an event in July 2024 in northern Virginia: after a line fault, about \qty{1500}{\mega\watt} of data-centre load switched to backup together, and the grid had to absorb the sudden loss. \todo{check: NERC incident review of the July 2024 northern Virginia event, about 1,500 MW of data-centre load transferred to backup after a 230 kV line fault; month, size and name of the report}
+
+From the grid's side this is the mirror of the loss of a generator: a surplus of power in a region, with an effect on frequency and voltage.
+
+\fig{fig-load-loss-event}
+
+The relation between the imbalance and the quasi-steady frequency deviation is \eqr{steady-state-frequency-deviation}, met in \cref{chap:stability-classes} and developed with the controls of \cref{chap:low-inertia}. As an illustration with assumed numbers, in a system whose frequency response is \qty{1000}{\mega\watt} per \qty{0.1}{\hertz}, a loss of \qty{1500}{\mega\watt} of load would raise the frequency by about \qty{0.15}{\hertz}, if the response were the only thing acting. The numbers are illustrative and are not from the incident. In a large interconnection such as the eastern North American system, \qty{1500}{\mega\watt} is small against the total, so the frequency effect is limited. In a smaller grid, or in a region with weak voltage support, the same event would be more serious.
+
+The second difference is \emph{fast swings}. Training clusters can change their power quickly: the accelerators work together in steps, and the power can fall when a step ends, or when a job stops or restarts, then rise again. Swings of tens of per cent of the site's power within seconds have been reported, with a possible match to the natural frequency of nearby generators, which would be a stress on them. \todo{check: reports of fast power swings in AI training clusters and their possible interaction with generator torsional modes; cite a source (NERC or hyperscaler publication of 2024--2025)}
+
+\subsection{Flexibility}
+
+The same load that creates the problem also holds part of the answer. Part of the computation does not need to be done at a given time, and can be moved to when the grid has a surplus, or to another region. Data centres hold batteries and generators that can in principle support the grid, if the contracts and the control allow it (\cref{chap:renewables-storage}). Some utilities and system operators have started to offer faster connection to a site that accepts to be curtailed at times of stress, and some pilots have been reported. \todo{check: flexible data-centre connection pilots and proposals (for example studies of curtailment-tolerant load, Duke University, 2025)} A plan that counts only the maximum load of a site misses this. One that counts on flexibility without a contract makes the opposite mistake.
+
+\section{Electrifying everything}
+
+\subsection{From amber to everything}
+
+This book began with amber that attracts straw. The first networks of the 1880s, met in \cref{chap:war-of-the-currents}, carried electricity for light, and then for motors and trams. For a century and a half the share of electricity in what people use has grown, slowly, while the fuels that supply heat and transport stayed mostly outside the grid: petrol and diesel in vehicles, gas and oil in boilers, coal and gas in industrial furnaces.
+
+Electricity is about a fifth of final energy consumption worldwide, according to the IEA. \todo{check: IEA figure for the electricity share of total final consumption, about 20 per cent, and the year} Scenarios that reach net-zero emissions around mid-century, such as the IEA's, show that share rising to about half by 2050. \todo{check: IEA \emph{Net Zero by 2050} roadmap (2021, updated 2023): electricity share of final energy in 2050, about 50 per cent} These are scenarios and not forecasts. They describe what would have to happen to reach a target, and the real path depends on policy, costs and choices that have not been made.
+
+The grid is involved because of a simple argument. If the electricity is produced without burning fuel (wind, sun, water, nuclear), then moving a use from fuel to electricity removes its emissions at the source. That is the reasoning behind electrification. It places a new task on the grid: to carry a larger part of the world's energy than it ever has.
+
+\subsection{More electricity, but not more energy}
+
+The first surprise is in the size. A petrol car turns a minor part of the fuel's energy into motion at the wheels, and the rest leaves as heat from the engine and exhaust. An electric drive turns most of the battery's energy into motion. As illustrative ranges, about 25 to 30 per cent for the engine of a petrol car over a typical cycle, and about 85 to 90 per cent for the electric motor and its converter, from battery to wheels. \todo{check: typical tank-to-wheel efficiency of combustion cars (about 20 to 35 per cent) and battery-to-wheel for electric vehicles (about 80 to 90 per cent); source such as fueleconomy.gov or the IEA Global EV Outlook}
+
+The electricity must also be produced and delivered, with losses in generation, networks and charging, so the comparison should be made from primary energy to the wheel. Even so, an electric vehicle uses several times less primary energy per kilometre in many scenarios. This is why the total energy used falls as a sector electrifies, even if the electricity needed rises. With the efficiency \sym{efficiency}, the energy supplied for a given useful output is the useful energy divided by \sym{efficiency}, so doubling the efficiency halves the energy bought.
+
+\fig{fig-energy-service}
+
+\subsection{Heat pumps}
+
+A resistive heater converts all its electricity to heat by the Joule effect (\cref{chap:ohm-and-joule}) and cannot do better than one unit of heat for each unit of electricity. A \emph{heat pump} does not make heat. It moves heat from outside, through a refrigeration cycle, to the inside of a building, and the work it takes is the electricity. Its measure is the coefficient of performance, the heat delivered to the building over the work supplied:
+
+\eqn{cop-definition}
+
+Seasonal values of 3 to 4 are commonly quoted for good air-source units in temperate climates, which means 3 to \qty{4}{\kilo\watt\hour} of heat delivered per kilowatt-hour of electricity. \todo{check: seasonal performance factors for air-source heat pumps in European climates (about 3 to 4), IEA \emph{The Future of Heat Pumps}, 2022} The physical limit for any machine that pumps heat from a cold source at temperature $\Theta_\mathrm{c}$ to a warm sink at $\Theta_\mathrm{h}$, both in kelvin, is the Carnot value:
+
+\eqn{carnot-heat-pump}
+
+Two things follow. First, the limit is set above all by the \emph{temperature lift}, the difference between the two temperatures, which sits in the denominator. Heating a house at \qty{293}{\kelvin} (\qty{20}{\celsius}) from outdoor air at \qty{273}{\kelvin} (\qty{0}{\celsius}) allows a Carnot COP of $293/20 \approx 14.7$. The same house with outdoor air at \qty{263}{\kelvin} (\qty{-10}{\celsius}) allows $293/30 \approx 9.8$. Real machines reach a fraction of the limit, about a third to a half, which gives 5 to 7 and 3 to 5. The numbers are round, and the trend is the point. \todo{check: typical fraction of Carnot reached by commercial air-source heat pumps (about 0.3 to 0.5)}
+
+Second, the colder the day, the lower the COP, and the more electricity is needed at the very moment when the building needs the most heat. This is the root of the winter peak problem below. A heat pump that delivers heat at a lower temperature, for instance for a floor-heating system at \qty{35}{\celsius} instead of radiators at \qty{60}{\celsius}, has a smaller temperature difference to bridge and so a higher COP.
+
+\fig{fig-heat-pump-cop}
+
+Over a year, the average heat pump drawing \qty{1}{\kilo\watt\hour} of electricity delivers more than \qty{3}{\kilo\watt\hour} of heat, but in the coldest hour it may deliver 2. In energy terms heat pumps reduce the demand; in power terms they concentrate it. The energy of a load at constant power is \eqr{energy-constant-power}, and for planning, the product of the average power and the hours says nothing of the peak. The next problem converts a heat demand into electricity at two outdoor temperatures.
+
+\problem{heat-pump-electricity}
+
+The same coefficient, run the other way round, sets the price of keeping a superconducting cable cold (\cref{chap:superconductors-quantum}).
+
+\problem{hts-cable-cooling}
+
+\subsection{What gets electrified}
+
+\emph{Transport.} Cars, vans, buses and increasingly trucks, with batteries; trains and trams with overhead lines already. Aviation and long-distance shipping are harder: batteries are too heavy for long flights, and the likely routes involve fuels made with electricity. \todo{check: that electrolysis-based fuels (hydrogen, ammonia, synthetic fuels) are the main candidate for aviation and shipping in IEA scenarios}
+
+\emph{Buildings.} Heat pumps for space heating and hot water, electric cooking, and air conditioning, which is already electric and grows with warmer climates.
+
+\emph{Industry.} Low-temperature heat, below about \qty{200}{\celsius}, can be produced by industrial heat pumps. Higher temperatures need electric furnaces, boilers or other electric heating techniques, where available. \todo{check: temperature ranges for industrial heat pumps (about 100 to 200 °C commercially, higher in development)} Steelmaking is a large case: \emph{electric arc furnaces} melt scrap with electricity, and for steel from iron ore one route uses hydrogen to reduce the ore, the hydrogen being produced by the \emph{electrolysis} of water. Electrolysis makes a fuel for uses that cannot take electricity directly, and it costs energy, since a fraction of the electricity is lost in the conversion. \todo{check: electrolyser efficiency, about 60 to 70 per cent on a lower-heating-value basis} Electrolytic hydrogen is therefore more useful where there is no alternative, and wasteful where there is.
+
+\subsection{What the grid must become}
+
+\emph{More energy, but less than the energy it replaces.} Electricity demand grows by the amount that the electric devices need, and not by the amount of the fuels they displace. Growth of several per cent a year for decades, in some scenarios, means building generation, networks and storage on a scale not seen since the postwar decades. \todo{check: IEA projections of global electricity demand growth to 2030 and 2050, and whether to quote a figure}
+
+\emph{More peak.} Energy is not the hard part; power is. A cold snap makes every heat pump in a region draw its maximum at once, at a lower COP, on the coldest evening. Evening charging of vehicles, when people come home, overlaps with the existing evening peak. A network sized for the peak of today could not take the peak of an electrified society without reinforcement of cables and transformers in the distribution networks and the substations behind them (\cref{chap:grid-today}). Meanwhile new loads of another kind arrive, those of the first section of this chapter.
+
+\emph{More flexibility.} The same devices offer the means to cope. A battery in a vehicle is a store, and charging can be delayed and spread over the night (\emph{smart charging}), or reversed (\emph{vehicle-to-grid}, the car as a source). \todo{check: vehicle-to-grid status, which markets and regulations allow it, and the battery-wear trade-off} A heated building is a store of heat. Hot-water tanks, and industrial processes that can wait, offer more. The idea is to make demand follow supply. Stationary storage is discussed in \cref{chap:renewables-storage}. What matters for \cref{chap:low-inertia} is that all this flexible load and storage can respond in seconds, not only over hours, and must be controlled securely, without creating a new synchronised peak when thousands of devices react to the same signal.
+
+\emph{More transmission.} Wind and sun are far from cities in many countries, and a larger share of the energy comes from them. HVDC links (\cref{chap:power-electronics}) and AC reinforcement of the transmission network (\cref{chap:grid-today}) bring the power in. Building a line takes a decade in many countries, and lines are often the slowest part. When the right of way is the scarce resource, solutions that carry more power through the same corridor come into play, from uprating existing lines to the superconducting cables of \cref{chap:superconductors-quantum} in the densest cities.
+
+\emph{More distribution capacity.} Most of the new devices connect at the low-voltage level, where the networks were designed for a smaller load and, in many places, for flows in one direction. Rooftop solar adds flows in the other direction. The distribution grid, once the passive end, becomes active, and needs measurements and control that it did not have: the subject of the digital twins of \cref{chap:ai-and-cyber} at that level.
+
+\emph{More reliability.} When transport, heating, communication, water pumping and industry depend on a single carrier, an outage stops all of them together. A house heated by gas and lit by electricity can still be heated in a power cut, and a house with a heat pump cannot. The cost of failure grows with dependence. That is the lesson of the major blackouts and of the Iberian event of \cref{chap:blackouts}, where the loss of supply for hours stopped trains, traffic lights and pumps. \todo{check: effects of the 28 April 2025 blackout on transport and services, as stated in the reports} It argues for resilient design: backup supply for essential services, black-start capability, and the ability of homes and neighbourhoods to ride through.
+
+\section{What is real, what is plausible, what is speculative}
+
+The two changes of this chapter share one habit of honesty: the size of the future is a bet, and the present is not. The summary below keeps the three levels apart.
+
+\begin{towardgrid}
+\emph{AI demand.} Established: a fast-growing, concentrated load has been connected in a few regions, and the sudden-loss event has been documented. Operators and regulators have started to add requirements: ride-through (staying connected in a disturbance), reporting and rules for connection. Plausible: sites with their own generation and storage, designed to be partly independent of the grid; more requirements for ride-through and for the power ramp rate; compute scheduled according to the state of the grid, for part of the load. Uncertain: the size of the demand in 2030 and later. Efficiency gains in hardware and software could, as in earlier periods of computing, absorb a large part of the growth, or the volume could grow faster than efficiency. Anyone quoting a single number for 2030 or 2035 is making a bet. Whatever the total, the grid problem is local, quick and concrete: connecting several hundred megawatts at one place, and keeping the system stable when it moves. The learned models of \cref{chap:ai-and-cyber} will, in an ironic loop, be used to operate a grid that the AI load is straining.
+
+\emph{Electrification.} Real today: electric cars are a large and growing share of sales in some countries, heat pumps are the main new heating technology in several, and electric arc furnaces make a large part of the steel in some regions. \todo{check: electric-vehicle share of new car sales (IEA Global EV Outlook), heat-pump sales trends, arc-furnace share of steel production by region} Smart charging and demand response exist in pilots and in tariffs. Plausible: electricity near half of final energy in a few decades in some regions, if policies and networks follow; aggregated flexible loads providing frequency services; electrolytic hydrogen in a few industrial uses. Speculative: complete electrification of aviation and long-haul shipping with batteries; widespread vehicle-to-grid as a main balancing resource. How fast any of this goes is uncertain, and the scenarios of the IEA and others differ.
+\end{towardgrid}
+
+\begin{magnitudes}
+\begin{itemize}
+  \item PUE: about 1.1 at the best hyperscale sites, roughly 1.5 to 1.6 on average across the industry.
+  \item An assumed site of \qty{100}{\mega\watt} of IT load at a PUE of 1.3: \qty{130}{\mega\watt} from the grid, about \qty{1.14}{\tera\watt\hour} over a year.
+  \item Data centres worldwide, according to the IEA: about \qty{415}{\tera\watt\hour} in 2024 (roughly 1.5 per cent of world electricity), about \qty{945}{\tera\watt\hour} by 2030 in its base case, which is a scenario.
+  \item Sudden loss of data-centre load in northern Virginia in July 2024: about \qty{1500}{\mega\watt}.
+  \item Drive efficiency: about 25 to 30 per cent for a petrol engine, about 85 to 90 per cent for an electric motor with its converter.
+  \item Heat pump: a seasonal COP of 3 to 4 for good air-source units; a Carnot limit of about 14.7 at \qty{0}{\celsius} outdoors and 9.8 at \qty{-10}{\celsius}, with real machines at a third to a half of it.
+  \item Electricity in final energy: about a fifth today, about half by 2050 in net-zero scenarios.
+\end{itemize}
+\end{magnitudes}
+
+\section{Looking back}
+
+The book began with a resin that picks up straw and a stone that picks up iron, two curiosities that nobody had reason to connect. Gilbert kept them apart, and the amber's property came to be called electric charge. Coulomb's measurements gave the force between charges a law, and the pile of Volta gave a steady current. Ørsted's needle and Ampère's currents tied electricity to magnetism, and Faraday's induction turned the tie into a way of making electricity. Maxwell gathered the whole into one set of equations, which carried waves as well. Heaviside and the telegraph brought the equations onto the line.
+
+Then the story left the laboratory. Dynamos and motors, the war of the currents, the rotating field and three-phase power built the networks that carry electricity to everyone. Phasors, per-unit models, symmetrical components and the swing equation gave engineers the means to describe those networks and to ask whether they stay in step. Stability, voltage and frequency, interconnection and the grid of today followed, then the power electronics, the generation and the storage that are changing it, and the converters that now form and follow the grid, with the instabilities that come with them. Protection, measurement, blackouts, intelligence and security showed how a grid is watched and how it fails. The last steps went to the edge of what is known: superconductors, quantum computing, power without a wire and from space, and, in this chapter, a society that asks the grid for everything.
+
+The pages of this chapter are the least settled in the book, and they are marked so. The laws, however, do not change with the use. The laws of Ohm, the swing equation and the equations of the line apply to a heat pump as they did to a lamp. Each step in understanding electricity let a new use grow, and each new use asked more of the grid. The work for the engineers of the coming decades is to apply the same physics at a larger scale and with less margin for error.
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item International Energy Agency, \emph{Energy and AI}, April 2025. \todo{check: title and date}
+  \item IEA, \emph{Net Zero by 2050: A Roadmap for the Global Energy Sector}, 2021, and its 2023 update. \todo{check: titles and years}
+  \item IEA, \emph{World Energy Outlook}, latest edition, for electricity's share of final consumption. \todo{check: edition and the figure used}
+  \item IEA, \emph{The Future of Heat Pumps}, 2022. \todo{check: title and year}
+  \item IEA, \emph{Global EV Outlook}, annual. \todo{check: edition}
+  \item NERC, incident review on the July 2024 loss of data-centre load in northern Virginia. \todo{check: exact title, date, and whether it is the incident review or a Level 2 alert}
+  \item ENTSO-E Expert Panel, \emph{Grid Incident in Spain and Portugal on 28 April 2025: Final Report}, 20 March 2026.
+  \item Uptime Institute, \emph{Global Data Center Survey} (annual), average PUE series. \todo{check: title and years}
+  \item Central Statistics Office (Ireland), \emph{Data Centres Metered Electricity Consumption}, annual releases. \todo{check: title and years}
+  \item C. Belady et al., \emph{PUE: A Comprehensive Examination of the Metric}, The Green Grid, 2012. \todo{check: authors and year; also ISO/IEC 30134-2 for the standardised definition}
+  \item P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994 (frequency response to a sudden imbalance).
+  \item D.~J.~C. MacKay, \emph{Sustainable Energy: Without the Hot Air}, UIT Cambridge, 2008, for the comparison of heat pumps, electric cars and combustion engines. \todo{check: that the book covers these comparisons, and the pages}
+\end{itemize}

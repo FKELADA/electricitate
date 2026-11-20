@@ -1,0 +1,305 @@
+\chapter{Short circuits, earthing and lightning}
+\label{chap:faults-and-earthing}
+
+\Cref{chap:electromagnetic-transients} left the simulation of fast phenomena in the hands of the time-domain programs. This chapter turns to the events that those programs, and the engineers who use them, are mostly asked about: the faults. A fault is the worst thing a network can do to its own equipment, and the next chapter will be about the devices that must detect it and clear it. Before such a device can be chosen or set, three things have to be known. How large the current of a short circuit can be. How the way the neutral is tied to earth changes that current and the voltages around it. And how a surge, from lightning or from a switching operation, travels on a line and meets the insulation. The chapter takes them in this order: the short-circuit current of the standard IEC 60909, the neutral earthing of medium- and high-voltage networks, the earthing systems of low-voltage installations, and then insulation coordination.
+
+\section{The short-circuit current}
+
+\subsection{What a fault asks of the equipment}
+
+A short circuit is the largest current that the network can produce, and every device on its path must carry it or interrupt it. Breakers must open on it. Bus-bars feel electrodynamic forces that try to bend them. Cables heat. Transformers and earthing systems take their share. The relays that detect the fault need to know two numbers: the \emph{largest} current, to dimension the equipment, and the \emph{smallest}, to be sure that they will still see it. One calculation has to answer both, and it has to be standard, since a manufacturer's rating and an engineer's study must speak of the same number.
+
+\dated{1988} Before 1988 each country had its own method. \todo{check: national methods before IEC 909, for example VDE 0102 in Germany and the ANSI/IEEE C37 series in North America} The IEC standard of that year, now \textbf{IEC 60909}, chose a method that is the same at every voltage level and that does not need a load-flow solution first. \todo{check: IEC 909:1988, renumbered 60909-0:2001, second edition 2016} It replaces the network by an \emph{equivalent voltage source} at the fault and uses conservative factors in place of the real pre-fault state. It is not the only method. North American practice, based on ANSI/IEEE C37, treats the ratio of reactance to resistance and the decay of the machines differently, and a time-domain simulation (\cref{chap:grid-simulation}) can give the exact answer for one given case.
+
+\subsection{The equivalent voltage source}
+
+Superposition says that the change a fault causes in the network is the same as if a voltage source were applied at the fault point, equal to the voltage that existed there before the fault with its sign reversed, the other sources being turned off. IEC 60909 takes this as its starting point and fixes the voltage to be that of the network, scaled by a \emph{voltage factor} \sym{voltageFactor} that takes up the tolerance of the real voltage. The initial symmetrical current of a three-phase fault is then Ohm's law with the short-circuit impedance \sym{impedance} of the network seen from the fault, a phase voltage over a phase impedance:
+
+\derive{initial-short-circuit-current}
+
+\fig{fig-ik-equivalent}
+
+The factor is chosen for the case at hand. The \emph{maximum} current, used to size equipment, takes the largest value: 1.05 in low-voltage networks of \qty{6}{\percent} tolerance, 1.10 for the \qty{10}{\percent} tolerance of some low-voltage networks and for medium and high voltage. The \emph{minimum} current, used to set relays, takes the smallest: 0.95 in low voltage and 1.00 above. \todo{check: IEC 60909-0 voltage factors c\_max 1.05 / 1.10 and c\_min 0.95 / 1.00 for low voltage, c\_max 1.10 and c\_min 1.00 for medium and high voltage}
+
+The impedance \sym{impedance} collects, in ohms and at the voltage of the fault, the grid (from its short-circuit power), each transformer (from its short-circuit voltage \sym{shortCircuitVoltage}, \cref{chap:network-models}), each line, and each machine with its subtransient reactance, which governs the first instant of \eqr{sudden-short-circuit} (\cref{chap:machine-models}). The standard multiplies the impedances of transformers and of generators by correction factors, to account for the way the real operating state differs from the assumed one. \todo{check: correction factors K\_T for network transformers and K\_G, K\_S for generators and power-station units in IEC 60909-0} The short-circuit power of the bus, \eqr{short-circuit-power} (\cref{chap:low-inertia}), is the same quantity seen in volt-amperes.
+
+\subsection{The other kinds of fault}
+
+A three-phase fault is symmetrical. The others are not, and they are computed from the three sequence networks of \cref{chap:three-phase-tools}, connected according to the type of fault. For a fault from one phase to earth the three networks are in series, and the current is \eqr{slg-fault-current}. The zero-sequence reactance in it depends on the earthing of the neutral, which the next two sections examine, for medium and high voltage and for low voltage in turn. The phase-to-phase fault, with the positive and negative impedances equal, gives $\sqrt{3}/2$ times the three-phase current. \todo{check: I''\_k2 = (sqrt(3)/2) I''\_k3 when Z1 = Z2} This is why the three-phase current is usually the largest, unless the zero-sequence impedance is smaller than the positive one.
+
+The four shunt faults, with the equations of \cref{chap:three-phase-tools} that give the current when a fault impedance $Z_\mathrm{f}$ is present, are these. In the standard, the voltage that drives each of them is the equivalent source $c\,U_\mathrm{n}/\sqrt{3}$ in place of the pre-fault phase voltage.
+
+\begin{center}
+\begin{tabular}{@{}p{3.2cm}p{4.6cm}p{5.4cm}@{}}
+\hline
+Fault & Sequence networks & Current \\
+\hline
+Three-phase & positive & \eqr{initial-short-circuit-current}; with $Z_\mathrm{f}$, \eqr{three-phase-fault-impedant} \\
+Phase-to-phase & positive and negative in series & \eqr{pp-fault-impedant} \\
+Phase-to-earth & positive, negative and zero in series & \eqr{slg-fault-current}; with $Z_\mathrm{f}$, \eqr{slg-fault-impedant} \\
+Two-phase-to-earth & positive in series with negative in parallel with zero & \eqr{dlg-fault-impedant} \\
+\hline
+\end{tabular}
+\end{center}
+
+The standard computes the largest current of each type, with the voltage factor $c_\mathrm{max}$, for the equipment, and the smallest, with $c_\mathrm{min}$, for the relays. \todo{check: IEC 60909-0 gives the initial symmetrical currents I''\_k3, I''\_k2, I''\_k2E and I''\_k1, with c\_max and c\_min} Calculations for equipment use \emph{bolted} faults. Relays must also see the \emph{impedant} ones, through an arc or through the soil. A fault resistance of \qty{10}{\ohm} cuts the current of a \qty{20}{\kilo\volt} bus, with the data of the worked example of \cref{chap:three-phase-tools}, from \qtyrange{6}{10}{\kilo\ampere} to about \qty{1}{\kilo\ampere}. One of hundreds of ohms, such as a tree or a conductor on dry ground, leaves less than the load current of a feeder: the case of the high-impedance faults. The protection that sees them is the subject of \cref{chap:protection-digital}.
+
+\subsection{The DC component and the peak}
+
+The initial symmetrical current is the RMS value of the AC part. But a fault arrives at a random instant, and the current in an inductive circuit cannot jump (\cref{chap:circuits}). It is the sum of the AC part and a DC component that decays with the time constant $L/R$ of the circuit. At worst the two add up in the first half-cycle, and the peak reaches a multiple of the AC peak that depends on the ratio of resistance to reactance of the impedance seen from the fault:
+
+\derive{short-circuit-peak-factor}
+
+\fig{fig-peak-factor}
+
+The peak current, which loads the bus-bars with force and which a breaker must be able to \emph{make} on, is then
+
+\derive{peak-short-circuit-current}
+
+\fig{fig-asymmetric-fault-current}
+
+For a meshed network the choice of $R/X$ is not unique, and the standard gives three methods, the safest of which uses the ratio at the fault point multiplied by a safety factor. \todo{check: IEC 60909-0 methods a, b and c for the peak factor in meshed networks, with the factor 1.15 for method b} Close to generators the current decays during the first cycles, as in the following figure. The \emph{breaking current} $I_\mathrm{b}$, which the breaker must interrupt a few tens of milliseconds after the fault, is then lower than the initial one: far from generators it is equal to it, and nearer a factor, given by curves in the standard, reduces it. \todo{check: breaking current I\_b = mu I''\_k near a generator, mu from the standard's curves; I\_b = I''\_k far from generators} The \emph{steady-state} current $I_\mathrm{k}$, after the transients, matters to thermal effects, together with a \emph{thermal equivalent} current.
+
+\fig{fig-sm-short-circuit}
+
+\problem{short-circuit-20kv-bus}
+
+\begin{towardgrid}
+The standard assumes that every source behaves like a machine, a voltage behind a reactance. A converter limits its current to about 1.1 to 1.5 times its rating (\cref{chap:grid-forming}), and its response is a matter of control, not of the physics of a rotor. The 2016 edition and later work take wind and solar plants into account, \todo{check: IEC 60909-0:2016 provisions for converter-connected power plants (type 3 and 4 wind turbines, PV) and the IEC technical report on the subject} and grid codes specify the fault current that each plant must inject. As conventional plants retire, the short-circuit power falls. This is \emph{system strength} in the language of operators. It hinders protection, which counts on a few times the rated current to trip, and the control of the converters themselves (\cref{chap:converter-stability}).
+
+Short-circuit power can be raised where it is wanted, with synchronous condensers (\cref{chap:low-inertia}), or limited where it is too high, with series reactors, split busbars or fault-current limiters (superconducting versions are met in \cref{chap:superconductors-quantum}). The calculation is a snapshot: the same network has many topologies, and the study must find the one that gives the worst case for each device. The current, finally, is what protection works with: the largest value sizes the breakers, the smallest sets the relays.
+\end{towardgrid}
+
+\begin{magnitudes}
+\begin{itemize}
+  \item A \qty{400}{\kilo\volt} bus with a short-circuit power of \qty{60}{\giga\volt\ampere} has an initial current of $60\times10^{9}/(\sqrt{3}\cdot 400\times10^{3})$ = \qty{87}{\kilo\ampere}. The largest breakers are rated \qtyrange{50}{63}{\kilo\ampere}, so such a bus is split or limited. \todo{check: ratings of 400 kV breakers up to 63 kA, and of 20 kV switchgear 16 to 25 kA, low-voltage 10 to 100 kA}
+  \item On a \qty{20}{\kilo\volt} bus with $Z$ = \qty{0.8}{\ohm} and $R/X$ = 0.1, the worked example finds \qty{15.8}{\kilo\ampere} and a peak of \qty{39}{\kilo\ampere}.
+  \item The peak factor goes from 2 (pure reactance) to 1 (pure resistance): 1.86 at $R/X$ = 0.05, 1.42 at 0.3. Transmission networks have the smaller ratios and cables the larger.
+\end{itemize}
+\end{magnitudes}
+
+\section{Neutral earthing of medium- and high-voltage networks}
+
+\subsection{The neutral is a choice}
+
+The star point of the transformer that feeds a medium-voltage network can be tied to earth by a wire, by a resistor, by a coil, or not at all. In normal operation it makes no difference: the currents are balanced and nothing flows through it. The difference appears at an earth fault, the most frequent fault of all. The way back for the fault current is through the neutral or, if there is none, through the capacitances of the lines. The choice therefore sets the earth-fault current, the voltage that the healthy phases carry, the touch voltages near the fault, whether the arc dies out by itself, and what the protection can see. No choice is best for everything, hence four families.
+
+A word about names. This section concerns the \emph{source neutral of a network} above \qty{1}{\kilo\volt}. The earthing systems TN, TT and IT of the section after it concern the exposed metal parts of an \emph{installation}, at low voltage, and the safety of the person who touches them. They are related, since an IT system is an isolated neutral, but they answer another question.
+
+\subsection{From isolated to compensated}
+
+The first networks left the neutral isolated, which keeps the supply on after a first earth fault. But as networks grew, and the capacitive current with them, an earth fault in air could stay alight and then restrike every half-cycle. This \emph{arcing ground} was a source of overvoltages that damaged insulation. \todo{check: arcing grounds and the overvoltages of intermittent earth faults in the early networks, in the books of Willheim and Waters or Lehtonen and Hakola} \dated{1917} In 1917 the German engineer Waldemar Petersen patented a tunable coil, placed between the neutral and earth, which cancels the capacitive current at the fault, and the arc goes out. The patent is DE 304823; the first coil was installed at Pleidelsheim in 1917, and Petersen's first paper followed in 1919. The ``Petersen coil'', also called the arc-suppression coil or the ground-fault neutraliser, is still the basis of compensated networks. Solid earthing, meanwhile, took over at high voltage, where it allows lower insulation levels and rapid clearing, and resistance earthing arrived to limit the damage of faults in cable networks.
+
+\subsection{Four ways of earthing}
+
+In the sequence networks of \cref{chap:three-phase-tools}, the earthing of the neutral appears in the zero-sequence impedance seen from the fault. A neutral impedance $Z_\mathrm{n}$ appears as $3Z_\mathrm{n}$, as the fault impedance does in \eqr{slg-fault-impedant}. Four cases follow, in order of decreasing earth-fault current.
+
+\paragraph{Solidly earthed.} The neutral is joined directly to earth. The zero-sequence impedance is small, and the earth-fault current is of the order of the three-phase current or above: kiloamperes at medium voltage. The healthy phases hardly rise, since the earth-fault factor of \eqr{earth-fault-factor} equals 1 when $X_0 = X_1$. This saves insulation, and it is why solid earthing is the rule at high and extra-high voltage, where ``effective earthing'' lets surge arresters and transformer insulation be sized for less than the line voltage. \todo{check: effective earthing with earth-fault factor not above 1.4 and the saving of insulation at 110 kV and above} The price is a large fault current, large touch and step voltages near the fault, and fast tripping on every earth fault, even a transient one.
+
+\paragraph{Resistance (or reactance) earthed.} An impedance between neutral and earth limits the current to a chosen value, and the fault current becomes resistive. A resistor limits it to a few hundred amperes, up to a thousand or two. \todo{check: typical limits 300 A for overhead and 1000 A or more for cable networks at 20 kV in France; 1000 A in UK 11 kV} The damage at the fault, the touch voltage and the stress on the cables are then limited, while the current stays large enough to be measured and to trip a relay selectively. The resistive current damps the transient overvoltages, and a low-resistance neutral is common in industrial networks and in the cable networks of cities. A reactance does the same limiting but does not damp, and is used less.
+
+\paragraph{Isolated neutral.} There is no connection. After a solid fault on phase a, the healthy phases b and c charge through their capacitances to earth, and the fault carries the sum of their currents, 90° ahead of the voltage:
+
+\derive{isolated-neutral-earth-current}
+
+\fig{fig-isolated-neutral-phasors}
+
+The current is capacitive, the same whichever phase is faulted, and the network keeps working: the line voltages, which feed the loads, are unchanged. The potentials to earth are not. The neutral is displaced by the phase voltage, and the two healthy phases rise to the line voltage, $\sqrt{3}$ times their normal value (the earth-fault factor of \eqr{earth-fault-factor} tends to $\sqrt{3}$ when $X_0$ grows without limit). The insulation must be rated for it, and the situation can be kept for some hours only. \todo{check: continued operation allowed during an earth fault in isolated and compensated networks, typically up to 2 hours in the Nordic and German practice} If the fault has a resistance, the displacement of the neutral, called the \emph{residual voltage}, falls:
+
+\derive{isolated-neutral-residual-voltage}
+
+For \qty{60}{\kilo\metre} of \qty{20}{\kilo\volt} cable ($C_0 = \qty{15}{\micro\farad}$), the residual voltage is halved by a fault resistance of \qty{120}{\ohm} and falls to \qty{14}{\percent} at \qty{500}{\ohm}. It is by this voltage that the fault is detected (\cref{chap:protection-digital}), so a large network, with a large $C_0$, sees only the lower fault resistances. The capacitive current is of the order of \qty{3}{\ampere} per kilometre of \qty{20}{\kilo\volt} cable and \qty{0.05}{\ampere} per kilometre of overhead line, so it is the cable that makes it grow.
+
+An arc in air extinguishes by itself at a current zero if this current is small: a few amperes to some tens of amperes, according to the voltage. \todo{check: limits of the capacitive earth-fault current for self-extinction of the arc, around 5 to 10 A and up to several tens of amperes depending on the voltage level and the standard} Above this the arc persists or restrikes, and intermittent earth faults raise overvoltages of a few times the phase voltage on the network. \todo{check: overvoltage factors of 2.5 to 3.5 reached by intermittent (restriking) earth faults in isolated networks, Peters and Slepian theory}
+
+\paragraph{Compensated (resonant) earthing.} A coil of inductance $L_\mathrm{p}$ between neutral and earth carries, at the fault, the current $U/\omega L_\mathrm{p}$, which lags the voltage by 90° and so opposes the capacitive current. The two cancel when the coil is tuned on the three capacitances in parallel:
+
+\derive{petersen-coil-inductance}
+
+\fig{fig-petersen-compensation}
+
+What remains at the fault is the \emph{residual current}, the difference of the two when tuning is not perfect:
+
+\derive{compensated-residual-current}
+
+To this are added an active part that tuning cannot remove, from the losses of the coil and of the network, and harmonic currents, together some \qtyrange{2}{5}{\percent} of the capacitive current. \todo{check: active and harmonic part of the residual current of a compensated network, typically 2 to 5 percent of the capacitive current} Because the capacitance changes when lines are switched in and out, the coil must be re-tuned: with taps, with a plunger core moved by a motor, or with several coils in parallel, under an automatic controller that finds the resonance by watching the neutral displacement. A network is run slightly \emph{detuned}, with the coil current a little above the capacitive current, to stay away from the resonance, which would raise the neutral voltage in normal operation through the small unbalance of the line capacitances. \todo{check: usual detuning of 5 to 10 percent overcompensation} A resistor in parallel with the coil, switched in for a moment after the fault, raises the active component that some protections need. The arc goes out by itself, even for a capacitive current of hundreds of amperes, since what remains is small and the voltage across the gap recovers slowly. \todo{check: self-extinction of the arc in compensated networks for large capacitive currents, thanks to the small residual current and the slow rise of the recovery voltage}
+
+\problem{compensated-cable-network}
+
+A network that is partly cable, as in this example, can be run in this way as long as the coil tracks the network. The four arrangements are compared in the figure and the table.
+
+\fig{fig-neutral-earthing-options}
+
+\begin{center}
+\begin{tabular}{@{}p{2.1cm}p{3.2cm}p{2.4cm}p{3cm}p{2.6cm}@{}}
+\hline
+Earthing & Earth-fault current & Healthy phases & The arc & Protection \\
+\hline
+Solid & kA, as the three-phase fault & about 1.0 to 1.4 times & persistent & simple, fast tripping \\
+Resistance & hundreds of A, chosen & up to $\sqrt{3}$ & persistent, damped & overcurrent, selective \\
+Isolated & capacitive, a few A to hundreds of A & $\sqrt{3}$ & self-extinguishing if small & voltage, directional \\
+Compensated & a few A to tens of A, residual & $\sqrt{3}$ & self-extinguishing, even if large & wattmetric, transient \\
+\hline
+\end{tabular}
+\end{center}
+
+Practice differs by country, and it changes. In France the \qty{20}{\kilo\volt} networks are earthed through an impedance that limits the earth-fault current, and the overhead networks are moving to compensated neutral. \todo{check: neutral earthing of the French 20 kV distribution, by impedance limiting to 300 A (overhead) or 1000 A (cable), and the conversion of rural overhead networks to compensated neutral by Enedis} In Germany, medium-voltage networks are mostly compensated, with some low-resistance earthing in the cities, \todo{check: share of compensated and low-resistance networks in German MV} and the Nordic countries have extensive compensated or isolated networks. \todo{check: Norway, Sweden and Finland MV practice} In the United Kingdom, resistance earthing is common at \qty{11}{\kilo\volt} and \qty{33}{\kilo\volt}, with solid earthing at \qty{132}{\kilo\volt} and above. In North America, distribution feeders have a multi-grounded neutral conductor, which is solid earthing, and industrial plants use resistance. \todo{check: UK MV practice and North-American multi-grounded four-wire distribution}
+
+\section{Earthing systems: TN, TT and IT}
+
+\subsection{What goes wrong in an installation}
+
+Take a washing machine with a metal case. The insulation of one conductor inside it ages and fails, and the live conductor touches the case. Nothing seems to happen: the machine works, the case sits at the potential of the live wire, and the first person who touches it and a tap closes the circuit through their body. The current that matters for a person is small. The effects start at a few milliamperes, and the heart is at risk from some tens of milliamperes in a fraction of a second. \todo{check: IEC 60479 thresholds, perception at about 0.5 mA, let-go limits around 10 mA, ventricular fibrillation risk from about 30 mA for durations of the order of a second} The conventional limit for a touch voltage that may be sustained is \qty{50}{\volt} in dry conditions, and \qty{25}{\volt} in wet or special places. \todo{check: IEC 60364 conventional touch voltage limits 50 V a.c. and 25 V in special locations}
+
+Two ideas answer the danger. The first is to \emph{bond} the exposed metal parts together and \emph{earth} them, so that no two parts that can be touched at once differ by much. The second is to decide how the fault current returns to the source, and to arrange for a device to cut off the supply quickly. The ways of doing it are the \textbf{earthing systems} of IEC 60364. \todo{check: IEC 60364-1 and 60364-4-41 as the references for earthing systems and protection against electric shock} They are named with two letters taken from the French. The first says how the \emph{source} is related to earth: T for \emph{terre} (directly earthed) or I for \emph{isolé} (isolated, or earthed through a high impedance). The second says how the \emph{exposed conductive parts} of the installation are earthed: T for \emph{terre} (by their own electrode) or N for \emph{neutre} (by a connection to the source's neutral). \todo{check: origin of the letters T, N, I from the French terre, neutre, isolé}
+
+\subsection{TN: a fault is a short circuit}
+
+In a TN system the star point of the source is earthed, and the exposed parts are connected to it by a protective conductor (PE). A fault from a phase to a frame then closes a loop of metal only: phase conductor out, protective conductor back.
+
+\fig{fig-earthing-tn}
+
+Its current is limited by the loop impedance \sym{impedance}, which includes the source's own impedance and that of the conductors:
+
+\derive{fault-loop-current}
+
+It is large, tens or hundreds of amperes in a \qty{230}{\volt} installation, with a loop impedance of a few tenths of an ohm to some ohms. An ordinary breaker or fuse clears it, provided the current exceeds the value that trips the device in the time that the standard requires: \qty{0.4}{\second} for final circuits of \qty{230}{\volt}/\qty{400}{\volt}, and up to \qty{5}{\second} for distribution circuits. \todo{check: IEC 60364-4-41 maximum disconnection times for TN systems, 0.4 s at 230 V phase-to-earth for final circuits up to 32 A, 5 s for distribution circuits} This sets a maximum \emph{length} of cable for each breaker, because the loop impedance grows with it. There are three variants, according to what the neutral conductor N and the protective conductor PE do.
+
+\begin{itemize}
+  \item \textbf{TN-S}: N and PE are separate all the way from the source to the load.
+  \item \textbf{TN-C}: a single conductor, PEN, plays both roles all the way. It saves a conductor, but a break in it can put the line voltage on the frames, and residual-current devices cannot work.
+  \item \textbf{TN-C-S}: PEN upstream, split into N and PE at the origin of the installation. It is common on public networks in several countries. \todo{check: TN-C-S used in the UK as PME, and widely in Germany and elsewhere}
+\end{itemize}
+
+\subsection{TT: a fault is a small leak through the soil}
+
+In a TT system the source and the installation each have their own earth electrode, and there is no wire between the two. The fault current closes through the ground, through the two electrodes in series.
+
+\fig{fig-earthing-tt}
+
+The frame then sits at the voltage across the installation's electrode, a divider of the phase voltage:
+
+\derive{tt-touch-voltage}
+
+With electrodes of \qty{10}{\ohm} and \qty{40}{\ohm} on a \qty{230}{\volt} network this is \qty{184}{\volt}, while the current is only \qty{4.6}{\ampere}, a fraction of the trip current of the breaker, as the worked example below shows. The breaker does not see the fault, and the frame stays at a dangerous voltage. TT therefore \emph{requires} a \textbf{residual-current device} (RCD). It sums, in a ring-shaped transformer, the currents in all the live conductors. In a healthy circuit they cancel, and any current that leaves through a fault, a frame or a person shows up as a difference, which trips the device at its rated residual current. This sets the largest earth resistance that can be accepted:
+
+\derive{rcd-earth-resistance-limit}
+
+For \qty{50}{\volt} and \qty{300}{\milli\ampere} that is \qty{167}{\ohm}; for \qty{30}{\milli\ampere}, \qty{1.67}{\kilo\ohm}. A modest electrode will do, which makes TT cheap to build for houses. It is also a \emph{local} arrangement: the fault of a neighbour does not appear on the frame of the next house.
+
+\problem{tt-earth-fault-rcd}
+
+\subsection{IT: the first fault is almost nothing}
+
+In an IT system the source is isolated from earth, or earthed through a high impedance, and the frames are earthed locally.
+
+\fig{fig-earthing-it}
+
+After a first fault from a phase to a frame there is no return path to the source except the small capacitances of the cables to earth. The current is a few milliamperes at most, and no one is endangered. The supply is \emph{not} interrupted. An \textbf{insulation monitoring device}, which typically injects a small signal between the network and earth and watches the resistance of the insulation, gives an alarm, and maintenance has time to find the fault. A second fault, on another phase, would be a short circuit through the earthing wires, and would trip the protection. The second fault must be avoided, which is why the first is to be located and cleared.
+
+\subsection{Which system, and where}
+
+The point of IT is \emph{continuity}. In operating theatres a supply that tripped at the first fault would switch off life-support equipment, and the standard asks for an IT arrangement in the most critical medical rooms, with an isolating transformer and a monitoring device. \todo{check: IEC 60364-7-710 requirement of a medical IT system for medical locations of group 2} The same logic applies in some process industries, in mines and on ships, where an interruption costs more than a maintenance visit.
+
+TT is the usual arrangement for homes and small buildings supplied from the public low-voltage network in France and in several other countries. TN-S and TN-C-S are common in the United Kingdom and Germany. \todo{check: TT as the usual arrangement of public networks in France, Belgium, Italy and others; TN-C-S in the UK; TN-S in Germany} A TN system has the advantage of a loop of low impedance, so that every protective device is an overcurrent device. Its disadvantage is that a fault current of hundreds of amperes flows in the metalwork of the building. A single site can use several systems, if its parts are separated by transformers.
+
+The same question is put for the neutrals of medium-voltage networks, earthed directly, through an impedance, through a tuned coil, or isolated. The answer sets the zero-sequence impedance of the network, and with it the earth-fault current of \eqr{slg-fault-current}.
+
+\section{Insulation coordination and lightning}
+
+\subsection{A wave on a wire}
+
+A lightning stroke on a line, or on its shield wire near it, injects a current of some tens of kiloamperes for tens of microseconds. \todo{check: typical lightning stroke current of the order of 30 kA median, with a front of a few microseconds and a tail of tens of microseconds} It does not appear as a steady voltage on the line. It travels along it as a wave, at nearly the speed of light, carrying a voltage equal to its current times the characteristic impedance of the line (\eqr{characteristic-impedance}, \cref{chap:heaviside-telegraph}). A stroke on a line sends half of its current each way. For a \qty{400}{\ohm} overhead line, a stroke of \qty{20}{\kilo\ampere} gives two waves of \qty{10}{\kilo\ampere}, so \qty{4}{\mega\volt} each, far above anything the insulation could withstand. In practice the voltage is limited because the insulator flashes over first. What the engineer asks is not whether surges will come, but what happens to the equipment when they do.
+
+An old defence exists against strokes. Benjamin Franklin proposed the lightning rod in the 1750s to carry a stroke to the ground without damage (\cref{chap:amber-and-lodestone}). \todo{check: Franklin's lightning rod, 1750s} On an overhead line the equivalent is the \emph{shield wire}, or \emph{ground wire}, run above the phase conductors and earthed at every tower. It intercepts the strokes that would otherwise hit the conductors and carries their current to earth through the tower.
+
+The discipline of \textbf{insulation coordination}, as now defined in IEC 60071, came from the need to choose, for each element of a network, the insulation level that it must withstand, so that the probability of a failure is acceptable and the cost of the insulation is not wasteful. \todo{check: IEC 60071-1 (definitions, principles and rules) and 60071-2 (application guide), current edition of part 1: 2019; North American equivalent IEEE Std 1313.1} The key is to \emph{coordinate}. It would be absurd to give a transformer ten times the insulation of the arrester that protects it, or to have an arrester that lets through more than the transformer can take.
+
+\subsection{Four kinds of overvoltage}
+
+The standard sorts overvoltages by shape and duration. \todo{check: IEC 60071-1 classes of voltages and overvoltages: continuous power-frequency, temporary, slow-front, fast-front, very-fast-front}
+
+\begin{itemize}
+  \item \emph{Temporary} overvoltages, at the power frequency or near it, last from a fraction of a second to hours. A phase-to-earth fault raises the voltage of the healthy phases, a sudden loss of load makes generators speed up, a long unloaded line rises by the Ferranti effect (\cref{chap:low-inertia}), and a resonance sustains harmonics (\cref{chap:converter-stability}).
+  \item \emph{Slow-front}, or \emph{switching}, overvoltages have fronts of tens to thousands of microseconds. They are created by closing or opening a line, a capacitor bank or a transformer.
+  \item \emph{Fast-front}, or \emph{lightning}, overvoltages have fronts of about a microsecond and tails of tens of microseconds.
+  \item \emph{Very-fast-front} transients, of tens of nanoseconds, occur in gas-insulated substations and in switching disconnectors.
+\end{itemize}
+
+\subsection{Standard impulses}
+
+Insulation is tested with standard waveforms rather than recorded ones. The lightning impulse, with a front time of \qty{1.2}{\micro\second} and a time to half value of \qty{50}{\micro\second}, is a double exponential, the discharge of an impulse generator:
+
+\derive{lightning-impulse-waveform}
+
+\fig{fig-lightning-impulse}
+
+The switching impulse is the same idea, \qty{250}{\micro\second} to peak and \qty{2500}{\micro\second} to half value. \todo{check: standard switching impulse 250/2500 us in IEC 60060-1} The values that the equipment must withstand are listed in the standard against its highest voltage $U_\mathrm{m}$. For \qty{420}{\kilo\volt}, for example, they are one of \qty{1300}{\kilo\volt}, \qty{1425}{\kilo\volt} or \qty{1550}{\kilo\volt} for the lightning impulse, and one of about \qty{1000}{\kilo\volt} for the switching impulse. \todo{check: IEC 60071-1 standard withstand voltages for Um = 420 kV: lightning impulse 1300, 1425, 1550 kV; switching impulse 850, 950, 1050 kV (the text says about 1000 kV for switching, while the standard's list is 850, 950, 1050 kV)} In North America the lightning withstand is called the \emph{basic insulation level} (BIL), and the switching one the \emph{basic switching impulse level} (BSL). \todo{check: BIL and BSL terms in IEEE Std C57 and 1313.1}
+
+\subsection{Reflection and transmission}
+
+What makes lightning dangerous in a substation is where the wave ends up. A wave travelling on a line of characteristic impedance \sym{characteristicImpedance}, and meeting another impedance $Z_2$ (a cable, a transformer, the end of the line), splits into a reflected and a transmitted wave. The ratio of the reflected wave to the incident one, at the junction, is the reflection coefficient:
+
+\eqn{surge-reflection-definition}
+
+Continuity of voltage and current at the junction gives its value in terms of the two impedances:
+
+\derive{surge-reflection-impedance}
+
+and, since the transmitted voltage is the incident one plus the reflected one:
+
+\derive{surge-transmitted-voltage}
+
+\fig{fig-reflection-factors}
+
+An open end gives a reflection of $+1$. Its limit is a very high impedance, which is what the winding of a transformer looks like to a steep front. The wave returns with the same sign, and the voltage there is \emph{twice} the incident one. A short circuit gives $-1$: the voltage at the end is zero. A cable of \qtyrange{30}{60}{\ohm} at the end of a line of \qtyrange{300}{500}{\ohm} reflects most of the wave with a negative sign and transmits a small fraction. \todo{check: typical surge impedance of overhead lines 300 to 500 ohm and of cables 30 to 60 ohm} A wave reflected from the end travels back, meets the incoming wave behind it and adds to it. With a steep front and a long line, the sum at the equipment can be much more than the protective level of the arrester.
+
+\problem{surge-at-cable-junction}
+
+\subsection{Surge arresters}
+
+An arrester is a non-linear resistor connected between the line and earth. Modern ones are stacks of zinc-oxide (ZnO) blocks whose resistance falls by orders of magnitude when the voltage passes a threshold. Below it there is a leakage current of milliamperes. Above it the surge current flows to earth and the voltage is \emph{clamped} at the \emph{protective level} $U_\mathrm{p}$, at a stated discharge current, of which \qty{10}{\kilo\ampere} or \qty{20}{\kilo\ampere} are common ratings. \todo{check: ZnO arresters, nominal discharge currents of 5, 10 and 20 kA, gapless design replacing silicon-carbide arresters with series gaps from about the 1970s to 1980s} The coordination rule is that the withstand level of the equipment exceeds $U_\mathrm{p}$ by a margin, which the standard sets from the probability and the uncertainty of the data. \todo{check: IEC 60071-2 coordination factor and safety factors, typically a margin of 15 to 25 percent} Because of the reflections, the voltage at the equipment is higher than at the arrester, by an amount that grows with the \emph{distance} between them and with the steepness of the front. Arresters are therefore installed as close as possible to the transformer terminals.
+
+\subsection{Shielding, and the two ways a line fails}
+
+A stroke can hit the phase conductor despite the shield wire: this is a \emph{shielding failure}, which happens when the shielding angle is too wide for the height of the tower. Or it can hit the tower top and cause a \emph{back-flashover}. The stroke current raises the potential of the tower, mainly by its current times the footing resistance, and if that exceeds what the insulator string can withstand, it flashes over from the tower to the conductor. The footing resistance, set by the earthing electrode of the tower, is therefore a design quantity of the line. It is the same kind of electrode as the one that holds a frame at a safe voltage in the previous section, here taking the surge current of a stroke. Typical shielding angles for high-voltage lines are about 20° to 30°. \todo{check: typical shielding angles of EHV and HV overhead lines, 20 to 30 degrees, smaller for higher towers}
+
+\begin{towardgrid}
+Undergrounding raises the capacitive current, and a network that was isolated or lightly compensated becomes one where the residual current has to be dealt with by a larger coil or by a different neutral. Power electronics offers a third path: a converter connected to the neutral that injects the missing current and cancels the \emph{whole} residual current, active part included. \todo{check: residual current compensation by a converter (e.g. the ground-fault neutraliser of Swedish Neutral, and similar products), first installations in Sweden and later in Germany} The choice of neutral decides which of the techniques of earth-fault protection works (\cref{chap:protection-digital}). It is made per network: a microgrid that can run islanded must be given a neutral of its own (\cref{chap:grid-forming}). In low voltage, converters such as those of an electric-vehicle charger (\cref{chap:markets-and-new-loads}) can produce DC leakage currents that blind an ordinary residual-current device. The standards distinguish several types of device according to the shape of the fault current they detect, and chargers are required to include DC protection. \todo{check: RCD types AC, A and B (or A with 6 mA DC detection) and their requirements for EV charging}
+
+For surges, a cable--line junction changes the surge impedance about tenfold, and the capacitance of long cables gives resonances that can excite switching overvoltages when they are energised. Switching in converters and HVDC links produces fast fronts and resonant overvoltages, and the fault-current limit of a converter is of little help to a surge: arresters and filters keep that role (\cref{chap:power-electronics}). None of this can be seen in a phasor model. Surge studies need the \emph{distributed} line model and a time step of tens of nanoseconds to microseconds (\cref{chap:network-models}, \cref{chap:electromagnetic-transients}). More intense storms, higher towers for new lines and new wind turbines, which attract strokes to their blades, put new demands on shielding and on the earthing of tall structures. \todo{check: lightning on wind turbines as a design and maintenance issue; no figure quoted}
+\end{towardgrid}
+
+\begin{magnitudes}
+\begin{itemize}
+  \item Earthing of medium voltage: for \qty{60}{\kilo\metre} of \qty{20}{\kilo\volt} cable the capacitive current is \qty{163}{\ampere} and the coil is \qty{0.225}{\henry}, carrying \qty{1.9}{\mega\volt\ampere} while the fault lasts. For \qty{60}{\kilo\metre} of overhead line the current is around \qty{3}{\ampere}. A resistor of \qty{40}{\ohm} at \qty{20}{\kilo\volt} passes about \qty{290}{\ampere} at the phase voltage of \qty{11.5}{\kilo\volt}. The usual limits of the healthy-phase voltage are 1.4 (effective earthing) and $\sqrt{3}$ (isolated).
+  \item Low-voltage installations: a phase voltage of \qty{230}{\volt}; a safe touch voltage of \qty{50}{\volt}; trip currents of \qty{30}{\milli\ampere} (personal protection) and \qty{300}{\milli\ampere} (fire and equipment protection); loop impedances of \qtyrange{0.1}{2}{\ohm} in TN; electrodes of \qtyrange{10}{100}{\ohm} in TT. A first-fault current in IT of a few milliamperes, from cables of a few hundred metres. A loop current in TN with \qty{0.4}{\ohm}: \qty{575}{\ampere}.
+  \item A lightning impulse of 1.2/\qty{50}{\micro\second} peaks after \qty{2.1}{\micro\second} and falls to half after \qty{50}{\micro\second}. The time constants of the double exponential are \qty{0.405}{\micro\second} and \qty{68.2}{\micro\second}.
+  \item A \qty{420}{\kilo\volt} network has a lightning withstand level of \qtyrange{1300}{1550}{\kilo\volt}, about four times its peak phase-to-earth voltage (\qty{343}{\kilo\volt}), and a protective level of the arrester at least a margin lower.
+  \item A surge of \qty{800}{\kilo\volt} reaching a cable of \qty{40}{\ohm} from a line of \qty{400}{\ohm} gives \qty{145}{\kilo\volt} on the cable and a reflection of \qty{-655}{\kilo\volt}. At a transformer seen as \qty{20}{\kilo\ohm} the voltage is \qty{1.57}{\mega\volt}.
+\end{itemize}
+\end{magnitudes}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item IEC 60909-0, \emph{Short-circuit currents in three-phase a.c. systems, Part 0: Calculation of currents}, 2nd ed., 2016; a 3rd edition appeared in 2026. \todo{check: title; check what the 2026 edition changes before citing its values}
+  \item IEC 60909-1 to -4 and IEC TR 60909-x (examples, data and application guides). \todo{check: parts and numbers}
+  \item IEC 60071-1, \emph{Insulation co-ordination, Part 1: Definitions, principles and rules}; IEC 60071-2, \emph{Part 2: Application guide}. \todo{check: editions and years}
+  \item IEC 60060-1, \emph{High-voltage test techniques, Part 1: General definitions and test requirements}. \todo{check: edition}
+  \item IEC 60364-1, \emph{Low-voltage electrical installations, Part 1: Fundamental principles, assessment of general characteristics, definitions}, and IEC 60364-4-41, \emph{Protection against electric shock}; IEC 60364-7-710, \emph{Requirements for special installations or locations: Medical locations}. \todo{check: titles, editions and years}
+  \item IEC TS 60479-1, \emph{Effects of current on human beings and livestock, Part 1: General aspects}. \todo{check: number, title, edition}
+  \item W. Petersen, German patent DE 304823, 1917, and his first paper on earth-fault compensation, 1919. \todo{check: exact title and journal of the 1919 paper before citing it}
+  \item C. L. Fortescue, ``Method of symmetrical co-ordinates applied to the solution of polyphase networks'', \emph{Transactions of the AIEE} 37(2) (1918).
+  \item R. Willheim and M. Waters, \emph{Neutral Grounding in High-Voltage Transmission}, Elsevier, 1956.
+  \item M. Lehtonen and T. Hakola, \emph{Neutral Earthing and Power System Protection}, ABB Transmit Oy, 1996. \todo{check: authors, title, publisher and year}
+  \item P. M. Anderson, \emph{Analysis of Faulted Power Systems}, IEEE Press, 1995.
+  \item P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994.
+  \item J. Machowski, J. W. Bialek and J. R. Bumby, \emph{Power System Dynamics: Stability and Control}, 2nd ed., Wiley, 2008.
+  \item J. L. Blackburn and T. J. Domin, \emph{Protective Relaying: Principles and Applications}, 4th ed., CRC Press, 2014.
+  \item A. R. Hileman, \emph{Insulation Coordination for Power Systems}, Marcel Dekker, 1999. \todo{check: publisher and year}
+  \item IEEE Std C37.010 and C37.5 (North American short-circuit method); IEEE Std C62.92 series (neutral grounding); IEEE Std 1313.1 and C62.22 (insulation coordination and metal-oxide arresters). \todo{check: numbers, titles and editions}
+  \item CIGRE Working Group 33.01, \emph{Guide to procedures for estimating the lightning performance of transmission lines}, Technical Brochure 63, 1991. \todo{check: number, title and year}
+  \item Schneider Electric, \emph{Cahier technique} on earthing systems in low-voltage networks. \todo{check: author, number, year; do not cite until checked}
+  \item NF C 15-100 (France) and BS 7671 (United Kingdom), national installation standards implementing the IEC 60364 series. \todo{check: numbers and editions}
+\end{itemize}

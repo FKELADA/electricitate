@@ -1,0 +1,15 @@
+% Generated from content/problems/ssr-series-compensation.yaml. Do not edit.
+\begin{workedexample}{Where does series compensation resonate?}\label{pb:ssr-series-compensation}
+A generator, its transformer and a long line have a total series reactance of $X_L = 100\,\Omega$ at $f = 50\,\mathrm{Hz}$. The line is compensated by a series capacitor of $X_C = 50\,\Omega$. Find the electrical resonance, the frequency the rotor sees, and the capacitor that would put the rotor's frequency at ${f}_{\mathrm{r}} = 20\,\mathrm{Hz}$, away from a torsional mode near 15 Hz.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the electrical resonance frequency.
+\item[(b)] Find the frequency it induces in the rotor.
+\item[(c)] Find the series capacitor that moves the rotor frequency to the given value.
+\end{enumerate}
+\solution
+\pbstep{The LC resonance of the series circuit. (\eqr{series-compensation-resonance})}{{f}_{\mathrm{er}} = {f}\cdot\sqrt{\frac{{X_C}}{{X_L}}}}{{f}_{\mathrm{er}} = {50\,\mathrm{Hz}}\cdot\sqrt{\frac{{50\,\Omega}}{{100\,\Omega}}}}{{f}_{\mathrm{er}} = 35.4\,\mathrm{Hz}}
+\pbstep{The rotor turns at f; a stator current at f\_er appears to it at the difference.}{{f}_{\mathrm{rot}} = f_\mathrm{rot} = f - f_\mathrm{er}}{{f}_{\mathrm{rot}} = {50\,\mathrm{Hz}}-{35.4\,\mathrm{Hz}}}{{f}_{\mathrm{rot}} = 14.6\,\mathrm{Hz}}
+\pbstep{The resonance that gives the wanted rotor frequency.}{{f}_{\mathrm{er},2} = f_\mathrm{er,2} = f - f_\mathrm{r}}{{f}_{\mathrm{er},2} = {50\,\mathrm{Hz}}-{20\,\mathrm{Hz}}}{{f}_{\mathrm{er},2} = 30\,\mathrm{Hz}}
+\pbstep{The capacitor for that resonance. (\eqr{series-compensation-resonance})}{X_{C,2} = {X_L}\cdot\left({\frac{{{f}_{\mathrm{er},2}}}{{f}}}\right)^{2}}{X_{C,2} = {100\,\Omega}\cdot\left({\frac{{30\,\mathrm{Hz}}}{{50\,\mathrm{Hz}}}}\right)^{2}}{X_{C,2} = 36\,\Omega}
+\pbcheck{About 35.4 Hz, 14.6 Hz (dangerously close to a 15 Hz shaft mode), and 36 Ω, that is 36 \% compensation instead of 50 \%.}
+\end{workedexample}

@@ -1,0 +1,160 @@
+\chapter{Small reactors and fusion}
+\label{chap:new-nuclear}
+
+The previous chapter looked at ways of keeping energy for long periods and of sharing it over long distances (\cref{chap:storing-and-sharing}). This chapter returns to a source that needs neither: a steady plant that burns almost nothing. Nuclear fission was described in \cref{chap:generation}, with its large reactors of a gigawatt and more. Two newer ideas are taken up here. The first is the small modular reactor, which asks whether a nuclear plant can be built in a factory, in small units, and still pay its way. The second is fusion, the process that powers the stars, which has been studied for a century and has not yet put one kilowatt-hour on a grid. For the grid, both are in the end thermal plants with a turbine and a synchronous generator, and that is where the chapter finishes.
+
+\section{Small modular reactors}
+
+\subsection{Small was first}
+
+The first nuclear reactors that produced electricity were small: Obninsk had \qty{5}{\mega\watt}, and Calder Hall \qty{50}{\mega\watt} per unit (\cref{chap:generation}). The plants then grew, to \qty{1}{\giga\watt} and more, because a larger unit cost less per kilowatt. Reactors of less than \qty{300}{\mega\watt} stayed in submarines and icebreakers, where they were built in a shipyard and had to be compact.
+
+\subsection{Why small again}
+
+The large reactors built in Europe and the United States since the 2000s ran years late and billions over budget. \todo{check: Olkiluoto 3 (Finland), Flamanville 3 (France), Vogtle 3 and 4 (USA): delays and cost overruns} The argument for small reactors is the reverse of the economies of scale. The same unit is built many times, in a factory, with the learning of a production line, and a small, quick project is financed instead of a very large, slow one. Nobody can yet say whether this works, since no design has been built in numbers.
+
+The International Atomic Energy Agency (IAEA) calls a reactor \emph{small} below \qty{300}{\mega\watt} of electricity per unit, and \emph{medium} from 300 to \qty{700}{\mega\watt}. \todo{check: IAEA definition, small up to 300 MWe, medium up to 700 MWe} \emph{Modular} means that a plant is made of several identical modules built in a factory, so that power is added one module at a time. \Cref{fig:fig-reactor-sizes} compares the sizes.
+
+\fig{fig-reactor-sizes}
+
+\subsection{The same cycle, at different temperatures}
+
+A small modular reactor (SMR) is a thermal plant. A reactor makes heat, a coolant carries it, and a turbine and a generator turn it into electricity. The Carnot limit, \eqr{carnot-efficiency}, fixes what the cycle can reach from its temperatures, and the temperature of the coolant sets the design (\cref{chap:power-stations}).
+
+\begin{itemize}
+  \item \emph{Light-water SMRs}, pressurised or boiling like most large reactors, keep the steam at 280 to \qty{300}{\celsius}, and the efficiency near 30 to \qty{35}{\percent}. \todo{check: light-water SMR net efficiencies 30 to 35 per cent}
+  \item \emph{High-temperature gas-cooled reactors} use helium and coated-particle fuel. They give heat at \qty{700}{\celsius} or more, so a steam cycle of higher efficiency, near \qty{40}{\percent}, and heat for industry. \todo{check: HTR-PM helium outlet about 750 degrees Celsius, efficiency about 42 per cent}
+  \item \emph{Other types} are still in development: sodium-cooled and molten-salt reactors, and micro-reactors of a few megawatts.
+\end{itemize}
+
+\subsection{Heat as well as power}
+
+Two thirds of the heat of a light-water plant is rejected, as the worked example below shows. A small reactor on an industrial site can send that heat, or steam taken before the turbine, to a process, to district heating, to desalination or to a high-temperature electrolyser (\cref{chap:markets-and-new-loads}). This raises the total use of the energy. The energy produced over time is, as for any plant, \eqr{energy-constant-power}, and the heat needed follows from the efficiency, \eqr{round-trip-efficiency} read as energy out over energy in.
+
+\problem{smr-thermal-power}
+
+\subsection{Passive safety}
+
+Many designs rely on gravity, natural convection and the properties of materials, not on pumps and electric supplies, to remove the decay heat that a reactor produces after shutdown. That heat is about 6 to \qty{7}{\percent} of full power at first (\cref{chap:generation}). A small core makes this easier, because the ratio of surface to volume is large, so heat leaves faster. Some designs put the reactor in a pool or underground, or seal it in a vessel without a pump, so that the loss of external power does not call for a diesel generator to hold safe conditions for days. \todo{check: NuScale design, natural circulation and passive decay-heat removal for an indefinite time without AC or DC power; BWRX-300, natural circulation and passive isolation condenser} This is a property of design, which regulators decide on. Nothing makes a reactor safe by physics alone.
+
+\subsection{The projects}
+
+The status of each project below changes quickly and must be checked at the time of reading.
+
+\begin{itemize}
+  \item \emph{Akademik Lomonosov} (Russia). A floating plant with two KLT-40S reactors of \qty{35}{\mega\watt} each, based on icebreaker reactors. It was connected to the grid at Pevek, in Chukotka, in December 2019, and entered commercial operation in 2020. \todo{check: Akademik Lomonosov, 2 x 35 MWe, grid connection December 2019, commercial operation May 2020, Pevek}
+  \item \emph{HTR-PM} (China). A high-temperature pebble-bed gas-cooled plant at Shidaowan, in Shandong. Two reactor modules feed one steam turbine of \qty{210}{\mega\watt}. It was connected to the grid in December 2021 and has been in commercial operation since December 2023. \todo{check: HTR-PM 2 x 250 MWt, one 210 MWe turbine, grid connection December 2021, commercial operation December 2023}
+  \item \emph{BWRX-300} (Canada). A boiling-water reactor of \qty{300}{\mega\watt} by GE Vernova Hitachi, chosen for the Darlington site in Ontario. The nuclear regulator granted a licence to construct the first unit in April 2025. The utility plans up to four, the first for about the end of 2029.
+  \item \emph{NuScale} (United States). A \qty{77}{\mega\watt} module that sits in a pool, with a design approved by the American regulator. Its first project, in Idaho, for a group of utilities, was cancelled in 2023 because of rising cost. \todo{check: any new NuScale project as of late 2026}
+  \item \emph{Others.} In China, Linglong One, a \qty{125}{\mega\watt} pressurised-water module at Changjiang, in Hainan, has been under construction since 2021. It had passed its non-nuclear steam tests by late 2025, without yet reaching commercial operation. \todo{check: Linglong One (ACP100), construction start July 2021 and expected operation date, re-check before publishing} In Britain, Rolls-Royce SMR was selected in 2025 for a first programme. \todo{check: Rolls-Royce SMR selected by Great British Energy - Nuclear, June 2025, 470 MWe design; check status}
+\end{itemize}
+
+\subsection{An ordinary plant, but smaller}
+
+From the grid side an SMR is a synchronous generator behind a step-up transformer, as \cref{fig:fig-smr-grid-connection} shows. It needs no grid-forming control: it is itself a machine with inertia, short-circuit current and a voltage regulator (\cref{chap:synchronous-machine}, \cref{chap:low-inertia}). It differs from a large reactor on three points.
+
+\fig{fig-smr-grid-connection}
+
+First, the biggest unit is smaller. The largest single loss that a grid must cover sets its reserves (\cref{chap:low-inertia}). A reactor of \qty{1600}{\mega\watt} is a hard case for a small system. A unit of 77 or \qty{300}{\mega\watt} is one that a smaller grid or an island can carry. Several modules on the same bus add up, and modules can be taken out one at a time for refuelling, so the plant never stops entirely. But a common-cause fault on the shared switchyard still removes them together, so the loss to be covered is that of the whole plant, not of a module.
+
+Second, flexibility is claimed, not shown. Designers state that SMRs can change power quickly to follow wind and solar (\cref{chap:renewables-storage}). Large French reactors do so, within limits (\cref{chap:generation}). Whether an SMR does it economically is a question of operation and cost: a plant whose cost is mostly fixed wants to run flat out.
+
+Third, the places where they fit are particular. One is the site of a retired coal plant, which has the transformer, the switchyard, the lines and a cooling source. Others are remote grids, mines, and industrial sites that need both heat and power (\cref{chap:grid-forming}). Another is a country that wants to add nuclear in steps. On a strong grid, where a large unit is accepted, the argument is weaker.
+
+\section{Fusion}
+
+\subsection{Where the stars get their energy}
+
+\dated{1920}In 1920 Arthur Eddington suggested that stars shine because they turn hydrogen into helium, which weighs a little less than the hydrogen it came from, the difference being released as energy. \todo{check: Eddington 1920, source of stellar energy; Bethe's carbon cycle and proton-proton chain, 1938--1939} Fusion of heavy hydrogen was observed in a laboratory in 1934. \todo{check: Oliphant, Harteck, Rutherford, Cavendish Laboratory, 1934, deuterium-deuterium fusion} After the Second World War several countries began secret programmes for controlled fusion, and in 1958 they published them at the Geneva conference on the peaceful uses of the atom. \todo{check: second Atoms for Peace conference, Geneva, September 1958}
+
+\subsection{Two ideas for holding a plasma}
+
+The Princeton physicist Lyman Spitzer proposed the stellarator in 1951. \todo{check: Spitzer, Princeton, stellarator, 1951} The Soviet \emph{tokamak}, a Russian acronym for a toroidal chamber with magnetic coils, was developed by Igor Tamm, Andrei Sakharov and colleagues in the 1950s. In 1968 the Kurchatov Institute reported temperatures that were later confirmed by a British team, and the design spread around the world. \todo{check: T-3 tokamak results announced 1968, confirmed with laser scattering by a British team in 1969}
+
+\subsection{Ignition}
+
+On 5 December 2022 the National Ignition Facility (NIF), in California, fired \qty{2.05}{\mega\joule} of laser energy at a capsule of deuterium--tritium and got \qty{3.15}{\mega\joule} of fusion energy out. It was the first time that a laboratory fusion experiment released more than was delivered to the target. The lasers drew far more electricity from the grid than that, so it was a scientific milestone, not a power plant. \todo{check: NIF laser wall-plug energy per shot about 300 MJ}
+
+\subsection{The reaction}
+
+The easiest fusion reaction joins deuterium (D, a proton and a neutron) and tritium (T, a proton and two neutrons) into helium-4 and a neutron (\cref{fig:fig-dt-reaction}).
+
+\fig{fig-dt-reaction}
+
+The masses of the four particles, taken from tables, show that the products weigh \qty{0.375}{\percent} less than the reactants. The lost mass is released as energy, by the relation of \eqr{mass-energy} that already served for fission in \cref{chap:generation}. For one reaction that is \qty{17.6}{\mega\electronvolt}. \todo{check: D-T reaction Q = 17.59 MeV, alpha 3.52 MeV and neutron 14.07 MeV} Because momentum is conserved, the light neutron takes four fifths, \qty{14.1}{\mega\electronvolt}, and the helium nucleus one fifth, \qty{3.5}{\mega\electronvolt}. One gram of the mixture gives \qty{337}{\giga\joule}, about \qty{94}{\mega\watt\hour}, against about \qty{24}{\kilo\joule} for a gram of coal. \todo{check: energy content of coal about 24 MJ/kg}
+
+\problem{fusion-dt-gram}
+
+\Cref{fig:fig-fuel-energy-density} sets this against other fuels.
+
+\fig{fig-fuel-energy-density}
+
+\subsection{Why it is hard}
+
+Two nuclei repel each other (Coulomb's law, \cref{chap:measuring-a-force}) and fuse only if they come very close. In a plasma they do so by thermal motion, so the gas has to be at 10 to \qty{20}{\kilo\electronvolt}, which is \qty{1e8}{\kelvin} to \qty{2e8}{\kelvin}. \todo{check: optimal D-T temperature about 10 to 20 keV, i.e. 100 to 200 million K} No material wall can touch it, so it is held by a magnetic field, a plasma being made of charged particles that follow field lines (\cref{chap:oersted-ampere}).
+
+\subsection{The Lawson criterion}
+
+For a plasma to be self-heating, the power of the helium nuclei that stay inside (the alpha particles, \qty{3.5}{\mega\electronvolt} each) has to cover the losses. John Lawson showed in 1955 that this needs a large enough product of three quantities: the number density of the fuel, its temperature, and the \emph{energy confinement time}, the time the plasma takes to lose its energy if heating stops. \todo{check: J. D. Lawson, Harwell, 1955 report, published 1957 in Proc. Phys. Soc. B 70, 6} For D--T near \qty{15}{\kilo\electronvolt} this \emph{triple product} must exceed about \qty{3e21}{\kilo\electronvolt\second\per\metre\cubed}. \todo{check: ignition triple product about 3e21 keV s/m\textasciicircum{}3 for D-T}
+
+A magnetic plasma gets there by being thin, about \num{e20} particles per cubic metre, a few millionths of the density of air, and held for seconds. An inertial one gets there by the opposite, a fuel compressed to about a thousand times the density of the liquid for a tenth of a nanosecond. \todo{check: NIF hot-spot fuel compressed to about 100 g/cm3, burn time about 100 ps} The ratio of fusion power out to heating power in is the gain $Q$. Ignition is the limit where the plasma heats itself.
+
+\subsection{Three routes}
+
+\begin{itemize}
+  \item \emph{Tokamak.} A toroidal field comes from external coils, and a poloidal field from a current in the plasma itself, driven like the secondary of a transformer by a central solenoid (\cref{chap:faraday-induction}). It is pulsed by nature, as a solenoid cannot ramp for ever.
+  \item \emph{Stellarator.} The twist comes from the shape of the coils alone. There is no plasma current, so no pulse limit, but the geometry is complicated and three-dimensional. Wendelstein 7-X, in Greifswald, Germany, is the largest one. \todo{check: Wendelstein 7-X, first plasma 2015, largest stellarator}
+  \item \emph{Inertial confinement.} Lasers or X-rays compress a capsule of fuel, as at NIF. The repetition rate is about one full-energy shot a day at most, and about ten a second would be needed in a plant. \todo{check: NIF shot rate, about one full-energy shot per day or less; inertial fusion energy plant repetition rate of order 10 Hz}
+\end{itemize}
+
+\fig{fig-tokamak}
+
+\subsection{ITER}
+
+The international tokamak at Cadarache, in France, is designed to produce \qty{500}{\mega\watt} of fusion power from \qty{50}{\mega\watt} of heating, that is $Q = 10$, for pulses of some hundreds of seconds. \todo{check: ITER design Q = 10, 500 MW, pulses of 400 s} Construction began around 2010, and the original first plasma of 2025 slipped. A re-baselined schedule presented in 2024 puts the start of research operation in 2034, full magnetic energy in 2036 and deuterium--tritium operation in 2039. \todo{check: any later re-baseline of the ITER schedule as of late 2026} It makes no electricity.
+
+\subsection{Magnets}
+
+The field in a tokamak is made by superconducting coils, as in \cref{chap:superconductors-quantum} but at far higher field. The coils of ITER use niobium--tin and niobium--titanium cooled to \qty{4}{\kelvin} with liquid helium. \todo{check: ITER magnets Nb3Sn (TF, CS) and NbTi (PF) at about 4 K} The fusion power density in a plasma at a given pressure grows as the fourth power of the magnetic field, so a stronger field allows a much smaller machine. This is the argument for the high-temperature superconductors, which carry the current at around \qty{20}{\kelvin} and have given test coils of \qty{20}{\tesla}. \todo{check: fusion power density scales as B\textasciicircum{}4 at fixed normalised pressure; Commonwealth Fusion Systems / MIT 20 T HTS coil test, 2021; SPARC first-plasma target}
+
+\subsection{Fusion and the grid}
+
+A fusion plant would be a thermal plant with a strange boiler. About four fifths of the energy leaves as neutrons, which stop in a \emph{blanket} of lithium-bearing material around the plasma. The blanket heats a coolant, which makes steam, and a turbine and a synchronous machine do the rest (\cref{chap:power-stations}), limited by \eqr{carnot-efficiency} like every steam plant. To the grid it would look like a large synchronous plant of about a gigawatt, with inertia, short-circuit current and a single-unit loss that sets the reserve (\cref{chap:low-inertia}). The blanket also has to breed the plant's own tritium: a plant that cannot breed cannot run.
+
+A tokamak has the opposite problem on the side of its power supplies. The magnet and heating systems draw power in pulses. The pulsed power of ITER reaches several hundred megawatts for tens of seconds, with a large swing in reactive power that its grid connection has to compensate with static VAr compensators. \todo{check: ITER pulsed power demand peaks of order 500 MW, reactive-power compensation with SVCs; steady-state demand about 120 MW} A power plant would in addition recirculate a fraction of its own output to heat the plasma and run the cryogenics. A pulsed plant would need a heat store between the blanket and the turbine to keep the output steady, or accept a cyclic output (\cref{chap:renewables-storage}).
+
+\subsection{What is real}
+
+Plasmas of tens of megawatts of fusion power have been produced for seconds in JET, in Britain, and the gain has passed one in an inertial experiment. \todo{check: JET 1997 16 MW (Q about 0.67); JET final D-T campaign, record 69 MJ in about 5 s, announced 2024; later NIF shots with higher yield, e.g. 8.6 MJ in 2025} No device has made net electricity, no plant has a blanket that breeds tritium, and the costs are unknown. Several private companies aim at demonstration devices in the early 2030s. \todo{check: private fusion companies and stated timelines, e.g. Commonwealth Fusion Systems ARC, Helion, as of late 2026} These are announcements. For planning, fusion belongs in scenarios of the second half of the century, not in a decade's capacity plan.
+
+\section{Orders of magnitude and the grid}
+
+\begin{magnitudes}
+\begin{itemize}
+  \item A light-water SMR of \qty{300}{\mega\watt} electric has a core of about \qty{900}{\mega\watt} thermal, refuels every two years or more and fits on a few hectares, against \qty{1600}{\mega\watt} electric and a large site for an EPR. \todo{check: BWRX-300 site footprint and refuelling interval}
+  \item Costs per kilowatt are not given here. Published estimates differ by large factors, and the only firm figures come from the first plants, which cost more than the targets. \todo{check: cost overruns and escalation reported for the NuScale UAMPS project (price per MWh) and for the first Darlington unit}
+  \item D--T fusion: \qty{17.6}{\mega\electronvolt} per reaction, \qty{94}{\mega\watt\hour} of heat per gram of fuel, plasma at 100 to 200 million kelvin.
+  \item A \qty{1}{\giga\watt} electric fusion plant, at a thermal efficiency of 35 to \qty{40}{\percent}, would produce some 2.5 to \qty{3}{\giga\watt} of fusion power. Burning at that rate it needs about \qty{0.5}{\kilo\gram} of tritium and \qty{0.3}{\kilo\gram} of deuterium a day, since each gram of fuel gives \qty{94}{\mega\watt\hour} of heat (as a check, \qty{3}{\giga\watt} for \qty{24}{\hour} is \qty{72}{\giga\watt\hour}, divided by \qty{94}{\mega\watt\hour} per gram, which is about \qty{770}{\gram}).
+  \item Deuterium comes from seawater, where it is about one hydrogen atom in 6\,500. \todo{check: deuterium abundance 0.0156 per cent of hydrogen atoms (1 in 6 400)} Tritium is radioactive, with a half-life of 12.3 years, and does not occur in quantity: it must be bred from lithium inside the plant by the neutrons themselves. \todo{check: tritium half-life 12.3 y; breeding n + Li-6 gives T + He-4 in the blanket}
+\end{itemize}
+\end{magnitudes}
+
+\begin{towardgrid}
+Both kinds of plant end in the same place as the steam plants of \cref{chap:power-stations}: a turbine, a synchronous generator and a step-up transformer. An SMR brings inertia, short-circuit current and a voltage regulator in units small enough for a modest grid, with a smaller single-unit loss than a large reactor, and with heat that can serve industry. Its flexibility and its cost remain to be shown. A fusion plant would be a large synchronous unit of about a gigawatt, with a blanket that must breed its own tritium, and a pulsed load on the supply side that the grid connection has to compensate. None is yet on a grid. The chapters on low-inertia grids (\cref{chap:low-inertia}) show why such steady synchronous units are valued, and the next chapter turns to the stresses that weather and the Sun place on the grid as a whole (\cref{chap:weather-and-storms}).
+\end{towardgrid}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item J. D. Lawson, ``Some criteria for a power producing thermonuclear reactor'', \emph{Proceedings of the Physical Society B} 70(1), 1957.
+  \item H. Abu-Shawareb et al. (Indirect Drive ICF Collaboration), ``Lawson criterion for ignition exceeded in an inertial fusion experiment'', \emph{Physical Review Letters} 129, 075001, 2022.
+  \item J. Wesson, \emph{Tokamaks}, Oxford University Press, 4th ed., 2011.
+  \item J. P. Freidberg, \emph{Plasma Physics and Fusion Energy}, Cambridge University Press, 2007.
+  \item Z. Zhang et al., ``Current status and technical description of Chinese 2 $\times$ 250 MWth HTR-PM demonstration plant'', \emph{Nuclear Engineering and Design} 239(7), 2009.
+  \item J. R. Lamarsh and A. J. Baratta, \emph{Introduction to Nuclear Engineering}, Prentice Hall, 3rd ed., 2001.
+  \item International Atomic Energy Agency, \emph{Advances in Small Modular Reactor Technology Developments}, a supplement to the IAEA Advanced Reactors Information System (ARIS), biennial.
+  \item OECD Nuclear Energy Agency, \emph{Small Modular Reactors: Challenges and Opportunities}, 2021.
+  \item World Nuclear Association, \emph{Small Nuclear Power Reactors}, information paper, regularly updated.
+  \item ITER Organization, \emph{ITER Research Plan} and the 2024 baseline documents, iter.org.
+  \item International Atomic Energy Agency, \emph{World Fusion Outlook}, annual.
+\end{itemize}

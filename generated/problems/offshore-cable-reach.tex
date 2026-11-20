@@ -1,0 +1,15 @@
+% Generated from content/problems/offshore-cable-reach.yaml. Do not edit.
+\begin{workedexample}{How far can an AC cable carry a wind farm's power?}\label{pb:offshore-cable-reach}
+\figinline{fig-hvac-cable-reach}
+A three-core submarine cable at $U_\mathrm{L} = 220\,\mathrm{kV}$ is rated $S = 380\,\mathrm{MVA}$ and has a capacitance of $C' = 180\,\mathrm{nF/km}$ per phase. Its reactive compensation is at the onshore end only. At what length is its whole rating taken up by charging current? A wind farm is $\ell = 80\,\mathrm{km}$ from shore: how much reactive power does the cable produce, and how much active power can it then deliver?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the critical length of the cable.
+\item[(b)] Find the reactive power produced by the cable at the wind farm's distance.
+\item[(c)] Find the active power the cable can deliver at that distance.
+\end{enumerate}
+\solution
+\pbstep{Charging power equal to the whole rating. (\eqr{cable-critical-length})}{{\ell}_{\mathrm{c}} = \frac{{S}}{{\omega}\cdot{C'}\cdot{{U_\mathrm{L}}}^{2}}}{{\ell}_{\mathrm{c}} = \frac{{3.8\times10^{8}\,\mathrm{VA}}}{{314\,\mathrm{rad}/\mathrm{s}}\cdot{1.8\times10^{-10}\,\mathrm{F}/\mathrm{m}}\cdot{{220\,\mathrm{k}\mathrm{V}}}^{2}}}{{\ell}_{\mathrm{c}} = 139\,\mathrm{k}\mathrm{m}}
+\pbstep{The reactive power produced by the capacitance over the actual length. (\eqr{line-charging-power})}{Q = {\omega}\cdot{C'}\cdot{\ell}\cdot{{U_\mathrm{L}}}^{2}}{Q = {314\,\mathrm{rad}/\mathrm{s}}\cdot{1.8\times10^{-10}\,\mathrm{F}/\mathrm{m}}\cdot{80\,\mathrm{k}\mathrm{m}}\cdot{{220\,\mathrm{k}\mathrm{V}}}^{2}}{Q = 2.19\times10^{8}\,\mathrm{var}}
+\pbstep{What remains of the rating for active power. (\eqr{apparent-power-pythagoras})}{{P}_{\mathrm{max}} = \sqrt{{{S}}^{2}-{{Q}}^{2}}}{{P}_{\mathrm{max}} = \sqrt{{{3.8\times10^{8}\,\mathrm{VA}}}^{2}-{{2.19\times10^{8}\,\mathrm{var}}}^{2}}}{{P}_{\mathrm{max}} = 311\,\mathrm{M}\mathrm{W}}
+\pbcheck{About 139 km, 219 Mvar (2.7 Mvar/km) at 80 km, and 311 MW, 82 \% of the rating. Past about 100 km most of the cable is carrying vars: reactors at both ends roughly double the reach, and beyond that offshore wind farms go to HVDC, whose cables carry no charging current in steady state.}
+\end{workedexample}

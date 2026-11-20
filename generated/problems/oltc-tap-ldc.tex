@@ -1,0 +1,19 @@
+% Generated from content/problems/oltc-tap-ldc.yaml. Do not edit.
+\begin{workedexample}{How many tap steps does a feeder need?}\label{pb:oltc-tap-ldc}
+\figinline{fig-feeder-tap-deadband}
+A $U_\mathrm{L} = 20\,\mathrm{kV}$ medium-voltage feeder leaves a substation whose transformer has an on-load tap changer with steps of $s_\mathrm{t} = 1.5\,\%$ of the primary turns; at the neutral tap its busbar voltage is $U_\mathrm{L} = 20\,\mathrm{kV}$. At peak the feeder carries $P = 8\,\mathrm{MW}$ and $Q = 2.4\,\mathrm{Mvar}$, and its total series impedance up to the last customer is ${R}_{\mathrm{f}} = 3\,\Omega$ and ${X}_{\mathrm{f}} = 4\,\Omega$. The voltage plan asks for at least $U_{\mathrm{L},\mathrm{min}} = 19\,\mathrm{kV}$ at the last customer. (a) What is the voltage drop along the feeder at peak? (b) How many whole steps must the tap changer raise the busbar? (c) With the busbar at that tap, the line-drop compensator is set to ${R}_{\mathrm{c}} = 1.8\,\Omega$ and ${X}_{\mathrm{c}} = 2.4\,\Omega$ (about 60 \% of the feeder). What compensated voltage does the regulator see?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the voltage drop along the feeder at peak.
+\item[(b)] Find the number of whole steps to raise the busbar.
+\item[(c)] Find the compensated voltage seen by the regulator.
+\end{enumerate}
+\solution
+\pbstep{Voltage drop along the feeder at peak, from its total resistance and reactance. (\eqr{voltage-drop-approx})}{\Delta U = \frac{{{R}_{\mathrm{f}}}\cdot{P}+{{X}_{\mathrm{f}}}\cdot{Q}}{{U_\mathrm{L}}}}{\Delta U = \frac{{3\,\Omega}\cdot{8\,\mathrm{M}\mathrm{W}}+{4\,\Omega}\cdot{2.4\times10^{6}\,\mathrm{var}}}{{20\,\mathrm{k}\mathrm{V}}}}{\Delta U = 1.68\,\mathrm{k}\mathrm{V}}
+\pbstep{The busbar must be as high as the limit at the last customer plus the drop.}{U_{\mathrm{L},\mathrm{req}} = U_\mathrm{min} + \Delta U}{U_{\mathrm{L},\mathrm{req}} = {19\,\mathrm{k}\mathrm{V}}+{1.68\,\mathrm{k}\mathrm{V}}}{U_{\mathrm{L},\mathrm{req}} = 20.7\,\mathrm{k}\mathrm{V}}
+\pbstep{Steps needed to move the busbar from the neutral-tap voltage to the required one (not necessarily a whole number). (\eqr{oltc-tap-voltage})}{n_\mathrm{t} = \frac{1-\frac{{U_\mathrm{L}}}{{U_{\mathrm{L},\mathrm{req}}}}}{{s_\mathrm{t}}}}{n_\mathrm{t} = \frac{1-\frac{{20\,\mathrm{k}\mathrm{V}}}{{20.7\,\mathrm{k}\mathrm{V}}}}{{0.015}}}{n_\mathrm{t} = 2.19}
+\pbstep{A tap changer moves in whole steps, so round up.}{n_{\mathrm{t},\mathrm{int}} = \lceil n_\mathrm{t} \rceil}{n_{\mathrm{t},\mathrm{int}} = \left\lceil{2.19}\right\rceil}{n_{\mathrm{t},\mathrm{int}} = 3}
+\pbstep{Busbar voltage at that tap. (\eqr{oltc-tap-voltage})}{{U}_{2} = \frac{{U_\mathrm{L}}}{1-{n_{\mathrm{t},\mathrm{int}}}\cdot{s_\mathrm{t}}}}{{U}_{2} = \frac{{20\,\mathrm{k}\mathrm{V}}}{1-{3}\cdot{0.015}}}{{U}_{2} = 20.9\,\mathrm{k}\mathrm{V}}
+\pbstep{Voltage seen by the regulator after the line-drop compensator subtracts its estimate of the drop. (\eqr{line-drop-compensation})}{U_{\mathrm{L},\mathrm{c}} = {{U}_{2}}-\frac{{{R}_{\mathrm{c}}}\cdot{P}+{{X}_{\mathrm{c}}}\cdot{Q}}{{{U}_{2}}}}{U_{\mathrm{L},\mathrm{c}} = {20.9\,\mathrm{k}\mathrm{V}}-\frac{{1.8\,\Omega}\cdot{8\,\mathrm{M}\mathrm{W}}+{2.4\,\Omega}\cdot{2.4\times10^{6}\,\mathrm{var}}}{{20.9\,\mathrm{k}\mathrm{V}}}}{U_{\mathrm{L},\mathrm{c}} = 20\,\mathrm{k}\mathrm{V}}
+\pbcheck{A drop of 1680 V (8.4 \%); 2.19 steps, so 3 steps; a busbar at about 20.94 kV (the last customer then has about 19.26 kV); and a compensated voltage of about 19.98 kV, within a few volts of a 20 kV set-point.}
+\pbcheck{The regulator therefore holds its set-point of 20 kV at the compensated point and lets the busbar rise to about 20.9 kV at peak. For a dead band, the total width must exceed one step (300 V here, 1.5 \%), otherwise the regulator hunts between two taps.}
+\end{workedexample}

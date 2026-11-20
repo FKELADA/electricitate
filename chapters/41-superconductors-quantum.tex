@@ -1,0 +1,163 @@
+\chapter{Superconductors and qubits}
+\label{chap:superconductors-quantum}
+
+The previous chapters were about intelligence and security: what a grid can learn from its data, and how it is defended. This chapter looks at two technologies that are further from the everyday grid. One is a material, the superconductor, which carries direct current with no resistance and could shrink the cables of dense cities. The other is a machine, the quantum computer, which could in principle speed up some of the calculations of an operator and would break part of the cryptography that protects the grid's communications. The two share a cold laboratory heritage, and they share a question that matters for a book about the future: what is already real, what is plausible, and what is still speculative. Each section keeps that distinction explicit.
+
+\section{Superconducting cables and fault-current limiters}
+
+\subsection{Mercury at 4.2 kelvin}
+
+\dated{1911}In 1911 Heike Kamerlingh Onnes, in Leiden, measured the electrical resistance of mercury cooled with liquid helium. Near \qty{4.2}{\kelvin} it dropped to a value too small to measure. \todo{check: Kamerlingh Onnes, Leiden, 1911, mercury, about 4.2 K} He had liquefied helium three years earlier, which is what made the experiment possible. The effect is called \emph{superconductivity}, and the temperature below which it appears is the \emph{critical temperature}.
+
+For seventy-five years the known superconductors needed liquid helium, an expensive and scarce coolant. They found their uses in laboratory magnets and medical scanners, not in power grids. In 1986 Georg Bednorz and Alex Müller reported superconductivity in a ceramic oxide of copper near \qty{35}{\kelvin}, and in 1987 a compound of yttrium, barium, copper and oxygen (YBCO) was shown to superconduct at about \qty{92}{\kelvin}. \todo{check: Bednorz and Müller 1986 (about 35 K, La-Ba-Cu-O); YBCO at about 92 K reported in 1987} That is above \qty{77}{\kelvin}, the boiling point of liquid nitrogen at atmospheric pressure. Nitrogen is cheap and abundant, and these \emph{high-temperature superconductors} (HTS) are the ones that matter for cables. ``High'' is relative: \qty{92}{\kelvin} is still about \qty{-181}{\celsius}.
+
+A conductor with no resistance has no Joule loss, the heating $p = R\,i^2$ of \eqr{joule-power} in \cref{chap:ohm-and-joule}, and it can carry a current density far above that of copper. A cable of small cross-section can then carry the power of a much larger conventional one. In a city, where every new corridor means digging, that is the interesting property.
+
+\subsection{What zero means, and what it costs}
+
+A superconductor has zero resistance for direct current, below its critical temperature, critical current density and critical magnetic field. Outside any one of the three limits the material leaves the superconducting state. For alternating current the picture is not as clean: the changing magnetic field causes losses inside the tapes (hysteresis and eddy currents), small compared with copper but not zero. These AC losses are a heat source inside the cold region, and they matter for the design.
+
+Whatever heat gets into the cold region, from the cryostat walls, the terminations, the AC losses and the pumping of the coolant, must be removed by a refrigerator working between the cold temperature $\Theta_\mathrm{c}$ and the surroundings $\Theta_\mathrm{h}$. The measure of a refrigerator is its \emph{coefficient of performance} (\sym{coefficientOfPerformance}, COP): the heat removed from the cold side per unit of electrical work supplied. Its precise definition is set out in \cref{chap:all-electric}, where the same ratio also describes heat pumps. For a refrigerator, the best value any machine can have, whatever its design, is the Carnot limit:
+
+\eqn{carnot-refrigerator}
+
+Take the cold side at \qty{70}{\kelvin} and the surroundings at \qty{300}{\kelvin}. As an illustration with round numbers, the Carnot value is $70/(300-70) \approx 0.30$, so at best one watt of work removes \qty{0.3}{\watt} of heat. Real cryocoolers at this temperature reach a fraction of the Carnot value, commonly stated as 10 to 30 per cent, so the electrical power needed per watt of heat removed is about 10 to \qty{30}{\watt}. \todo{check: typical fraction of Carnot reached by large cryocoolers at 65-80 K; check against a cryogenics reference or a cable project report} This figure is the central cost of the technology: every watt that leaks into the cable costs ten or more at the wall plug. The worked example of \cref{chap:all-electric} puts numbers on the cooling of a short cable.
+
+\subsection{Cable design}
+
+A typical HTS power cable is built in layers. \todo{check: general layout, which varies between manufacturers (coaxial three-phase, single-phase, warm or cold dielectric)} A central \emph{former} supports the superconducting tapes wound around it. The tapes are thin ceramic layers on a metal substrate, and they carry the phase current. Around them is a dielectric, often paper or polymer soaked in liquid nitrogen, then a second layer of tapes that carries the return or screening current, and the whole assembly sits inside a \emph{cryostat}: two concentric steel tubes with a vacuum and multilayer insulation between them. Liquid nitrogen is pumped through the cable, returned through a second channel or the same tube, and cooled again by a refrigeration station. The cable ends need \emph{terminations}, where the cold conductor meets the warm grid, and they are the main source of heat leaks, together with the cryostat walls.
+
+\fig{fig-hts-cable}
+
+Three effects follow for the network. First, the current rating of a given corridor can rise several times. Second, the cable has very low series resistance, so it takes a larger share of the flow in a meshed grid than a copper cable on the same route would, a point that the load flow of \cref{chap:lines-and-networks} has to represent. Third, the operating voltage can be lower for the same power: with a higher current at medium voltage, a \qty{110}{\kilo\volt} link may be replaced by one at \qty{10}{\kilo\volt} or \qty{20}{\kilo\volt}, which removes a transformer stage. \todo{check: that HTS cables are proposed to replace a voltage level, for example 110 kV by medium voltage, in the Essen and Munich projects}
+
+\subsection{Projects}
+
+The AmpaCity project in Essen is a 1 km three-phase cable at \qty{10}{\kilo\volt}, rated for about \qty{40}{\mega\watt}, installed by the utility RWE with Nexans. It connects two substations in the centre of Essen, Germany, and was commissioned in 2014. \todo{check: AmpaCity, Essen, 1 km, 10 kV, about 40 MW, 2014, RWE and Nexans; operation period and whether it was a fault-current-limiting design} In the plan it replaced a \qty{110}{\kilo\volt} connection, which would have needed a substation. The project is generally described as the longest HTS cable in a public network at its time. \todo{check: whether this claim is accurate and how the source phrases it}
+
+On Long Island, a \qty{138}{\kilo\volt} cable of about \qty{600}{\metre} has been in operation since 2008 in the network of the Long Island Power Authority (LIPA) in New York, with American Superconductor as the supplier. \todo{check: LIPA project, 138 kV, length (about 600 m), 2008, American Superconductor; the dates of operation and when it was taken out of service} As far as the sources say, it was the first at transmission voltage in a utility network. \todo{check: ``first'' claim}
+
+In Munich, the city utility SWM has proposed SuperLink, a planned HTS link of about 12 to \qty{15}{\kilo\metre} at \qty{110}{\kilo\volt} between substations. \todo{check: SuperLink Munich, length, voltage, status as of 2026 (planning, approval, construction)} If built, it would be the longest of its kind. It is a plan and not yet an operating cable, and its schedule has changed.
+
+Other projects exist in South Korea, Japan and China, with various lengths and voltages. \todo{check: examples in Korea (KEPCO Jeju, Shingal), Japan, Shanghai} The lesson from all of them is the same: the technology works at the scale of a kilometre, and the number of installations is small.
+
+\subsection{Fault-current limiters}
+
+When a short circuit occurs, the current in a grid with strong sources can exceed what the breakers can interrupt. As a grid is reinforced and new generation connects, the \emph{fault level} rises. The usual remedies are to split the network into smaller parts, or to replace the equipment, which is expensive. A \emph{fault-current limiter} (FCL) holds the current down only during a fault, so it does not penalise normal operation.
+
+A superconducting limiter exploits the limits of the material. In normal operation a superconducting element carries the load current with no resistance, and so almost no voltage drop. If a fault pushes the current above the \emph{critical current}, the material \emph{quenches}: it passes from the superconducting to the resistive state, and a resistance appears in series with the fault, within a fraction of a cycle. \todo{check: quench times of the order of a millisecond in resistive SFCLs} The resistance limits the current, and the circuit breaker, which is slower, then clears the fault. After the fault is cleared the element must be cooled back, which takes from seconds to minutes. This is a rare case of a device that acts as a protection without any sensor or control: the physics of the material does it. \Cref{chap:protection-digital} shows how a limiter fits among the other protection devices.
+
+\fig{fig-sfcl-current}
+
+Resistive and shielded-core designs have been tested in distribution and medium-voltage networks, and a few have operated in utilities. \todo{check: examples of operating SFCLs, for example the Nexans CURL 10 in Ampacity and Boxberg, the SuperOx and Moscow 220 kV, the Nexans SFCL at Altdorf, Southern California Edison; check each before naming} The market is small, and non-superconducting alternatives (power-electronic limiters, fast switches with series reactors) compete.
+
+The same material can be used in machine windings. A demonstration called EcoSwing placed a \qty{3.6}{\mega\watt} wind-turbine generator with HTS field windings on a turbine in Denmark in 2018. \todo{check: EcoSwing, 3.6 MW, Thyborøn, Denmark, 2018, project partners} The attraction is a lighter nacelle for offshore turbines. It remained a demonstration.
+
+\subsection{Where it makes sense}
+
+The cost of cold means that a superconducting link is attractive only when the saving elsewhere is large:
+
+\begin{itemize}
+  \item \emph{Dense cities}, where a new corridor needs tunnels or street works and the cable's high power in a small trench is worth more than its cooling.
+  \item \emph{Replacing a voltage level}, where one HTS cable at medium voltage removes a substation and its transformers.
+  \item \emph{High power in a narrow tunnel or on a constrained route}, such as the connection of a large industrial site.
+  \item \emph{A high load factor.} The refrigerator runs all the time at roughly constant power, so it is best paid for by a cable that carries a lot of energy.
+\end{itemize}
+
+It does not make sense for a lightly loaded line, where the cooling power exceeds the losses that were avoided, nor for long overhead routes, where cooling would have to be spread over hundreds of kilometres. \todo{check: that long-distance HTS cables (over about 100 km) remain at the concept stage, apart from proposals such as the SuperNode or the Chicago-area concepts} The reliability of the refrigerators and the repair time of a damaged cryostat also matter to an operator, who has to provide for the cable being out for longer than a copper one.
+
+\section{Quantum computing and the grid}
+
+\subsection{A different kind of machine}
+
+A classical computer stores bits, each 0 or 1. A quantum computer stores \emph{qubits}, physical systems (a superconducting circuit, a trapped ion, a photon) that can be prepared in a combination of the two states. The idea of building a computer from quantum systems goes back to Richard Feynman and others in the early 1980s, as a way to simulate quantum physics, which classical machines handle badly. \todo{check: Feynman 1981 lecture ``Simulating physics with computers''; Manin 1980, Benioff 1980} \dated{1994}It became a field of computer science in 1994, when Peter Shor showed an algorithm that factors large integers in a time that grows only polynomially with their size, while the best known classical methods need far more. \todo{check: Shor 1994, ``Algorithms for quantum computation: discrete logarithms and factoring'', FOCS} Since then, the effort has been to build machines large and accurate enough to run such algorithms.
+
+A power engineer has two reasons to care, and they point in opposite directions. Some computations of grid operation are costly, and quantum algorithms are proposed for them. And a large quantum computer would break the public-key cryptography that protects the communications of the grid. The first is a possibility that has not been demonstrated; the second is a risk with a known remedy, which has to be carried out in advance.
+
+\subsection{Qubits, superposition and the catch}
+
+One qubit is described by two complex numbers, called amplitudes, one for each of the states 0 and 1; the squares of their magnitudes are the probabilities of the two outcomes of a measurement and sum to 1. For $n$ qubits there are $2^n$ amplitudes, one for each string of $n$ bits. With 50 qubits that is about $10^{15}$ amplitudes, more than a classical computer can store in a naive way. \todo{check: $2^{50}$ is about \num{1.1e15}} This is where the promise comes from.
+
+The catch is that a measurement of the $n$ qubits returns only $n$ bits, a single string chosen at random with the probabilities given by the amplitudes, and it destroys the superposition. A quantum algorithm does not try every answer and read the best one. It manipulates the amplitudes with a sequence of operations so that interference makes the wanted answers likely and the others unlikely, and then it measures. This works only for problems that have a suitable structure, and few are known. In addition, present machines are noisy: qubits lose their state in microseconds to seconds, and the operations are imperfect. Error correction, which uses many physical qubits to protect one logical qubit, needs numbers well beyond the hundreds to few thousands of qubits that exist today. \todo{check: state of the art in qubit numbers and error rates as of the date of writing; avoid naming a record unless confirmed}
+
+\subsection{Where the grid is hard}
+
+Unit commitment is the first difficult problem. The operator must choose which generators to start for the next day, hour by hour, at least cost, with minimum up and down times, ramp limits and network constraints. Each on-or-off decision is an integer variable, so this is a mixed-integer program, and the number of combinations grows exponentially with the number of units. Classical solvers handle national-size problems in practice, using branch-and-bound and decomposition, but time limits are a real constraint, and uncertainty from wind and sun makes the problem larger.
+
+Contingency analysis is the second. To operate securely, the operator must check that the loss of any single element, or of several, leaves the grid within its limits. A large grid has thousands of elements, and multiple outages grow combinatorially. Each case needs a power flow, which is why the screening is done with fast approximations such as the DC power flow, \eqr{dc-power-flow} of \cref{chap:lines-and-networks}.
+
+The third is the linear system inside the power flow. The Newton–Raphson method for the AC power flow repeats at each iteration the update of \eqr{newton-raphson-power-flow}. The step requires solving a linear system whose matrix is the Jacobian, with one row and one column per unknown, so thousands to hundreds of thousands. The Jacobian is sparse, because each bus is connected to a few others, and classical sparse solvers use that structure well. The cost of one solve is moderate, but the operator needs many: for each contingency, each scenario of renewable output, each time step, each iteration. Faster solutions would help in planning studies and in the digital twins of \cref{chap:ai-and-cyber}, which must run faster than real time.
+
+\fig{fig-quantum-workflow}
+
+\subsection{Quantum algorithms proposed}
+
+\subsubsection*{Linear systems: HHL}
+
+In 2009 Aram Harrow, Avinatan Hassidim and Seth Lloyd gave a quantum algorithm for solving a linear system, $A x = b$, whose cost grows only with the logarithm of the size $n$, against a polynomial in $n$ for classical methods. \todo{check: Harrow, Hassidim, Lloyd, ``Quantum algorithm for linear systems of equations'', Physical Review Letters 103, 150502 (2009)} It looks like a direct match for the step of the Newton–Raphson iteration. The caveats are serious, and they are well known:
+
+\begin{itemize}
+  \item \emph{Loading the data.} The vector $b$ must be prepared as a quantum state. In general this costs time that can cancel the gain, unless the data have a special structure or come from another quantum process.
+  \item \emph{Reading the answer.} The result is a quantum state that holds the solution in its amplitudes. A measurement gives only a sample, and to read all $n$ components one repeats the algorithm about $n$ times, which loses the gain. The algorithm is useful if a property of the solution is wanted, such as a weighted sum, not the whole solution. A power flow needs the whole solution, voltages at every bus.
+  \item \emph{Conditioning.} The cost grows with the condition number of the matrix, a measure of how close it is to singular. Power-flow Jacobians become ill-conditioned near the limit of voltage stability (\cref{chap:stability-classes}), exactly where accurate solutions matter.
+  \item \emph{Sparsity.} Classical algorithms are also fast for sparse systems, and some quantum-inspired classical algorithms have removed part of the gain claimed for certain problems. \todo{check: Tang 2018 dequantisation of the recommendation systems algorithm and later results; state only what is confirmed for linear systems}
+\end{itemize}
+
+HHL is therefore a proof that a quantum speed-up exists for a class of problems. Whether the problems of power flow are in that class is an open question.
+
+\subsubsection*{Combinatorial problems: QUBO and QAOA}
+
+Unit commitment and other discrete problems can be written as a \emph{quadratic unconstrained binary optimisation} (QUBO): find the string of bits that minimises a quadratic function. Two approaches target this form. \emph{Quantum annealers}, sold by D-Wave, are special-purpose machines that look for low-energy states of a spin model. \emph{Gate-based} machines run the Quantum Approximate Optimization Algorithm (QAOA) of Farhi, Goldstone and Gutmann, 2014, which alternates two operations with parameters tuned by a classical optimiser. \todo{check: Farhi, Goldstone, Gutmann, ``A Quantum Approximate Optimization Algorithm'', arXiv 1411.4028, 2014} The constraints of real problems (power balance, ramps) have to be added as penalty terms, which makes the problem larger and harder to tune.
+
+\subsubsection*{What has been run}
+
+Published studies of power-system problems on quantum hardware or simulators, such as small unit commitment problems with a handful of generators, DC or AC power flow of grids of a few buses, and fault detection, have been limited to test cases of a few to a few dozen variables. \todo{check: representative published studies with sizes; for example unit commitment on a quantum annealer with up to about 10 units; name them only if confirmed} On these, a classical solver gives the exact answer in milliseconds. No published study known to the author of the source text has shown a quantum machine solving a grid problem faster or better than the best classical method. \todo{check: no demonstrated quantum advantage for a power-system problem as of the date of writing; check recent reviews} The results are demonstrations of the formulation, not of an advantage.
+
+Near-term machines are used in a hybrid workflow, with a classical computer that does most of the work. The classical side prepares the problem, chooses the parameters, sends a short circuit to the quantum processor, receives samples, updates the parameters and repeats. Anything that is big in the grid, such as the full network model, stays classical. The loop is the one drawn in \cref{fig:fig-quantum-workflow}. The cost of the repeated calls and of the noise often outweighs the benefit.
+
+\subsection{The other side: cryptography}
+
+The public-key schemes in use today, RSA, and Diffie--Hellman and elliptic-curve cryptography, rely on the difficulty of factoring or of the discrete logarithm. Shor's algorithm solves both in polynomial time on a quantum computer large enough. Such a computer would need thousands of logical qubits, so possibly millions of physical ones, and does not exist now. \todo{check: resource estimates for breaking RSA-2048, for example Gidney and Ekerå 2019 (about 20 million physical qubits, 8 hours), Gidney 2025 (under a million); give only a confirmed range} Its arrival date is uncertain.
+
+The matter is pressing now because equipment installed in a substation today may stay for 30 to 40 years. Secure communications between control centres and substations, firmware signing for inverters and relays, and the certificates of the protocols described in \cref{chap:ai-and-cyber} all depend on public-key cryptography. An adversary can also record encrypted traffic today and decrypt it later, a strategy called \emph{harvest now, decrypt later}, which matters for data that must stay secret for years. Symmetric ciphers such as AES are less affected, and a larger key size is a sufficient answer to the known quantum attack. \todo{check: Grover's algorithm gives a quadratic speed-up against symmetric keys, so 256-bit keys remain adequate}
+
+The response is post-quantum cryptography: algorithms thought to resist both classical and quantum computers. After a public competition begun in 2016, the US National Institute of Standards and Technology (NIST) published its first three standards in August 2024: ML-KEM for key establishment, and ML-DSA and SLH-DSA for digital signatures. \todo{check: NIST FIPS 203, 204, 205, published 13 August 2024; competition launched 2016} Migration in utilities is slow for the reasons that make everything slow there: long equipment lifetimes, constrained devices with little memory, protocols with fixed message sizes, and certification. The practical advice in public guidance is to inventory what uses public-key cryptography and to design new equipment to be updatable. \todo{check: guidance from NIST, ENISA, or national agencies, with titles and dates}
+
+\begin{magnitudes}
+\begin{itemize}
+  \item Liquid helium, \qty{4.2}{\kelvin}: the temperature of the first superconductor, mercury, in 1911.
+  \item Liquid nitrogen, \qty{77}{\kelvin}: above it lie the YBCO of 1987 (about \qty{92}{\kelvin}) and the cables of today, still about \qty{-181}{\celsius}.
+  \item Cooling cost: the Carnot limit at \qty{70}{\kelvin} against \qty{300}{\kelvin} is about 0.30; real cryocoolers reach 10 to 30 per cent of it, so about 10 to \qty{30}{\watt} of electricity per watt of heat removed.
+  \item Cable projects: about \qty{1}{\kilo\metre} at \qty{10}{\kilo\volt} and \qty{40}{\mega\watt} (Essen), about \qty{600}{\metre} at \qty{138}{\kilo\volt} (Long Island), 12 to \qty{15}{\kilo\metre} planned at \qty{110}{\kilo\volt} (Munich).
+  \item Qubits: 50 of them carry about $10^{15}$ amplitudes; today's machines have tens to a few hundred noisy qubits, against thousands of logical ones needed to break public-key cryptography.
+  \item Equipment installed in a substation may stay for 30 to 40 years, which is why the date of a cryptographically relevant quantum computer, uncertain as it is, cannot be waited for.
+\end{itemize}
+\end{magnitudes}
+
+\begin{towardgrid}
+\emph{Superconducting cables.} Real today: cables of about a kilometre at distribution voltages, in service in a handful of networks; superconducting fault-current limiters in demonstration and some utility use; HTS magnets in industry and medicine. Plausible: cables of ten kilometres or so at \qty{110}{\kilo\volt} in a major city, such as the Munich plan, if the costs and the reliability of cold systems prove acceptable; wider use of limiters where fault levels keep rising. Tape prices have fallen as production of HTS wire has grown, in part because of fusion magnet programmes. \todo{check: trend in price of REBCO tape and the role of fusion programmes} Speculative: continental-scale superconducting transmission, or the cables imagined for combining energy carriers in a single cryogenic line, for instance with liquid hydrogen. These have been studied and no more. In the setting of \cref{chap:all-electric}, where cities need much more power than today through the same corridors, the first applications of this kind are the ones to follow.
+
+\emph{Quantum computing.} Real today: quantum hardware with tens to a few hundred noisy qubits, small demonstrations on grid test cases, and standardised post-quantum cryptography. Plausible: useful quantum speed-ups for specific subroutines, such as the simulation of quantum materials for batteries and devices, and for certain optimisation problems, if error-corrected machines of sufficient size are built; whether grid problems are among them is open. Speculative: quantum computers that give the operator a faster power flow or unit commitment than the best classical solvers on grids of real size. There is no evidence for it now, and classical solvers and the methods of \cref{chap:ai-and-cyber} keep improving, so the bar moves.
+
+The sober course for a grid operator is to do the second part first: plan the migration of cryptography, which has a known remedy, and follow the first part with attention but without waiting for it.
+\end{towardgrid}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item H. Kamerlingh Onnes, communications from the Leiden laboratory on the resistance of mercury, 1911. \todo{check: exact reference (Comm. Phys. Lab. Univ. Leiden, no. 120b, 122b, 124c)}
+  \item J.~G. Bednorz and K.~A. Müller, ``Possible high Tc superconductivity in the Ba-La-Cu-O system'', \emph{Zeitschrift für Physik B}, 1986. \todo{check}
+  \item M.~K. Wu et al., ``Superconductivity at 93 K in a new mixed-phase Y-Ba-Cu-O compound system'', \emph{Physical Review Letters}, 1987. \todo{check: title, year, and the temperature given}
+  \item CIGRE, technical brochures on HTS cables and on superconducting fault-current limiters. \todo{check: brochure numbers and years}
+  \item M. Stemmle et al., ``Ampacity project: worldwide first superconducting cable and fault current limiter installation in a German city center'', 2013. \todo{check: authors, title, venue, year}
+  \item SWM, public information on the SuperLink project, Munich. \todo{check: source and date}
+  \item M.~N. Wilson, \emph{Superconducting Magnets}, Oxford University Press, 1983, for the basics of critical current and quench. \todo{check: title, publisher and year; consider a more recent textbook on applied superconductivity}
+  \item R.~P. Feynman, ``Simulating physics with computers'', \emph{International Journal of Theoretical Physics}, 1982. \todo{check: year and volume}
+  \item P.~W. Shor, ``Algorithms for quantum computation: discrete logarithms and factoring'', \emph{Proceedings of the 35th Annual Symposium on Foundations of Computer Science}, 1994. \todo{check}
+  \item A.~W. Harrow, A. Hassidim and S. Lloyd, ``Quantum algorithm for linear systems of equations'', \emph{Physical Review Letters}, 2009. \todo{check}
+  \item E. Farhi, J. Goldstone and S. Gutmann, ``A quantum approximate optimization algorithm'', arXiv:1411.4028, 2014. \todo{check}
+  \item S. Aaronson, ``Read the fine print'', \emph{Nature Physics}, 2015, on the caveats of quantum machine learning and HHL. \todo{check: title, journal and year}
+  \item NIST, \emph{FIPS 203, 204 and 205}, August 2024. \todo{check}
+  \item M.~A. Nielsen and I.~L. Chuang, \emph{Quantum Computation and Quantum Information}, Cambridge University Press, 2000.
+  \item A.~J. Wood, B.~F. Wollenberg and G.~B. Sheblé, \emph{Power Generation, Operation, and Control}, 3rd ed., Wiley, 2013.
+\end{itemize}

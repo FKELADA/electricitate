@@ -1,0 +1,271 @@
+\chapter{Fortescue and Park}
+\label{chap:three-phase-tools}
+
+\Cref{chap:three-phase} treated the three phases as a set of three equal sinusoids, 120° apart, so that one phase is enough to compute and the other two follow. Real grids are not always so obliging. A fault upsets the symmetry, and a salient-pole machine turns the constant inductances of the stator into functions of the rotor angle. In both cases the three-phase equations come back as a coupled set that is hard to solve. This chapter presents two answers, both of the same kind: a change of variables that makes the coupling disappear. The first, from 1918, splits an unbalanced set into balanced ones. It is then applied to every kind of fault in turn, to find the currents and the voltages that each produces. The second answer, from 1929, looks at the three phases from a frame that turns with the rotor, where sinusoids become constants.
+
+\section{Symmetrical components}
+
+\subsection{The problem}
+
+Three-phase systems are easy as long as the three phases are alike. A fault breaks the symmetry. A line touching the earth, two lines touching each other, a conductor that breaks: each of these treats the three phases differently. The three-phase network, with its mutual couplings, becomes a problem with a coupled set of equations, and doing it by hand in the early twentieth century was laborious.
+
+\subsection{Fortescue, 1918}
+
+\dated{1918} Charles LeGeyt Fortescue, an engineer at Westinghouse, presented a paper to the American Institute of Electrical Engineers in 1918 entitled ``Method of symmetrical co-ordinates applied to the solution of polyphase networks''. His idea was that any set of unbalanced phasors can be written as the sum of balanced sets. For three phases there are three of them: one set whose three phasors are equal (zero sequence), one set of three equal phasors 120° apart in the normal order (positive sequence), and one with the opposite order (negative sequence). Each can be treated like a balanced three-phase problem, on one phase only. The paper also covers more phases than three, but it is the three-phase case that stayed. \todo{check: that the paper treats n-phase systems}
+
+The motivation was practical. Fortescue was interested in the behaviour of machines and lines under unbalanced conditions, and the method gave a way to handle the induction motor with unbalanced voltages. It then became the standard method for faults and protection. The standard reference textbooks of the 1930s, notably those of Wagner and Evans (1933) and of Clarke (1943), spread it through the profession. \todo{check: Wagner and Evans, Symmetrical Components, McGraw-Hill, 1933; the claim that Fortescue was motivated by induction motor operation under unbalance; that Clarke's 1943 book is a standard reference for the method}
+
+\subsection{The rotation operator and the decomposition}
+
+To write the method, a number is needed that turns a phasor by 120°:
+
+\eqn{rotation-operator}
+
+Its properties follow from the fact that it is a rotation by a third of a turn: $a^3 = 1$, and $1 + a + a^2 = 0$, the sum of three equal arrows at 120° from each other. This is also the reason a balanced set has no neutral current.
+
+Let $U_a$, $U_b$, $U_c$ be the three phase phasors, arbitrary. Define three sequence components, each one a phasor: $U_0$ (zero), $U_1$ (positive) and $U_2$ (negative). The three phases are recovered by
+
+\eqn{fortescue}
+
+In words: phase a is the sum of the three components. Phase b receives the positive component turned by $a^2$ (it lags a by 120°, as in the normal sequence) and the negative component turned by $a$ (it leads, because the order is reversed). Phase c is the opposite. The zero-sequence component is the same in all three phases. The relation is linear and invertible: from three given phase phasors, the three sequence components follow, with the same $a$ (with a factor 1/3). It is a change of basis, in the same spirit as the Park transform of the last section of this chapter, but with a fixed basis (the three sequences) instead of a rotating frame.
+
+\fig{sequence-phasors}
+
+\subsection{Sequence networks}
+
+What makes the method useful is that, for a network that is itself symmetrical (lines, transformers and machines identical in the three phases), the three sequences do not interact. Each sequence has its own equivalent circuit, called a \emph{sequence network}, with its own impedance: $X_1$, $X_2$ and $X_0$ in the notation of fault studies (reactances, as the resistances are neglected in a first calculation).
+\begin{itemize}
+  \item The \emph{positive} network is the usual one, with the generator EMFs. $X_1$ is the usual reactance.
+  \item The \emph{negative} network has no sources. For static elements such as lines and transformers $X_2 = X_1$, since the order of the phases makes no difference. For rotating machines, $X_2$ is different, because the rotor turns with respect to the negative field at twice the synchronous speed.
+  \item The \emph{zero} network is where the grounding enters. In zero sequence the three currents are equal and in phase, so they need a return path, the earth or the neutral, and elements such as lines have a quite different $X_0$, often two to four times $X_1$ for overhead lines. \todo{check: ratio X0/X1 for overhead lines, typically 2 to 4 (Grainger and Stevenson, or Kundur)}
+\end{itemize}
+
+\subsection{The single-line-to-ground fault}
+
+Take a fault of phase a to earth, the most frequent fault of all. The conditions at the fault point are that the voltage of phase a is zero, and the currents in the healthy phases are zero. Written in sequence components, these conditions mean that the three sequence currents are equal, and that the three sequence networks are connected in series at the fault. The current in the faulty phase is then three times the sequence current. For a prefault phase voltage \sym{voltageRms} and neglecting resistances:
+
+\derive{slg-fault-current}
+
+With the earthing impedance and the fault resistance, a term $3Z_f$ is added in the denominator. \todo{check: that the fault impedance Zf enters as 3 Zf in series with X1 + X2 + X0} The other faults, three-phase, phase-to-phase and two-phase-to-earth, are other connections of the same three networks, and the voltage rise of the healthy phases follows from them. They are all worked out, with the fault impedance, in the next section.
+
+This shows why earth faults are different from phase faults. The denominator contains the zero-sequence reactance $X_0$, which is set by the earthing of the neutral points and by the transformer connections, not by the network between the machines. If the neutral is solidly earthed, $X_0$ is small and the earth fault current is of the order of the three-phase fault current, even greater when $X_0 < X_1$. \todo{check: that SLG current can exceed the three-phase one when X0 < X1 (with X1 = X2)} If the neutral is earthed through a resistance or a reactance, or by a Petersen coil (a reactor tuned to the line capacitance), $X_0$ becomes large and the fault current is limited to a few tens or hundreds of amperes. If the neutral is isolated, the current closes only through the capacitances of the lines. Distribution networks choose among these according to the permitted touch voltages and the need to keep supplying during an earth fault (\cref{chap:grid-today}). The four ways of earthing the neutral and their consequences are the subject of \cref{chap:faults-and-earthing}.
+
+\problem{slg-fault}
+
+\subsection{Negative sequence in machines and in distribution}
+
+A negative-sequence current in the stator creates a field that rotates in the opposite direction to the rotor. The rotor then sees a field of twice the supply frequency, which induces currents at double frequency in its iron and its wedges, and heats them. The rotor of a turbo-generator has a limited capacity for this, usually given as a constant for $I_2^2 t$. \todo{check: I2 squared times t limit as the standard way of stating the negative-sequence capability of generators (IEC 60034-1 / IEEE C50.13)} Likewise, negative-sequence currents make a motor run hot and produce a pulsating torque at twice the frequency. Protection relays therefore measure the negative-sequence current, which is a sensitive indicator of an open phase or an unbalanced fault.
+
+In low-voltage networks, single-phase loads (houses, chargers, rooftop solar) are never perfectly shared among the three phases. The result is a small negative-sequence voltage. The \emph{voltage unbalance factor} is the ratio $U_2/U_1$ of negative to positive sequence voltages. Standards such as EN~50160 limit it to \qty{2}{\percent} at the supply terminals for \qty{95}{\percent} of the time. \todo{check: EN 50160 voltage unbalance limit, 2 percent (up to 3 percent in some networks), 95 percent of the week, 10-minute values}
+
+\section{Faults of every kind}
+
+\subsection{Shunt faults and series faults}
+
+The method of symmetrical components was introduced on one fault, the phase-to-earth fault. It applies to all the others, and it is worth going through them in turn. A \emph{shunt} fault joins conductors to each other or to earth at one point: the three phases together (with or without earth), one phase to earth, two phases together, or two phases together and to earth. A \emph{series} fault opens one or two conductors.
+
+Among the shunt faults on overhead lines, most are a single phase to earth, and a three-phase fault is a few per cent of the total. \todo{check: proportions of fault types on overhead lines, about 70 to 80 per cent single phase-to-earth, 10 to 15 per cent phase-to-phase, 5 to 10 per cent two-phase-to-earth, 3 to 5 per cent three-phase, in the protection textbooks} Yet the three-phase fault is the one that sizes the equipment, because it is the only symmetrical one and it is often the largest.
+
+Before Fortescue's method, each unbalanced fault was a coupled problem in three phases. In sequence components the problem splits. The network is replaced by a positive, a negative and a zero network, each seen from the fault point, and the fault only says how to join them. The textbooks of the 1930s, Wagner and Evans first, give the connection for each type of fault, and the same table is still taught today. \todo{check: Wagner and Evans, Symmetrical Components, 1933, with the sequence-network connections for the types of fault} The calculation below follows it, and adds the fault impedance, which a first calculation neglects and a real fault does not.
+
+\subsection{The method}
+
+For each fault, the \emph{boundary conditions} at the fault point are written in phase quantities: which currents are zero, which voltages are equal. They are transformed with \eqr{fortescue} into conditions on the sequence currents and voltages, and the connection of the networks that satisfies them is read off.
+
+The network is assumed to be at no load before the fault. The only source is then the voltage \sym{voltageRms} of phase a at the fault point (the Thévenin voltage), the sequence networks are passive, and the impedance seen from the fault is $Z_1$, $Z_2$ and $Z_0$ for the three sequences. The fault impedance $Z_\mathrm{f}$ is an arc, a contact with the ground, or the resistance of an earth electrode. Its place depends on the fault: in each phase for the three-phase fault, in the earth path for the earth faults, between the two phases for the phase-to-phase fault. In the magnitude forms below, the sequence impedances are reactances $X$ and only the fault impedance is a resistance $R_\mathrm{f}$. A fault is called \emph{bolted} when $Z_\mathrm{f} = 0$. The phasors of the three sequences were drawn in \cref{fig:sequence-phasors}.
+
+\subsection{The three-phase fault}
+
+The three phases are joined, directly or through an impedance of the same value in each. Whether or not the junction is earthed does not matter: the system is balanced, and nothing flows to earth. The currents and voltages at the fault form a positive-sequence set, so only the positive network is involved, closed on the fault impedance:
+
+\derive{three-phase-fault-impedant}
+
+\fig{fig-seq-three-phase}
+
+Bolted, the fault voltage is zero and the current is $U/Z_1$. With a fault impedance, each phase is at the voltage across its own $Z_\mathrm{f}$, a fraction $Z_\mathrm{f}/(Z_1 + Z_\mathrm{f})$ of the prefault voltage. There is no healthy phase. The ``three-phase-to-earth'' fault is the same fault with a connection to earth at the junction, and gives the same currents. In magnitude, with reactances and a fault resistance:
+
+\derive{three-phase-fault-current-rf}
+
+\subsection{The phase-to-earth fault}
+
+The solid fault was treated above, with \eqr{slg-fault-current}. The fault impedance carries the whole of the current of phase a, that is three times the sequence current, so the networks see three times its value. Through an impedance in the earth path:
+
+\derive{slg-fault-impedant}
+
+\fig{fig-seq-slg}
+
+The zero-sequence impedance sits in the denominator, so the earth-fault current depends on the neutral earthing as the other faults never do (\cref{chap:faults-and-earthing}). The voltages of the healthy phases are those of the sequence networks at the fault, and follow from the same current:
+
+\derive{slg-healthy-phase-voltage}
+
+\subsubsection*{The impedant earth fault}
+
+When the fault impedance is large, the contact has a resistance of hundreds of ohms to several kilohms. A tree against a line is an example, or a conductor that has broken and lies on dry ground or asphalt. \todo{check: typical resistance of high-impedance faults, from a few hundred ohms to several kilohms depending on the ground, in the literature of high-impedance fault detection} The magnitude form shows what happens:
+
+\derive{slg-fault-current-rf}
+
+When $3R_\mathrm{f}$ is large next to the reactances, the current is the phase voltage over the fault resistance, whatever the network. At \qty{20}{\kilo\volt} and \qty{500}{\ohm} this is \qty{23}{\ampere}, far less than the load current of a feeder, which can be several hundred amperes, and often under the pick-up of the phase relays (see \cref{pb:fault-currents-impedant-20kv}). The fault is \emph{impedant}: it is hard to see, and dangerous, since the conductor on the ground may be live and the arc may start fires. That is why earth faults get a dedicated protection, set much lower than the phase relays, which is the subject of \cref{chap:protection-digital}.
+
+\subsection{The phase-to-phase fault}
+
+Two phases are joined, through an impedance or not, with no earth. There is no zero-sequence current, the currents of the two phases are opposed, and the positive and negative networks are in series, closed on the impedance between the phases:
+
+\derive{pp-fault-impedant}
+
+\fig{fig-seq-pp}
+
+The current is driven by the line voltage and limited by two sequence impedances instead of one. With equal positive and negative impedances it is $\sqrt{3}/2 = 0.87$ times the three-phase fault current. The healthy phase a keeps its prefault voltage. The faulted phases b and c are, bolted, at minus half of it, in phase opposition to a, and with a fault impedance they move apart by the voltage across it. In magnitude:
+
+\derive{pp-fault-current-rf}
+
+\subsection{The two-phase-to-earth fault}
+
+Two phases are joined and earthed through an impedance. The currents of b and c return through the earth as $3 I_0$. The positive network feeds the negative network in parallel with the zero network in series with $3Z_\mathrm{f}$:
+
+\derive{dlg-fault-impedant}
+
+\fig{fig-seq-dlg}
+
+The current in the earth is a part of the fault current only, the rest going through the negative network. With a small zero-sequence impedance it is large, and the phases carry more than in the phase-to-phase fault. With a large one it is small, and the fault behaves like a phase-to-phase fault. Its magnitude with a resistance is:
+
+\derive{dlg-earth-current-rf}
+
+For equal positive and negative reactances and a bolted fault, the voltage of the healthy phase is $3k/(1 + 2k)$ times the prefault voltage, with $k = X_0/X_1$, so that it can rise by up to \qty{50}{\percent}.
+
+\subsection{Series faults}
+
+A broken conductor is the dual of a shunt fault. With one conductor open, no current flows in it, and the three sequence networks are in parallel across the break. With two conductors open, the one remaining carries the current of all three sequences, and the networks are in series, so a current flows only if the zero-sequence path (the earth return) allows it. In both cases the impedances are those seen from the two ends of the break, load included, and the source is the voltage that existed across the break before it opened.
+
+\fig{fig-seq-open-one}
+
+\fig{fig-seq-open-two}
+
+A series fault produces negative-sequence and zero-sequence currents with no short circuit at all. The current falls instead of rising, so overcurrent relays do not see it, while motors and generators heat and earth-fault relays may see a residual current. A broken conductor that falls on the ground becomes an impedant earth fault.
+
+\subsection{Cross-country and evolving faults, and arcs}
+
+Real faults are not always one of the six. A \emph{cross-country} fault is two earth faults on different phases at different places. It is a short circuit that closes through the earth, and it is typical of networks with an isolated or compensated neutral, where the first earth fault does not trip anything and the second finds the first still there. An \emph{evolving} fault starts as one type and ends as another, as the arc spreads to the other phases. For these, the method works with the same sequence networks, the two fault points being joined by a connection that is more complicated and is usually solved by a program rather than by hand.
+
+An \emph{arc} is not a resistor. Its voltage is nearly constant, of the order of a kilovolt per metre of arc, and it may extinguish and restrike, which makes the current intermittent and non-sinusoidal. \todo{check: arc voltage gradient of the order of 1 kV per metre in air arcs} Empirical formulae give an equivalent resistance that grows with the arc length and falls with the current. \todo{check: Warrington's arc resistance formula for arcs in air} For the calculation, an equivalent resistance is used, as in \eqr{slg-fault-current-rf}.
+
+\subsection{The healthy phases during an earth fault}
+
+The voltage of a healthy phase to earth rises when another phase touches earth, by an amount that depends on the ratio $X_0/X_1$. The \emph{earth-fault factor} is the highest voltage on a healthy phase divided by the voltage before the fault. The insulation of equipment must withstand it for the duration of the fault, and it is the criterion of ``effective earthing'':
+
+\derive{earth-fault-factor}
+
+\fig{fig-earth-fault-factor}
+
+It is 1 for $X_0 = X_1$, 1.25 for $X_0 = 3 X_1$, and tends to $\sqrt{3}$, the full line voltage, when the neutral is isolated. Networks whose factor does not exceed 1.4 are called \emph{effectively earthed}, the usual meaning for transmission networks. \todo{check: effective earthing defined by an earth-fault factor not above 1.4, X0/X1 not above 3 and R0/X1 not above 1 (IEC 60071-1 and IEEE C62.92)} This allows lower-rated surge arresters and graded insulation, which belong to the discussion of insulation coordination in \cref{chap:faults-and-earthing}.
+
+\subsection{Comparison}
+
+With the sequence impedances neglecting resistance, $X_1 = X_2$, and the fault bolted, the currents are shown in \cref{fig:fig-fault-current-vs-z0}, in units of the three-phase current as functions of $X_0/X_1$. \Cref{tab:fault-types} gives what each fault involves, with the equation that gives its current through a fault impedance.
+
+\begin{table}[t]
+  \centering
+  \caption{The four shunt faults as connections of the sequence networks.}
+  \label{tab:fault-types}
+  \small\renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}p{2.6cm}p{4.6cm}p{2.6cm}p{2.6cm}@{}}
+    \toprule
+    Fault & Networks involved & Current with a fault impedance & Healthy phase \\
+    \midrule
+    Three-phase & positive & \eqr{three-phase-fault-impedant} & none \\
+    Phase-to-earth & positive, negative and zero in series & \eqr{slg-fault-impedant} & \eqr{slg-healthy-phase-voltage} \\
+    Phase-to-phase & positive and negative in series & \eqr{pp-fault-impedant} & unchanged \\
+    Two-phase-to-earth & positive, then negative in parallel with (zero + $3Z_\mathrm{f}$) & \eqr{dlg-fault-impedant} & up to 1.5 times \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\fig{fig-fault-current-vs-z0}
+
+\Cref{fig:fig-fault-current-vs-rf} puts the fault resistance on the horizontal axis, for the \qty{20}{\kilo\volt} bus of the worked example below. Up to a few ohms, the order is set by the sequence impedances. Beyond that, the resistance decides, and the faults involving the earth, with their $3R_\mathrm{f}$, give the smallest currents.
+
+\fig{fig-fault-current-vs-rf}
+
+\problem{fault-currents-impedant-20kv}
+
+The currents of this section are those of a system whose sources behave like the machines of the first section. The second tool of the chapter is aimed at the machines themselves.
+
+\section{The Park transform}
+
+\subsection{A problem of the rotor}
+
+Take a synchronous machine with salient poles, as in a hydro generator. Its rotor is not round: along the pole axis the magnetic path is short, between poles it is long. As a consequence the inductance seen by a stator winding depends on the rotor angle, and the rotor turns. The equations of the three stator windings and of the rotor circuits then contain inductances that vary with time, and products of sines of rotating angles. Even for a steady operating point the equations are hard to solve.
+
+The French engineer André Blondel had proposed, in the 1890s, to split the armature reaction of such a machine into two components, one along the pole axis and one across it, each with its own reactance: the \emph{two-reaction theory}. \todo{check: Blondel's two-reaction theory, date (about 1895--1899) and first publication} It was a way of reasoning with phasors.
+
+\subsection{Park, 1929}
+
+\dated{1929} In 1929, Robert H. Park of General Electric (later at Westinghouse) published ``Two-reaction theory of synchronous machines: generalized method of analysis, part I'' in the \emph{Transactions of the AIEE}. He did it with a \emph{transformation of variables}. Instead of working with the three armature currents and voltages, he projected them onto two axes fixed to the rotor, the \emph{direct} axis (d, along the pole) and the \emph{quadrature} axis (q, a quarter of a turn ahead), plus a third component for the part common to the three phases. In those new variables, the inductances no longer depend on the rotor angle, and the equations become ones with constant coefficients.
+
+The transformation was not entirely new in nature, since it combines Blondel's two axes with the idea of projecting rotating quantities, and similar transformations were used by others, notably the \emph{Clarke transform} (alpha-beta), a projection of the three phases onto two axes that stay fixed to the stator, described by Edith Clarke in the 1940s. \todo{check: Clarke transform, E. Clarke, Circuit Analysis of A-C Power Systems, vol. I, 1943} Park's contribution was to make the axes turn with the rotor, which is what removes the time dependence.
+
+From the 1970s and 1980s, with the development of inverters and drives, the same transformation became the basis of \emph{vector control} (or \emph{field-oriented control}), proposed for induction machines by Blaschke and Hasse in the early 1970s. \todo{check: Blaschke (Siemens, 1971) and Hasse (1969) as the origin of field-oriented control} It is applied today in practically every motor drive and every grid-connected inverter, which treat the machine or the grid in a frame turning at the electrical frequency.
+
+\subsection{Space vectors and the rotating frame}
+
+At each instant, three quantities \sym{voltage} (or currents, or fluxes) $u_a$, $u_b$, $u_c$ can be combined into one complex number, the \emph{space vector}. The rotation operator of \eqr{rotation-operator} does the work: it turns a complex number by 120° (\cref{chap:complex-numbers-phasors}), and applied to the second phase, with its square applied to the third, it places the three phases at 0°, 120° and 240° in the complex plane. For a balanced sinusoidal set of peak value \sym{voltagePeak} and angular frequency \sym{angularSpeed}, this vector is simply a number of constant modulus \sym{voltagePeak} that rotates at \sym{angularSpeed}, with a phase fixed by the phase of $u_a$: the three alternating quantities become one rotating arrow. The factor 2/3 in the equation below makes its modulus equal to the peak phase voltage (an ``amplitude-invariant'' convention; others use $\sqrt{2/3}$, which keeps power invariant).
+
+The Park transform looks at this vector from a frame that turns at the angle $\theta$ (the angle of the rotor, or of the chosen reference): the vector is multiplied by $\mathrm{e}^{-\mathrm{j}\theta}$. The real part is the \emph{d component} and the imaginary part the \emph{q component}.
+
+\eqn{park-space-vector}
+
+Here $\theta$ is the angle of the d axis from the axis of phase a. This is what the symbol \sym{imaginaryUnit} in \eqr{rotation-operator} is for: both steps are rotations in the complex plane, one by a fixed 120°, the other by an angle that grows with time.
+
+\fig{dq-frame}
+
+\fig{thesis-sm-cross-section}
+
+\subsection{What the transform buys}
+
+\begin{itemize}
+  \item \emph{Constants.} If $\theta$ turns at the same speed as the balanced set, the vector does not move in the new frame. The d and q components are constants (DC quantities) in steady state, where the phase quantities are sinusoids. Linear controllers, such as the PI regulators used in drives, can drive a DC error to zero. They cannot do this for a sinusoid without a steady error.
+  \item \emph{Independent control.} In a synchronous machine with the d axis on the rotor flux, the d component of the stator current acts on the flux and the q component on the torque, so the two can be controlled separately, as in the armature and field of a DC machine (\cref{chap:dynamos-and-motors}). In a grid-connected inverter, the d and q components of the current are, with the d axis on the grid voltage, proportional to active and reactive power.
+  \item \emph{Constant inductances.} In the rotor frame, the salient-pole machine's inductances become fixed values $L_d$ and $L_q$, the direct- and quadrature-axis inductances, giving the d- and q-axis reactances of the synchronous machine (\cref{chap:synchronous-machine}).
+\end{itemize}
+
+\subsection{The angle and related transforms}
+
+Everything depends on knowing $\theta$. For a machine, it is measured (encoder) or estimated. For an inverter connected to a grid, it comes from a \emph{phase-locked loop}, a control loop that adjusts the angle $\theta$ until the q component of the measured voltage is zero, so that the d axis is aligned with the voltage. The behaviour of this loop is central to the stability of converter-dominated grids (\cref{chap:low-inertia}).
+
+The Park transform is one of a family of linear changes of variable on the three phases. The Clarke transform keeps the axes on the stator. The symmetrical-components transform of the first section is another: instead of axes, it separates the set into positive, negative and zero sequences, and is the tool for unbalanced faults. The two have the same purpose: to replace three coupled quantities by quantities that can be treated one at a time.
+
+\begin{towardgrid}
+Symmetrical components remain the language of fault analysis for transmission and distribution networks (\cref{chap:grid-today}), and of protection (\cref{chap:protection-digital}): distance and directional relays use sequence quantities to decide whether a fault is in front or behind them. In networks with many converters, fault currents are limited by the inverter control and the sequence networks no longer look like those of a rotating machine; protection engineers have to rethink what $X_1$, $X_2$ and $X_0$ mean for these sources.
+
+The table of faults assumes that the sources behave like machines, with a negative-sequence impedance close to the positive. Converters do not. They control their current, often to be positive-sequence only, and their negative-sequence behaviour is a matter of control (\cref{chap:converter-stability}). The phase-to-phase and two-phase-to-earth currents of a network with many converters are therefore smaller than the table gives, and different. Their zero-sequence behaviour depends on the transformer that connects them and on the earthing of the network. Faults with a high impedance are the ones that will worry the operator of a network with little fault current, since the margin between the fault current and the load current becomes narrower. Their protection is treated in \cref{chap:protection-digital}, and the magnitudes of the ordinary faults in \cref{chap:faults-and-earthing}.
+
+Converters (\cref{chap:power-electronics}) between a battery, a wind turbine or a solar array and the grid are controlled in the dq frame. The structure of an inverter's control, an inner current loop in dq followed by an outer loop on power or voltage, and a PLL, is a direct descendant of Park's paper. When engineers study grid stability with a high share of converters, they model these loops in the dq frame.
+\end{towardgrid}
+
+\begin{magnitudes}
+\begin{itemize}
+  \item Zero-sequence reactance of overhead lines: often two to four times $X_1$.
+  \item Earth-fault current with the neutral earthed through a resistance, a reactance or a Petersen coil: limited to a few tens or hundreds of amperes.
+  \item Voltage unbalance factor $U_2/U_1$ allowed by EN~50160: \qty{2}{\percent} for \qty{95}{\percent} of the time.
+  \item Bolted fault currents on a \qty{20}{\kilo\volt} bus with $X_1 = X_2 = \qty{1.2}{\ohm}$ and $X_0 = \qty{3.6}{\ohm}$: \qty{9.6}{\kilo\ampere} (three-phase), \qty{8.3}{\kilo\ampere} (phase-to-phase), \qty{5.8}{\kilo\ampere} (phase-to-earth) and \qty{4.1}{\kilo\ampere} (earth current of the two-phase-to-earth fault). With a fault resistance of \qty{10}{\ohm}, they fall to \num{1.1}, \num{1.9}, \num{1.1} and \qty{0.6}{\kilo\ampere}.
+  \item Earth fault in a compensated or isolated network: a few amperes to a few hundred amperes, set by the line capacitances. A fault resistance of \qty{500}{\ohm} limits a \qty{20}{\kilo\volt} earth fault to some tens of amperes.
+  \item Earth-fault factor: 1 for $X_0 = X_1$, 1.25 for $X_0 = 3X_1$, tending to $\sqrt{3}$ for an isolated neutral.
+\end{itemize}
+\end{magnitudes}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item C. L. Fortescue, ``Method of symmetrical co-ordinates applied to the solution of polyphase networks'', \emph{Transactions of the AIEE} 37 (1918).
+  \item R. H. Park, ``Two-reaction theory of synchronous machines: generalized method of analysis, Part I'', \emph{Transactions of the AIEE} 48 (1929).
+  \item C. F. Wagner and R. D. Evans, \emph{Symmetrical Components}, McGraw-Hill, 1933.
+  \item A. Blondel, \emph{Synchronous Motors and Converters}, McGraw-Hill, 1913 (translation of the two-reaction theory). \todo{check: this Blondel reference (title, publisher, year, English translation)}
+  \item E. Clarke, \emph{Circuit Analysis of A-C Power Systems}, vol.~I, Wiley, 1943.
+  \item P. M. Anderson, \emph{Analysis of Faulted Power Systems}, IEEE Press, 1995.
+  \item J. L. Blackburn, \emph{Symmetrical Components for Power Systems Engineering}, CRC Press, 1993.
+  \item IEC 60909-0, \emph{Short-circuit currents in three-phase a.c. systems, Part 0: Calculation of currents}, 2016.
+  \item IEC 60071-1, \emph{Insulation co-ordination, Part 1: Definitions, principles and rules} (definition of the earth-fault factor). \todo{check: edition and the definition of the earth-fault factor}
+  \item IEEE Std C62.92.1, \emph{Guide for the Application of Neutral Grounding in Electrical Utility Systems, Part I: Introduction}. \todo{check: number, title and year}
+  \item F. Blaschke, ``Das Verfahren der Feldorientierung'', \emph{Siemens-Zeitschrift} 45 (1971).
+  \item J. J. Grainger and W. D. Stevenson, \emph{Power System Analysis}, McGraw-Hill, 1994.
+  \item P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994, chapter 3.
+\end{itemize}

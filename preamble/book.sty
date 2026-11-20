@@ -25,7 +25,11 @@
 % --- Tools ---
 \RequirePackage[autostyle]{csquotes}
 \RequirePackage[locale=UK]{siunitx}
+\sisetup{range-units=single}  % \qtyrange{3}{10}{\second} -> "3 to 10 s"
+\DeclareSIUnit{\var}{var}
+\DeclareSIUnit{\rpm}{rpm}
 \RequirePackage{graphicx}
+\RequirePackage[export]{adjustbox}
 \RequirePackage{xcolor}
 \RequirePackage{enumitem}
 \RequirePackage{longtable}
@@ -43,6 +47,7 @@
 \RequirePackage[nameinlink,noabbrev]{cleveref}
 \AddToHook{cmd/appendix/after}{\crefalias{chapter}{appendix}}
 \crefname{workedexample}{worked example}{worked examples}
+\hyphenation{equation equations}  % no "equa-/tion" in cross-references
 \creflabelformat{equation}{#2(#1)#3}
 
 % --- Colours ---
@@ -56,9 +61,21 @@
 % --- Dates in the margin: \dated{1831} ---
 \newcommand{\dated}[1]{\marginnote{\sffamily\bfseries\color{story}#1}}
 
-% --- Writing notes (hidden with \finaltrue in main.tex) ---
+% --- Writing notes: \todo{...} prints nothing in the text; every note is collected, with its
+% chapter and page, in "Notes to check" at the end of the book (\printtodos, hidden with \finaltrue).
 \newif\iffinal
-\newcommand{\todo}[1]{\iffinal\else{\sffamily\small\color{red!70!black}[To do: #1]}\fi}
+\newcounter{todonote}
+\newcommand{\todolist}{}
+\newcommand{\todochapter}{\ifnum\value{chapter}>0 \thechapter\else Preface\fi}
+\newcommand{\todo}[1]{\ifhmode\unskip\fi\stepcounter{todonote}%
+  \edef\@todolabel{todo:\arabic{todonote}}\expandafter\label\expandafter{\@todolabel}%
+  \xappto\todolist{\noexpand\todoentry{\todochapter}{\@todolabel}}\gappto\todolist{{#1}}}
+\newcommand{\todoentry}[3]{\item[\sffamily\footnotesize\color{accent}#1, p.~\pageref{#2}] #3}
+\newcommand{\printtodos}{\iffinal\else\ifnum\value{todonote}>0
+  \chapter*{Notes to check}\addcontentsline{toc}{chapter}{Notes to check}\markboth{Notes to check}{Notes to check}
+  Facts still to verify, passages to write and decisions to take, collected from the text
+  (\arabic{todonote} notes), with the chapter and page where each one belongs.
+  \begin{description}[style=sameline,leftmargin=1.5em,itemsep=1pt,parsep=0pt,font=\normalfont]\small\todolist\end{description}\fi\fi}
 
 % ======================================================================
 % Registry macros (definitions come from generated/registry.tex)
@@ -83,7 +100,7 @@
     {\begin{equation*}\csuse{eq@#1}\tag*{(\ref{eq:#1})}\end{equation*}}%
     {\global\csdef{eqshown@#1}{}\begin{equation}\csuse{eq@#1}\label{eq:#1}\end{equation}}}
 % \derive{id}: the registry derivation in a box, ending on the numbered equation
-\newcommand{\derivstep}[2]{\par\smallskip\noindent#1\par\nopagebreak\[#2\]}
+\newcommand{\derivstep}[2]{\par\smallskip\noindent#1\par\nopagebreak\fitdisplay{#2}}
 \newcommand{\derive}[1]{\registrycheck{eq}{#1}%
   \begin{derivation}[\csuse{eqtitle@#1}]%
     \ifcsdef{deriv@#1}{\csuse{deriv@#1}}{}%
@@ -95,8 +112,10 @@
 % --- Worked examples (generated/problems/<id>.tex), \problem{id} ---
 \newcommand{\problem}[1]{\input{generated/problems/#1}}
 \newcommand{\solution}{\par\medskip\noindent{\sffamily\bfseries\color{examplec}Solution}\par}
+% A displayed formula that is shrunk to the line width when it would overflow (long numeric steps).
+\newcommand{\fitdisplay}[1]{\[\adjustbox{max width=\linewidth}{$\displaystyle #1$}\]}
 \newcommand{\pbstep}[4]{\par\smallskip\noindent#1\par\nopagebreak
-  \ifblank{#2}{}{\[\begin{gathered}#2\ifblank{#3}{}{\\ #3}\ifblank{#4}{}{\\ \boxed{#4}}\end{gathered}\]}}
+  \ifblank{#2}{}{\fitdisplay{\begin{gathered}#2\ifblank{#3}{}{\\ #3}\ifblank{#4}{}{\\ \boxed{#4}}\end{gathered}}}}
 \newcommand{\pbcheck}[1]{\par\smallskip\noindent\emph{Check.} #1}
 \newcommand{\pbwhatif}[1]{\par\smallskip\noindent\emph{What if?} #1}
 
@@ -109,7 +128,7 @@
     {\ifcsstring{figkind@#1}{portrait}%
       {\includegraphics[width=0.38\linewidth]{generated/img/\csuse{figfile@#1}}}%
       {\includegraphics[width=0.85\linewidth,height=0.4\textheight,keepaspectratio]{generated/img/\csuse{figfile@#1}}}}}
-\captionsetup{format=plain,font=small,labelfont={sf,bf}}
+\captionsetup{format=plain,font=small,labelfont={sf,bf},labelsep=space}  % "Table 19.1. Text", not "19.1.:"
 \newcommand{\figcaption}[1]{\csuse{figcap@#1}\ifcsempty{figcredit@#1}{}{\par{\footnotesize\csuse{figcredit@#1}}}}
 % A figure shown again (e.g. in a worked example) is repeated without a second label.
 \newcommand{\figlabel}[1]{\ifcsdef{figshown@#1}{}{\global\csdef{figshown@#1}{}\label{fig:#1}}}
@@ -143,5 +162,15 @@
 % Worked example
 \newtcolorbox{workedexample}[1]{book,colback=examplec!4,colframe=examplec,coltitle=examplec,
   title={Worked example: #1},attach title to upper={\par\smallskip}}
-% Try it online (labs of the encyclopedia)
-\newcommand{\lab}[2]{\par\medskip\noindent{\sffamily\small\color{accent}\textbf{Try it.} #2 (online lab \texttt{#1} in the encyclopedia)}\par\medskip}
+% Try it online: the encyclopedia's labs, with a link and a QR code.
+% \encyclopediaurl is the site's address; each lab is at <address>#/lab/<id>.
+\RequirePackage{qrcode}
+\newcommand{\encyclopediaurl}{https://fkelada.github.io/Encyclopedia-electricitate/}
+{\catcode`\#=12 \gdef\@hashchar{#}}
+\newtcolorbox{labbox}{enhanced,sharp corners,boxrule=0pt,leftrule=3pt,colback=accent!5,colframe=accent,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,sidebyside,lefthand width=1.75cm,sidebyside gap=10pt,
+  segmentation hidden,before skip=10pt,after skip=10pt}
+\newcommand{\lab}[2]{\edef\@laburl{\encyclopediaurl\@hashchar/lab/#1}%
+  \begin{labbox}\href{\@laburl}{\qrcode[height=1.75cm]{\@laburl}}\tcblower
+    {\sffamily\small\color{accent}\textbf{Try it online.}}~#2\par\smallskip
+    {\footnotesize\href{\@laburl}{\nolinkurl{\@laburl}}}\end{labbox}}

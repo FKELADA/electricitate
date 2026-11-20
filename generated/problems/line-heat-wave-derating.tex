@@ -1,0 +1,13 @@
+% Generated from content/problems/line-heat-wave-derating.yaml. Do not edit.
+\begin{workedexample}{What a heat wave does to a line's capacity}\label{pb:line-heat-wave-derating}
+An overhead conductor may not exceed ${\Theta}_{\mathrm{cond}} = 353\,\mathrm{K}$. It has a resistance of $R' = 0.07\,\Omega/\mathrm{km}$ and loses $g_\mathrm{th} = 1.5\,\mathrm{W}/\mathrm{(m}\mathrm{K)}$ to the air, per metre of length and per kelvin of temperature difference (no sun, radiation neglected). Find the largest current it can carry on a mild day at ${\Theta}_{\mathrm{a1}} = 303\,\mathrm{K}$, and during a heat wave at ${\Theta}_{\mathrm{a2}} = 318\,\mathrm{K}$.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the ampacity at the first ambient temperature (temperatures are given in kelvin: 303.15 K is 30 °C).
+\item[(b)] Find the ampacity during the heat wave (318.15 K is 45 °C).
+\end{enumerate}
+\solution
+\pbstep{Heat generated per metre equals heat given to the air; solve for the current at the first ambient temperature. (\eqr{conductor-ampacity})}{{I}_{1} = \sqrt{\frac{{g_\mathrm{th}}\cdot\left({{\Theta}_{\mathrm{cond}}}-{{\Theta}_{\mathrm{a1}}}\right)}{{R'}}}}{{I}_{1} = \sqrt{\frac{{1.5\,\mathrm{W}/\mathrm{(m}\mathrm{K)}}\cdot\left({353\,\mathrm{K}}-{303\,\mathrm{K}}\right)}{{7\times10^{-5}\,\Omega/\mathrm{m}}}}}{{I}_{1} = 1.04\,\mathrm{k}\mathrm{A}}
+\pbstep{The same balance with the hotter air. (\eqr{conductor-ampacity})}{{I}_{2} = \sqrt{\frac{{g_\mathrm{th}}\cdot\left({{\Theta}_{\mathrm{cond}}}-{{\Theta}_{\mathrm{a2}}}\right)}{{R'}}}}{{I}_{2} = \sqrt{\frac{{1.5\,\mathrm{W}/\mathrm{(m}\mathrm{K)}}\cdot\left({353\,\mathrm{K}}-{318\,\mathrm{K}}\right)}{{7\times10^{-5}\,\Omega/\mathrm{m}}}}}{{I}_{2} = 866\,\mathrm{A}}
+\pbcheck{About 1035 A at 30 °C and 866 A at 45 °C: 16 \% less. On a three-phase 400 kV line (√3 U I) that is about 717 MVA against 600 MVA.}
+\pbcheck{A real rating, by IEEE 738, also counts solar heating, radiation and the wind; the loss of capacity per kelvin is of the same order.}
+\end{workedexample}

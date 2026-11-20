@@ -1,0 +1,15 @@
+% Generated from content/problems/inverter-island-inertia.yaml. Do not edit.
+\begin{workedexample}{How much inertia must a 100 \% inverter island show?}\label{pb:inverter-island-inertia}
+\figinline{fig-island-rocof}
+An island of $S = 25\,\mathrm{MVA}$ has no synchronous machine: every unit is a grid-forming inverter with a droop of $R_\mathrm{p} = 4\,\%$. The operator wants the frequency, on a $f = 50\,\mathrm{Hz}$ system, to fall no faster than ${\frac{\mathrm{d}f}{\mathrm{d}t}}_{\mathrm{max}} = -0.5\,\mathrm{Hz}/\mathrm{s}$ when the island loses $\Delta P = -3\,\mathrm{MW}$. What inertia constant must the units show together, and what cut-off of the power filter in their droop control gives it, in rad/s and in hertz?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the inertia constant needed.
+\item[(b)] Find the cut-off of the power filter, in rad/s.
+\item[(c)] Find the same cut-off in hertz.
+\end{enumerate}
+\solution
+\pbstep{The initial RoCoF relation solved for the inertia constant. (\eqr{rocof})}{H = \frac{{f}\cdot{\Delta P}}{2\cdot{{\frac{\mathrm{d}f}{\mathrm{d}t}}_{\mathrm{max}}}\cdot{S}}}{H = \frac{{50\,\mathrm{Hz}}\cdot\left(-3\,\mathrm{M}\mathrm{W}\right)}{2\cdot\left(-0.5\,\mathrm{Hz}/\mathrm{s}\right)\cdot{2.5\times10^{7}\,\mathrm{VA}}}}{H = 6\,\mathrm{s}}
+\pbstep{The filtered droop has that inertia if its filter has this cut-off. (\eqr{virtual-inertia-droop})}{{\omega}_{\mathrm{f}} = \frac{1}{2\cdot{R_\mathrm{p}}\cdot{H}}}{{\omega}_{\mathrm{f}} = \frac{1}{2\cdot{0.04}\cdot{6\,\mathrm{s}}}}{{\omega}_{\mathrm{f}} = 2.08\,\mathrm{rad}/\mathrm{s}}
+\pbstep{Convert to hertz. (\eqr{angular-frequency})}{{f}_{\mathrm{f}} = \frac{{{\omega}_{\mathrm{f}}}}{2\cdot\pi}}{{f}_{\mathrm{f}} = \frac{{2.08\,\mathrm{rad}/\mathrm{s}}}{2\cdot\pi}}{{f}_{\mathrm{f}} = 332\,\mathrm{m}\mathrm{Hz}}
+\pbcheck{H = 6 s, then 2.1 rad/s, about 0.33 Hz. A converter has about 3 ms of energy of its own in its DC link (dc-link-time-constant), so these 6 s of “inertia” must be backed by an energy source behind it: 6 s of 3 MW is 18 MJ for this loss, 5 kWh, a small battery. The inertia is a service of the source and of the control together.}
+\end{workedexample}

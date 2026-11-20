@@ -1,0 +1,16 @@
+% Generated from content/problems/ssp-rectenna.yaml. Do not edit.
+\begin{workedexample}{How large a rectenna for a satellite in geostationary orbit?}\label{pb:ssp-rectenna}
+A solar power satellite $r = 35790\,\mathrm{km}$ above the equator beams microwaves at $f = 5.8\,\mathrm{GHz}$ from a circular antenna ${\ell}_{\mathrm{t}} = 1\,\mathrm{km}$ across. What diameter must the circular receiving antenna (rectenna) on the ground have to collect $\eta = 95\,\%$ of the beam?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the wavelength.
+\item[(b)] Find the Goubau parameter needed.
+\item[(c)] Find the diameter of the rectenna.
+\end{enumerate}
+\solution
+\pbstep{Wavelength of the beam. (\eqr{wave-relation})}{\lambda = \frac{{c}}{{f}}}{\lambda = \frac{{3\times10^{8}\,\mathrm{m}/\mathrm{s}}}{{5.8\,\mathrm{G}\mathrm{Hz}}}}{\lambda = 51.7\,\mathrm{m}\mathrm{m}}
+\pbstep{Area of the transmitting disc.}{{A}_{\mathrm{t}} = A_\mathrm{t} = \pi\,\ell_\mathrm{t}^2 / 4}{{A}_{\mathrm{t}} = \frac{\pi\cdot{{1\,\mathrm{k}\mathrm{m}}}^{2}}{4}}{{A}_{\mathrm{t}} = 7.85\times10^{5}\,\mathrm{m}^{2}}
+\pbstep{The parameter that collects the required fraction. (\eqr{beam-collection-efficiency})}{\tau_\mathrm{G} = \sqrt{-\ln\left(1-{\eta}\right)}}{\tau_\mathrm{G} = \sqrt{-\ln\left(1-{0.95}\right)}}{\tau_\mathrm{G} = 1.73}
+\pbstep{The receiving area that gives this parameter. (\eqr{goubau-parameter})}{{A}_{\mathrm{r}} = \frac{{{\tau_\mathrm{G}}}^{2}\cdot{{\lambda}}^{2}\cdot{{r}}^{2}}{{{A}_{\mathrm{t}}}}}{{A}_{\mathrm{r}} = \frac{{{1.73}}^{2}\cdot{{51.7\,\mathrm{m}\mathrm{m}}}^{2}\cdot{{35.8\,\mathrm{M}\mathrm{m}}}^{2}}{{7.85\times10^{5}\,\mathrm{m}^{2}}}}{{A}_{\mathrm{r}} = 1.31\times10^{7}\,\mathrm{m}^{2}}
+\pbstep{Diameter of a disc of that area.}{{\ell}_{\mathrm{r}} = \ell_\mathrm{r} = \sqrt{4 A_\mathrm{r} / \pi}}{{\ell}_{\mathrm{r}} = \sqrt{\frac{4\cdot{1.31\times10^{7}\,\mathrm{m}^{2}}}{\pi}}}{{\ell}_{\mathrm{r}} = 4.08\,\mathrm{k}\mathrm{m}}
+\pbcheck{About 5.2 cm, τ\_G ≈ 1.73 and a rectenna about 4 km across, for a transmitter 1 km across. Doubling the frequency halves the rectenna area for the same transmitter, but rain absorbs more above about 10 GHz.}
+\end{workedexample}

@@ -1,0 +1,16 @@
+% Generated from content/problems/ferranti-long-line.yaml. Do not edit.
+\begin{workedexample}{Energising a long line}\label{pb:ferranti-long-line}
+\figinline{pi-line-model}
+A $\ell = 400\,\mathrm{km}$ overhead line, $U_\mathrm{L} = 400\,\mathrm{kV}$ line-to-line, has an inductance of $L' = 0.9\,\mathrm{mH}/\mathrm{km}$ and a capacitance of $C' = 12.5\,\mathrm{nF/km}$ per phase. It is energised from one end, the other end still open. Neglecting losses, what voltage appears at the open end?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the phase constant.
+\item[(b)] Find the phase voltage at the sending end.
+\item[(c)] Find the phase voltage at the open end.
+\end{enumerate}
+\solution
+\pbstep{Phase shift per metre of a lossless line. (\eqr{phase-constant})}{\beta = {\omega}\cdot\sqrt{{L'}\cdot{C'}}}{\beta = {314\,\mathrm{rad}/\mathrm{s}}\cdot\sqrt{{9\times10^{-7}\,\mathrm{H}/\mathrm{m}}\cdot{1.25\times10^{-11}\,\mathrm{F}/\mathrm{m}}}}{\beta = 1.05\times10^{-6}\,\mathrm{rad}/\mathrm{m}}
+\pbstep{Phase voltage. (\eqr{line-voltage-star})}{{U}_{1} = \frac{{U_\mathrm{L}}}{\sqrt{3}}}{{U}_{1} = \frac{{400\,\mathrm{k}\mathrm{V}}}{\sqrt{3}}}{{U}_{1} = 231\,\mathrm{k}\mathrm{V}}
+\pbstep{The open-ended line raises the voltage. (\eqr{ferranti-effect})}{{U}_{2} = \frac{{{U}_{1}}}{\cos\left({\beta}\cdot{\ell}\right)}}{{U}_{2} = \frac{{231\,\mathrm{k}\mathrm{V}}}{\cos\left({1.05\times10^{-6}\,\mathrm{rad}/\mathrm{m}}\cdot{400\,\mathrm{k}\mathrm{m}}\right)}}{{U}_{2} = 253\,\mathrm{k}\mathrm{V}}
+\pbcheck{About 0.06° per km, 24° over the line, and 253 kV against 231 kV: a 10 \% rise, or 438 kV between phases. Operators connect shunt reactors before energising such a line.}
+\pbcheck{At 1500 km (a quarter wavelength) cos βℓ = 0 and the voltage would be unbounded: very long AC lines need compensation along the way.}
+\end{workedexample}

@@ -1,0 +1,13 @@
+% Generated from content/problems/gfm-droop-filter.yaml. Do not edit.
+\begin{workedexample}{Giving a droop-controlled battery an inertia}\label{pb:gfm-droop-filter}
+\figinline{thesis-gfm-droop}
+A grid-forming battery uses droop control with a droop of $R_\mathrm{p} = 5\,\%$. The grid operator asks for an equivalent inertia constant of $H = 5\,\mathrm{s}$. Using the identification of the filtered droop with the swing equation, what cut-off must the power-measurement filter have, in rad/s and in hertz?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the filter cut-off in rad/s.
+\item[(b)] Find the same cut-off in hertz.
+\end{enumerate}
+\solution
+\pbstep{Identify the filtered droop with the swing equation and solve for the filter. (\eqr{virtual-inertia-droop})}{{\omega}_{\mathrm{f}} = \frac{1}{2\cdot{R_\mathrm{p}}\cdot{H}}}{{\omega}_{\mathrm{f}} = \frac{1}{2\cdot{0.05}\cdot{5\,\mathrm{s}}}}{{\omega}_{\mathrm{f}} = 2\,\mathrm{rad}/\mathrm{s}}
+\pbstep{Convert to hertz. (\eqr{angular-frequency})}{{f}_{\mathrm{f}} = \frac{{{\omega}_{\mathrm{f}}}}{2\cdot\pi}}{{f}_{\mathrm{f}} = \frac{{2\,\mathrm{rad}/\mathrm{s}}}{2\cdot\pi}}{{f}_{\mathrm{f}} = 318\,\mathrm{m}\mathrm{Hz}}
+\pbcheck{With 5 \% and 5 s: 2 rad/s, about 0.32 Hz. The damping of the equivalent swing equation is D = 1/R\_p = 20 per unit, the same steady-state response as the droop itself. A filter of tens of hertz, common for measurement smoothing, would leave an inertia of a few hundredths of a second: the unit would respond to frequency changes at once, as a pure droop, with no inertia worth the name.}
+\end{workedexample}

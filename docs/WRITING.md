@@ -24,10 +24,10 @@ The book is the linear, printed edition of the encyclopedia in `../Encyclopedia-
 | Worked example (generated, with the site's numbers) | `\problem{sliding-bar}` (refer to it with `\cref{pb:sliding-bar}`) | rewriting the problem |
 | Figure (floats) | `\fig{fig-faraday-ring}` (refer with `\cref{fig:fig-faraday-ring}`) | |
 | Portrait | `\fig{portrait-michael-faraday}` | |
-| Online lab | `\lab{falling-magnet}{Drop a magnet down a copper tube and watch it fall slowly.}` | embedding or describing UI controls |
+| Online lab (a box with the description, the lab's URL and a QR code; the site address is `\encyclopediaurl` in `preamble/book.sty`) | `\lab{falling-magnet}{Drop a magnet down a copper tube and watch it fall slowly.}` | embedding or describing UI controls |
 | Another chapter | `\cref{chap:maxwell}` (chapter ids: see the pack's map) | page links |
 | A date in the margin | `\dated{1831}` at the start of the paragraph where a key event happens | |
-| Something to check or write later | `\todo{check: …}` | guessing |
+| Something to check or write later (prints nothing in the text; listed with its chapter and page in “Notes to check” at the end of the book) | `\todo{check: …}` | guessing |
 | Free maths that is *not* a registered law (a substitution, an intermediate line, a number) | `$…$`, `\[…\]`, `align*` | |
 | Quantities with units in prose | `\qty{230}{\volt}`, `\qty{50}{\hertz}`, `\qty{1}{\milli\henry\per\kilo\metre}`, `\num{1e15}` | `230 V` typed raw |
 

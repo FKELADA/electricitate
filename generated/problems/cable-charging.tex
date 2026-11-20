@@ -1,0 +1,13 @@
+% Generated from content/problems/cable-charging.yaml. Do not edit.
+\begin{workedexample}{The reactive power of an underground cable}\label{pb:cable-charging}
+\figinline{pi-line-model}
+A $\ell = 30\,\mathrm{km}$ underground cable link runs at $U_\mathrm{L} = 225\,\mathrm{kV}$. Each phase has a capacitance of $C' = 200\,\mathrm{nF/km}$ to its earthed screen. How much reactive power does the cable produce, and over what length would it produce ${Q}_{\mathrm{max}} = 300\,\mathrm{Mvar}$?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the reactive power produced by the cable.
+\item[(b)] Find the length that would produce the given reactive power.
+\end{enumerate}
+\solution
+\pbstep{Each phase's capacitance under the phase voltage. (\eqr{line-charging-power})}{Q = {\omega}\cdot{C'}\cdot{\ell}\cdot{{U_\mathrm{L}}}^{2}}{Q = {314\,\mathrm{rad}/\mathrm{s}}\cdot{2\times10^{-10}\,\mathrm{F}/\mathrm{m}}\cdot{30\,\mathrm{k}\mathrm{m}}\cdot{{225\,\mathrm{k}\mathrm{V}}}^{2}}{Q = 9.54\times10^{7}\,\mathrm{var}}
+\pbstep{The same relation solved for the length. (\eqr{line-charging-power})}{{\ell}_{\mathrm{max}} = \frac{{{Q}_{\mathrm{max}}}}{{\omega}\cdot{C'}\cdot{{U_\mathrm{L}}}^{2}}}{{\ell}_{\mathrm{max}} = \frac{{3\times10^{8}\,\mathrm{var}}}{{314\,\mathrm{rad}/\mathrm{s}}\cdot{2\times10^{-10}\,\mathrm{F}/\mathrm{m}}\cdot{{225\,\mathrm{k}\mathrm{V}}}^{2}}}{{\ell}_{\mathrm{max}} = 94.3\,\mathrm{k}\mathrm{m}}
+\pbcheck{About 95 Mvar for 30 km, some 3 Mvar per km, against 0.2 Mvar/km for a 225 kV overhead line. Beyond a few tens of kilometres the charging current eats into the cable's thermal capacity: hence reactors at the ends, or DC.}
+\end{workedexample}

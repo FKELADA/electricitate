@@ -1,0 +1,20 @@
+% Generated from content/problems/allocation-objective-score.yaml. Do not edit.
+\begin{workedexample}{Scoring an allocation of virtual inertia}\label{pb:allocation-objective-score}
+\figinline{thesis-inertia-allocation-objective}
+After a disturbance, a simulation of one allocation of virtual inertia and damping gives a frequency nadir of ${\Xi}_{1} = 0.02$ and a largest RoCoF of ${\Xi}_{2} = 0.09$ for the synchronous machines, and peak powers of ${\Xi}_{3} = 0.04$ (machines) and ${\Xi}_{4} = 0.3$ (grid-forming units) in per unit. The metrics are normalised between zero and the bounds ${\Xi}_{\mathrm{u},1} = 0.03$, ${\Xi}_{\mathrm{u},2} = 0.15$, ${\Xi}_{\mathrm{u},3} = 0.1$ and ${\Xi}_{\mathrm{u},4} = 0.35$ (in the units of each metric). What is the objective with all four penalty weights equal to 1? What is it if the RoCoF counts three times as much? (The values are illustrative; the bounds are those of the preliminary analysis in the thesis.)
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the normalised nadir.
+\item[(b)] Find the normalised peak power of the grid-forming units.
+\item[(c)] Find the objective with equal weights.
+\item[(d)] Find the objective with the larger weight on the RoCoF.
+\end{enumerate}
+\solution
+\pbstep{Normalise the nadir. (\eqr{metric-normalisation})}{{\hat{\Xi}}_{1} = \frac{{{\Xi}_{1}}-{{\Xi}_{\mathrm{l}}}}{{{\Xi}_{\mathrm{u},1}}-{{\Xi}_{\mathrm{l}}}}}{{\hat{\Xi}}_{1} = \frac{{0.02}-{0}}{{0.03}-{0}}}{{\hat{\Xi}}_{1} = 0.667}
+\pbstep{Normalise the RoCoF. (\eqr{metric-normalisation})}{{\hat{\Xi}}_{2} = \frac{{{\Xi}_{2}}-{{\Xi}_{\mathrm{l}}}}{{{\Xi}_{\mathrm{u},2}}-{{\Xi}_{\mathrm{l}}}}}{{\hat{\Xi}}_{2} = \frac{{0.09}-{0}}{{0.15}-{0}}}{{\hat{\Xi}}_{2} = 0.6}
+\pbstep{Normalise the peak power of the machines. (\eqr{metric-normalisation})}{{\hat{\Xi}}_{3} = \frac{{{\Xi}_{3}}-{{\Xi}_{\mathrm{l}}}}{{{\Xi}_{\mathrm{u},3}}-{{\Xi}_{\mathrm{l}}}}}{{\hat{\Xi}}_{3} = \frac{{0.04}-{0}}{{0.1}-{0}}}{{\hat{\Xi}}_{3} = 0.4}
+\pbstep{Normalise the peak power of the grid-forming units. (\eqr{metric-normalisation})}{{\hat{\Xi}}_{4} = \frac{{{\Xi}_{4}}-{{\Xi}_{\mathrm{l}}}}{{{\Xi}_{\mathrm{u},4}}-{{\Xi}_{\mathrm{l}}}}}{{\hat{\Xi}}_{4} = \frac{{0.3}-{0}}{{0.35}-{0}}}{{\hat{\Xi}}_{4} = 0.857}
+\pbstep{Weighted sum with equal weights. (\eqr{allocation-objective})}{{\mathcal{J}}_{1} = {\varpi}\cdot{{\hat{\Xi}}_{1}}+{\varpi}\cdot{{\hat{\Xi}}_{2}}+{\varpi}\cdot{{\hat{\Xi}}_{3}}+{\varpi}\cdot{{\hat{\Xi}}_{4}}}{{\mathcal{J}}_{1} = {1}\cdot{0.667}+{1}\cdot{0.6}+{1}\cdot{0.4}+{1}\cdot{0.857}}{{\mathcal{J}}_{1} = 2.52}
+\pbstep{Weighted sum with the RoCoF weighted more. (\eqr{allocation-objective})}{{\mathcal{J}}_{2} = {\varpi}\cdot{{\hat{\Xi}}_{1}}+{{\varpi}_{new}}\cdot{{\hat{\Xi}}_{2}}+{\varpi}\cdot{{\hat{\Xi}}_{3}}+{\varpi}\cdot{{\hat{\Xi}}_{4}}}{{\mathcal{J}}_{2} = {1}\cdot{0.667}+{3}\cdot{0.6}+{1}\cdot{0.4}+{1}\cdot{0.857}}{{\mathcal{J}}_{2} = 3.72}
+\pbcheck{About 0.67, 0.86, 2.52 and 3.72. The normalised values are 0.67, 0.60, 0.40 and 0.86; weighting the RoCoF three times as much adds twice its normalised value, 1.2.}
+\pbcheck{A candidate allocation is judged by this single number, but only if every normalised metric is at most 1: a lower objective with one metric above 1 is not a solution.}
+\end{workedexample}

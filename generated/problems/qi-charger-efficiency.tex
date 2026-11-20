@@ -1,0 +1,14 @@
+% Generated from content/problems/qi-charger-efficiency.yaml. Do not edit.
+\begin{workedexample}{How efficient is a charging pad?}\label{pb:qi-charger-efficiency}
+A charging pad has a transmitting coil of ${L}_{1} = 24\,\mu\mathrm{H}$ and the phone a receiving coil of ${L}_{2} = 10\,\mu\mathrm{H}$. With the phone in place the mutual inductance is $M = 3.1\,\mu\mathrm{H}$. Both coils, tuned with capacitors, have a quality factor of $Q_\mathrm{f} = 50$. What is the coupling coefficient, and the best efficiency the link can reach? What quality factor would give ${\eta}_{2} = 95\,\%$ with the same coupling?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the coupling coefficient.
+\item[(b)] Find the maximum efficiency of the link.
+\item[(c)] Find the quality factor needed for the target efficiency.
+\end{enumerate}
+\solution
+\pbstep{The share of the flux that links both coils. (\eqr{coupling-coefficient})}{k = \frac{{M}}{\sqrt{{{L}_{1}}\cdot{{L}_{2}}}}}{k = \frac{{3.1\,\mu \mathrm{H}}}{\sqrt{{24\,\mu \mathrm{H}}\cdot{10\,\mu \mathrm{H}}}}}{k = 0.2}
+\pbstep{At resonance and with the best load, the efficiency depends only on k Q\_f. (\eqr{resonant-link-efficiency})}{\eta = \frac{{{k}}^{2}\cdot{{Q_\mathrm{f}}}^{2}}{{\left(1+\sqrt{1+{{k}}^{2}\cdot{{Q_\mathrm{f}}}^{2}}\right)}^{2}}}{\eta = \frac{{{0.2}}^{2}\cdot{{50}}^{2}}{{\left(1+\sqrt{1+{{0.2}}^{2}\cdot{{50}}^{2}}\right)}^{2}}}{\eta = 0.819}
+\pbstep{The same relation solved for the quality factor. (\eqr{resonant-link-efficiency})}{Q_{\mathrm{f},2} = \frac{\sqrt{\left({\frac{1+{{\eta}_{2}}}{1-{{\eta}_{2}}}}\right)^{2}-1}}{{k}}}{Q_{\mathrm{f},2} = \frac{\sqrt{\left({\frac{1+{0.95}}{1-{0.95}}}\right)^{2}-1}}{{0.2}}}{Q_{\mathrm{f},2} = 195}
+\pbcheck{k = 0.2 and about 82 \%; a quality factor near 195 for 95 \%. Real chargers lose more in the rectifier, the converter and in eddy currents in the phone, which is why measured wall-to-battery efficiencies are lower than this coil-to-coil limit.}
+\end{workedexample}

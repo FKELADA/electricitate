@@ -1,0 +1,20 @@
+% Generated from content/problems/induction-motor-stall.yaml. Do not edit.
+\begin{workedexample}{When does a motor stall?}\label{pb:induction-motor-stall}
+\figinline{fig-torque-slip}
+A $U_\mathrm{L} = 6.6\,\mathrm{kV}$ induction motor with $N_\mathrm{p} = 2$ pole pairs runs on a $f = 50\,\mathrm{Hz}$ network. Its rotor resistance referred to the stator is ${R}_{2} = 400\,\mathrm{m}\Omega$ and its total leakage reactance $X = 6\,\Omega$ per phase. It drives a pump that needs ${T}_{L} = 9.6\,\mathrm{kN\,m}$. Find its breakdown torque and the lowest voltage at which it can still carry the pump.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the mechanical synchronous angular speed.
+\item[(b)] Find the slip at maximum torque.
+\item[(c)] Find the breakdown torque at rated voltage.
+\item[(d)] Find the lowest phase voltage that still gives the pump's torque.
+\end{enumerate}
+\solution
+\pbstep{Phase voltage. (\eqr{line-voltage-star})}{U = \frac{{U_\mathrm{L}}}{\sqrt{3}}}{U = \frac{{6.6\,\mathrm{k}\mathrm{V}}}{\sqrt{3}}}{U = 3.81\,\mathrm{k}\mathrm{V}}
+\pbstep{Speed of the rotating field, in turns per second. (\eqr{synchronous-speed})}{n_\mathrm{s} = \frac{{f}}{{N_\mathrm{p}}}}{n_\mathrm{s} = \frac{{50\,\mathrm{Hz}}}{{2}}}{n_\mathrm{s} = 25\,\mathrm{r}/\mathrm{s}}
+\pbstep{In radians per second. (\eqr{angular-frequency})}{{\omega}_{\mathrm{s}} = 2\cdot\pi\cdot{n_\mathrm{s}}}{{\omega}_{\mathrm{s}} = 2\cdot\pi\cdot{25\,\mathrm{r}/\mathrm{s}}}{{\omega}_{\mathrm{s}} = 157\,\mathrm{rad}/\mathrm{s}}
+\pbstep{Maximum torque when R\_2/s equals X. (\eqr{breakdown-slip})}{{s}_{\mathrm{max}} = \frac{{{R}_{2}}}{{X}}}{{s}_{\mathrm{max}} = \frac{{400\,\mathrm{m}\Omega}}{{6\,\Omega}}}{{s}_{\mathrm{max}} = 0.0667}
+\pbstep{The breakdown torque. (\eqr{breakdown-torque})}{{T}_{\mathrm{max}} = \frac{3\cdot{{U}}^{2}}{2\cdot{{\omega}_{\mathrm{s}}}\cdot{X}}}{{T}_{\mathrm{max}} = \frac{3\cdot{{3.81\,\mathrm{k}\mathrm{V}}}^{2}}{2\cdot{157\,\mathrm{rad}/\mathrm{s}}\cdot{6\,\Omega}}}{{T}_{\mathrm{max}} = 23100\,\mathrm{N}\mathrm{m}}
+\pbstep{The voltage at which the breakdown torque falls to the load torque. (\eqr{breakdown-torque})}{{U}_{\mathrm{min}} = \sqrt{\frac{2\cdot{{T}_{L}}\cdot{{\omega}_{\mathrm{s}}}\cdot{X}}{3}}}{{U}_{\mathrm{min}} = \sqrt{\frac{2\cdot{9600\,\mathrm{N}\mathrm{m}}\cdot{157\,\mathrm{rad}/\mathrm{s}}\cdot{6\,\Omega}}{3}}}{{U}_{\mathrm{min}} = 2.46\,\mathrm{k}\mathrm{V}}
+\pbcheck{About 157 rad/s (1500 rpm), a slip of 6.7 \% at maximum torque, 23 kN·m, and 2.46 kV, 64 \% of the rated 3.81 kV.}
+\pbcheck{Below that voltage the motor slows down, draws a large reactive current and drags the voltage down further: many motors stalling together can start a voltage collapse.}
+\end{workedexample}

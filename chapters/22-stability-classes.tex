@@ -1,0 +1,187 @@
+\chapter{Voltage, frequency and the classes of stability}
+\label{chap:stability-classes}
+
+The two previous chapters dealt with the stability of the rotor: how a machine stays in step after a fault (\cref{chap:stability}), and how its small oscillations are read as modes and damped by regulators (\cref{chap:modes-and-regulators}). Rotor angle is only one of the ways a grid can fail. This chapter first gives the family of failures a name and a map, the classification of power system stability. It then looks closely at the two classes that do not concern a single rotor but the whole system: voltage, which is local, and frequency, which is shared by an entire synchronous area.
+
+\section{One word, many failures}
+
+A grid that ``loses stability'' can mean very different things. A generator is pulled out of step after a fault. A city sees its voltage sag until the motors stall. A whole synchronous area sees its frequency fall after the loss of a plant. A wind farm starts oscillating against a series-compensated line. Each has a different cause, speed and cure, and engineers needed names to keep them apart.
+
+\dated{1920s}In the 1920s the literature of the American Institute of Electrical Engineers already separated steady-state stability (can a machine carry a slowly growing load?) from transient stability (can it survive a fault?). \todo{check: steady-state vs transient stability distinction in AIEE papers of the 1920s; check authors and years before naming any} Voltage collapse forced itself into the picture much later, with the incidents of the late 1970s and 1980s, described below.
+
+\dated{1982}An IEEE working group proposed a definition and a classification in 1982. \todo{check: IEEE Working Group on Terms and Definitions, ``Definitions and classification of power system stability'', IEEE Trans.\ PAS, 1982; exact attribution and year} In 2004 a joint IEEE/CIGRE task force led by Prabha Kundur published the version still in common use, with three classes: rotor angle, voltage and frequency. In 2020 an IEEE PES task force report, republished in 2021 by Nikos Hatziargyriou and co-authors, added two more, resonance and converter-driven stability, because inverter-based generation brought dynamics that none of the older classes covered.
+
+\section{The classification}
+
+\subsection{The definition}
+
+Power system stability is the ability of the system, for a given initial operating condition, to regain a state of equilibrium after being subjected to a physical disturbance, with most system variables bounded so that practically the entire system remains intact. The last words matter. A generator tripped by protection, or a feeder that is switched off, is acceptable; the loss of a whole area is not.
+
+This is the notion of Lyapunov stability of \cref{chap:stability}, with an engineering qualifier. Two things follow. Stability depends on the operating point: the same grid is stable at light load and unstable at heavy load. It also depends on the disturbance: a grid may be stable against a small one and not against a large one. For a small disturbance the system can be linearised, as in \eqr{state-space-linearisation}, and the eigenvalues of the matrix $\mathbf{A}$ decide. For a large one, the nonlinear equations must be integrated or an energy argument used. That single distinction splits several classes in two.
+
+\subsection{The classes}
+
+Three questions sort the failures: which variable is in trouble (angle, voltage, frequency, an oscillation), how big is the disturbance, and how fast does it unfold. The tree of \cref{fig:fig-stability-tree} follows the 2004 and 2020 documents.
+
+\fig{fig-stability-tree}
+
+\emph{Rotor angle stability} concerns the ability of synchronous machines to stay in step. The mechanism is the balance of electrical and mechanical torque of each rotor, the swing equation \eqr{swing-equation-pu}. It is split into the small-disturbance case (oscillations that grow or die out, seconds to tens of seconds; the measure is the damping ratio of the modes) and the transient case (the first swing after a fault, about one to three seconds; the measure is the critical clearing time), both met in \cref{chap:stability}. The typical driving element is the generator with its excitation. The model is the electromechanical one: swing equations plus the network in phasor form.
+
+\emph{Voltage stability} concerns the ability to keep acceptable voltages at all buses. The mechanism is the load restoring its power while the network can no longer supply it. Small-disturbance and large-disturbance versions exist, and the time scale runs from a few seconds (induction motors, power electronics) to many minutes (tap changers, thermostatic load). The measure is a loadability margin, the extra load before the tip of the P--V curve. The model needs the loads (\cref{chap:machine-models}), the reactive-power limits of generators and the transformer tap controls. The class is the subject of the next section.
+
+\emph{Frequency stability} concerns the ability to keep the frequency within limits after a large imbalance of generation and load. The mechanism is the rotating inertia and the governors. The time scale is seconds (short term, up to the lowest point of the fall, the nadir) to minutes (long term: boilers, secondary control, load shedding). The measures are the rate of change of frequency, the nadir and the quasi-steady deviation. In its simplest form the model is a single-mass model of the whole system. This class is treated in the last section.
+
+\emph{Resonance stability} (a 2020 addition) concerns oscillations that exchange energy with a resonance of the network or of a shaft. Torsional interaction is a generator shaft excited by a series-compensated line; electrical resonance is a network resonance excited by a converter. The time scale is tens of milliseconds to seconds, the measure is the damping of a mode at a sub-synchronous frequency, and the model must include the network dynamics. \Cref{chap:converter-stability} comes back to it.
+
+\emph{Converter-driven stability} (a 2020 addition) concerns the interaction of converter controls with each other and with the network. Fast interaction (controls and network, hundreds of hertz to a few kilohertz) and slow interaction (outer loops, phase-locked loops, DC-voltage control, within the first tens of hertz) are the two sub-classes. \todo{check: frequency ranges quoted for fast and slow converter-driven interactions; check the 2021 paper's wording} The driving element is the inverter. The model needs the converter's control loops and, for the fast case, electromagnetic transients. This too belongs to \cref{chap:converter-stability}.
+
+\subsection{Which model for which class}
+
+The classes line up with the time scales of the modelling levels. The electromechanical model (phasor, or RMS), with an algebraic network and stator flux, serves rotor angle, voltage and frequency studies. The electromagnetic (EMT) model, which keeps the network and the electrical states of the units, is needed for the fast classes: resonance and the fast converter interactions. Using the wrong level is a classic mistake. A phasor simulation cannot show a \qty{20}{\hertz} converter interaction, because the states that carry it have been removed by assumption.
+
+\begin{derivation}[Why not just one stability number?]
+A single number would hide the mechanism. The critical clearing time of a machine says nothing about the loadability margin of a load area, and a damping ratio of 5 per cent says nothing about the nadir of the frequency. Each class has a measure with its own unit, because each is a different slice of the same nonlinear system: a different set of states matters, a different time window, a different disturbance. Studying them separately is what keeps each study small enough to solve.
+\end{derivation}
+
+\subsection{A convenience, not a law of nature}
+
+The classes are an aid for analysis. A real collapse mixes them. A voltage collapse in a heavily loaded area can end with generators losing synchronism, because the low voltages cut the power they can deliver. A frequency excursion can trip units on under-voltage and spread. Operators need the vocabulary, but forensic reports of large events usually follow a sequence through several classes, as \cref{chap:blackouts} shows.
+
+\section{Voltage stability}
+
+\subsection{A quiet kind of failure}
+
+In a rotor-angle problem the machines drift apart and the signs are visible within a second. A voltage collapse is slower and stranger. The voltage sags a little, the loads react by drawing more current to keep their power, the sag deepens, and after seconds or minutes a whole region is at a fraction of its normal voltage. No short circuit is needed to start it: a line trip or a rising load will do.
+
+The problem moved from curiosity to a design criterion through a series of events. Classic cases are France on 19 December 1978 and again on 12 January 1987 (the west of the country), Sweden on 27 December 1983, and Tokyo on 23 July 1987. \todo{check: dates and locations of the four incidents; no durations or megawatts without Kundur ch.~14 and Van Cutsem and Vournas} In each of them a heavily loaded grid, a loss of equipment and a shortage of reactive power combined, and operators lost the voltage faster than they could restore it. Since then, planning the network for the voltage margin, and not only for the thermal limits of lines, has been the norm rather than the exception. \todo{check: that voltage margins became a standard planning criterion after these events}
+
+\subsection{The mechanism in one circuit}
+
+Take the simplest picture: a source of fixed phase voltage $U_1$ behind a reactance \sym{reactance} feeding a load of power $P$ at unity power factor (\cref{fig:fig-two-bus-load}). The voltage $U_2$ at the load is found from the equation below.
+
+\fig{fig-two-bus-load}
+
+\derive{nose-curve}
+
+Plotting $U_2$ against $P$ gives a curve shaped like a nose (\cref{fig:fig-nose-curve}). For a small load there are two solutions: a high voltage, the normal operating point, and a low one, a theoretical solution at huge current that no one wants. As the load grows they approach and merge at the tip. Beyond the tip there is no solution at all: the network cannot deliver that power at any voltage.
+
+\fig{fig-nose-curve}
+
+Maximising the delivered power gives the maximum loadability:
+
+\derive{maximum-loadability}
+
+At the tip the voltage is $U_1/\sqrt{2}$, about 71 per cent of the source voltage. The maximum is only half of what the same reactance can carry between two ends held at the same voltage, because the far end is not held: the load pulls its own voltage down as it draws more.
+
+\problem{nose-curve-limit}
+
+\begin{derivation}[A numeric feel for the nose]
+Take a source of $U_1 = 1$ per unit and a reactance \sym{reactance} such that $3U_1^2/X = 1$ per unit of power. The tip is at $P_\mathrm{max} = 0.5$ and $U_2 = 0.71$. At half of that load, $P = 0.25$, the two solutions of \eqr{nose-curve} give a high voltage near 0.97 and a low one near 0.26. The high solution is close to nominal, which is why operators see nothing wrong until the margin is almost gone. (Values rounded.)
+\end{derivation}
+
+\lab{pv-curve}{Raise the load on a two-bus circuit and follow the voltage along the P--V curve to the tip of the nose.}
+
+\subsection{Why the collapse is a dynamic process}
+
+The curve is a static picture. What drives the system along it is the load that tries to restore its power. Think of a constant-power load: a motor held at its speed, a thermostat-controlled heater, a load behind a transformer with a tap changer. When the voltage falls the current rises to keep $P$ constant, which increases the drop in the reactance, which lowers the voltage again. On the stable, upper branch this feedback converges. At the tip the feedback has no fixed point left, and the voltage runs away. A load that follows the voltage as a constant impedance, in contrast, relaxes its power as the voltage falls and never reaches such a collapse. The load model therefore decides the margin more than most engineers expect (\cref{chap:machine-models}).
+
+\subsection{The margin}
+
+The distance, in megawatts or per cent, between the present load and the tip is the loadability margin. It is computed by raising the load step by step, in a continuation of power-flow solutions (\cref{chap:lines-and-networks}), until the Jacobian becomes singular: this is the P--V curve of a real network. The Q--V curve is its companion: the reactive power that a fictitious compensator at a bus must inject to hold a chosen voltage. The bottom of the Q--V curve gives the reactive-power margin, the amount of extra reactive support available before the bus loses its operating point. \todo{check: definitions of P--V and Q--V margins as used by utilities (Kundur ch.~14; Van Cutsem and Vournas, 1998)}
+
+A lagging load, inductive as is usual, needs reactive power as well, which increases the current and the drop and brings the tip earlier, at a lower load than the unity-power-factor result above. Shunt capacitors, in contrast, supply the reactive power locally and move the tip to a higher load. The trap is that the tip then lies at a voltage that looks normal. With strong compensation the voltage may stay near its nominal value up to a point very close to the nose, and then collapse with little warning. A voltage reading alone is therefore a poor indicator of the margin. Capacitors also give less reactive power as the voltage falls, since their output goes with the square of the voltage: they help least when they are needed most.
+
+\subsection{Short term and long term}
+
+Two time scales are distinguished in the classification. \todo{check: Kundur 2004 definitions of short-term (seconds) and long-term (minutes) voltage stability}
+
+The short term, a few seconds, belongs to fast-acting loads that restore their power at once or stall when the voltage drops. Induction motors, whose breakdown torque falls with the square of the voltage (\cref{chap:machine-models}), may slow down and draw a large current, which deepens the dip. Air-conditioner compressors are a known case. Converter-based loads and the terminals of HVDC links with line-commutated converters, which need a strong AC voltage, belong here too. The model needs the dynamics of the motors and of the converters, and the study is a time-domain simulation.
+
+The long term, many minutes, belongs to slow restoring mechanisms. The on-load tap changers of distribution transformers raise the secondary voltage in steps, with a delay of tens of seconds (\cref{chap:network-models}). This restores the load's voltage but increases the demand on the transmission side. Thermostats bring a load back to its energy need after a drop. Generators held by their over-excitation limiters, which protect the field winding after a minute or so of high current, lose their voltage control at once and add to the loss of reactive power. The study can be done with static methods (power-flow continuation) or with a long-term simulation.
+
+\subsection{Countermeasures}
+
+\begin{itemize}
+  \item \emph{Reactive reserves} close to the loads: synchronous machines held below their limits, synchronous condensers, static var compensators and STATCOMs. What counts is reserve that remains available at the moment of need, not total capacity (\cref{chap:low-inertia}).
+  \item \emph{Tap-changer blocking}, or a reversal, when the transmission voltage is low, so that the distribution transformers stop dragging the system down.
+  \item \emph{Under-voltage load shedding} as the last line: a controlled loss of some load saves the rest, in the same logic as the under-frequency shedding described below.
+  \item \emph{Margin monitoring}, and operating limits derived from the margin, with a few per cent of safety. \todo{check: typical margin figures in operating rules; omit numbers if not sourced}
+\end{itemize}
+
+\section{Frequency stability}
+
+\subsection{One number for the whole continent}
+
+In a synchronous area every generator and every synchronous motor turns in lockstep, so the frequency is the same everywhere, up to small transient differences. It is also the one quantity that says whether generation and load are in balance. If generators put in more than the load takes, the rotating masses speed up; if less, they slow down. Frequency is the grid's pulse.
+
+A large plant that trips takes its power out of the balance in a fraction of a second. The remaining machines have to make it up, at once and from their stored energy, then from their governors, then from reserves. If the imbalance is too large or too fast, the frequency crosses the thresholds where load is disconnected automatically, and if that is not enough, generating units trip on protection and the fall accelerates. Frequency stability is the ability to avoid that outcome.
+
+\subsection{The sequence after the loss of a plant}
+
+Four phases follow, each with its own physics and time scale (\cref{fig:fig-frequency-dip}).
+
+\fig{fig-frequency-dip}
+
+\emph{Inertia, the first seconds.} Before any control acts, the missing power $\Delta P$ is taken from the kinetic energy of the rotors. The rate of change of frequency (RoCoF) is given by \eqr{rocof}, where \sym{inertiaConstant} and \sym{apparentPower} are the inertia constant and rated power of the machines in the area, summed. As an illustration, with assumed numbers and not a measured case: a loss of 1 per cent of the synchronised power in an area with an average inertia constant of \qty{5}{\second} gives $50 \times 0.01 / (2 \times 5) = 0.05$ Hz/s at the start. The RoCoF is at its steepest in the first instants, and in some countries the grid's protection reads it as a sign of islanding.
+
+\emph{Primary control, seconds to \qty{30}{\second}.} Governors increase the turbine power in proportion to the frequency drop, according to their droop, \eqr{governor-droop}. A 5 per cent droop means that a 5 per cent frequency fall would take a unit from no load to full load. Units share a change of load in proportion to their rating over their droop, without any communication (\cref{chap:modes-and-regulators}). Governors are not instant: steam and water have to flow. The fall therefore continues until the governors' extra power catches up with the imbalance, and the lowest point is the nadir. The nadir depends on all three of the inertia, the speed of the governors and the size of the loss. No single formula gives it, which is why it is read from a simulation or from the lab below.
+
+\emph{Quasi-steady state, from about \qty{30}{\second}.} Once the frequency stops moving, the power is balanced again: the imbalance has been absorbed by the governors and by the self-regulation of the load. For the whole area this is summed up by a characteristic,
+
+\derive{power-frequency-characteristic}
+
+where $D$ is the load damping. Loads, mostly motors, take a bit less power when the frequency falls, about 1 to 2 per cent per per cent. The deviation then settles at
+
+\derive{steady-state-frequency-deviation}
+
+Inertia does not appear in it. It controls the speed of the fall, not where the frequency settles.
+
+\emph{Secondary control, minutes.} The deviation left by droop is not acceptable in the long run. A central controller, the automatic generation control or frequency restoration, shifts the set points of selected units until the frequency is back at \qty{50}{\hertz} and the scheduled exchanges between areas are respected. Tertiary actions, manual or market-based, then replace the reserves that were used. \todo{check: ENTSO-E terminology and timing: FCR (full activation 30 s), aFRR (up to about 5 minutes), mFRR, RR}
+
+\subsection{The European reference}
+
+For Continental Europe, ENTSO-E sizes its reserves for a reference incident of \qty{3000}{\mega\watt}, two large units tripping together. The rules aim to keep the maximum dynamic deviation, the nadir, within \qty{800}{\milli\hertz} and the quasi-steady deviation within \qty{200}{\milli\hertz}, with the primary reserve fully deployed within \qty{30}{\second}. \todo{check: ENTSO-E Continental Europe: reference incident 3000 MW, maximum instantaneous deviation 800 mHz, maximum steady-state deviation 200 mHz, FCR full activation within 30 s} The characteristic is planned at about \qty{19.5}{\giga\watt\per\hertz}. \todo{check: 19.5 GW/Hz network characteristic used in planning; check the current value} With that figure the reference incident settles at about $3000 / 19\,500 \approx 0.15$ Hz, inside the \qty{0.2}{\hertz} limit.
+
+\problem{frequency-deviation-europe}
+
+\lab{frequency-event}{Trip a plant in a synchronous area and watch the RoCoF, the nadir and the settling of the frequency as inertia and droop are changed.}
+
+\subsection{Load damping, shedding and islands}
+
+Self-regulation is a free gift of the load, which explains part of why networks survive, but it depends on the type of load. Resistive loads contribute almost nothing; induction motors contribute a lot; loads behind power electronics with constant-power control contribute nothing, and the trend is against it (\cref{chap:machine-models}).
+
+If the frequency falls well past the nadir limit, automatic relays disconnect blocks of load in steps. In Continental Europe the first step is generally around \qty{49}{\hertz}, with further steps below, shedding some tens of per cent of the demand overall. \todo{check: ENTSO-E Network Code on Emergency and Restoration: first UFLS step at about 49 Hz and total shed; check before quoting numbers} The principle is the same as under-voltage shedding: give up a part to save the whole. It is a protection of last resort, not a regular control.
+
+When a system splits, each island has its own balance. The island that was exporting power now has too much generation: the frequency rises, and units must curtail or trip on over-frequency. The importing island has too little and its frequency falls. Whether each island survives depends on whether its governors and shedding schemes can cope with the imbalance that the split created.
+
+\subsection{Two real events}
+
+\dated{2006}On 4 November 2006 a planned line outage in northern Germany, followed by a chain of overloads, split the Continental European system into three areas. The western area, with a large generation deficit, saw its frequency fall to about \qty{49}{\hertz} and load shedding restore it, while the north-east area, with excess generation, saw it rise. \todo{check: 4 November 2006 split: cause (Ems river crossing line disconnection), three areas, western frequency near 49 Hz, north-eastern near 51.4 Hz; consult the UCTE final report 2007}
+
+\dated{2019}On 9 August 2019 in Great Britain, after a lightning strike on a transmission line, a gas-fired plant and an offshore wind farm tripped in quick succession. The frequency fell to about \qty{48.8}{\hertz} and low-frequency demand disconnection cut supply to about 1.1 million customers. \todo{check: GB 9 August 2019 event: sequence (lightning, Hornsea, Little Barford), lowest frequency about 48.8 Hz, about 1.1 million customers; consult the Ofgem/E3C and National Grid ESO reports} The reserves held at the time were sized for the largest single loss; the event involved more than one. \todo{check: that the reserve sizing followed the largest single loss and the event exceeded it}
+
+\begin{towardgrid}
+The 2021 extension of the classification reflects what changed on the grid. A system dominated by synchronous machines has dynamics set by rotating masses and the speed of the exciters. One with many inverters has dynamics set by control algorithms, which can be tuned and also mis-tuned, and whose time scales reach down to the microsecond. The older classes remain valid, but their models change: inertia falls, short-circuit power falls and with it the strength of the network (\cref{chap:low-inertia}).
+
+With less inertia the RoCoF after the same loss grows and the nadir comes sooner, so that governors, or what replaces them, have less time. The grid then needs fast frequency response from batteries, from wind turbines and from demand, and the relays tuned for a given RoCoF have to be revisited (\cref{chap:low-inertia}). Likewise, with inverter-based generation the reactive support moves from machines to converters, whose current limit holds them back during faults and sags, so that the voltage margin has to be studied with their controls in the model.
+
+The same voltage physics works in reverse. At light load, long lines and especially cables produce more reactive power than they consume (\cref{chap:lines-and-networks}), and the voltage rises. Without enough absorption, by reactors or by machines operating under-excited, it can exceed the insulation limits and trip equipment, which is a stability problem too. The Iberian blackout of 28 April 2025 is discussed in \cref{chap:blackouts}. Voltage and rotor-angle stability meet when low voltages cut the power that generators can deliver, so that a collapse can end in loss of synchronism.
+
+The practical consequence is that a stability study now begins by choosing the class and the model level, then the tool: eigenvalue analysis for the small-disturbance classes (\cref{chap:modes-and-regulators}), time-domain simulation for the large ones, EMT for the fast ones. Open tools such as G2ELin, by Fadi Kelada at G2ELab, offer both linearisation and EMT on the same model, which makes this choice explicit. \todo{check: G2ELin documentation; cite only what the docs state}
+\end{towardgrid}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item P. Kundur et al. (IEEE/CIGRE Joint Task Force), ``Definition and classification of power system stability'', \emph{IEEE Transactions on Power Systems}, 19(3), 2004.
+  \item N. Hatziargyriou et al., ``Definition and classification of power system stability -- revisited \& extended'', \emph{IEEE Transactions on Power Systems}, 36(4), 2021 (IEEE PES technical report PES-TR77, 2020).
+  \item IEEE Working Group on Terms and Definitions, 1982 report. \todo{check: exact title, authors and journal of the 1982 definition paper}
+  \item P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994, chapters 2, 11 and 14.
+  \item T. Van Cutsem and C. Vournas, \emph{Voltage Stability of Electric Power Systems}, Kluwer, 1998.
+  \item IEEE Task Force on Load Representation for Dynamic Performance, ``Load representation for dynamic performance analysis'', \emph{IEEE Transactions on Power Systems}, 8(2), 1993. \todo{check: issue number and page range}
+  \item ENTSO-E, \emph{Continental Europe Operation Handbook} and the System Operation Guideline (EU) 2017/1485. \todo{check: regulation number and the load-frequency control and reserves requirements}
+  \item UCTE, \emph{Final report: system disturbance on 4 November 2006}, 2007. \todo{check: title and date}
+  \item National Grid ESO, \emph{Technical report on the events of 9 August 2019}, 2019; Ofgem and BEIS, E3C reports. \todo{check: titles and dates}
+  \item P. M. Anderson and A. A. Fouad, \emph{Power System Control and Stability}, Iowa State University Press, 1977.
+  \item J. Machowski, J. W. Bialek and J. R. Bumby, \emph{Power System Dynamics}, 2nd ed., Wiley, 2008.
+\end{itemize}

@@ -1,0 +1,16 @@
+% Generated from content/problems/feeder-peak-households.yaml. Do not edit.
+\begin{workedexample}{How much power does a street of homes need?}\label{pb:feeder-peak-households}
+\figinline{fig-coincidence-factor}
+A low-voltage feeder serves $N_\mathrm{c} = 120$ households. At the time of the group's peak, one household draws ${P}_{\mathrm{m}} = 1.2\,\mathrm{kW}$ on average, with a spread (standard deviation) of ${P}_{\mathrm{sd}} = 1.8\,\mathrm{kW}$ from one home to the next; the largest demand a single home reaches is ${P}_{1} = 6\,\mathrm{kW}$. The feeder is sized for a peak that the group exceeds with a margin of $z_\mathrm{p} = 1.64$ standard deviations (1.64 means one chance in twenty). Treat the homes as independent. (a) What peak must the feeder carry? (b) What is the coincidence factor of the group? (c) What is the peak per home?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the peak of the group.
+\item[(b)] Find the coincidence factor.
+\item[(c)] Find the peak per home (the after-diversity maximum demand).
+\end{enumerate}
+\solution
+\pbstep{Peak of a group of independent customers, mean plus z standard deviations of the sum. (\eqr{group-peak-normal})}{{P}_{N} = {N_\mathrm{c}}\cdot{{P}_{\mathrm{m}}}+{z_\mathrm{p}}\cdot{{P}_{\mathrm{sd}}}\cdot\sqrt{{N_\mathrm{c}}}}{{P}_{N} = {120}\cdot{1.2\,\mathrm{k}\mathrm{W}}+{1.64}\cdot{1.8\,\mathrm{k}\mathrm{W}}\cdot\sqrt{{120}}}{{P}_{N} = 176\,\mathrm{k}\mathrm{W}}
+\pbstep{Group peak over the sum of the individual maxima. (\eqr{coincidence-factor})}{F_\mathrm{c} = \frac{{{P}_{N}}}{{N_\mathrm{c}}\cdot{{P}_{1}}}}{F_\mathrm{c} = \frac{{176\,\mathrm{k}\mathrm{W}}}{{120}\cdot{6\,\mathrm{k}\mathrm{W}}}}{F_\mathrm{c} = 0.245}
+\pbstep{Share of the group peak that falls on one home.}{{P}_{\mathrm{home}} = P_N / N_\mathrm{c}}{{P}_{\mathrm{home}} = \frac{{176\,\mathrm{k}\mathrm{W}}}{{120}}}{{P}_{\mathrm{home}} = 1.47\,\mathrm{k}\mathrm{W}}
+\pbcheck{About 176 kW (144 kW from the mean and 32 kW from the spread), a coincidence factor of 0.24 and 1.47 kW per home, against 6 kW for the largest single home.}
+\pbcheck{The spread term grows only as the square root of N: doubling the number of homes less than doubles the margin, which is why the coincidence factor keeps falling with the size of the group.}
+\end{workedexample}

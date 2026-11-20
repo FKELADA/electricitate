@@ -1,0 +1,14 @@
+% Generated from content/problems/battery-duration.yaml. Do not edit.
+\begin{workedexample}{How long can a grid battery run?}\label{pb:battery-duration}
+A container battery has a nominal DC voltage of $U = 1.3\,\mathrm{k}\mathrm{V}$ and a usable capacity of $q = 3000\,\mathrm{A\,h}$. It discharges at $p = 1\,\mathrm{MW}$. How much energy does it hold, how long does it last, and with a round-trip efficiency of $\eta = 88\,\%$, how much energy must be bought to refill it?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the stored energy.
+\item[(b)] Find the duration at the given power.
+\item[(c)] Find the energy needed to recharge it.
+\end{enumerate}
+\solution
+\pbstep{Average voltage times charge. (\eqr{battery-energy})}{W = {U}\cdot{q}}{W = {1.3\,\mathrm{k}\mathrm{V}}\cdot{10.8\,\mathrm{M}\mathrm{C}}}{W = 14\,\mathrm{G}\mathrm{J}}
+\pbstep{Energy at constant power. (\eqr{energy-constant-power})}{t = \frac{{W}}{{p}}}{t = \frac{{14\,\mathrm{G}\mathrm{J}}}{{1\,\mathrm{M}\mathrm{W}}}}{t = 14\,\mathrm{k}\mathrm{s}}
+\pbstep{What must go in for what comes out. (\eqr{round-trip-efficiency})}{{W}_{\mathrm{in}} = \frac{{W}}{{\eta}}}{{W}_{\mathrm{in}} = \frac{{14\,\mathrm{G}\mathrm{J}}}{{0.88}}}{{W}_{\mathrm{in}} = 16\,\mathrm{G}\mathrm{J}}
+\pbcheck{About 3.9 MW h, 3.9 h and 4.4 MW h. Grid batteries are sized by power (inverter) and energy (cells) separately; one to four hours is typical.}
+\end{workedexample}

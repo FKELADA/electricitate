@@ -1,0 +1,14 @@
+% Generated from content/problems/black-start-load-pickup.yaml. Do not edit.
+\begin{workedexample}{The first block of load on a black-start unit}\label{pb:black-start-load-pickup}
+\figinline{fig-black-start-block}
+A gas turbine of $P = 50\,\mathrm{MW}$ (rating $S = 60\,\mathrm{MVA}$, inertia constant $H = 3\,\mathrm{s}$) has been started alone, with a droop of $R_\mathrm{p} = 5\,\%$ on a $f = 50\,\mathrm{Hz}$ island. The operator accepts a settled frequency drop of ${\Delta f}_{\mathrm{max}} = -1\,\mathrm{Hz}$. How large a block of load can be connected at once? What is the rate of change of frequency at the instant it is connected?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the largest block the droop allows within the limit.
+\item[(b)] Find the initial rate of change of frequency when that block is connected.
+\end{enumerate}
+\solution
+\pbstep{The droop law solved for the power change that gives the allowed frequency drop. (\eqr{governor-droop})}{\Delta P = \frac{-{{\Delta f}_{\mathrm{max}}}\cdot{P}}{{f}\cdot{R_\mathrm{p}}}}{\Delta P = \frac{-\left(-1\,\mathrm{Hz}\right)\cdot{50\,\mathrm{M}\mathrm{W}}}{{50\,\mathrm{Hz}}\cdot{0.05}}}{\Delta P = 20\,\mathrm{M}\mathrm{W}}
+\pbstep{Connecting the block is a deficit of generation.}{{\Delta P}_{\mathrm{L}} = \Delta P = -\Delta P_\mathrm{block}}{{\Delta P}_{\mathrm{L}} = -{20\,\mathrm{M}\mathrm{W}}}{{\Delta P}_{\mathrm{L}} = -20\,\mathrm{M}\mathrm{W}}
+\pbstep{The swing equation, in the first instants, before the governor acts. (\eqr{rocof})}{\frac{\mathrm{d}f}{\mathrm{d}t} = \frac{{f}\cdot{{\Delta P}_{\mathrm{L}}}}{2\cdot{H}\cdot{S}}}{\frac{\mathrm{d}f}{\mathrm{d}t} = \frac{{50\,\mathrm{Hz}}\cdot\left(-20\,\mathrm{M}\mathrm{W}\right)}{2\cdot{3\,\mathrm{s}}\cdot{6\times10^{7}\,\mathrm{VA}}}}{\frac{\mathrm{d}f}{\mathrm{d}t} = -2.78\,\mathrm{Hz}/\mathrm{s}}
+\pbcheck{A block of 20 MW, 40 \% of the rating, and a rate of about -2.8 Hz/s at the instant it is closed. The settled drop is acceptable, the first instants are not: the governor must act within a fraction of a second, or the block must be smaller. In practice restoration plans pick up blocks of a few percent to some tens of percent of a unit, in steps, and check the frequency between them.}
+\end{workedexample}

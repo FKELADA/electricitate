@@ -1,0 +1,311 @@
+\chapter{Protection and the digital substation}
+\label{chap:protection-digital}
+
+The previous chapter (\cref{chap:faults-and-earthing}) calculated the currents that a fault drives through a network, chose how the neutral is earthed, and set the insulation levels the network must withstand. It left open what finds the fault and removes it, and the size of the current is only the first fact the equipment needs. This chapter follows that equipment in four steps. First, protection: the relays that decide and the circuit breakers that act. Second, the earth fault, whose residual current and voltage give protection a signature that no load can imitate. Third, the synchrophasor, a measurement that puts the whole grid on one clock. Fourth, the digital substation, where wires are replaced by networks and the protection chain becomes a piece of information technology.
+
+\section{Protection}
+
+\subsection{A fault, and what must follow}
+
+A short circuit is a fact of life. Lightning, a tree, a bird, a crane or a failed insulator will sooner or later join two conductors of a line. The current then rises to many times the load current, limited only by the impedance of the network. Left alone, it burns the conductors, damages transformers and generators, and pulls the voltage down over a wide area. Protection is the system that detects the fault and removes only the faulty element, fast.
+
+The oldest protection is the fuse: a wire that melts. It is cheap and needs no auxiliary supply, but it works once and cannot be coordinated finely. Electromechanical relays followed, then static ones, and from the 1980s numerical relays, which sample the currents and voltages and compute on them. The principle of differential protection goes back to Merz and Price in 1904, the distance relay to the 1920s, and the Buchholz relay, which detects gas in a transformer's oil, to 1921. \todo{check: numerical relays from the 1980s; Merz--Price differential protection 1904; distance relays 1920s; Buchholz relay 1921} Relay standards are collected in the IEC 60255 series.
+
+A protection scheme is judged on four properties, and they pull against each other.
+
+\begin{itemize}
+  \item \emph{Selectivity}: only the faulty element is disconnected, so that the loss of supply is as small as possible.
+  \item \emph{Speed}: the shorter the fault, the less damage, and the more likely the generators stay in step, as the equal-area argument of \cref{chap:stability} showed.
+  \item \emph{Sensitivity}: faults with small currents, such as a high-resistance earth fault, must still be seen.
+  \item \emph{Reliability}, in two halves. \emph{Dependability} is the probability that the protection operates when it should; \emph{security} is the probability that it does not operate when it should not. Raising one tends to lower the other. A relay that trips on everything is dependable and insecure.
+\end{itemize}
+
+Because a relay can fail, protection is redundant: a main protection and a backup, with separate instrument transformers, batteries and sometimes separate breakers for the most important elements.
+
+\subsection{Seeing the network}
+
+Relays do not connect to \qty{400}{\kilo\volt}. A current transformer (CT) gives a secondary current of \qty{1}{\ampere} or \qty{5}{\ampere} proportional to the line current, and a voltage transformer (VT) a secondary voltage of about \qty{100}{\volt}. \todo{check: standard secondary ratings, 1 A / 5 A for CTs and 100--120 V for VTs} Their weak point is the iron core of the CT: with a very large current, and especially with a direct-current component, it saturates and the secondary current is distorted, which can blind or confuse the relay.
+
+\subsection{What the fault current is}
+
+The size of the current sets the settings. A three-phase fault at a bus fed through the Thévenin impedance of the grid gives the short-circuit power of \eqr{short-circuit-power} (\cref{chap:low-inertia}), a standard measure of grid strength. Near a generator the current is not constant: it starts at the subtransient value and decays to the steady value, as in \eqr{sudden-short-circuit} of \cref{chap:machine-models}. Earth faults need the sequence networks, as in \eqr{slg-fault-current} of \cref{chap:three-phase-tools}: the zero-sequence reactance, set by transformer connections and by how the neutral is earthed (\cref{chap:faults-and-earthing}), decides how large the earth-fault current is.
+
+\subsection{Overcurrent protection and grading}
+
+The simplest relay measures the current and operates when it exceeds a pick-up $I_\mathrm{s}$. With a definite-time relay the delay is fixed. With an inverse-time relay (the family is called IDMT, inverse definite minimum time) the delay falls as the current rises. The standard inverse curve of IEC 60255-151 is the following. \todo{check: IEC 60255-151 standard inverse constants, $k_\mathrm{r} = 0.14$ and exponent 0.02}
+
+\eqn{idmt-standard-inverse}
+
+\fig{fig-idmt-curves}
+
+On a radial feeder, a fault at the end is seen by every relay upstream. They must not all trip. The relay closest to the fault gets the lowest \sym{timeMultiplierSetting}, and each relay upstream gets a larger one, so that the nearest relay and its breaker clear the fault first, and the next one waits as a backup. The gap between successive relays, the grading margin, must cover the breaker's opening time, the relay's overshoot and the errors: typically \qtyrange{0.3}{0.4}{\second}. \todo{check: typical grading margin 0.3--0.4 s for IDMT relays} The price is that the relays near the source are the slowest, and they see the largest currents. That is why the radial overcurrent scheme does not suit a meshed transmission network.
+
+\problem{relay-grading}
+
+\subsection{Differential protection}
+
+Kirchhoff's current law, met in \cref{chap:circuits}, gives the most selective relay possible: the sum of the currents entering a protected zone (a busbar, a transformer, a generator, a line) must be zero. If the sum is not zero, the current goes somewhere inside the zone. The relay compares the currents at the ends and operates on the difference, with a restraint that grows with the through current so that CT errors do not trip it. Because it responds only to faults inside its zone, it can be instantaneous. Transformers need extra logic, because the inrush current at energisation looks like a fault, and a harmonic content, mostly the second, identifies it.
+
+\subsection{Distance protection}
+
+A line's impedance is proportional to its length, so a relay can estimate the distance to the fault by dividing the measured voltage by the measured current. The relay computes the impedance seen and compares it with zones. Zone~1 covers about \qtyrange{80}{85}{\percent} of the line and is instantaneous. Zone~2 covers the whole line and part of the next, with a delay of a few tenths of a second. Zone~3 reaches further and serves as a remote backup, with a longer delay. \todo{check: typical zone reaches, 80--85 \% (zone 1), line plus 50 \% of the next (zone 2), delays of about 0.3 s and 1 s} The 80 per cent reach leaves a margin because the measurement is not perfect. The remaining part of the line is cleared at both ends by a communication scheme between the relays, called teleprotection.
+
+\fig{fig-distance-zones}
+
+A weakness of the distance relay is that a heavily loaded line, or a voltage collapse, also lowers the impedance seen: the relay mistakes a stressed system for a fault. This matters for zone~3, as the blackout described below shows.
+
+\subsection{Directional elements}
+
+On a meshed network the current of a fault can come from either side, so overcurrent relays are given a directional element that compares the phase of the current with a voltage reference. Earth faults need relays of their own. How the residual current is measured, and how the relays tell a faulted feeder from the others in earthed, isolated and compensated networks, is the subject of the next section. The faults themselves are those of \cref{chap:three-phase-tools}, and the choice of the neutral that of \cref{chap:faults-and-earthing}.
+
+\section{The circuit breaker}
+
+A relay only decides. The circuit breaker has to act, and to open a circuit carrying tens of kiloamperes in an inductive network. When the contacts part, an arc forms, a hot, conducting plasma. The breaker cannot break such a current by force. It waits for the natural zero of the alternating current, twice per cycle, and uses that moment to cool and de-ionise the gap, so that the recovery voltage that follows does not restrike the arc.
+
+Several technologies do this. Oil breakers use the gas produced by the arc in oil. Air-blast breakers blow compressed air across it. Sulphur hexafluoride (SF$_6$) breakers, introduced from the 1950s and 1960s and dominant at high voltage, use a gas that captures free electrons, and so recovers its insulation quickly. Vacuum breakers, common up to a few tens of kilovolts, have no gas to ionise. SF$_6$ is a very strong greenhouse gas, and its replacement by alternatives is under way. \todo{check: SF$_6$ breakers from the 1950s--60s; its global warming potential and the EU phase-down regulation}
+
+A breaker is rated by its rated voltage, its normal current, and above all its short-circuit breaking current, typically \qtyrange{40}{63}{\kilo\ampere} at \qty{400}{\kilo\volt}. \todo{check: typical breaking current ratings at 400 kV} This number must exceed the largest fault current that can appear at its location. Each new plant connected raises the short-circuit power, and so can push existing breakers over their limits.
+
+If a fault starts at a moment when the voltage is near zero, the current in the inductive loop cannot jump, so it contains a decaying direct component on top of the alternating one. The first peak can reach nearly twice the alternating peak. \todo{check: factor of about 2 (1.8 to 2.5 with the standard factor $\kappa$) on the first peak} The breaker must withstand this peak, which is its making capacity, and, because the direct component can delay the current zeros, interrupt a current that is asymmetric.
+
+If a breaker fails to open after its relay has tripped it, a breaker-failure scheme starts a timer and, if the current is still flowing, trips all the neighbouring breakers that feed the bus. Remote backup of this kind clears the fault, at the cost of a larger outage.
+
+Most faults on overhead lines are temporary: a lightning flashover, a branch. Once the line is open the arc dies out, and the line can be reclosed after a dead time of a fraction of a second to a few seconds. This keeps the line in service in most cases. On a permanent fault the second trip is final. High-speed reclosing is also a stability issue, since the line returns while the generators may be far apart in angle.
+
+\section{Earth faults: the residual current}
+
+\subsection{A fault the load cannot imitate}
+
+Phase relays are set above the load current, which can be hundreds of amperes. An earth fault in a network with a resistance-earthed, isolated or compensated neutral, or with a large fault resistance, may give a current far below it (\cref{chap:three-phase-tools}). A load, balanced or not, does not send current into the earth, however. The three phase currents of a healthy network add to nearly zero, and so do the three phase-to-earth voltages. These sums, zero by nature, become the signature of an earth fault. They can be set to pick up at a few amperes, even a fraction of an ampere, whatever the load.
+
+What the residual quantities look like depends on the neutral earthing (\cref{chap:faults-and-earthing}). In a solidly earthed network the earth-fault current is large, and an overcurrent relay is enough. In an isolated or compensated network it is small, and capacitive or nearly cancelled. The relay must then tell the faulted feeder from the healthy ones by the direction or the phase of the residual current, not by its size. The methods below follow the sophistication of the network they serve. The numerical relay, which computes the sums and the sequence components and applies the logic, made most of them practicable. \todo{check: numerical relays offering directional, wattmetric and admittance earth-fault elements, from the 1990s}
+
+\subsection{The residual quantities}
+
+Summing the three rows of \eqr{fortescue}, with $1 + \underline{a} + \underline{a}^2 = 0$, gives three times the zero-sequence component of the currents and of the voltages.
+
+\derive{residual-current}
+
+\derive{residual-voltage}
+
+They are zero in normal operation, for any balanced load. The residual current is what flows through the earth, and the residual voltage reflects the displacement of the neutral, which in an isolated network with a solid fault is the full phase voltage. In the sequence networks of \cref{chap:three-phase-tools}, $3\underline{I}_0$ is also the current that the fault impedance carries, which is why a fault resistance appears as $3R_\mathrm{f}$ in \eqr{slg-fault-current-rf}. The sums are formed in the instrument transformers or digitally, never by a transform of the three phases.
+
+\subsection{How they are measured}
+
+There are three arrangements, shown in \cref{fig:fig-holmgreen-core-balance}.
+
+\fig{fig-holmgreen-core-balance}
+
+The Holmgreen (residual) connection joins the secondaries of the three line current transformers in parallel. The sum of their currents flows in the residual relay, with no extra transformer. But the errors of three CTs add, and a phase fault with a large current can saturate one CT and produce a false residual current. This is why such relays are delayed or stabilised.
+
+The core-balance transformer is a single ring through which the three conductors of a cable pass. The fluxes add, and the secondary is the sum. It is much more accurate for small currents, since the transformer is sized for the residual current and not for the load current. Such a ring is also the heart of the residual-current devices of \cref{chap:faults-and-earthing}. The cable screen carries a current of its own, and must pass back through the ring, or it is not counted.
+
+For voltages, the secondaries of three voltage transformers are joined in an open delta (broken delta), and the voltage between the open ends is the sum of the three. With windings rated at $100/3$ volts per element, it is \qty{100}{\volt} for a solid earth fault in an isolated network. \todo{check: open-delta secondary windings rated 100/3 V or 110/3 V, giving 100 V or 110 V for a solid fault}
+
+\subsection{Overcurrent on the residual current: 50N and 51N}
+
+The relay operates when the residual current exceeds a threshold, instantaneously (50N) or with an inverse delay (51N, with the curves of \eqr{idmt-standard-inverse}). The threshold must be above the false residual currents of the measurement, and above the capacitive current that the feeder itself would send into a fault elsewhere. It must also be below the smallest earth-fault current to be seen. The method works when the earth-fault current is large, as with solid or low-resistance earthing and currents of hundreds of amperes, and it is graded in time as the phase relays are.
+
+In an isolated network the faulted feeder carries the capacitive current of all the others, and each healthy feeder only its own. If one feeder is long enough, its own capacitive current exceeds the setting that must detect a fault on a short one, and the relay is no longer selective. In a compensated network the current in the faulted feeder is nearly cancelled, and the method does not work.
+
+\subsection{Directional earth-fault: 67N}
+
+The relay needs a reference to say whether the fault is in front or behind, and this is the residual voltage. For a fault in front, the residual current leaving the bus through the feeder returns through the zero-sequence impedance of the source behind the relay, driven by the residual voltage of the bus. The current is therefore opposite to this voltage, delayed by the angle of that impedance. The relay uses the polarising quantity $-3\underline{U}_0$, and operates if the residual current lies on one side of a line through the origin, the zero-torque line, which is at right angles to the characteristic angle chosen for the network (\cref{chap:three-phase-tools} gives the sign conventions of the sequence components). For a fault behind, the current is the opposite and the relay restrains.
+
+\fig{fig-67n-characteristic}
+
+The characteristic angle follows the neutral earthing. With a solid or low-impedance earthing the source impedance is inductive, and a current lagging $-3\underline{U}_0$ by \qtyrange{60}{80}{\degree} is a fault in front. With a resistance, the angle is about \qty{0}{\degree}. In an isolated network the faulted feeder carries the capacitive current of the rest of the network, so it leads $-3\underline{U}_0$ by \qty{90}{\degree}, while each healthy feeder, loaded by its own capacitance, lags it by \qty{90}{\degree}. The relay then measures the reactive component of the residual current, the criterion called $\sin\varphi$.
+
+\subsection{Wattmetric and admittance methods for compensated networks}
+
+In a compensated network the capacitive and the inductive currents cancel, and what remains in the faulted feeder is small and mostly active, from the losses. Its reactive part is unreliable, since it depends on the tuning of the coil. The relay therefore uses the active component, the part in phase with $-3\underline{U}_0$, through a wattmetric (zero-sequence power) element. The active current is often raised momentarily by a resistor placed in parallel with the coil, which gives the $\cos\varphi$ criterion. \todo{check: wattmetric or cos phi method for compensated networks, with a parallel resistor to raise the active current, as in German and Nordic practice}
+
+The admittance method divides the residual current by the residual voltage, $Y_0 = \underline{I}_0/(-\underline{U}_0)$, with the measured sign. For a healthy feeder this is its own line admittance, with a positive susceptance. For the faulted feeder it is minus the admittance of the rest of the network, coil included, whatever the tuning. The relay compares it with a characteristic in the conductance--susceptance plane. \todo{check: admittance method, neutral admittance criteria and its independence from the tuning of the coil}
+
+\subsection{Transient methods}
+
+At the fault instant, the capacitances of the healthy phases charge in a damped oscillation of some hundreds of hertz or more, in which the coil, being an inductance, takes no part. \todo{check: frequency of the earth-fault transient, hundreds of hertz to a few kilohertz in cable networks} The first half-cycle of the residual current and voltage then has the same relative polarity in the faulted feeder as in an isolated network, and the opposite one in the healthy feeders, whatever the coil. \todo{check: transient (first half-wave) earth-fault direction methods in compensated networks, polarity criterion} Transient methods use this. They are also the way to find intermittent, restriking faults, which the steady-state methods miss because the fault is present only for a moment.
+
+\subsection{Sensitive and high-impedance faults}
+
+For a fault with a large resistance the residual voltage and current fall, as in \eqr{isolated-neutral-residual-voltage}. With a pick-up of \qty{10}{\percent} of the phase voltage, an isolated network of $C_0 = \qty{15}{\micro\farad}$ detects faults up to about \qty{700}{\ohm}, and a larger network, fewer. Sensitive earth-fault relays are set at a small fraction of the CT rating, which a core-balance transformer makes possible.
+
+\problem{residual-quantities-isolated}
+
+Below that lies the high-impedance fault: a conductor that has fallen on dry ground, or a tree. Its current is tens of amperes or less, intermittent and rich in harmonics, with a randomness that distinguishes it from a switching event. The techniques try to find this signature in the current (the harmonic content, the arc's nonlinearity, the time pattern), or, more recently, with learning methods (\cref{chap:ai-and-cyber}). \todo{check: high-impedance fault detection by harmonics and randomness, in the literature and in commercial relays} Isolating the faulted feeder remains hard, and some utilities detect a downed conductor by the loss of voltage on the load side.
+
+\subsection{Distance protection and the zero sequence}
+
+A distance relay works out the impedance seen along the line from the phase quantities. For an earth fault these would give $(Z_0 + 2Z_1)/3$, not the positive-sequence impedance that gives the distance. The relay corrects this by adding to the phase current the residual current multiplied by a factor \sym{groundCompensation}.
+
+\derive{earth-loop-compensation}
+
+The factor is set for each line from its sequence impedances, is complex, and is usually between 0.5 and 2 in magnitude. \todo{check: typical magnitude of the zero-sequence compensation factor k\_0 of overhead lines} It is wrong when the zero-sequence impedance of the line is not what it is meant to be, which happens with a parallel line (mutual coupling) or an infeed at a remote end. These errors set the reach of the first zone of the relay.
+
+\subsection{Restricted earth fault, in transformers}
+
+A differential protection is not sensitive to an earth fault near the neutral of a star winding, where the current is small compared with the through-current. A restricted earth fault (REF) relay compares the residual current of the three phase CTs of the winding with the current in the neutral CT. For a fault outside, both are equal and opposite and cancel. For a fault in the winding, between the CTs, they do not. It protects only this winding, hence ``restricted'', and it is fast. The relay can be of the low-impedance type, with a restraint, or of the high-impedance type, with a resistor that stabilises it against a saturated CT.
+
+The ANSI/IEEE device numbers met in this section are the following. \todo{check: the descriptions of 50N, 50G, 51N, 51G, 67N, 59N, 21N in IEEE Std C37.2; ANSI code of the REF function, 64REF in several relay manuals, also 87N}
+
+\begin{itemize}
+  \item 50N, 50G: instantaneous overcurrent on the residual (N) or ground (G) current.
+  \item 51N, 51G: time overcurrent on the residual or ground current.
+  \item 67N, 67G: directional earth-fault overcurrent.
+  \item 59N: overvoltage on the residual voltage (neutral displacement).
+  \item 21N: distance relay for earth faults.
+  \item 64REF: restricted earth fault.
+\end{itemize}
+
+The residual current and voltage are thus the same quantities from the simplest relay to the most elaborate, and what changes from one network to another is how they are read. The next section turns to a different kind of measurement, which does not wait for a fault, but follows the whole grid at every instant.
+
+\section{One clock for the whole grid: synchrophasors}
+
+\subsection{The problem of the common clock}
+
+A phasor, met in \cref{chap:complex-numbers-phasors}, describes a sinusoid by its magnitude and its angle. The magnitude can be measured anywhere. The angle only makes sense relative to a reference, and, to compare two substations \qty{500}{\kilo\metre} apart, both must refer to the same reference. Before the 1980s there was no cheap way to do so. Operators saw voltage magnitudes and power flows every few seconds from SCADA, the supervisory control and data acquisition system, but not the angle between two ends of the network, which is exactly what carries the stress of a heavily loaded line.
+
+\subsection{Phadke and Thorp}
+
+The idea of measuring the positive-sequence phasor with a precise time stamp is credited to Arun Phadke and James Thorp, at Virginia Tech, whose first prototypes date from the 1980s. Their work became possible when the GPS satellites provided a time reference accurate to a microsecond almost everywhere. The first commercial units appeared in the 1990s. \todo{check: Phadke and Thorp at Virginia Tech, prototypes in the 1980s, first commercial unit about 1992}
+
+Standards followed. IEEE 1344 (1995) was the first, then IEEE C37.118 (2005), split and revised in 2011 into C37.118.1 for measurement and C37.118.2 for communication, then the joint IEC/IEEE 60255-118-1 (2018). \todo{check: dates of IEEE 1344, C37.118 and IEC/IEEE 60255-118-1} They define the measurement, its accuracy class and the data frames, so that units from different makers can be mixed.
+
+\subsection{What a phasor measurement unit does}
+
+A phasor measurement unit (PMU) samples the voltage and the current on all three phases, typically thousands of times per second. From them it estimates the positive-sequence phasor (\cref{chap:three-phase-tools}) at the nominal frequency, together with the frequency and its rate of change. The estimate is referred to the UTC second, so that a phasor with the angle \qty{0}{\degree} would have its maximum exactly at the start of the second. A phasor of the same signal measured elsewhere can then be subtracted directly.
+
+The time comes from a GPS receiver, or another satellite system, or a time distribution over the network, as in the next section. The receiver gives one pulse per second whose timing is good to about a microsecond. \todo{check: GPS timing accuracy of the order of 1 \textmu s} Each PMU report carries a time stamp and the phasor.
+
+\subsection{How accurate must it be?}
+
+The standard measures the error by the total vector error, which combines the error in magnitude and the error in angle into one figure.
+
+\fig{fig-tve-circle}
+
+\eqn{tve-definition}
+
+If only the angle is wrong, the error is the chord between two points of a circle.
+
+\derive{tve-phase-error}
+
+A phase error is the same as a timing error, since a sinusoid delayed by a time \sym{duration} is rotated by an angle that grows with the frequency.
+
+\eqn{phase-shift-time}
+
+So a timing error alone gives the following.
+
+\derive{tve-timing-error}
+
+The consequence is that a limit of \qty{1}{\percent} of TVE, which is the steady-state limit of the standard, corresponds to a phase error of about \qty{0.57}{\degree} and a timing error of about \qty{32}{\micro\second} at \qty{50}{\hertz}. \todo{check: 1 \% TVE steady-state limit in IEEE C37.118.1 / IEC/IEEE 60255-118-1} At \qty{50}{\hertz}, one millisecond is \qty{18}{\degree} and each microsecond is \qty{0.018}{\degree}. Milliseconds are therefore far too coarse. This is why the clock matters so much.
+
+\problem{pmu-gps-error}
+
+\subsection{Reporting, data chain and uses}
+
+SCADA gives one value every 2 to \qty{10}{\second}. \todo{check: typical SCADA scan period} A PMU reports at a rate locked to the nominal frequency: in \qty{50}{\hertz} systems at 10, 25 or 50 frames per second, and in the 2018 standard up to 100. \todo{check: reporting rates in C37.118.1a / 60255-118-1} At these rates an electromechanical oscillation of 0.2 to \qty{2}{\hertz}, invisible to SCADA, is directly visible.
+
+PMUs send their frames over IP networks to a phasor data concentrator (PDC), which aligns the frames of many PMUs by their time stamps, handles the missing or late data, and passes the aligned set on to applications. PDCs are often arranged in tiers: substation or utility level, then regional or national, then wide-area. Latency from the measurement to the control room is of the order of a hundred milliseconds to a second, which is adequate for monitoring and for slow control, not for protection. \todo{check: typical latency 50 ms to 1 s}
+
+\fig{fig-pmu-architecture}
+
+The applications are several.
+
+\begin{itemize}
+  \item \emph{Oscillation monitoring.} The signals are analysed for the frequency and damping of electromechanical modes (\cref{chap:stability} and \cref{chap:modes-and-regulators}), with alarms when the damping falls. An inter-area mode of 0.2 to \qty{0.7}{\hertz} can be tracked all day.
+  \item \emph{Angle monitoring.} The angle difference between two ends of a corridor is a direct, model-free measure of the stress on it, and can be used as an alarm threshold or before reclosing a line.
+  \item \emph{Islanding and separation detection.} A system that splits into two parts shows two different frequencies, and angle differences that grow quickly. PMUs can detect this within a fraction of a second, and give the operators a clear picture of the islands to resynchronise them.
+  \item \emph{Post-event analysis.} The time-aligned records of many sites give a common timeline, which no event recorder with its own clock can do. This is the main use in the investigation of disturbances (\cref{chap:blackouts}).
+  \item \emph{State estimation.} The classic state estimator (\cref{chap:grid-today}) solves a nonlinear problem from power and magnitude measurements. Phasor measurements are linear in the state, so they improve both speed and accuracy, and allow a linear estimator.
+\end{itemize}
+
+\section{The digital substation}
+
+\subsection{Kilometres of copper}
+
+In a conventional substation every measurement and every command has its own pair of wires. A current transformer in the yard is wired to a relay in the control building, sometimes several hundred metres away; a trip order for a breaker travels on another cable; the breaker's position comes back on a third. A large substation has hundreds of kilometres of such cables. \todo{check: order of magnitude of copper cabling in a conventional substation} They are expensive to install, difficult to modify, and must be tested one by one, and a mistake in a connection is found at commissioning.
+
+The IEC 61850 standard, first published in 2003 and 2004, replaces this with a communication network and a common description of the equipment. \todo{check: IEC 61850 first edition 2003--2004; second edition 2010--2013} The idea is that the function (for example, overcurrent protection) is described separately from the communication (the bytes on the wire), and from the physical device that runs it. A relay from one maker can then be replaced by one from another, and the data keep their meaning.
+
+\subsection{Two buses}
+
+The standard defines two networks, usually Ethernet over fibre.
+
+\begin{itemize}
+  \item The \emph{station bus} links the intelligent devices of the substation: relays, bay controllers, the gateway to the control centre. It carries the status, the alarms, the commands and the fast messages between the relays.
+  \item The \emph{process bus} moves the process itself, the currents, voltages and breaker positions, to the devices that need it. At the yard end, a merging unit digitises the signals from the instrument transformers and publishes them as a stream of numbers. A relay in the control room subscribes to this stream.
+\end{itemize}
+
+\fig{fig-substation-buses}
+
+\subsection{Sampled values and GOOSE}
+
+The numbers published by a merging unit are called sampled values. The implementation agreement known as IEC 61850-9-2 LE specifies 80 samples per cycle for protection (4000 per second at \qty{50}{\hertz}) and 256 per cycle for metering. \todo{check: 80 and 256 samples per cycle in IEC 61850-9-2 LE and the UCA implementation guideline} A voltage measured at one end of the substation is therefore turned into a number stream that every relay can use, with no need for a separate winding on the transformer for each relay. The relay does the same phasor computation as before.
+
+The Generic Object Oriented Substation Event, GOOSE, is a fast message used between relays. When an event happens, such as a protection operating or a breaker changing position, the sender publishes a message to a multicast group on the Ethernet and repeats it at increasing intervals, so that a lost frame does not matter. The receivers do not acknowledge each message. GOOSE replaces the hard-wired signals between relays: for example a breaker-failure signal, or a blocking signal between a feeder and the incomer. The standard sets for the transfer time of a trip message a performance class of about \qty{3}{\milli\second}, or \qty{10}{\milli\second} for other messages. \todo{check: IEC 61850-5 transfer time class for trip messages (about 3 ms)} That is small compared with the few cycles a breaker needs to open, and enough for a protection use.
+
+\subsection{The data model and the engineering files}
+
+The standard describes every device as a hierarchy: a physical device holds logical devices, which hold logical nodes, which hold data objects and their attributes. A logical node is a function with a four-letter name. \texttt{XCBR} is a circuit breaker, \texttt{PTOC} a time-overcurrent protection, \texttt{MMXU} a measurement unit, \texttt{CSWI} a switch controller. A breaker position is then always found at the same place, \texttt{XCBR.Pos.stVal}, whatever the maker, with the same meaning. This is interoperability: not only a common wire but a common meaning.
+
+The substation is described in an XML language called SCL, Substation Configuration description Language. It exists in several file types: one that describes the substation and its single-line diagram, one that describes the capabilities of each device, and one that describes the whole configured system, with the links between publishers and subscribers. \todo{check: SCL file types SSD, ICD, SCD, CID in IEC 61850-6} The engineering becomes a database rather than a stack of wiring diagrams: it can be checked by software, and kept consistent with the real substation.
+
+\subsection{Time again}
+
+The sampled values of different merging units must be aligned in time, to within a few microseconds, or the differential protection would see a false difference. The time comes from IEEE 1588, the Precision Time Protocol (PTP), distributed over the same Ethernet by switches that take part in the protocol. The power-utility profile is standardised as IEEE C37.238, and IEC/IEEE 61850-9-3. \todo{check: IEEE C37.238 / IEC/IEEE 61850-9-3 power profile of PTP} The accuracy asked for is of the order of one microsecond, the same scale as the GPS needs of a PMU. The effect of a timing error of a few tens of microseconds on a phasor, seen in the previous section, has its counterpart here: for sampled values, the stakes are the same.
+
+\begin{towardgrid}
+\textbf{Protection as a vulnerability.} Relays are set for the worst credible fault, and they can fail to account for what the network does in stressed conditions. In the North American blackout of 14 August 2003, several lines in Ohio tripped on their own load: the high current and low voltage made the impedance seen enter zone~3. \todo{check: 2003 blackout, line trips on zone 3 operations (final report, US--Canada Power System Outage Task Force, 2004)} Such operations are examined in \cref{chap:blackouts}. Since then utilities have reviewed zone~3 settings, and standards have added a load-encroachment limit.
+
+\textbf{Converters.} Converter-based plants limit their fault current to about 1 to 1.5 times the rated current, and its sequence content depends on the control. \todo{check: converter fault current limit of about 1.1--1.5 pu} Relays that rely on large and well-shaped currents, such as those of overcurrent or distance schemes, may be slower or blind. Weak grids with a low short-circuit power (\cref{chap:converter-stability}) make this worse. The analysis of inverter-based resources, whose behaviour is faster than the classic electromechanical modes, will also require measurement at a higher rate than 50 frames per second. The point-on-wave measurements and the sampled values of a digital substation are part of the answer.
+
+\textbf{After the blackouts.} The report on the 2003 blackout pointed to a lack of wide-area visibility, and the use of synchrophasors grew afterwards, with large national programmes, such as in the United States in 2009--2014 and in China, India and Europe. \todo{check: US Smart Grid Investment Grant PMU deployment, about 2009--2014} Investigations of the European disturbance of 4 November 2006 used synchronised recordings from many countries to rebuild the sequence of events, and so did the investigation of the Iberian blackout of 28 April 2025, in which the oscillations were analysed from recorded data. \todo{check: role of synchronised measurements in the UCTE 2006 final report and in the 2025 Iberian blackout reports} Both are discussed in \cref{chap:blackouts}.
+
+\textbf{Fewer rotating sources, a different residual current.} The earth-fault current is set by the zero-sequence impedance of the network, that is, the transformers and the lines, but the positive- and negative-sequence currents injected by converters are limited by their control (\cref{chap:converter-stability}). Methods based on the direction of the residual current are robust to this. Distance relays, which use \sym{groundCompensation} and the phase quantities, can be affected.
+
+\textbf{Distributed resources and cables.} Cable networks increase the capacitive current, and with it the number of networks that need compensation, and the wattmetric and transient methods (\cref{chap:faults-and-earthing}). The sensitivity needed to catch high-impedance faults pushes the measurement towards the merging-unit and process-bus architecture of the digital substation. The settings are as much a question of the network as of the relay, which is why the neutral and the protection are studied together.
+
+\textbf{The gains of the digital substation.} There is less copper, and fewer cables to pull, to label and to test; fibre carries many signals and is immune to electrical noise. Since the configuration is a file, the whole protection scheme can be simulated and tested before the substation is built, and tested again after a change, by injecting sampled values and GOOSE messages without taking the yard out of service. A relay can be replaced without rewiring. There are no secondary current circuits of a CT to open by mistake, since they stay short within the merging unit at the yard. The same measurements, at full resolution, are available for monitoring, disturbance recording and synchrophasors.
+
+\textbf{The risks.} A substation linked by a network can be attacked through the network. GOOSE and sampled values are multicast and, by default, not authenticated, since authentication costs time, and a few milliseconds are all there is for a trip. IEC 62351 adds security measures (authentication, and optionally encryption), with the issue that cryptography has to meet a latency budget of a few milliseconds. \todo{check: IEC 62351-6 for GOOSE and sampled values security} A conventional wire has a fixed, tiny delay; a network has queues, switches and failures, so the design must show that, in the worst case, a trip message arrives in a few milliseconds, with priority tagging, VLANs and redundancy protocols such as PRP and HSR. \todo{check: PRP and HSR redundancy protocols (IEC 62439-3)} A time source, a network and software configuration become part of the protection chain: a failure of the clock, or an error in the configuration file, can have a common effect on many protections that were independent when each had its own wires. Finally, protection engineers must become, in part, network engineers.
+
+\textbf{Clocks and spoofing.} A PMU is only as trustworthy as its clock. GPS signals are weak and can be jammed or spoofed, that is, replaced by a false signal that shifts the time. A shift of \qty{30}{\micro\second} is enough to give \qty{1}{\percent} of TVE, and a shift of a millisecond looks like a large angle difference, so that an operator or an automatic action might be misled. \todo{check: published studies of GPS spoofing attacks on PMUs (Zhang et al. 2012, Jiang et al. 2013)} Defences include several time sources, a local oscillator for holdover, a check of the PMU's time against its neighbours, and encryption of the data stream. \cref{chap:ai-and-cyber} returns to these threats.
+\end{towardgrid}
+
+\begin{magnitudes}
+\begin{itemize}
+  \item Short-circuit breaking current of a breaker at \qty{400}{\kilo\volt}: \qtyrange{40}{63}{\kilo\ampere}.
+  \item Grading margin between successive overcurrent relays: \qtyrange{0.3}{0.4}{\second}.
+  \item Zone~1 of a distance relay: \qtyrange{80}{85}{\percent} of the line.
+  \item A solid earth fault in an isolated \qty{20}{\kilo\volt} cable network of \qty{60}{\kilo\metre}: a residual voltage of \qty{34.6}{\kilo\volt} (three times the phase voltage of \qty{11.5}{\kilo\volt}) and a residual current of \qty{163}{\ampere}; with a fault of \qty{500}{\ohm}, \qty{14}{\percent} of both, that is \qty{4.9}{\kilo\volt} and \qty{23}{\ampere}.
+  \item Open-delta voltage for a solid earth fault: \qty{100}{\volt}, with a residual-voltage relay typically set to \qtyrange{10}{30}{\volt}. \todo{check: usual pick-up of residual voltage relays, 5 to 30 \% of the open-delta voltage}
+  \item Core-balance ring: currents from a fraction of an ampere to several amperes. \todo{check: sensitivity of core-balance current transformers for earth-fault relays}
+  \item Steady-state limit of a PMU: \qty{1}{\percent} TVE, that is about \qty{0.57}{\degree} or \qty{32}{\micro\second} at \qty{50}{\hertz}.
+  \item PMU reporting rate: 10 to 100 frames per second, against one value every 2 to \qty{10}{\second} for SCADA.
+  \item Sampled values for protection: 80 samples per cycle, 4000 per second at \qty{50}{\hertz}.
+  \item Transfer time of a GOOSE trip message: about \qty{3}{\milli\second}.
+\end{itemize}
+\end{magnitudes}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item IEC 60255 series, in particular IEC 60255-151, \emph{Measuring relays and protection equipment: functional requirements for over/under current protection}, 2009. \todo{check: edition}
+  \item IEEE Std C37.2, \emph{IEEE Standard for Electrical Power System Device Function Numbers, Acronyms, and Contact Designations}. \todo{check: edition}
+  \item M. Lehtonen and T. Hakola, \emph{Neutral Earthing and Power System Protection}, ABB Transmit Oy, 1996. \todo{check: authors, title, publisher and year}
+  \item P. M. Anderson, \emph{Analysis of Faulted Power Systems}, IEEE Press, 1995.
+  \item C. L. Fortescue, ``Method of symmetrical co-ordinates applied to the solution of polyphase networks'', \emph{Transactions of the AIEE}, 37(2), 1918.
+  \item IEC 61850 series, \emph{Communication networks and systems for power utility automation}.
+  \item IEC 62351 series, \emph{Power systems management and associated information exchange: data and communications security}.
+  \item IEEE Std C37.118.1-2011 and C37.118.2-2011; IEC/IEEE 60255-118-1:2018.
+  \item IEEE Std C37.238, \emph{Power profile for the use of IEEE 1588 in power system applications}.
+  \item A.~G. Phadke and J.~S. Thorp, \emph{Synchronized Phasor Measurements and Their Applications}, Springer, 2nd ed., 2017.
+  \item \emph{Network Protection \& Automation Guide}, Alstom (now GE), 2011.
+  \item J.~L. Blackburn and T.~J. Domin, \emph{Protective Relaying: Principles and Applications}, CRC Press, 4th ed., 2014.
+  \item P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994.
+  \item K.-P. Brand, C. Brunner and I. Ohrstr\"om, \emph{Substation Automation Handbook}, Utility Automation Consulting Lohmann, 2003.
+  \item R.~E. Mackiewicz, ``Overview of IEC 61850 and benefits'', in \emph{IEEE PES Power Systems Conference and Exposition}, 2006.
+  \item U.S.--Canada Power System Outage Task Force, \emph{Final Report on the August 14, 2003 Blackout}, 2004.
+  \item UCTE, \emph{Final Report: System Disturbance on 4 November 2006}, 2007.
+  \item ENTSO-E Expert Panel, \emph{Iberian Peninsula blackout of 28 April 2025: factual report}, October 2025.
+\end{itemize}

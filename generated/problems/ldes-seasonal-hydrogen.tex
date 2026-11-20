@@ -1,0 +1,16 @@
+% Generated from content/problems/ldes-seasonal-hydrogen.yaml. Do not edit.
+\begin{workedexample}{The price of a winter lull, paid in summer surplus}\label{pb:ldes-seasonal-hydrogen}
+During a windless winter spell a hydrogen plant must deliver $p = 200\,\mathrm{MW}$ for $t = 48\,\mathrm{h}$. The hydrogen comes from summer surplus electricity. The fuel-cell or turbine stage converts the stored hydrogen's energy to electricity with an efficiency of ${\eta}_{3} = 55\,\%$; compression and storage in a cavern keep ${\eta}_{2} = 90\,\%$ of the energy; the electrolyser turns electricity into hydrogen's energy with an efficiency of ${\eta}_{1} = 68\,\%$ (lower heating value). How much surplus electricity must have been spent, and what is the round-trip efficiency of the chain?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the energy delivered to the grid.
+\item[(b)] Find the surplus electricity needed in summer.
+\item[(c)] Find the round-trip efficiency.
+\end{enumerate}
+\solution
+\pbstep{Energy to deliver, at constant power. (\eqr{energy-constant-power})}{{W}_{\mathrm{out}} = {p}\cdot{t}}{{W}_{\mathrm{out}} = {200\,\mathrm{M}\mathrm{W}}\cdot{173\,\mathrm{k}\mathrm{s}}}{{W}_{\mathrm{out}} = 34600\,\mathrm{G}\mathrm{J}}
+\pbstep{Stage 3, back to electricity. What must leave the store. (\eqr{round-trip-efficiency})}{{W}_{3} = \frac{{{W}_{\mathrm{out}}}}{{{\eta}_{3}}}}{{W}_{3} = \frac{{34600\,\mathrm{G}\mathrm{J}}}{{0.55}}}{{W}_{3} = 62800\,\mathrm{G}\mathrm{J}}
+\pbstep{Stage 2, compression and cavern. What must be made as hydrogen. (\eqr{round-trip-efficiency})}{{W}_{2} = \frac{{{W}_{3}}}{{{\eta}_{2}}}}{{W}_{2} = \frac{{62800\,\mathrm{G}\mathrm{J}}}{{0.9}}}{{W}_{2} = 69800\,\mathrm{G}\mathrm{J}}
+\pbstep{Stage 1, electrolysis. What must be bought as electricity. (\eqr{round-trip-efficiency})}{{W}_{\mathrm{in}} = \frac{{{W}_{2}}}{{{\eta}_{1}}}}{{W}_{\mathrm{in}} = \frac{{69800\,\mathrm{G}\mathrm{J}}}{{0.68}}}{{W}_{\mathrm{in}} = 103000\,\mathrm{G}\mathrm{J}}
+\pbstep{The chain as a whole, energy out over energy in. (\eqr{round-trip-efficiency})}{{\eta}_{\mathrm{rt}} = \frac{{{W}_{\mathrm{out}}}}{{{W}_{\mathrm{in}}}}}{{\eta}_{\mathrm{rt}} = \frac{{34600\,\mathrm{G}\mathrm{J}}}{{103000\,\mathrm{G}\mathrm{J}}}}{{\eta}_{\mathrm{rt}} = 0.337}
+\pbcheck{About 9.6 GW h delivered, 28.5 GW h of surplus electricity, and a round-trip efficiency of 34 \%, the product 0.68 × 0.90 × 0.55. Two thirds of the surplus is lost, which is acceptable only if the surplus is nearly free and the alternative is nothing at all for the lull.}
+\end{workedexample}

@@ -1,0 +1,15 @@
+% Generated from content/problems/system-inertia-rocof.yaml. Do not edit.
+\begin{workedexample}{Inertia when a third of the generation is converters}\label{pb:system-inertia-rocof}
+A synchronous area runs ${S}_{1} = 200\,\mathrm{GVA}$ of synchronous machines with an average inertia constant of ${H}_{1} = 5\,\mathrm{s}$, and ${S}_{2} = 100\,\mathrm{GVA}$ of solar and wind behind converters that provide no inertia. What is the area's inertia constant, and its RoCoF when it loses $\Delta P = -3000\,\mathrm{MW}$? How much converter-connected generation would bring the inertia constant down to ${H}_{\mathrm{min}} = 2\,\mathrm{s}$?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the inertia constant of the area.
+\item[(b)] Find the initial rate of change of frequency.
+\item[(c)] Find the converter-connected rating at which H falls to the given minimum.
+\end{enumerate}
+\solution
+\pbstep{Stored energies add; ratings add. (\eqr{system-inertia})}{H = \frac{{{H}_{1}}\cdot{{S}_{1}}+{{H}_{2}}\cdot{{S}_{2}}}{{{S}_{1}}+{{S}_{2}}}}{H = \frac{{5\,\mathrm{s}}\cdot{2\times10^{11}\,\mathrm{VA}}+{0\,\mathrm{s}}\cdot{1\times10^{11}\,\mathrm{VA}}}{{2\times10^{11}\,\mathrm{VA}}+{1\times10^{11}\,\mathrm{VA}}}}{H = 3.33\,\mathrm{s}}
+\pbstep{Total rating of the area.}{S = S = S_1 + S_2}{S = {2\times10^{11}\,\mathrm{VA}}+{1\times10^{11}\,\mathrm{VA}}}{S = 3\times10^{11}\,\mathrm{VA}}
+\pbstep{RoCoF in the first instants. (\eqr{rocof})}{\frac{\mathrm{d}f}{\mathrm{d}t} = \frac{{f}\cdot{\Delta P}}{2\cdot{H}\cdot{S}}}{\frac{\mathrm{d}f}{\mathrm{d}t} = \frac{{50\,\mathrm{Hz}}\cdot\left(-3\,\mathrm{G}\mathrm{W}\right)}{2\cdot{3.33\,\mathrm{s}}\cdot{3\times10^{11}\,\mathrm{VA}}}}{\frac{\mathrm{d}f}{\mathrm{d}t} = -0.075\,\mathrm{Hz}/\mathrm{s}}
+\pbstep{The share of converters that leaves the given inertia. (\eqr{system-inertia})}{{S}_{2,\mathrm{max}} = \frac{\left({{H}_{1}}-{{H}_{\mathrm{min}}}\right)\cdot{{S}_{1}}}{{{H}_{\mathrm{min}}}-{{H}_{2}}}}{{S}_{2,\mathrm{max}} = \frac{\left({5\,\mathrm{s}}-{2\,\mathrm{s}}\right)\cdot{2\times10^{11}\,\mathrm{VA}}}{{2\,\mathrm{s}}-{0\,\mathrm{s}}}}{{S}_{2,\mathrm{max}} = 3\times10^{11}\,\mathrm{VA}}
+\pbcheck{About 3.3 s and −0.075 Hz/s (−0.05 Hz/s without the converters), and 300 GVA of converters for H = 2 s. RoCoF relays set at 0.5 to 1 Hz/s are still far, but smaller islands reach them.}
+\end{workedexample}

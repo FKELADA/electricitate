@@ -1,0 +1,17 @@
+% Generated from content/problems/nose-curve-limit.yaml. Do not edit.
+\begin{workedexample}{How much load can a line feed?}\label{pb:nose-curve-limit}
+\figinline{fig-nose-curve}
+A town is fed at unity power factor through a line and transformers of reactance $X = 60\,\Omega$ per phase, from a strong $U_\mathrm{L} = 225\,\mathrm{kV}$ bus. What is the most power that can be delivered, and how much load brings the town's voltage down to 90 \% of the source voltage?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the source phase voltage.
+\item[(b)] Find the maximum power.
+\item[(c)] Find the load at which the voltage falls to 90 \%.
+\end{enumerate}
+\solution
+\pbstep{Phase voltage of the source. (\eqr{line-voltage-star})}{{U}_{1} = \frac{{U_\mathrm{L}}}{\sqrt{3}}}{{U}_{1} = \frac{{225\,\mathrm{k}\mathrm{V}}}{\sqrt{3}}}{{U}_{1} = 130\,\mathrm{k}\mathrm{V}}
+\pbstep{The tip of the nose. (\eqr{maximum-loadability})}{{P}_{\mathrm{max}} = \frac{3\cdot{{{U}_{1}}}^{2}}{2\cdot{X}}}{{P}_{\mathrm{max}} = \frac{3\cdot{{130\,\mathrm{k}\mathrm{V}}}^{2}}{2\cdot{60\,\Omega}}}{{P}_{\mathrm{max}} = 422\,\mathrm{M}\mathrm{W}}
+\pbstep{The voltage the question asks about.}{{U}_{2} = U_2 = 0.9\,U_1}{{U}_{2} = 0.9\cdot{130\,\mathrm{k}\mathrm{V}}}{{U}_{2} = 117\,\mathrm{k}\mathrm{V}}
+\pbstep{The point of the P–V curve at that voltage. (\eqr{nose-curve})}{{P}_{90} = \frac{3\cdot{{U}_{2}}\cdot\sqrt{{{{U}_{1}}}^{2}-{{{U}_{2}}}^{2}}}{{X}}}{{P}_{90} = \frac{3\cdot{117\,\mathrm{k}\mathrm{V}}\cdot\sqrt{{{130\,\mathrm{k}\mathrm{V}}}^{2}-{{117\,\mathrm{k}\mathrm{V}}}^{2}}}{{60\,\Omega}}}{{P}_{90} = 331\,\mathrm{M}\mathrm{W}}
+\pbcheck{About 420 MW at most, and 330 MW (78 \% of it) already gives a 10 \% drop. In practice voltage limits bind long before the tip.}
+\pbcheck{With a lagging power factor the tip comes earlier; with capacitors it comes later but at a higher, deceptively normal, voltage.}
+\end{workedexample}

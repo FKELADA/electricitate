@@ -1,0 +1,18 @@
+% Generated from content/problems/middlebrook-constant-power-load.yaml. Do not edit.
+\begin{workedexample}{Is the converter's input filter stable with its own load?}\label{pb:middlebrook-constant-power-load}
+\figinline{fig-middlebrook-impedances}
+A DC bus at $U = 600\,\mathrm{V}$ feeds a converter that keeps its power constant at $P = 60\,\mathrm{kW}$. The impedance of the bus, a cable and a filter capacitor, peaks at ${Z}_{\mathrm{s}} = 4\,\Omega$ at its resonance. What is the converter's incremental resistance, and the minor loop gain at the resonance? At what power would the magnitude of the loop gain reach 1?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the incremental resistance of the load.
+\item[(b)] Find the minor loop gain at the resonance (magnitude).
+\item[(c)] Find the power at which the magnitude of the loop gain reaches 1.
+\end{enumerate}
+\solution
+\pbstep{A load that keeps P constant draws less current when the voltage rises, so its incremental resistance is negative. (\eqr{constant-power-incremental-resistance})}{{R}_{\mathrm{inc}} = \frac{-{{U}}^{2}}{{P}}}{{R}_{\mathrm{inc}} = \frac{-{{600\,\mathrm{V}}}^{2}}{{60\,\mathrm{k}\mathrm{W}}}}{{R}_{\mathrm{inc}} = -6\,\Omega}
+\pbstep{The magnitude of the load impedance.}{{Z}_{\mathrm{l}} = Z_\mathrm{l} = \left|R_\mathrm{inc}\right|}{{Z}_{\mathrm{l}} = \left|\left(-6\,\Omega\right)\right|}{{Z}_{\mathrm{l}} = 6\,\Omega}
+\pbstep{Source impedance over load impedance. (\eqr{middlebrook-minor-loop-gain})}{\mathcal{T}_\mathrm{m} = \frac{{{Z}_{\mathrm{s}}}}{{{Z}_{\mathrm{l}}}}}{\mathcal{T}_\mathrm{m} = \frac{{4\,\Omega}}{{6\,\Omega}}}{\mathcal{T}_\mathrm{m} = 0.667}
+\pbstep{The incremental resistance that has the same magnitude as the source impedance.}{{R}_{\mathrm{lim}} = R_\mathrm{inc} = -Z_\mathrm{s}}{{R}_{\mathrm{lim}} = -{4\,\Omega}}{{R}_{\mathrm{lim}} = -4\,\Omega}
+\pbstep{The power that gives that incremental resistance. (\eqr{constant-power-incremental-resistance})}{{P}_{\mathrm{max}} = \frac{-{{U}}^{2}}{{{R}_{\mathrm{lim}}}}}{{P}_{\mathrm{max}} = \frac{-{{600\,\mathrm{V}}}^{2}}{\left(-4\,\Omega\right)}}{{P}_{\mathrm{max}} = 90\,\mathrm{k}\mathrm{W}}
+\pbcheck{About −6 Ω, a loop gain of 0.67 and 90 kW. Below 90 kW the magnitude of the load impedance stays above the 4 Ω peak, and the simple Middlebrook condition |Z\_s| < |Z\_l| holds with margin.}
+\pbcheck{At 90 kW the two are equal. Above it the Nyquist curve of the loop gain crosses the negative real axis to the left of −1, because at resonance the filter impedance is real and positive while the load is negative: the bus oscillates near its resonance. Lowering P, or damping the filter, restores the margin.}
+\end{workedexample}

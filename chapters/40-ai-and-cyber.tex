@@ -1,0 +1,217 @@
+\chapter{Intelligence and security}
+\label{chap:ai-and-cyber}
+
+The previous chapter followed the hardware of the future grid: networks run by converters alone, new semiconductors, transformers made of electronics. All of it is controlled by software. Three subjects come together here because they all rest on the same change: the grid now produces a great deal of data, and its control runs on computers connected to networks. The first subject is machine learning, used to forecast, to screen and to propose. The second is the digital twin, a model kept in step with measurements. The third is the security of the control system itself, since code that can operate a breaker can reach the physics behind it.
+
+In each section a distinction is kept: what is already real, what is plausible within a few years, and what is still speculative. The physics of the earlier chapters stays the reference throughout. None of the methods below replaces it.
+
+\section{Artificial intelligence for power systems}
+
+\subsection{An old idea that comes back}
+
+Artificial intelligence in power systems did not start with deep learning. In the 1980s, control centres and universities built \emph{expert systems}: programs holding the rules of experienced operators, used for alarm processing, fault diagnosis and restoration planning. \todo{check: expert systems for alarm processing, fault diagnosis and restoration in power systems in the 1980s} In the late 1980s and the 1990s, small neural networks were trained for short-term load forecasting and for security assessment, that is, for judging whether the grid would survive the loss of a line or a generator. \todo{check: early neural-network applications to load forecasting and security assessment, 1989--1995; a survey such as Hatziargyriou or Niebur would be a source} They worked on small cases, and their use stayed limited. The ideas that are now back (learn from examples, answer quickly) are the same. What changed is the amount of data, the computing power and the software tools.
+
+Three developments explain the return. First, grids produce more data: phasor measurement units report the voltage phasor tens of times per second (\cref{chap:protection-digital}), and smart meters and substation recorders add much more. Second, the uncertainty has grown: wind and solar output depends on weather, and at the distribution level the load is no longer a one-way flow. Third, operators have to run more studies, faster, than a few people with fixed rules can do. A method that gives a quick answer to the question ``is this operating point safe?'' is attractive for that reason.
+
+What follows is a map of the uses, with their limits. It is not a claim that a learned model replaces the physics. In every use below, the physics of the earlier chapters still defines what is true. The learned model approximates a calculation that physics already makes possible, but that may be too slow.
+
+\fig{fig-ai-grid-map}
+
+\subsection{The calculation that is repeated}
+
+The state of the grid in steady state is found by solving the power-flow equations, \eqr{power-flow-equations} of \cref{chap:lines-and-networks}. The unknowns are the voltage magnitudes and angles at the buses. The equations are nonlinear, so they are solved by iteration (Newton--Raphson), and each iteration solves a large linear system. One solution for a transmission grid with thousands of buses takes a fraction of a second to a few seconds on a modern computer. That is cheap for one case. It becomes expensive when the question needs many cases: every single outage (the \emph{N-1} criterion: the grid must survive the loss of any one element), pairs of outages, thousands of load and generation scenarios for planning, or the optimal power flow solved every few minutes in a market.
+
+A linear shortcut is already in use. Assuming flat voltages, small angle differences and no losses gives the DC power flow, \eqr{dc-power-flow} of the same chapter. It is linear, so it is fast and always has a solution, but it ignores voltage magnitudes and reactive power. It is an \emph{engineered} approximation, with known assumptions. A machine-learned surrogate is a second kind of shortcut: one with no formula behind it, whose accuracy is measured by testing.
+
+Let $x$ be the inputs (the loads and generation at each bus, and the topology) and $y$ what is wanted (the voltages, the line flows, or a yes or no on security). A surrogate is a function $\hat{y} = f_\theta(x)$, usually a neural network with parameters $\theta$, fitted so that $\hat{y}$ is close to $y$ on a set of cases for which the real calculation has been run. The cost is moved from the moment of use to the moment of training: producing the cases and fitting the network takes hours or days, and then one evaluation takes milliseconds.
+
+\fig{fig-surrogate-flow}
+
+Three things are traded away.
+
+\begin{enumerate}
+  \item \emph{Guarantees.} A power-flow solution can be checked: put it back in the equations and look at the residual. A network output may violate the equations slightly, and nothing in it says by how much. Some methods add the equations to the training loss (\emph{physics-informed} neural networks), or project the output onto the feasible set. This reduces the violation but does not make the result a proof.
+  \item \emph{Coverage.} The surrogate is reliable near the cases it was trained on. A topology, a load pattern or a mix of generation far from them can give a wrong answer with no warning.
+  \item \emph{Generality.} A model trained for one grid does not carry over to another, or even to the same grid after a new line is built, unless it is retrained.
+\end{enumerate}
+
+In return, the speed makes studies possible that are otherwise out of reach, as long as the surrogate is used to \emph{screen} (rank, filter, propose) and the full calculation confirms what matters.
+
+\subsection{The main uses}
+
+\paragraph{Forecasting: the deployed use.} The most widespread use of machine learning in grids is the forecast of load, of wind and solar production, and of prices, from a few hours to several days ahead. Historical series, weather forecasts and calendar variables go in, a forecast comes out, often with a range of likely values. Operators and market participants use it every day, and its value is direct: a better forecast of solar output means fewer reserves held in case of error, and an earlier start of the units that are really needed. Many forecasting systems combine physical weather models with statistical or learned corrections. \todo{check: that most operational renewable forecasting combines numerical weather prediction with statistical or machine-learning post-processing} The improvement from a learned model over a simple baseline is modest in calm conditions and larger during fast weather changes, which are also the most useful to forecast.
+
+\paragraph{Dynamic security assessment.} After a fault, will the generators stay in step? Small-signal stability is the linear case and transient stability the large-disturbance one (\cref{chap:stability}). Answering requires time-domain simulation, which is far slower than a power flow. The usual machine-learning scheme is to run thousands of simulations offline, label each as stable or unstable, and train a classifier on features of the pre-fault operating point. In operation, the classifier screens the present operating point in milliseconds. The question of \emph{which} cases to simulate matters as much as the model: the training set should concentrate near the stability boundary, where the answer changes, rather than far inside the safe region. \todo{check: that active or boundary-focused sampling for training sets in dynamic security assessment is an established research topic}
+
+\paragraph{State estimation and anomaly detection.} The control centre does not measure the state; it estimates it from redundant, noisy measurements, as the next section explains. Learned models are used to detect bad data, to detect that a measurement or a breaker status is wrong, and to flag unusual behaviour in phasor-measurement streams, such as oscillations or a sensor fault. The same idea serves security: a detector trained on normal behaviour can raise an alarm on abnormal behaviour. The risk is symmetrical, since the learned detector is itself a target that an attacker can study.
+
+\paragraph{Reinforcement learning for control and operation.} In reinforcement learning an agent acts on an environment, receives a reward, and learns a policy by trial. For the grid the environment is a simulator, because nobody lets an untrained agent act on a real network. A visible example is the \emph{Learning to Run a Power Network} (L2RPN) competition series, run by the French transmission operator RTE with partners from 2019, in which agents act on topology and redispatch to keep a simulated grid within limits. \todo{check: L2RPN competitions, organiser RTE with partners, first edition 2019, and the Grid2Op simulation environment} Results show that agents can learn useful, quick actions in simulation. They do not show that an agent is ready to run a real grid: the rewards are simplified, the scenarios are limited, and a real operator is accountable for every action.
+
+\paragraph{Graph neural networks.} A grid is a graph: buses are nodes, lines and transformers are edges. A \emph{graph neural network} repeats a simple step: each node updates its state from its own state and its neighbours', and after a few rounds each node has information from the region around it. This matches the structure of the power-flow problem, where the voltage at a bus depends on its neighbours through the network admittance. It also lets one model, in principle, handle grids of different sizes and shapes, which a fixed-size network cannot. Research reports good accuracy for power-flow and optimal-power-flow surrogates on test grids. \todo{check: graph neural networks for power flow and optimal power flow reported on standard IEEE test cases; cite one survey} The concerns above remain: speed is gained and the guarantee is lost.
+
+\subsection{The limits}
+
+\paragraph{Data.} Models learn from past operation, which is mostly normal. The events that matter most to a grid operator are rare, and no two are alike: cascading outages, and blackouts such as the Iberian one of 2025 (\cref{chap:blackouts}). There are very few such cases to train on. Simulation can produce more, but only of the kinds of event the simulator represents.
+
+\paragraph{Distribution shift.} The grid changes: new converters, new loads such as the demand of data centres (\cref{chap:all-electric}), new operating rules. A model trained on last year's behaviour may be wrong on this year's, and it does not warn. Monitoring the model's own error and retraining are an operational task, with a cost that is often left out of the first estimate.
+
+\paragraph{Explainability and accountability.} An operator who must decide to curtail a line or shed load needs a reason that can be checked and, if needed, defended afterwards. ``The network said so'' is weak. Methods that point at the inputs that drove an output exist, but they describe the model, not the physics. This is one reason why the physical model stays in the loop for the final check.
+
+\paragraph{The operator stays in the loop.} The practical position today is that of a \emph{decision support} tool: the learned model proposes, ranks or alerts, and a person, or a conventional and verified algorithm, decides and acts. Fully autonomous control with learned policies is, for transmission grids, research and not practice. \todo{check: that no TSO currently operates its grid with a fully autonomous learned policy; state as the consensus of the literature, not as a verified survey}
+
+The grid has a feature that favours learning: a precise simulator exists for every part of it. It also has a feature that counts against it: errors are costly and rare events dominate the risk. The most sensible use of artificial intelligence in power systems is therefore the one that uses the simulator to make the learned model, and the learned model to make the simulator go further.
+
+\section{Digital twins of the grid}
+
+\subsection{From manufacturing to the grid}
+
+The term \emph{digital twin} is usually traced to Michael Grieves, who used it around 2002 for product lifecycle management, and to NASA, which adopted it in its roadmaps for spacecraft around 2010. \todo{check: Grieves, about 2002 (University of Michigan), ``mirrored spaces model''; NASA technology roadmap of 2010 using the term digital twin} The idea is that a model of a machine is not a drawing made once at design time. It is fed by the sensors of the real machine throughout its life, so that it always represents the machine as it is now, worn and repaired, and it can be used to ask what would happen if.
+
+A grid is not mass-produced, and each one is unique. A grid twin is a model of the network and its equipment, linked to the measurements of the control system, and used for decisions: whether to switch a line, how much to dispatch, whether the loss of one element would leave another overloaded. The \emph{loop} in the figure is what makes it a twin and not a simulation: the model's state is corrected by the measurements, and the model's answers go back to the people or the controls who act on the system.
+
+\fig{fig-twin-loop}
+
+None of the pieces is new. Fred Schweppe and his colleagues at MIT proposed power-system \emph{state estimation} around 1970: use the redundant measurements of a control centre (flows, injections, voltages) to find the most probable state of the network, and to detect bad data. \todo{check: Schweppe, Wildes and Rom, ``Power system static-state estimation'', IEEE Transactions on Power Apparatus and Systems, 1970} Control centres have run a state estimator every few minutes since the 1970s, and contingency analysis on its result. Operator training simulators, which replay a model of the grid so that operators can practise on a disturbance, are older still. What the word ``twin'' adds is the intention to join these tools with asset data, much faster simulation and a wider reach, down to the distribution grid.
+
+\subsection{Two imperfect sources of the same quantity}
+
+Suppose we want a voltage magnitude $U$ at one bus. The model gives a \emph{prediction} $U_\mathrm{p}$, from the last estimate and the equations of the grid, with an uncertainty described by a standard deviation \sym{predictionUncertainty}. A sensor gives a \emph{measurement} $U_\mathrm{m}$, with its own uncertainty \sym{measurementUncertainty}. Neither is right, and the question is how to combine them. The best linear combination, in the least-squares sense, takes more of whichever is more certain. The new \emph{estimate} $U_\mathrm{e}$ is the prediction corrected by a fraction of the \emph{innovation}, the gap between what was measured and what was predicted:
+
+\eqn{state-update}
+
+The fraction is the \emph{Kalman gain} \sym{kalmanGain}. It is fixed by the two uncertainties:
+
+\derive{kalman-gain}
+
+The limits are instructive. If the measurement is very noisy (\sym{measurementUncertainty} large), the gain tends to 0 and the estimate stays with the prediction. If the model is poor and the measurement is good (\sym{predictionUncertainty} large), the gain tends to 1 and the estimate follows the measurement. In between, the estimate is closer to the more certain source. The uncertainty of the result, \sym{estimateUncertainty}, is smaller than both:
+
+\derive{estimate-uncertainty}
+
+Combining two sources always gives something more certain than either of them. This is the whole reason to fuse data. The worked example below shows how much a good model and a good sensor gain together.
+
+\fig{fig-kalman-fusion}
+
+\problem{pmu-state-fusion}
+
+\subsection{From a scalar to a filter}
+
+What is written above is the scalar case of the filter published by Rudolf Kalman in 1960. \todo{check: R. E. Kalman, ``A new approach to linear filtering and prediction problems'', Journal of Basic Engineering, 1960} In the full filter the state is a vector (all the bus voltage magnitudes and angles, or the states of generators), the prediction comes from a linear model of how the state changes between two instants, and uncertainties are covariance matrices. The three steps repeat at each time step: predict, measure, correct. For a nonlinear model such as the grid's, the model is linearised around the current estimate, as in the small-signal analysis of \cref{chap:stability}, and the result is the \emph{extended} Kalman filter. Other variants (unscented, ensemble) deal with strong nonlinearity or large states. The scalar relations stay the same in spirit.
+
+The classic state estimator is \emph{static}: at each scan it takes a snapshot of measurements and finds the voltages and angles that fit the power-flow equations best, with a weighted least-squares fit. The model is the one of \cref{chap:lines-and-networks}. Its prediction is simply the steady state, and it has no memory of the previous scan. \emph{Dynamic} state estimation uses a model that moves in time, with the dynamics of generators and loads, and so can follow fast changes. Phasor measurement units bring the data for it: synchronised measurements of voltage and current phasors, 25 to 60 per second or more, with a common time reference (\cref{chap:protection-digital}). \todo{check: PMU reporting rates (commonly 25, 30, 50, 60 frames per second, up to 100 or 120)} With such data the prediction step becomes meaningful, because the next measurement arrives before the system has moved far.
+
+\subsection{The model side}
+
+The measurements are only half of a twin; the other half is a model that is both close enough and fast enough. A full electromagnetic-transient (EMT) model of a large grid, with the switching of converters represented, can be too heavy to run in real time. A phasor (RMS) model is much faster and is what stability studies use, but it does not show phenomena at higher frequencies, such as the interactions of \cref{chap:converter-stability}. The choice depends on the question: a twin for scheduling needs a static model, one for oscillation monitoring a small-signal model, one for converter control studies perhaps an EMT model of a small area. Reduced models, built with the techniques of \cref{chap:machine-models}, let a twin run faster than real time on a part of the network, and keep the neighbouring areas as equivalents. A reduced model is accurate only for the questions it was reduced for, and a twin must say which those are.
+
+The model also has parameters (line impedances, transformer taps, generator data, load composition) and a topology (which breakers are open). All can be wrong. Topology errors in particular produce errors in state estimation that are hard to tell from bad measurements. Maintaining the data of a large grid in step with the real one, after each project, repair and change of setting, is a large and continuing task, probably the greatest part of the cost of a twin.
+
+\subsection{Uses and limits}
+
+The uses are these.
+
+\begin{itemize}
+  \item \emph{What-if studies.} Try a switching, a maintenance outage or an operating-point change on the model before applying it to the grid.
+  \item \emph{Contingency screening.} Take the present estimate, remove each element in turn, and check for overloads and voltage violations. Results come from the model at the current state, not from a day-ahead forecast.
+  \item \emph{Asset health.} Compare what a transformer or a line should do, according to the model, with what its sensors show, and treat a drift as a sign of ageing or a fault. \todo{check: that this is an active use at utilities (for example transformer digital twins) and not only in vendors' literature}
+  \item \emph{Operator training.} Replay real disturbances, now with data from the real event.
+  \item \emph{Cyber-security.} The twin compares physics with data, and an inconsistency can reveal tampering. The reverse is also true: an attacker who can feed the twin false data that are consistent with the model could make operators believe the grid is in a state it is not. The false-data attacks of the next section are of this kind.
+\end{itemize}
+
+Several transmission system operators and ENTSO-E have started work on digital twins, or on ``digital twin of the grid'' platforms, as part of their plans for data exchange and simulation. \todo{check: any specific, citable initiative before naming it (for example ENTSO-E digital twin activity, EU-funded projects); name and dates} What they mean by the term differs from one project to another, and it is as well to check the definition in each case.
+
+The limits are four. First, \emph{model error}: the twin is as good as its model. A good fit to past data says nothing about conditions that have not yet occurred, and the situations that matter most, in rare events, are those where the model's assumptions are tested. Second, \emph{data quality}: measurements have errors, delays, missing values and sometimes wrong time stamps. A twin must detect and handle them, and the estimator's bad-data tests (residual tests) assume that most measurements are good. Third, \emph{cost and ownership}: data come from many parties (transmission and distribution operators, generators, customers), and models of converter plants are often confidential manufacturer models, which makes a faithful twin difficult. Fourth, \emph{vocabulary}: ``digital twin'' is also a marketing term. A useful question for any system called one is which measurements correct which model, how often, and who or what acts on the result.
+
+\section{Cyber-security of the grid}
+
+\subsection{From isolated to connected}
+
+For most of the twentieth century a substation was controlled by hardwired relays and operators who went there, and later by a control centre that reached it over dedicated lines with proprietary protocols. Nobody outside the utility could address a breaker. From the 1990s on, the same functions moved to standard computers and to IP networks: it cost less to run, it allowed remote operation and supervision, and it let equipment from several makers work together (\cref{chap:protection-digital}). The price was that the control system became reachable from other networks, first the company's office network, and through it, in some cases, the internet.
+
+This is a different kind of failure. Faults, storms and operator errors are random and local. An attack is chosen: it can be timed, aimed at the moment of high demand, and made to look like normal operation. A protection system designed for a faulty line does not have the attacker in its model.
+
+\dated{2010}A proof of principle came in 2010, when a piece of malware named Stuxnet was discovered. It had been built to change the behaviour of specific industrial controllers in a uranium-enrichment plant, so as to damage centrifuges while showing the operators normal values. \todo{check: Stuxnet discovery in 2010 and its target (Siemens controllers, Natanz centrifuges); name the source (Langner 2011 or Falliere, O Murchu, Chien, Symantec W32.Stuxnet Dossier, 2011)} It was not aimed at a power grid, but it showed that code can break physical equipment, and that the operator's screen can be made to lie.
+
+\fig{fig-attack-surface}
+
+\subsection{What an attacker can reach}
+
+The figure shows the main surfaces, from the field to the market. In practice they fall in four groups.
+
+\begin{enumerate}
+  \item \emph{Control centre and SCADA} (supervisory control and data acquisition): the systems that show the state to the operator and send commands to substations.
+  \item \emph{Substations and protection}: relays and gateways that speak industrial protocols, such as IEC~61850 and IEC~60870-5-104, which were not designed with authentication.
+  \item \emph{Measurements}: telemetry, state estimation and phasor-measurement data, on which operators and automatic schemes rely.
+  \item \emph{The edge}: large numbers of devices connected to the distribution grid or to customers, such as inverters, chargers, heat pumps, smart meters and household appliances, many with remote update or remote control.
+\end{enumerate}
+
+\subsection{Why the physics matters: a load attack}
+
+An attack on the power system is not only an attack on a computer. The effect of the commands is governed by the same laws as any disturbance. A very simple consequence follows. Suppose an attacker could switch on, at once, a total power \sym{powerImbalance} of controllable loads. The frequency of the system then moves as for any sudden loss of generation. After the first seconds, once the primary control has acted, the steady deviation is given by \eqr{steady-state-frequency-deviation}, the quasi-steady-state relation of \cref{chap:stability-classes}: the size of the attack divided by the stiffness of the system sets the new frequency. The first rate of change, before any control acts, is set by the stored energy of the rotating masses, as in \eqr{rocof} of \cref{chap:synchronous-machine}. A grid with little inertia (\cref{chap:low-inertia}) sees the same attack move the frequency faster. Both are the relations of frequency control, applied to a load that somebody chose to switch.
+
+A single household device uses little: a few kilowatts at most. To make a difference to a national grid, a very large number of devices, all controllable by the same party, would be needed. The question is therefore how many are needed and how much power each one adds, which is the content of the worked example below. The key point is that the order of magnitude of \sym{powerImbalance} is reached not by one weak point but by the sum of many. Protection against loss of load or generation of this size is the normal business of operators, who keep reserves for the loss of the largest single unit. A coordinated switching of load of a few per cent of demand, followed by a second wave, is outside the design of an operator who plans only for one. \todo{check: that operators size primary reserve for the largest single credible loss (the reference incident), e.g.\ 3 GW in Continental Europe; and that the study cited below considers repeated switching}
+
+To judge the impact of such an attack, an operator can use the two relations with the known stiffness and inertia of the area: from a given \sym{powerImbalance} they give the frequency after the primary response and the initial slope. These estimates decide whether under-frequency load shedding would trigger. They are rough, and the dynamic simulation has the last word.
+
+\problem{iot-load-attack}
+
+\subsection{What has happened}
+
+Only facts from public reports are given here. They show what was possible, not how to do it.
+
+\dated{2015}On 23 December 2015, attackers who had been inside the networks of several distribution companies in Ukraine for months used remote access to operate breakers in the control systems, opening them in a number of substations and cutting supply to about 225\,000 customers for some hours. \todo{check: date, number of distribution companies (three), about 225\,000 customers, duration of hours; source: E-ISAC and SANS ICS, 2016} They also disabled backup power at control centres, overwrote firmware in some serial-to-Ethernet converters so that operators could not command them remotely, and tampered with the call centres. \todo{check: the firmware overwrite of serial-to-Ethernet gateways, the disabling of UPS, and the telephone denial of service, as in the E-ISAC report} The operators restored supply by operating the breakers manually, which was possible because the grid still had manual means. That detail is often noted as a protection: a system with a manual fallback is harder to take down for long.
+
+\dated{2016}A year later, in December 2016, a transmission substation near Kyiv lost supply for about an hour, after malware later called Industroyer (or CrashOverride) sent commands in the industrial protocols that the equipment itself uses, including IEC 60870-5-101 and -104, IEC~61850 and OPC DA. \todo{check: date 17 December 2016, Pivnichna substation, outage of about an hour, protocols supported by Industroyer; sources: ESET 2017; Dragos 2017} The result was modest. The significance was that the code was general, designed to be reusable against other substations speaking the same standards.
+
+\dated{2007}In the Aurora test of 2007 at Idaho National Laboratory, a diesel generator was destroyed by repeatedly opening and closing its breaker when its rotor was out of phase with the grid, which causes large torques in the shaft. \todo{check: Aurora generator test at Idaho National Laboratory, 2007, as an experiment by DHS and INL; check the date, the machine and the mechanism as described in public sources} It demonstrates what the physics of the synchronous machine (\cref{chap:synchronous-machine}) allows a command to do: breaker control with bad timing can damage a machine.
+
+\subsection{Falsifying what the operator sees}
+
+The control centre's state estimator uses redundant measurements. It computes the best fit and flags bad data when the residual (the distance between the measurements and the fit) is large. In 2009, Y.~Liu, P.~Ning and M.~K. Reiter showed that an attacker who knows the network model can build a modification of the measurements that is consistent with a different state, and so leaves the residual unchanged. \todo{check: Liu, Ning, Reiter, ``False data injection attacks against state estimation in electric power grids'', ACM CCS 2009} The estimator accepts it as a valid state. The conditions are strong: the attacker must know the topology and have access to enough meters. The lesson is conceptual: a consistency check against \emph{random} errors does not detect a \emph{structured} one. The estimation and its checks are those described in the previous section.
+
+\fig{fig-false-data-injection}
+
+\subsection{The edge: loads and converters}
+
+In 2018 S.~Soltan, P.~Mittal and H.~V. Poor described an attack they called \emph{MadIoT}. If an attacker controlled a botnet of high-power Internet-connected devices such as air conditioners, water heaters and heaters, then switching them together could cause a power imbalance large enough to trigger protection, instability or line overloads, in a simulation of real grid models. \todo{check: Soltan, Mittal, Poor, ``BlackIoT: IoT botnet of high wattage devices can disrupt the power grid'', USENIX Security 2018; exact title and the conclusions about the number of devices (order of a few per cent of demand)} The article is a simulation study, not an event; it is the origin of the worked example above.
+
+Converters are a second route. Solar inverters, batteries and wind turbines are computers with firmware, often with remote monitoring and updates from the manufacturer's cloud (\cref{chap:grid-forming}). A fleet of them from one maker, at gigawatt scale, is in effect a single control channel. A compromise of that channel, or of a signed update, could in principle change many plants together. This has been a topic of reports and studies in Europe and the United States. \todo{check: public reports about remote-access vulnerabilities in solar inverters and about the concentration of inverter makers; do not cite details without a source} Several operators now treat the remote access paths of inverters as part of the system's security.
+
+\subsection{Defences}
+
+\paragraph{Segmentation and defence in depth.} Divide the network into zones, allow only the flows that are needed between them, and assume that one layer will fail. The control network should not be reachable from the internet or from the office network without controlled gateways.
+
+\paragraph{Standards.} IEC~62351 adds authentication and encryption to the power-system protocols, such as IEC~61850 and IEC~60870-5. \todo{check: IEC 62351 scope} In North America the NERC CIP standards (critical infrastructure protection) set mandatory requirements for the bulk power system. \todo{check: NERC CIP standards, mandatory for the bulk electric system} In the European Union, the NIS2 directive sets cyber-security requirements on operators of essential services, and a network code on cybersecurity for electricity, adopted under Regulation (EU) 2019/943, adds rules specific to cross-border flows. \todo{check: NIS2 Directive (EU) 2022/2555; the Network Code on Cybersecurity for the electricity sector, its adoption and date of entry into force} The generic standard IEC~62443 covers industrial automation systems. \todo{check: IEC 62443 scope}
+
+\paragraph{Physics-based detection.} Because commands must in the end move real quantities, the physics gives a second check: if a breaker is reported open and a current flows, or a command is reported accepted and the voltage does not change, something is wrong. Learned detectors and the comparison of a model with measurements, both met earlier in this chapter, are applications of this idea. An attacker who also knows the physics can try to match it, which is why it complements and does not replace the other defences.
+
+\paragraph{Resilience by design.} Manual fallback, enough reserve and well-set automatic load shedding (under-frequency) limit what any single attack can do. The Ukrainian operators of 2015 restored supply by hand, partly because their grid had not been fully automated. \todo{check: that manual operation of breakers allowed restoration in 2015 and that this is attributed to the grid's partial automation in public analyses}
+
+\begin{towardgrid}
+\emph{Real today.} Forecasting of load and renewables is in daily operation almost everywhere. Learned bad-data and anomaly detection is used in monitoring, in pilots and some products. Optimisation and planning tools use machine learning for parts of the computation. State estimators and contingency analysis run in every transmission control centre; dynamic and PMU-based estimation is used in monitoring, in parts of some networks; operator training simulators are routine, as are offline studies of events from recorded data, as with the Iberian blackout (\cref{chap:blackouts}). Attacks on the grid's control systems exist, have caused short outages, and are public. A body of standards and law is in force and growing.
+
+\emph{Plausible within years.} Surrogates used to screen contingencies and operating points inside control-room tools, always with the full calculation behind them. Graph-based models trained on a grid's own simulator. More use of learned models in distribution grids, where there is more data and the consequences of one error are smaller. Estimation in the distribution grid, where measurements are scarce and a model must stand in for them, and combined models of transmission, distribution and flexible resources. A twin combined with learned surrogates that make what-if studies fast, with the physical model as a check. On the security side, larger attacks combining several vectors: control centres, a fleet of converters from one maker, and loads. The damage would depend more on the system's reserves, fallbacks and the speed of recovery than on the attack alone.
+
+\emph{Speculative.} Autonomous agents operating a real transmission grid; one general model for all grids; a learned model replacing the simulation of fast electromagnetic phenomena in a converter-dominated system; a single live twin of a whole continental system, used for automatic control without a person in the loop. These are being researched, and none has been shown at the scale and reliability that an operator needs. For the last, the questions of data sharing and trust would come before the technical ones. A long and wide blackout from a cyber attack alone has not, to the knowledge of the encyclopedia pages this chapter draws on, been documented. \todo{check: that no cyber attack has so far caused a long-lasting, wide-area outage of a large interconnected grid; the Ukrainian outages lasted hours in limited areas} That is not an assurance for the future. The point of the physical relations above is to let engineers state what size of disturbance their system can tolerate, and design it, as they do for any other credible event.
+\end{towardgrid}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994 (for the stability problems that the classifiers screen, and for the frequency relations used in the load-attack example).
+  \item A.~J. Wood, B.~F. Wollenberg and G.~B. Sheblé, \emph{Power Generation, Operation, and Control}, 3rd ed., Wiley, 2013 (power flow, security analysis, state estimation).
+  \item F.~C. Schweppe, J. Wildes and D.~B. Rom, ``Power system static-state estimation, Parts I, II and III'', \emph{IEEE Transactions on Power Apparatus and Systems}, 1970. \todo{check: title, parts and year}
+  \item R.~E. Kalman, ``A new approach to linear filtering and prediction problems'', \emph{Transactions of the ASME, Journal of Basic Engineering}, 1960. \todo{check}
+  \item A. Abur and A. G\'omez Exp\'osito, \emph{Power System State Estimation: Theory and Implementation}, Marcel Dekker, 2004. \todo{check: publisher and year}
+  \item A.~G. Phadke and J.~S. Thorp, \emph{Synchronized Phasor Measurements and Their Applications}, Springer, 2008. \todo{check: edition and year}
+  \item M. Grieves, writings on product lifecycle management and the digital twin, from 2002 on. \todo{check: a precise reference, for example the white paper of 2014}
+  \item T. Hong, P. Pinson, S. Fan, H. Zareipour, A. Troccoli and R.~J. Hyndman, ``Probabilistic energy forecasting: Global Energy Forecasting Competition 2014 and beyond'', \emph{International Journal of Forecasting}, 2016. \todo{check: authors, title and year}
+  \item M. Marot et al., on the L2RPN competitions and Grid2Op, 2019 onwards. \todo{check: exact papers, authors and years}
+  \item M. Raissi, P. Perdikaris and G.~E. Karniadakis, ``Physics-informed neural networks'', \emph{Journal of Computational Physics}, 2019. \todo{check: title, journal and year}
+  \item IEEE PES Task Force on machine learning in power systems, survey papers on dynamic security assessment, 2010s--2020s. \todo{check: that such a task force and survey exist; replace with a precise reference or remove}
+  \item E-ISAC and SANS ICS, \emph{Analysis of the Cyber Attack on the Ukrainian Power Grid: Defense Use Case}, 2016. \todo{check: title, authors, date}
+  \item ESET, \emph{Win32/Industroyer: A new threat for industrial control systems}, 2017; Dragos, \emph{CRASHOVERRIDE: Analysis of the Threat to Electric Grid Operations}, 2017. \todo{check: titles and dates}
+  \item Y. Liu, P. Ning and M.~K. Reiter, ``False data injection attacks against state estimation in electric power grids'', \emph{ACM CCS}, 2009; extended in \emph{ACM TISSEC}, 2011. \todo{check: venues and years}
+  \item S. Soltan, P. Mittal and H.~V. Poor, ``BlackIoT: IoT botnet of high wattage devices can disrupt the power grid'', \emph{USENIX Security Symposium}, 2018. \todo{check: title, venue, year}
+  \item R. Langner, ``Stuxnet: Dissecting a cyberwarfare weapon'', \emph{IEEE Security \& Privacy}, 2011. \todo{check: title and year}
+  \item NERC, \emph{Critical Infrastructure Protection (CIP) Reliability Standards}; IEC 62351; IEC 62443; Directive (EU) 2022/2555 (NIS2). \todo{check: current versions}
+\end{itemize}

@@ -1,0 +1,14 @@
+% Generated from content/problems/pmu-state-fusion.yaml. Do not edit.
+\begin{workedexample}{The model and the measurement disagree}\label{pb:pmu-state-fusion}
+The digital twin of a transmission grid predicts ${U}_{\mathrm{p}} = 401\,\mathrm{kV}$ at a 400 kV busbar, with a standard deviation of $\sigma_\mathrm{p} = 2\,\mathrm{kV}$. A PMU at that busbar reads ${U}_{\mathrm{m}} = 404\,\mathrm{kV}$, with a standard deviation of $\sigma_\mathrm{m} = 1\,\mathrm{kV}$. What weight should the measurement get, what is the updated estimate, and how uncertain is it?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the gain.
+\item[(b)] Find the updated estimate.
+\item[(c)] Find the standard deviation of the estimate.
+\end{enumerate}
+\solution
+\pbstep{The more precise source gets the larger weight. (\eqr{kalman-gain})}{K_\mathrm{g} = \frac{{{\sigma_\mathrm{p}}}^{2}}{{{\sigma_\mathrm{p}}}^{2}+{{\sigma_\mathrm{m}}}^{2}}}{K_\mathrm{g} = \frac{{{2\,\mathrm{k}\mathrm{V}}}^{2}}{{{2\,\mathrm{k}\mathrm{V}}}^{2}+{{1\,\mathrm{k}\mathrm{V}}}^{2}}}{K_\mathrm{g} = 0.8}
+\pbstep{Move the prediction toward the measurement by that fraction of the difference. (\eqr{state-update})}{{U}_{\mathrm{e}} = {{U}_{\mathrm{p}}}+{K_\mathrm{g}}\cdot\left({{U}_{\mathrm{m}}}-{{U}_{\mathrm{p}}}\right)}{{U}_{\mathrm{e}} = {401\,\mathrm{k}\mathrm{V}}+{0.8}\cdot\left({404\,\mathrm{k}\mathrm{V}}-{401\,\mathrm{k}\mathrm{V}}\right)}{{U}_{\mathrm{e}} = 403\,\mathrm{k}\mathrm{V}}
+\pbstep{The combined estimate is more certain than either source. (\eqr{estimate-uncertainty})}{\sigma_\mathrm{e} = \sqrt{1-{K_\mathrm{g}}}\cdot{\sigma_\mathrm{p}}}{\sigma_\mathrm{e} = \sqrt{1-{0.8}}\cdot{2\,\mathrm{k}\mathrm{V}}}{\sigma_\mathrm{e} = 894\,\mathrm{V}}
+\pbcheck{K = 0.8, 403.4 kV and about 0.9 kV. A difference of many standard deviations would instead suggest a faulty instrument, a wrong model, or a falsified value.}
+\end{workedexample}

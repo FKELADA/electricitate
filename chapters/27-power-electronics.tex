@@ -1,0 +1,381 @@
+\chapter{Power electronics and HVDC}
+\label{chap:power-electronics}
+
+The previous chapter described a grid as it stands today: a staircase of voltages, a meshed backbone, feeders and homes, and, at several points, direct-current links that cross a boundary the alternating current cannot. This chapter opens the technical chapters of Part~III by looking at the device that makes those links possible, and that is now present almost everywhere else on the grid: the semiconductor switch. From the switch we build the converter, from the converter the high-voltage direct-current (HVDC) link and the flexible AC transmission devices, and we end on the price paid for all of them, the distortion of the waveform that harmonics measure.
+
+\section{From mercury arc to silicon}
+
+\subsection{A valve for electricity}
+
+Alternating current is easy to transform and transmit, but many uses need direct current, and some need a way back. What is needed is a valve: a device that conducts in one direction and, ideally, can be told when to start conducting. For half a century this was done with a glass bulb of mercury.
+
+\dated{1902}In a mercury-arc rectifier, an electric arc burns between a pool of liquid mercury, the cathode, and graphite or steel anodes, and the arc passes current only from anode to cathode. Peter Cooper Hewitt demonstrated one in 1902. \todo{check: Peter Cooper Hewitt's mercury-vapour rectifier, 1902} A control grid made the valve controllable. These valves rectified for railways and electrolysis, and in the 1950s they were the heart of the first commercial HVDC link, at Gotland in Sweden, designed by Uno Lamm at ASEA and commissioned in 1954 (see below). They were large, needed maintenance, and could suffer ``arc-backs'', where the arc restarts in the wrong direction.
+
+\subsection{The transistor and the thyristor}
+
+The transistor was invented at Bell Labs in 1947 by John Bardeen, Walter Brattain and William Shockley. \todo{check: Bell Labs 1947, Bardeen, Brattain, Shockley} For power, the decisive device was the thyristor, or silicon controlled rectifier: four layers of silicon that block voltage in both directions until a small pulse at the gate turns them on, and then keep conducting until the current falls to zero. \dated{1957}General Electric introduced it in 1957. \todo{check: GE introduced the thyristor (SCR) commercially in 1957} A thyristor can handle thousands of volts and amperes in a package the size of a hockey puck, with no filament, no mercury and a voltage drop of a volt or two. By the 1970s thyristor valves had replaced mercury-arc valves in HVDC.
+
+A thyristor cannot be turned off through its gate: only the circuit can stop it, at a current zero. That is natural for a converter connected to an AC grid, but it is useless for building a DC--DC converter, or an inverter that makes its own waveform. The next devices could be switched off on command. The gate turn-off thyristor (GTO) came first. The power MOSFET, from the late 1970s, is a voltage-controlled switch, very fast but limited in voltage. \todo{check: power MOSFETs commercialised in the late 1970s} The insulated-gate bipolar transistor (IGBT), developed notably by B.~Jayant Baliga at General Electric, combines the easy gate drive of a MOSFET with the high-voltage, high-current conduction of a bipolar transistor, and became commercial in the mid-1980s. \todo{check: IGBT, Baliga at GE, commercial in the mid-1980s} It is the standard switch of today's inverters, from electric cars to grid converters.
+
+Silicon carbide (SiC) and gallium nitride (GaN) have a larger band gap than silicon: it takes more energy to free an electron, so the material withstands a much higher electric field. Devices can be thinner and faster for the same voltage. SiC MOSFETs have been commercial from about 2011; \todo{check: first commercial SiC MOSFETs around 2011} GaN is mostly used at lower voltages.
+
+\subsection{Two kinds of loss}
+
+A real switch dissipates heat in two ways.
+
+\begin{itemize}
+  \item \emph{Conduction losses.} When on, the switch has a voltage drop, about \qtyrange{1}{3}{\volt} for an IGBT and a resistance for a MOSFET. It dissipates the product of that drop and the current; for a resistive drop this is the Joule heating of \eqr{joule-power} (\cref{chap:ohm-and-joule}). These losses depend on the average current and not on the frequency.
+  \item \emph{Switching losses.} During each turn-on or turn-off the voltage across the switch and the current through it are both non-zero for a short time, so a power $u\,i$ is dissipated, in brief but intense bursts.
+\end{itemize}
+
+If voltage and current cross linearly and overlap, the energy lost in one on--off cycle is about half of $U\,I\,t_\mathrm{sw}$, where $U$ is the voltage, $I$ the current and $t_\mathrm{sw}$ the duration of the transition. With $f_\mathrm{sw}$ cycles per second the mean power is:
+
+\fig{fig-switching-waveforms}
+
+\derive{switching-loss}
+
+The model is for hard switching, where the switch has to take the full voltage and current at once. Real datasheets give the turn-on and turn-off energies as curves, measured at a given voltage, current and temperature, and the model should be read as an order of magnitude, with $t_\mathrm{sw}$ an effective value. A kilovolt IGBT module switching \qty{1}{\kilo\ampere} with an effective $t_\mathrm{sw}$ of \qty{1}{\micro\second}, at \qty{1}{\kilo\hertz}, loses about \qty{0.5}{\kilo\watt} in switching, to which conduction losses add of the order of a kilowatt.
+
+\problem{igbt-switching-loss}
+
+\subsection{Why frequency matters, and the limits of a device}
+
+The filter that smooths the output of a converter is smaller the higher the switching frequency, as the next section shows. Passive components are heavy and expensive, so one would like to switch fast. But the equation says that losses grow in proportion to the frequency. The designer chooses $f_\mathrm{sw}$ to balance filter cost against losses and cooling. Typical choices are a few kilohertz for megawatt-scale IGBT converters and tens of kilohertz for SiC converters, \todo{check: typical switching frequencies, 1 to 3 kHz for high-power IGBT converters, 10 to 100 kHz for SiC} and only a few hundred hertz per device in HVDC converters, where each module switches rarely.
+
+A semiconductor has three limits: the blocking voltage it can withstand when off, the current it can carry, peak and average, and the junction temperature it can bear, about \qtyrange{125}{175}{\celsius} for silicon and higher for SiC. \todo{check: maximum junction temperature, 125 to 175 \textdegree C for silicon IGBTs} For single devices the orders of magnitude are \qtyrange{1.2}{6.5}{\kilo\volt} and up to a few kiloamperes in a module for IGBTs, and \qty{8}{\kilo\volt} and \qty{5}{\kilo\ampere} or more for the thyristors of line-commutated HVDC. \todo{check: thyristors of 8 kV and 5 kA class in HVDC valves (order of magnitude)} For higher ratings, devices are put in series and in parallel.
+
+Packaging matters as much as the silicon. Modules put several chips on a ceramic substrate, wire-bonded, inside a plastic housing with a baseplate for cooling. They are cheap and fail by open circuit, which is bad for series connection. Press-pack devices are clamped in a stack under mechanical pressure and conduct from both faces, so they can be cooled from both sides, and when they fail they fail as a short circuit, which lets a series string keep running. That is why they are used in high-voltage converters and thyristor valves.
+
+Cooling decides the rating, since everything dissipated is heat in a chip of a few square centimetres. The thermal path from chip to substrate, baseplate and heat sink is described by thermal resistances, in kelvin per watt, so a loss $P$ raises the junction temperature by $R_\mathrm{th}\,P$ above the coolant. High-power converters use water with glycol, and deionised water in HVDC valves, with large thermal buffers.
+
+\section{Rectifiers, inverters and pulse-width modulation}
+
+\subsection{Changing the form of electricity}
+
+A power converter takes electric power in one form and delivers it in another: AC to DC (a rectifier), DC to AC (an inverter), DC to DC at another voltage, or AC to AC at another frequency. Until the 1950s this was done with rotating machines, a motor driving a generator, or with mercury-arc valves. Today it is done with semiconductor switches.
+
+Two families differ by who decides when a switch turns off.
+
+\begin{itemize}
+  \item \emph{Line-commutated converters.} The switches are thyristors. They can be turned on by the gate but stop only when the current in them falls to zero, which the AC grid does by itself because its voltage reverses. The converter needs a grid to work, and absorbs reactive power. It is robust and can be built for enormous power, which is why it dominated HVDC for decades.
+  \item \emph{Self-commutated, or voltage-source, converters.} The switches are IGBTs or similar devices, which turn off on command. The converter can synthesise a voltage by itself, with any amplitude and phase within its limits, can work into a very weak grid or a dead one, and controls active and reactive power independently.
+\end{itemize}
+
+\subsection{The buck and boost converters, and the averaged model}
+
+The simplest converter lowers a DC voltage. A switch connects the input to an inductor for a fraction $D_\mathrm{c}$ of each period $T_\mathrm{sw}$, the duty cycle, then the inductor current freewheels through a diode. In steady state the average voltage across the inductor is zero over a period, the volt-second balance of the inductor law met in \cref{chap:faraday-induction}, and this gives the output as a simple fraction of the input:
+
+\derive{buck-converter}
+
+\fig{fig-buck-converter}
+
+The converter is a switched, non-linear circuit, but, seen from the output at frequencies far below $f_\mathrm{sw}$, it acts as a variable transformer with the adjustable ratio $D_\mathrm{c}$. This averaged model drops the switching details and keeps the slow dynamics. It is the same step as the model-order reduction of \cref{chap:machine-models}: the fast part, the ripple at $f_\mathrm{sw}$, is eliminated and the slow part kept. The model holds for frequencies up to about a tenth of the switching frequency. \todo{check: rule of thumb, averaged model valid up to about $f_\mathrm{sw}/10$}
+
+Exchange the positions of the switch and the diode and the same cell raises the voltage instead of lowering it. While the switch is closed the inductor stores energy from the input. When it opens, the inductor current is forced through the diode into the output, adding its voltage to the input's. The volt-second balance gives:
+
+\derive{boost-converter}
+
+\fig{fig-boost-converter}
+
+This is the stage between a string of solar modules and the inverter. By varying $D_\mathrm{c}$ it moves the operating voltage of the modules along their current--voltage curve, which is how the maximum power point tracker works (\cref{chap:renewables-storage}), while the inverter holds the DC-link voltage.
+
+\subsection{From a buck to an inverter}
+
+A leg of an inverter is two switches in a half-bridge, one connecting the output to the positive DC rail and the other to the negative. If the duty cycle follows a sine wave, $D_\mathrm{c}(t) = \tfrac{1}{2}(1 + m_\mathrm{a}\sin\omega t)$, then the average output is a sine wave too. In sine--triangle pulse-width modulation (PWM), the duty cycle is found by comparing a sine reference of relative amplitude $m_\mathrm{a}$, the modulation index, with a triangular carrier at $f_\mathrm{sw}$. The result is:
+
+\fig{fig-three-phase-bridge}
+
+\derive{pwm-inverter-voltage}
+
+The fundamental peak is proportional to the modulation index and to half of the DC voltage $U_\mathrm{dc}$. The index is at most 1 in the linear range, which fixes the DC-link voltage needed for a given AC voltage. A three-phase \qty{400}{\volt} grid (line-to-line, RMS) needs a DC link of about \qty{650}{\volt} with plain sine--triangle PWM: the peak per phase is $400\sqrt{2/3} \approx \qty{327}{\volt}$ and $U_\mathrm{dc} \ge 2\cdot 327 = \qty{653}{\volt}$. Adding a third harmonic to the reference, or using space-vector modulation, gains about 15\,\%. The problem below follows this reasoning.
+
+\problem{pwm-inverter-dc-link}
+
+\subsection{Multilevel converters and the choice of topology}
+
+A two-level inverter switches the full DC voltage at each step, which gives large voltage jumps ($\mathrm{d}u/\mathrm{d}t$) and harmonics. A multilevel converter splits the voltage across several levels, so each step is smaller and the output is closer to a sine wave. \dated{2003}The modular multilevel converter (MMC), proposed by Rainer Marquardt in 2003, \todo{check: Marquardt, modular multilevel converter, 2003} builds each arm out of many identical sub-modules, each with a capacitor, that can be inserted or bypassed. With hundreds of modules per arm, the output is nearly sinusoidal without a large filter.
+
+In practice the choice of topology follows the power and the voltage.
+
+\begin{itemize}
+  \item \emph{Two-level} three-phase bridges (six IGBTs) serve everything up to a few megawatts at low voltage: solar inverters, battery inverters, the converters of most wind turbines, motor drives and chargers.
+  \item \emph{Three-level neutral-point-clamped} (NPC) bridges add a midpoint to the DC link, for medium voltage and large wind turbines, with half the voltage step per switching.
+  \item \emph{Modular multilevel} converters serve HVDC and the largest STATCOMs, described below.
+  \item \emph{DC/DC} stages sit in front of the inverter: a boost converter raises and regulates the voltage of a string of solar modules, and a bidirectional one adapts a battery's voltage to the DC link.
+  \item \emph{Back-to-back} pairs (AC/DC/AC) decouple two AC systems: a variable-speed wind generator from the \qty{50}{\hertz} grid, or two grids of different frequencies.
+\end{itemize}
+
+Between the source and the inverter sits a capacitor, the DC link. It decouples the two sides: the source pushes power in, the inverter takes it out, and the capacitor voltage shows the balance. If more comes in than goes out, the voltage rises, and that is the signal on which the control acts.
+
+\subsection{Harmonics and filters}
+
+The switched output contains, besides the fundamental, harmonics around multiples of the switching frequency, and the converter feeds them to the grid unless they are filtered. An inductor (L filter) is the simplest remedy. An LCL filter, an inductor, a capacitor and another inductor, attenuates faster, 60 decibels per decade instead of 20, \todo{check: LCL filter roll-off of 60 dB/decade versus 20 dB/decade for an L filter} with smaller components. But an LC filter has a resonance, at $1/(2\pi\sqrt{LC})$ (\cref{chap:complex-numbers-phasors}), which the control of the converter can excite. Hence damping, either passive (a resistor) or active (in the control). Grid codes limit the harmonic content, the total harmonic distortion (THD) of the current being held to a few per cent. \todo{check: typical THD limit of 5 \% in grid codes, IEEE 519 / IEC 61000 series}
+
+\subsection{Line-commutated converters: the six-pulse bridge}
+
+A three-phase thyristor bridge connects the DC side, for each sixth of a cycle, to the largest line-to-line voltage of the AC side. With the thyristors fired after a delay angle $\alpha_\mathrm{f}$, its average DC voltage is:
+
+\derive{six-pulse-converter}
+
+At $\alpha_\mathrm{f}=0$, a diode bridge, the DC voltage is $1.35\,U_\mathrm{L}$. Increasing the delay lowers the voltage, and beyond \qty{90}{\degree} the average voltage becomes negative while the current keeps its sign: power flows from DC to AC, and the bridge inverts.
+
+The model neglects the commutation overlap. The current does not pass instantly from one thyristor to the next, because the inductance of the grid opposes it. This reduces the voltage and forces the converter to draw reactive power, about half of its active power or more at normal angles. \todo{check: an LCC consumes reactive power equal to about 50 to 60 \% of its active power} The bridge also injects current harmonics of order $6k\pm1$ on the AC side and voltage harmonics of order $6k$ on the DC side, which large stations suppress with twelve-pulse arrangements, two bridges fed by transformers with a \qty{30}{\degree} phase shift, and with filters.
+
+\subsection{Anatomy of a grid-connected converter}
+
+Put together, a converter connected to the grid has three parts, drawn below from the thesis by F.~Kelada: the DC source with its capacitor; the switching bridge with its filter, an inductor, a capacitor, then the transformer or the line; and the control. The control measures currents and voltages, expresses them in the rotating frame of the Park transform (\cref{chap:three-phase-tools}), and sends modulation signals back to the bridge through the PWM. In the dq frame the averaged bridge is simple. On the AC side it makes the voltage $m\,U_\mathrm{dc}/2$ that the modulation asks for. On the DC side it draws the current that balances the power: for a two-level bridge with the amplitude-invariant transform, $i_\mathrm{dc} = \tfrac{3}{4}(m_d i_d + m_q i_q)$, which is the dq expression of active power divided by $U_\mathrm{dc}$. That expression is established in \cref{chap:grid-forming}.
+
+\fig{thesis-vsc-generic}
+
+The figure leaves one block undefined, the control, and in particular the angle $\theta$ that it gives to the transforms. Where that angle comes from is the difference between a grid-following converter, which measures it from the grid with a phase-locked loop, and a grid-forming one, which produces it by itself from a power balance (\cref{chap:grid-forming}).
+
+\subsection{The DC link as an energy buffer}
+
+The energy in the capacitor, expressed like the inertia constant of a machine as a time in seconds of rated power, is:
+
+\derive{dc-link-time-constant}
+
+This is a few milliseconds, against several seconds for the rotor of a synchronous machine. A converter on its own has almost no inertia, and any it shows must come from the source behind it. The DC-link voltage must therefore be controlled continuously, either by the inverter (the usual choice in a grid-following solar inverter, which exports whatever arrives) or by the source side (the DC/DC stage of a battery, with the inverter in grid-forming mode). The thesis compared a detailed model of the source, photovoltaic or battery with its boost stage, with a simple first-order lag on the DC current. With the time constant chosen well, the two gave practically the same response to irradiance and load steps, so the simple model is enough for grid studies.
+
+\subsection{What a grid study sees}
+
+A grid-connected converter has layers of dynamics: the switching (microseconds), the current control loop (about a millisecond), the DC-link voltage or power control (tens of milliseconds), the synchronisation loop with the grid (tens of milliseconds to a second), and the outer power or frequency control. In an electromagnetic-transient (EMT) study the switching can be replaced by the averaged model and the inner loops kept. In an RMS (phasor) stability study the faster loops are eliminated too, and the converter appears as a controlled current source, with limits, following the grid angle through its synchronisation loop. In both cases the averaged model is used, because switching at \qty{2}{\kilo\hertz} and a time step of \qty{100}{\micro\second} do not go together.
+
+\fig{thesis-dynamics-timescales}
+
+The figure shows why these layers matter to the grid. The outer loops of the converter, its phase-locked loop and its DC-side dynamics now sit in the same range, tens of milliseconds to a second, as the excitation, stabilisers and swing of synchronous machines, while its inner loops overlap with the electromagnetic transients of the network itself. That overlap is the origin of the converter-driven instabilities of \cref{chap:converter-stability}. The switching harmonics and filter resonances at the fast end of the figure are the subject of the last section of this chapter.
+
+\section{HVDC transmission}
+
+\subsection{Direct current returns}
+
+The war of the currents (\cref{chap:war-of-the-currents}) was won by alternating current, because it could be transformed to high voltage and carried far. Direct current had the opposite problem: no transformer. But the engineers who built power systems knew that DC has real advantages on a long line, if only its voltage could be changed electronically.
+
+\dated{1954}The first commercial HVDC link joined the Swedish island of Gotland to the mainland: a submarine cable of about \qty{96}{\kilo\metre}, \qty{20}{\mega\watt} at \qty{100}{\kilo\volt}, with mercury-arc valves designed by Uno Lamm at ASEA. \todo{check: Gotland link 1954, 20 MW, 100 kV, about 96 km submarine cable, ASEA, Uno Lamm} It proved that a stable, controllable DC link could be built.
+
+From the 1970s thyristors replaced mercury arcs, and links grew in power and voltage. Some milestones are the Pacific DC Intertie, from the Columbia River to Los Angeles, in 1970; \todo{check: Pacific DC Intertie commissioned 1970, initially $\pm$400 kV mercury-arc valves, upgraded since} Itaipu, bringing Brazilian hydropower to São Paulo, at $\pm\qty{600}{\kilo\volt}$ in the 1980s; \todo{check: Itaipu HVDC $\pm$600 kV, 1980s} and the $\pm\qty{1100}{\kilo\volt}$, \qty{12}{\giga\watt} link from Changji to Guquan in China, commissioned in 2019. \todo{check: Changji--Guquan $\pm$1100 kV, 12 GW, 2019}
+
+\dated{1997}Voltage-source HVDC began with a \qty{3}{\mega\watt} test link at Hellsjön, Sweden, in 1997, using IGBTs in a voltage-source converter sold by ABB as ``HVDC Light''. \todo{check: Hellsjön 1997, ABB HVDC Light, 3 MW} With the modular multilevel converter, first used commercially on the Trans Bay Cable in San Francisco in 2010, \todo{check: MMC first used on Trans Bay Cable, 2010, 400 MW} voltage-source HVDC became the technology of choice for offshore wind and for interconnectors, such as INELFE between France and Spain (2015, two links of \qty{1000}{\mega\watt}). \todo{check: INELFE France--Spain, 2015, 2 x 1000 MW, VSC}
+
+\subsection{Why direct current}
+
+There are four reasons, given here in the order of their importance for a given project.
+
+\begin{itemize}
+  \item \emph{Long cables.} An AC cable has a high capacitance and draws a charging current along its whole length, which uses up its rating (\cref{chap:lines-and-networks}, \cref{chap:grid-today}). Beyond about \qtyrange{50}{100}{\kilo\metre}, an AC submarine cable carries ever less useful power. \todo{check: practical limit of HVAC submarine cables of the order of 50 to 100 km} DC has no charging current in steady state, so length is not limited by it.
+  \item \emph{Long overhead lines.} A DC line needs two conductors, pole and return, instead of three, and smaller towers. It has no reactive power to compensate and no skin effect. The extra cost of converters is fixed, and the saving on lines grows with length. The break-even distance is roughly \qtyrange{600}{800}{\kilo\metre} for overhead lines and \qtyrange{50}{100}{\kilo\metre} for cables. \todo{check: break-even distances, about 600 to 800 km overhead, 50 to 100 km cable}
+  \item \emph{Asynchronous connections.} Two AC grids with different frequencies (50 and \qty{60}{\hertz} in Japan), or that must remain independent, cannot be joined by an AC line. A DC link, or a back-to-back station (rectifier and inverter in the same building, no line), joins them while keeping them independent: a disturbance in one does not travel into the other, except through the power the link is told to carry. \cref{chap:interconnection} discussed the same question for whole synchronous areas.
+  \item \emph{Controllability.} The power of a DC link is ordered, not determined by the angles of the networks as in AC (\cref{chap:lines-and-networks}). It can be used to relieve congested corridors, or to damp oscillations.
+\end{itemize}
+
+For a given power, the current falls as the voltage rises, and the Joule loss of the line, \eqr{joule-power}, falls with the square of the current. A \qty{3}{\giga\watt} bipole at $\pm\qty{500}{\kilo\volt}$ carries a current of about \qty{3}{\kilo\ampere} per pole, and one at $\pm\qty{800}{\kilo\volt}$ about \qty{1.9}{\kilo\ampere}, so the resistive loss in the line is cut by almost 60\,\% for the same conductors. The loss of a long HVDC line is of the order of 3\,\% per \qty{1000}{\kilo\metre}, plus about \qty{0.7}{\percent} in each converter station. \todo{check: about 3 \% per 1000 km line loss, about 0.6 to 0.8 \% per converter station for LCC HVDC}
+
+\subsection{Line-commutated converters}
+
+The classic station is a stack of six-pulse bridges. The DC voltage of one bridge is given by \eqr{six-pulse-converter}, in terms of the AC line voltage $U_\mathrm{L}$ on the valve side of the converter transformer and the firing angle $\alpha_\mathrm{f}$. The rectifier, at the sending end, fires at a small angle, about \qty{15}{\degree}, to maximise the voltage. The inverter at the other end operates beyond \qty{90}{\degree}, so that its average voltage opposes the line current. The line current is set by the difference of the two voltages divided by the resistance of the line, so a small voltage change gives a large current change: the control adjusts the angles quickly to keep the current at its order.
+
+\problem{hvdc-converter-voltage}
+
+Because the thyristors of the inverter need a grid voltage to commutate, a line-commutated converter (LCC) cannot start a dead network without help, and a fault in the AC grid at the inverter can cause commutation failure, a short interruption of power. \todo{check: commutation failure as the main weakness of LCC inverters in weak or faulted AC grids} LCCs consume reactive power, about half of the active power, supplied by filters and capacitor banks. Two bridges in series, fed from transformers with a \qty{30}{\degree} phase shift, make a twelve-pulse unit, and most stations place several in series.
+
+\subsection{Voltage-source converters and configurations}
+
+Voltage-source converters (VSC), and the MMC in particular, use turn-off devices, so they make their own AC voltage and do not depend on the grid. They control active and reactive power independently, can black-start a network, and do not suffer commutation failure. The cost is higher losses, about 1\,\% per station or less with MMC, \todo{check: MMC station losses of about 0.8 to 1 \%} and, until recently, lower ratings. Their DC side reverses the current, not the voltage, when the power reverses, which makes multi-terminal systems with cable links simpler.
+
+A monopole has one conductor, with the return through the ground, the sea or a metallic return. A bipole has two poles of opposite polarity, and if one is lost the other still carries half of the power, or more with overload. A symmetric monopole, used with VSC, has two conductors at $\pm U$, without a ground return. Back-to-back stations join two grids with no line. Cables used in LCC links must withstand the polarity reversal needed to reverse the power, so special cables are used: mass-impregnated paper, or extruded types for VSC.
+
+\fig{fig-hvdc-bipole}
+
+\subsection{Multi-terminal links and offshore wind}
+
+More than two stations on a common DC line are feasible. The difficulty is faults: a short circuit on a DC line makes all converters discharge into it, and since the current has no natural zero crossing, a breaker cannot rely on one. AC breakers do not work. DC breakers exist, mechanical with resonant circuits, solid-state or hybrid, but they are expensive and still few. Another option is fault-blocking converters (full-bridge MMC), which can stop the current themselves. Projects for DC grids in the North Sea face the question of standardisation: voltage levels, control, protection.
+
+Wind farms far from shore, above \qtyrange{80}{100}{\kilo\metre}, are connected by HVDC, with an offshore platform that rectifies the AC of the farm. The connections of Germany in the North Sea, with links of the \qty{900}{\mega\watt} class, are typical. \todo{check: German North Sea HVDC grid connections of 900 MW and 2 GW class, $\pm$320 kV / $\pm$525 kV} The converter of the farm fixes the frequency and voltage of the offshore network, a case of grid-forming control (\cref{chap:grid-forming}).
+
+\section{FACTS: flexible AC transmission}
+
+\subsection{The limits of an AC line}
+
+An AC line cannot be loaded as freely as a DC cable. Three limits compete: the thermal limit (the conductor heats and sags), the voltage limit (voltage drops along the line and must stay within a band, \cref{chap:low-inertia}) and the stability limit (the angle between the two ends must stay well below \qty{90}{\degree}, \cref{chap:stability}). Which one binds depends on length. A short line is limited by heat, a medium one by voltage, and a long one by stability, where it may carry much less than its conductors could bear.
+
+The power transfer between two buses, \eqr{power-transfer} of \cref{chap:lines-and-networks}, shows what can be changed. The voltages $U_1$ and $U_2$ can be held up at the middle of the line by shunt compensation. The reactance $X$ can be reduced by series compensation. The angle $\delta$ can be imposed by a phase shifter. Every FACTS device acts on one of the three, sometimes on two.
+
+\fig{fig-facts-placement}
+
+\subsection{Mechanical ancestors, then thyristors and transistors}
+
+The idea is older than the thyristor. Switched capacitor banks and shunt reactors have long adjusted reactive power in steps. Series capacitors cancel part of the reactance of a line. Phase-shifting transformers change the angle with tap changers. Synchronous condensers, synchronous machines without a turbine, regulate voltage continuously through their excitation (\cref{chap:synchronous-machine}, \cref{chap:modes-and-regulators}). Their limits are speed and wear: mechanical switches act in tens or hundreds of milliseconds and cannot be operated thousands of times.
+
+The first static VAr compensators (SVC) appeared in the 1970s, first for arc furnaces and then on transmission networks. \todo{check: first commercial SVCs early 1970s (arc-furnace compensation, then utility SVCs by 1974 to 1979)} \dated{1988}The name ``FACTS'' and the programme around it were proposed by Narain Hingorani, then at EPRI, in 1988, \todo{check: Hingorani, EPRI, FACTS concept 1988} and developed with László Gyugyi, who proposed the unified power flow controller (UPFC) \todo{check: Gyugyi, UPFC concept, around 1991} and the voltage-source family. The first large STATCOMs were commissioned in the 1990s, \todo{check: first STATCOMs of $\pm$100 Mvar class in Japan (1991) and the US (Sullivan, TVA, 1995)} and the first UPFC at Inez, Kentucky, in 1998. \todo{check: Inez UPFC, AEP, 1998}
+
+\subsection{Thyristor-based devices}
+
+These use thyristors as fast switches, without the ability to switch off at will.
+
+\begin{itemize}
+  \item \emph{SVC (static VAr compensator).} A thyristor-controlled reactor (TCR) is a reactor in series with two anti-parallel thyristors: by delaying their firing, one controls the fundamental current, and so the reactive power absorbed, smoothly. A thyristor-switched capacitor (TSC) is a capacitor bank switched in whole steps. An SVC combines both, often with fixed filters, and holds the bus voltage like a controllable susceptance. Its limit is that it is a variable admittance: its reactive current is proportional to the voltage, so its reactive power falls with $U^2$ when the voltage collapses, just when it is most needed. It also makes harmonics, as the last section explains.
+  \item \emph{TCSC (thyristor-controlled series capacitor).} A capacitor in parallel with a TCR gives a variable series reactance. It raises the transfer, and also changes quickly enough to damp oscillations.
+\end{itemize}
+
+\subsection{Voltage-source devices}
+
+These use turn-off devices (IGBT, IGCT) in a voltage-source converter, which makes a voltage rather than adjusting an impedance.
+
+\begin{itemize}
+  \item \emph{STATCOM (static synchronous compensator).} A converter in shunt, coupled to the bus through a reactance. With the internal voltage $U_\mathrm{c}$ of the converter in phase with the bus voltage $U$, the reactive power exchanged is given by the following relation.
+\end{itemize}
+
+\derive{statcom-reactive-power}
+
+Raising $U_\mathrm{c}$ above $U$ makes the STATCOM deliver \sym{reactivePower}; lowering it makes it absorb it. It controls current, so at low voltage it can still deliver its rated current, and its reactive power falls only in proportion to $U$, not $U^2$. It is faster than an SVC, needs fewer and smaller filters, and takes less space, since it has no large banks of capacitors and reactors, only the DC-link capacitor and a coupling reactance. A typical rating is $\pm\qty{100}{\mega\var}$ and, in the largest units, a few hundred.
+
+\fig{fig-shunt-capability}
+
+\begin{itemize}
+  \item \emph{SSSC (static synchronous series compensator).} A converter that injects a voltage in series with the line, in quadrature with the current, so behaving like a capacitor or an inductor of controllable value. Unlike a physical capacitor, it does not form a resonance with the line.
+  \item \emph{UPFC (unified power flow controller).} A STATCOM and an SSSC sharing a DC link. The series part injects a voltage of any magnitude and angle, and the shunt part supplies its active power. It can control active power, reactive power and voltage at the same time. \todo{check: UPFC controls P, Q and voltage simultaneously, Gyugyi 1992} Few have been built, because of cost and complexity.
+  \item \emph{IPFC (interline power flow controller).} Several SSSCs on different lines sharing a DC link, so that one line gives active power to another.
+\end{itemize}
+
+\subsection{Series compensation}
+
+Adding a series capacitor of reactance $X_C$ to a line of reactance $X_L$ changes the power transfer to:
+
+\derive{series-compensated-transfer}
+
+\fig{fig-compensated-power-angle}
+
+A compensation of 50\,\%, that is $X_C = 0.5\,X_L$, doubles the maximum transfer at the same angle. Practical levels are 20 to 70\,\% \todo{check: typical series compensation 20 to 70 \%} and are used on long lines in North America, Brazil, Sweden and elsewhere. The price is a new electrical resonance, with the inductance of the line and of the generators, at a sub-synchronous frequency: below the grid frequency by a factor that grows with the degree of compensation. If this frequency matches a torsional mode of a turbine-generator shaft, the shaft can be excited and even damaged. This is sub-synchronous resonance, treated with its formula in \cref{chap:converter-stability}. The mitigations are filters, supplementary controllers and, with a TCSC or SSSC, adding damping to the electrical mode.
+
+Inter-area oscillations of 0.1 to \qty{1}{\hertz} (\cref{chap:stability}) can be damped by modulating the power or voltage of a FACTS device with a signal from a remote measurement (\cref{chap:protection-digital}), as a power system stabiliser does through the excitation of a generator (\cref{chap:modes-and-regulators}). The principle is to act on the reactive power or the series reactance at the right phase so that the swing is opposed.
+
+\section{Harmonics and power quality}
+
+\subsection{A wave that is not a sine}
+
+The ideal AC grid has a voltage that is a pure sine at 50 or \qty{60}{\hertz}. The real one never is. Any load that draws current in a way that is not proportional to the voltage, a rectifier, a saturating transformer, an arc, distorts the current, and the current distorts the voltage across the impedance of the network.
+
+The key tool is Fourier's theorem: a periodic wave is a sum of a fundamental at the grid frequency and harmonics, sinusoids at integer multiples of it. The harmonic of order \sym{harmonicOrder} has a frequency $h$ times the fundamental. This turns a messy waveform into a list of amplitudes, one per order, and allows the phasor method (\cref{chap:complex-numbers-phasors}) to be applied to each order separately: a network is a different impedance at each frequency.
+
+Harmonics became an issue with the mercury-arc rectifiers of the early twentieth century, in traction and electrochemistry, then with HVDC and the thyristor drives of the 1960s and 1970s. Today the problem is spread in small pieces: the switched-mode power supply in every computer, LED driver and charger, a few tens of watts each, in the hundreds of millions. The standards that limit them are recent in historical terms, from the 1980s on. \todo{check: first IEEE 519 edition 1981; IEC 61000-3-2 first published 1995}
+
+\subsection{Distortion measured}
+
+For a current with RMS fundamental $I_1$ and harmonic RMS values $I_h$, the total harmonic distortion is:
+
+\eqn{thd-definition}
+
+A voltage has its own distortion. A perfect sine has a \sym{totalHarmonicDistortion} of zero. A six-pulse rectifier current without filters gives about 25 to 30\,\%, \todo{check: THD of a six-pulse diode rectifier current, about 25 to 30 \% with a DC reactor, up to 80 to 100 \% without} and a typical single-phase rectifier with a capacitor, over 80\,\%.
+
+\subsection{Sources}
+
+\begin{itemize}
+  \item \emph{Rectifier loads and drives.} A diode or thyristor bridge draws current in pulses. For a converter with a pulse number $n_\mathrm{p}$, 6 for a three-phase bridge and 12 for two bridges with a \qty{30}{\degree} shift, the characteristic harmonics are given by the relation below, where $k$ is a positive integer.
+\end{itemize}
+
+\derive{characteristic-harmonics}
+
+For the six-pulse bridge these are the 5th, 7th, 11th, 13th and so on, with amplitudes close to $1/h$ of the fundamental. A twelve-pulse unit cancels the 5th and 7th, a 24-pulse one more.
+
+\fig{fig-harmonic-synthesis}
+
+\begin{itemize}
+  \item \emph{Single-phase electronics.} LED drivers, computers and phone chargers draw current from a rectifier and a capacitor, in short peaks near the voltage maximum. They make odd harmonics, strongest the 3rd, 5th and 7th.
+  \item \emph{Transformers.} Saturation of the iron makes a magnetising current rich in 3rd and 5th harmonics. Energisation (inrush) adds a strong 2nd harmonic and a DC offset, and relays use this property to tell inrush from a fault (\cref{chap:protection-digital}, \cref{chap:war-of-the-currents}).
+  \item \emph{Arc furnaces and welders.} Their current varies randomly, so they give a continuous spectrum with interharmonics, and also flicker.
+  \item \emph{PWM converters.} They make no low-order harmonics in principle, but the switching creates components around multiples of the switching frequency, typically a few kilohertz, and sidebands around them. Components between 2 and \qty{150}{\kilo\hertz} are called supraharmonics; \todo{check: supraharmonics defined as 2 to 150 kHz (IEC 61000 / CENELEC work)} components at frequencies that are not integer multiples are interharmonics.
+\end{itemize}
+
+\subsection{Sequence and effects}
+
+In a balanced three-phase system a harmonic has a sequence, found with the symmetrical components of \cref{chap:three-phase-tools}. Harmonics of order $3k+1$ (1, 4, 7, 10\ldots) rotate forward and are of positive sequence. Those of order $3k-1$ (2, 5, 8, 11\ldots) rotate backward and are of negative sequence. The triplens (3, 9, 15\ldots) have the same phase in the three phases, so they are of zero sequence. A 5th harmonic therefore makes a field that turns against that of a motor and brakes it, while a 7th turns with it. The triplens do not cancel in the neutral conductor of a four-wire system: they add up there, so a neutral can carry more current than the phases. In a delta winding of a transformer a zero-sequence current circulates in the loop and does not go out on the line, which is why a delta is often used to trap triplens.
+
+The effects are of four kinds.
+
+\begin{itemize}
+  \item \emph{Heating.} Harmonic currents add losses in conductors, where the skin effect makes the resistance grow with frequency, and in transformers, where eddy currents grow with the square of the frequency. The K-factor rates a transformer for a given harmonic spectrum, and a standard transformer is derated, or replaced by a K-rated one, when the load is rich in harmonics. \todo{check: K-factor as per UL 1561 / IEEE C57.110} Neutrals of four-wire systems can overheat.
+  \item \emph{Capacitors.} The reactance of a capacitor falls as $1/h$, so a harmonic voltage drives a large current in it. The capacitor overheats and ages.
+  \item \emph{Motors and generators.} Negative-sequence and positive-sequence harmonics together produce torque pulsations, at six times the fundamental from the 5th and 7th, and additional rotor losses.
+  \item \emph{Interference and mis-operation.} Harmonics can disturb communication lines, meters, electronic loads and relays. Zero-crossing detection, used in some controls, is sensitive to them.
+\end{itemize}
+
+\subsection{Resonance with capacitor banks}
+
+The grid seen from a bus is largely inductive, and a capacitor bank, installed for power-factor correction, is capacitive. Together they make a parallel resonance, the circuit of \cref{chap:complex-numbers-phasors} seen from the harmonic source, at the order:
+
+\eqn{harmonic-resonance-order}
+
+with $S_\mathrm{sc}$ the short-circuit power at the bus and $Q_\mathrm{c}$ the rating of the bank. This law is stated here as the working rule; its derivation from the resonance of an inductance and a capacitance, and the meaning of short-circuit power, come in \cref{chap:low-inertia}. If $h_\mathrm{r}$ falls on a characteristic harmonic, the harmonic current is amplified by the quality factor of the circuit, and the voltage can rise to a multiple of its normal distortion. The danger is that adding a bank, or switching off a line, moves the resonance onto an existing harmonic.
+
+\fig{fig-harmonic-resonance}
+
+\subsection{Remedies and standards}
+
+The remedies fall in three groups.
+
+\begin{itemize}
+  \item \emph{Avoid making them:} multipulse converters (12, 18, 24 pulses), multilevel converters whose output is close to a sine, PWM rectifiers (active front ends) with an LCL filter, and line reactors or DC chokes on diode drives.
+  \item \emph{Capture them:} passive filters, a series LC tuned slightly below a harmonic (4.7 for the 5th), which also supply reactive power; detuned banks, capacitors with a series reactor so that the resonance lies below the lowest harmonic present (typically at order 4.2 or 4.7). Active filters measure the harmonic current and inject its opposite with a converter, with no resonance risk and adapting to the load, at a higher cost.
+  \item \emph{Strengthen the grid:} a higher short-circuit power lowers the distortion of the voltage for a given current, and pushes the resonance up.
+\end{itemize}
+
+Standards limit emission by equipment and distortion in the network.
+
+\begin{itemize}
+  \item IEC 61000-3-2 (equipment up to \qty{16}{\ampere} per phase) and IEC 61000-3-12 (16 to \qty{75}{\ampere}) limit the harmonic current of a single device.
+  \item IEEE 519-2022 limits the voltage distortion at the point of common coupling and the current of the customer, depending on the short-circuit ratio of the point. \todo{check: IEEE Std 519-2022 revision of 2014; limits depend on the ratio Isc/IL and voltage level}
+  \item EN 50160 sets the characteristics of the voltage supplied by public networks, including a THD of at most 8\,\% and limits for each harmonic. \todo{check: EN 50160, THD at most 8 \% on 95 \% of 10-minute values over a week}
+  \item IEC 61000-2-2 gives compatibility levels for public low-voltage networks, to which both the emission limits and the immunity of equipment are referred. \todo{check: IEC 61000-2-2 compatibility levels, 8 \% THD}
+\end{itemize}
+
+Harmonics are one of several disturbances. Voltage dips, a drop to between 90\,\% and 1\,\% of the nominal voltage for 10\,ms to 1\,min and mostly caused by faults, are the most costly for industry. \todo{check: dip definition in EN 50160 / IEC 61000-4-30} Swells are brief rises. Flicker is a variation of light flux caused by fast voltage fluctuations, as from arc furnaces. Unbalance is the presence of negative-sequence voltage, mostly caused by single-phase loads such as railways. Each has its own indices and limits in the same standards.
+
+\begin{magnitudes}
+\begin{itemize}
+  \item Single devices: IGBTs of \qtyrange{1.2}{6.5}{\kilo\volt}; thyristors of \qty{8}{\kilo\volt} and \qty{5}{\kilo\ampere} or more; junction temperature \qtyrange{125}{175}{\celsius} for silicon.
+  \item Switching: a few kilohertz for megawatt IGBT converters, tens of kilohertz for SiC; a few hundred hertz per device in HVDC.
+  \item Losses: \qtyrange{1}{2}{\percent} for a converter of a few megawatts; about \qtyrange{0.5}{1}{\percent} for an HVDC station.
+  \item A DC link stores a few milliseconds of rated power, against several seconds for a synchronous rotor.
+  \item A well-chosen SVC or STATCOM of \qtyrange{100}{300}{\mega\var} can raise the stable transfer of a long corridor by tens of per cent. \todo{check: order of magnitude, ten to some tens of per cent depending on the case} A STATCOM reacts within about a cycle, an SVC within two to three cycles. \todo{check: response times of STATCOM (about one cycle) and SVC (two to three cycles)} A 50\,\% series compensation doubles the maximum transfer at the same angle; the power-angle limit is reached at \qty{90}{\degree}, and operation is usually kept below \qtyrange{30}{40}{\degree}.
+  \item A \qty{6}{\mega\var} bank at a bus of \qty{150}{\mega\volt\ampere} of short-circuit power resonates at order 5. A \qty{100}{\kilo\watt} diode-bridge drive with a DC reactor has a current THD of the order of 30\,\%, two to three times more without one. Low-voltage limits are of order 5 to 8\,\% for the voltage THD, about 5\,\% for the 3rd harmonic and 6\,\% for the 5th. \todo{check: EN 50160 individual limits 5 \% for h=3, 6 \% for h=5, 5 \% for h=7} A \qty{2}{\kilo\hertz} switching frequency makes components around 2, 4 and \qty{6}{\kilo\hertz} and their sidebands.
+\end{itemize}
+\end{magnitudes}
+
+\begin{towardgrid}
+A converter is a set of switches, and almost everything new on the grid connects through one: HVDC links, wind turbines, solar inverters, the interfaces of batteries (\cref{chap:renewables-storage}), and loads such as drives and electric-vehicle chargers. What these do for the grid is not a property of the machine behind them but of the control of the converter: the same hardware can follow the grid voltage or form it (\cref{chap:grid-forming}). Converters also serve the grid directly, with no source behind them, as the FACTS devices above.
+
+A semiconductor switch has no mass and no inertia. A converter changes its output in microseconds, much faster than a synchronous machine can, but it holds no kinetic energy, and its current is limited to about 1 to 1.5 times its rating, whereas a synchronous machine can supply five to ten times its rated current for a short time. This difference underlies the questions of \cref{chap:low-inertia}, and also those of protection, which relies on large fault currents (\cref{chap:protection-digital}).
+
+An HVDC link is invisible to the swing of machines: it carries no synchronising power, so two areas connected only by DC do not share inertia. It can be given a supplementary control that delivers extra power in proportion to the frequency difference, a synthetic inertia across the link (\cref{chap:low-inertia}). An LCC is not tolerant of weak AC grids, and VSC and MMC converters have their own control interactions with the network (\cref{chap:converter-stability}). A VSC-HVDC station is itself a STATCOM with a DC side: FACTS keep the AC network and make it behave better, while HVDC replaces part of it by a controllable DC link.
+
+With the retirement of synchronous power plants the grid loses three services that came with them: reactive power and voltage control, short-circuit power and inertia. A synchronous condenser supplies all three. Its rotating mass adds inertia, and its subtransient reactance provides a high fault current. Several operators, in Great Britain, Germany, Australia and elsewhere, have installed new ones. \todo{check: recent synchronous condenser programmes in Great Britain (Scottish stability pathfinder), Germany, Australia (South Australia, ElectraNet)} A STATCOM is faster and more compact, with no rotating parts, but its current is limited to about 1 to 1.2 times the rating, so it gives little fault current, and it brings no inertia of its own. A synchronous condenser gives a fault current of 5 to 8 times its rating in the first cycle \todo{check: synchronous condenser fault current of 5 to 8 times rated current in the first cycle} and a real inertia, about 1 to \qty{2}{\second} of \sym{inertiaConstant} for a large unit. \todo{check: H of synchronous condensers of 1 to 2 s, more with a flywheel} The choice depends on the weakness of the grid at the point, and many projects now pair the two. A STATCOM with grid-forming control and an energy store on its DC side, sometimes called an E-STATCOM, \todo{check: ``E-STATCOM'' term and the first grid-forming STATCOM projects (e.g.\ in Great Britain and Australia)} can supply reactive power, a voltage reference and a fast frequency response, bringing together features of the STATCOM and of battery storage.
+
+Finally, large inverters are now sources of harmonics around their switching frequency, and also sinks or amplifiers, because their control makes the impedance they present to the grid depend on the frequency. A resonance between the cable capacitance of a wind park and the grid inductance can be excited by the control of the converters themselves. Interactions between the controls and the network, from a few hundred hertz to a few kilohertz, are a class of instability in their own right, harmonic stability (\cref{chap:converter-stability}): a small disturbance grows when the control of the converter and the network impedance together have a negative resistance at some frequency. Classic harmonic studies assume a fixed source of current; these need an impedance model of the converter, and where a grid is weak the margin is small. Harmonics sit at the electromagnetic end of \cref{fig:thesis-dynamics-timescales}: they need models with a time step of microseconds and the full network impedance, not the phasor models of stability studies, and the studies of FACTS must include electromagnetic transients too. SVCs and TCRs are harmonic sources and are usually installed with filters, while active filters, STATCOMs and grid-forming inverters can do the opposite and reduce distortion, at the price of a rating used for it.
+\end{towardgrid}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item B.~J. Baliga, \emph{Fundamentals of Power Semiconductor Devices}, Springer, 2008.
+  \item N. Mohan, T.~M. Undeland and W.~P. Robbins, \emph{Power Electronics: Converters, Applications and Design}, Wiley, 3rd ed., 2003.
+  \item J. Lutz, H. Schlangenotto, U. Scheuermann and R. De Doncker, \emph{Semiconductor Power Devices}, Springer, 2nd ed., 2018.
+  \item D.~G. Holmes and T.~A. Lipo, \emph{Pulse Width Modulation for Power Converters}, IEEE Press / Wiley, 2003.
+  \item A. Lesnicar and R. Marquardt, ``An innovative modular multilevel converter topology suitable for a wide power range'', IEEE Power Tech Conference, Bologna, 2003.
+  \item J. Arrillaga, Y.~H. Liu, N.~R. Watson and N.~J. Murray, \emph{Self-Commutating Converters for High Power Applications}, Wiley, 2009.
+  \item S. Bacha, I. Munteanu and A.~I. Bratcu, \emph{Power Electronic Converters Modeling and Control}, Springer, 2014.
+  \item F. Kelada, \emph{Study of dynamics and stability in low inertia power systems with high penetration of inverter-based resources}, PhD thesis, Université Grenoble Alpes, 2024, \url{https://theses.fr/2024GRALT065} (converter model, DC-source modelling, time scales; figures reproduced from it).
+  \item U. Lamm, ``The HVDC story'', and ABB/ASEA documentation on the Gotland link.
+  \item E.~W. Kimbark, \emph{Direct Current Transmission}, vol.~1, Wiley, 1971.
+  \item J. Arrillaga, \emph{High Voltage Direct Current Transmission}, IET, 2nd ed., 1998.
+  \item N. Flourentzou, V.~G. Agelidis and G.~D. Demetriades, ``VSC-based HVDC power transmission systems: an overview'', \emph{IEEE Transactions on Power Electronics}, 24(3), 2009.
+  \item CIGRE, technical brochures of Study Committee B4 (HVDC and power electronics); ABB / Hitachi Energy, \emph{HVDC reference lists}.
+  \item N.~G. Hingorani and L. Gyugyi, \emph{Understanding FACTS: Concepts and Technology of Flexible AC Transmission Systems}, IEEE Press, 2000.
+  \item R.~M. Mathur and R.~K. Varma, \emph{Thyristor-Based FACTS Controllers for Electrical Transmission Systems}, Wiley-IEEE Press, 2002.
+  \item N.~G. Hingorani, ``Flexible AC transmission'', \emph{IEEE Spectrum}, 30(4), 1993.
+  \item L. Gyugyi, ``Unified power-flow control concept for flexible AC transmission systems'', \emph{IEE Proceedings C}, 139(4), 1992.
+  \item P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994 (chapters on reactive power and voltage control, and on sub-synchronous resonance).
+  \item J. Arrillaga and N.~R. Watson, \emph{Power System Harmonics}, Wiley, 2nd ed., 2003.
+  \item R.~C. Dugan, M.~F. McGranaghan, S. Santoso and H.~W. Beaty, \emph{Electrical Power Systems Quality}, McGraw-Hill, 3rd ed., 2012.
+  \item \emph{IEEE Std 519-2022, IEEE Standard for Harmonic Control in Electric Power Systems}, IEEE, 2022.
+  \item EN 50160, \emph{Voltage characteristics of electricity supplied by public electricity networks}, CENELEC; IEC 61000-3-2, IEC 61000-3-12 and IEC 61000-2-2, \emph{Electromagnetic compatibility (EMC)}, IEC.
+\end{itemize}

@@ -1,0 +1,404 @@
+\chapter{Models of machines and loads}
+\label{chap:machine-models}
+
+The previous chapters described the synchronous machine by its steady state and by the swing of its rotor. A stability study needs more: an equation set that a computer can integrate, for the generators and also for the loads they supply. This chapter builds those models. It starts with the full model of a synchronous generator and the few reactances and time constants that characterise it. It then asks how such a model can be made smaller without becoming wrong, and follows the answer from eight states down to two. The induction motor and the load as a whole come last, because they are the part of a study that is least known and, often, the part that decides its outcome.
+
+\section{The full model of a synchronous machine}
+
+\subsection{One machine, many windings}
+
+A large generator is not one coil in a magnetic field. The stator carries three phase windings. On the rotor there is the field winding, fed with direct current by the exciter, and the damper (or amortisseur) windings: copper bars in the pole faces, joined at the ends or, in a round rotor, the solid iron body and its wedges, in which eddy currents flow. Every one of these circuits is magnetically coupled to the others, and the couplings change as the rotor turns.
+
+\dated{1929}The change of variables of \cref{chap:three-phase-tools}, due to Park in 1929, made the couplings constant by looking at the stator from the rotor. The machine could then be described by its reactances and time constants, the vocabulary still used on nameplates and in grid codes. Concordia's book of 1951 and the papers of Doherty and Nickle of 1926 to 1930 gave it that form. \todo{check: Doherty and Nickle AIEE papers 1926--1930 and Concordia 1951 as the source of the transient and subtransient reactance vocabulary} Later, IEEE Std 1110 collected the modelling practice into a guide that says which parameters to measure and which model structure to choose. \todo{check: IEEE Std 1110 editions (2002, 2019) and its scope}
+
+\subsection{The equations in the rotor's frame}
+
+In the rotor's frame, with the generator sign convention, the stator voltage equations are
+
+\derive{park-voltage-equations}
+
+Two kinds of term appear. The derivatives of the stator fluxes are the \emph{transformer voltages}: the stator ``transients''. The products of the speed \sym{angularSpeed} and a flux are the \emph{speed voltages}: the EMF of the rotation, which is where energy is converted.
+
+The fluxes are linear combinations of currents. The d-axis stator flux is made by the stator's own d current, with the inductance $L_\mathrm{d}$, and by the field and the d-axis damper currents, which both link it through a common mutual inductance. The q-axis stator flux is made by the stator's q current and by the q-axis damper currents. There is no field winding on the q axis. Each rotor circuit then has its own voltage equation: a resistance, a flux derivative and, for the field only, the exciter voltage \sym{fieldVoltage}.
+
+\subsection{Counting the states}
+
+One flux for each stator axis (2), the field (1), the d-axis damper (1), and one or two q-axis dampers (1 or 2) make five or six flux states. Add the speed deviation and the rotor angle, the two states of the swing equation of \cref{chap:synchronous-machine}, and the model has seven or eight states. The usual full model, with eight states, has a field winding, one d damper and two q dampers: one for the deep eddy currents of the round rotor, one for the surface ones. The torque that couples the electrical part to the mechanical one is the product of a flux in one axis and the current in the other.
+
+\fig{thesis-sm-dq-circuits}
+
+\derive{electromagnetic-torque-dq}
+\todo{check: the exact damper circuits (one d, two q) in the full model follow IEEE 1110 model 2.2 for round-rotor and 2.1 for salient-pole machines}
+
+\subsection{Saturation}
+
+All this assumes a linear magnetic circuit. Real iron saturates: the d-axis magnetising inductance falls as the flux grows, noticeably above rated voltage. The usual treatment keeps the linear model and multiplies the mutual flux by a saturation factor read from the open-circuit characteristic. The q axis, with its larger air gap, saturates less, and models often leave it linear. The consequence for a study is that the operating point at high excitation after a fault is a little weaker than the linear model suggests.
+
+\subsection{The steady state}
+
+When the currents are balanced and constant, every flux in the dq frame is constant and all derivatives vanish. The dampers carry nothing, and what is left is a voltage behind a reactance:
+
+\derive{synchronous-machine-phasor}
+
+Here \sym{internalEmf} is set by the field current and \sym{synchronousReactance} is the d-axis synchronous reactance. The equation is the round-rotor form, with \sym{quadratureReactance} equal to \sym{synchronousReactance}. For a salient-pole machine the d and q axes have different reactances ($\sym{quadratureReactance} \approx 0.6\,\sym{synchronousReactance}$ for hydro machines) and the phasor diagram must be built in two steps: find the q axis from the voltage behind \sym{quadratureReactance}, then split the current along the two axes.
+
+\subsection{Three reactances and how to measure them}
+
+Suppose the machine runs unloaded at its rated voltage and a three-phase short circuit is applied at its terminals. The stator current has a decaying DC offset and an AC part whose envelope falls in two steps.
+
+\fig{fig-sm-short-circuit}
+
+\begin{itemize}
+  \item Just after the fault the flux in every rotor circuit is trapped and cannot change at once. The stator sees only the paths where flux can still pass: the leakage paths. The current is the voltage divided by the subtransient reactance \sym{subtransientReactance}, which is small (0.12 to 0.3 per unit). The dampers' induced currents die out with the time constant \sym{subtransientTimeConstant}, a few cycles.
+  \item Then the field winding gives way. Its flux decays with \sym{transientTimeConstant}, about a second, and the current falls to the voltage divided by the transient reactance \sym{transientReactance}.
+  \item In the end the current is the voltage divided by the synchronous reactance \sym{synchronousReactance}.
+\end{itemize}
+
+The oscillogram of this test is how the reactances and time constants are \emph{measured}: read the AC envelope, extrapolate each exponential back to the instant of the fault, and the three levels follow. The short-circuit time constant is shorter than the open-circuit time constant \sym{openCircuitTimeConstant} of the field winding, in the ratio of the reactances:
+
+\derive{transient-time-constant}
+
+The short-circuited stator drains flux from the field winding and so makes it decay faster than when the stator is open. Many datasheets give the open-circuit constants (for example $T'_\mathrm{d0}$ and $T''_\mathrm{d0}$) and a study converts them with this relation. \todo{check: the subtransient version $T''_\mathrm{d} = T''_\mathrm{d0}\,X''_\mathrm{d}/X'_\mathrm{d}$ is the usual approximation, not registered here} The levels and the decays of the whole test are then given by
+
+\derive{sudden-short-circuit}
+
+\begin{derivation}[Why the current falls in steps]
+Treat the d-axis circuit, with the stator shorted, as a transformer whose secondary windings are the field and the d damper. A short-circuited secondary with no resistance holds the flux linking it. A winding with a small time constant (the damper) gives up its trapped flux first, and the remaining circuit, the field, is left to hold the flux on its own, a slower decay, until the last step, where only the stator's own inductance remains. Each step lowers the reactance seen from the stator: $\sym{subtransientReactance} < \sym{transientReactance} < \sym{synchronousReactance}$. The rotor circuits form a ladder, and the time constants are ordered in the same way.
+\end{derivation}
+
+\problem{generator-short-circuit}
+
+\subsection{Typical values and what each reactance is for}
+
+\Cref{tab:machine-reactances} gives orders of magnitude, in per unit on the machine's own rating. \todo{check: ranges are indicative and follow the textbook tables (Kundur 1994, table 3.2, and Anderson and Fouad); check against the source before publishing}
+
+\begin{table}[t]
+  \centering
+  \caption{Typical machine parameters, in per unit on the machine's own rating.}
+  \label{tab:machine-reactances}
+  \small\renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Parameter & Turbo-generator (round rotor) & Hydro-generator (salient poles) \\
+    \midrule
+    \sym{synchronousReactance} & 1.0 to 2.3 & 0.6 to 1.5 \\
+    \sym{quadratureReactance} & 1.0 to 2.3 & 0.4 to 1.0 \\
+    \sym{transientReactance} & 0.15 to 0.4 & 0.2 to 0.5 \\
+    \sym{subtransientReactance} & 0.12 to 0.25 & 0.15 to 0.35 \\
+    \sym{openCircuitTimeConstant} & \qtyrange{3}{10}{\second} & \qtyrange{1.5}{9}{\second} \\
+    \sym{subtransientTimeConstant} & \qtyrange{0.02}{0.05}{\second} & \qtyrange{0.02}{0.05}{\second} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Because they are in per unit, these figures can be compared across machines of very different size. To use a nameplate value on the base of a network study, the base is changed as in \cref{chap:network-models}.
+
+Choosing a reactance is choosing a time window.
+
+\begin{itemize}
+  \item \sym{synchronousReactance} \emph{(steady state and capability)}: the reactive power the machine can give and the angle it takes at a given load, the long-term picture with the exciter holding the voltage.
+  \item \sym{transientReactance} \emph{(first swing)}: the reactance behind which the field flux is held, hence what a stability study uses in the first second. The models of the next sections build on it.
+  \item \sym{subtransientReactance} \emph{(breaker duty and protection)}: the peak current a breaker must interrupt a few cycles after a fault, and what sets fast relays, is the voltage divided by this reactance plus the DC offset, five to ten times the rated current. \todo{check: ``five to ten times'' appears in the registry note; confirm with a breaker-duty reference}
+\end{itemize}
+
+\section{Making a model smaller}
+
+\subsection{Too much grid}
+
+A continental grid has tens of thousands of buses and thousands of generators. Each machine has a dozen states or more, each line a few. Writing everything down gives a system of equations that is both huge and \emph{stiff}: some states change in microseconds and others in minutes, and a numerical method must take a step small enough for the fastest one while the study lasts as long as the slowest. Every power-system engineer has to simplify, and the question is how to do it without producing nonsense.
+
+Network reduction is as old as network analysis: Gabriel Kron's \emph{Tensor Analysis of Networks} (1939) used it to cut away parts of a circuit. \todo{check: Kron's 1939 book as the origin of the elimination of nodes by the Schur complement in network analysis; common attribution} For dynamics, the theory of \emph{singular perturbation}, collected in the book of Kokotović, Khalil and O'Reilly (1986), says when a fast state can be replaced by its equilibrium. \todo{check: Kokotovi\'c, Khalil, O'Reilly, \emph{Singular Perturbation Methods in Control}, 1986 (SIAM reprint 1999)} Power-system practice, from the 1960s, built its hierarchy of models by the same logic, as the next section shows.
+
+\subsection{Time scales}
+
+The phenomena of a power system sit on a time axis that goes from microseconds to hours.
+
+\fig{fig-time-scales}
+
+A lightning surge lasts microseconds, a switching surge milliseconds; the electromagnetic transients of lines and cables, tens of milliseconds. The fast dynamics of stators and of converters are about the cycle (\qty{20}{\milli\second} at \qty{50}{\hertz}). Electromechanical swings, governed by the swing equation, take seconds; the governors and the voltage regulator, seconds to tens of seconds; tap changers and thermostatic loads, minutes; the scheduling of generating units, hours. \todo{check: the orders of magnitude of each band in the time-scale figure; textbook ranges (Kundur ch.~1, CIGRE figure 1.1)} A study chooses a window on this axis. States much \emph{faster} than the window have already settled; states much \emph{slower} have not started.
+
+\subsection{Two operations}
+
+From this follows the central rule. Take a state $x$ whose equation is $\mathrm{d}x/\mathrm{d}t = f$.
+
+\begin{itemize}
+  \item A state \emph{faster} than the study becomes \emph{algebraic}: $\mathrm{d}x/\mathrm{d}t = f$ is replaced by $0 = f$, and the state is the solution of an equation at each instant. This is singular perturbation: the state follows its equilibrium instantly.
+  \item A state \emph{slower} than the study is \emph{frozen}: $x$ is held at its initial value, $x \equiv x_0$. This is truncation: the state has no time to move.
+\end{itemize}
+
+The classic mistake is to mix up the two. Both are ``derivative equal to zero'', but one means ``infinitely fast'' and the other ``infinitely slow''. Putting $\mathrm{d}x/\mathrm{d}t = 0$ on a state that is slow gives an instantaneous state, for instance a field flux that follows the stator current at once, where the truncation of a slow state must give a frozen state. A reduced model that has the wrong one will run, and give a smooth curve of the wrong shape.
+
+An example is the RL branch of \cref{chap:circuits}. Its time constant is given by \eqr{rl-time-constant} and it obeys \eqr{rl-ode}. For a line of a few ohms and tens of millihenrys, the time constant is a few milliseconds. In an electromechanical study lasting seconds, the current in this branch settles at once: the derivative of its envelope is put to zero. In phasor form the branch obeys the algebraic relation $\underline{U} = (R + \mathrm{j}\omega L)\,\underline{I}$ at every instant, and with the same logic applied to all branches, the network is described by its phasor equations, the way a power-flow program does. The cost is that the branch can no longer carry a transient DC offset, which is exactly what the EMT model keeps.
+
+\subsection{EMT and RMS simulation}
+
+Two ways of simulating follow from the above.
+
+\begin{itemize}
+  \item \emph{Electromagnetic-transient (EMT) simulation} keeps the electrical states of the network (the inductance of lines and the capacitance of cables, as in the programs derived from Dommel's EMTP, 1969) and of the units (stator flux, converter filters). Its time step must resolve them: tens of microseconds. It is the tool for switching surges, converter interactions and fast, sub-cycle phenomena. \todo{check: Dommel, \emph{IEEE Trans.\ PAS} 88 (1969), as the origin of EMTP-type simulation; typical EMT time steps 10--100\,\textmu s}
+  \item \emph{Electromechanical or RMS (phasor) simulation} treats the network and the stator as algebraic and works with phasors that change slowly. The time step is milliseconds, typically a quarter to a half of a cycle, and a network of thousands of buses runs faster than real time. It shows the swings, the controls, and the slow voltage and frequency dynamics.
+\end{itemize}
+
+\fig{fig-emt-vs-rms}
+
+The two sides must go together. A phasor network goes with an algebraic stator flux; a dynamic network goes with machines whose stator flux is a state. A phasor network with a machine that has its own stator dynamics, or the reverse, is allowed by the programs, but its modes are an artefact of the mix, not the physics of either model. The same holds for converters: a converter model with fast inner loops belongs with an EMT network, while one with ideal current sources belongs with phasors. This is why the converter-driven phenomena of the low-inertia grids of \cref{chap:low-inertia} often need an EMT study.
+
+\subsection{Reducing the network}
+
+If some buses of the network inject no current (junctions, or loads turned into constant admittances), they can be eliminated exactly, at one frequency, by solving them out of the nodal equations. This is the Kron reduction, with the subscripts $A$ for the kept buses and $B$ for the eliminated ones:
+
+\derive{kron-reduction}
+
+The reduced matrix has an entry between any two kept buses that were connected through the eliminated part: it becomes denser as it becomes smaller. The result is the network seen by the generators alone, which is what the classical stability study of the next sections uses. \todo{check: that classical-model stability studies reduce the network to the generator internal nodes with the loads as constant admittances (Anderson and Fouad; Kundur ch.~13)}
+
+Often a utility knows its own network in detail and a neighbour's only roughly. It then replaces the neighbour, the \emph{external} area, by an equivalent seen from the border buses. For a power flow, \emph{Ward-type} equivalents do this with Kron reduction on the external buses, and add equivalent injections to keep the flows at the border right. \todo{check: Ward equivalent (J.~B. Ward, 1949) as the static external equivalent; name and date}
+
+The same idea applies to dynamics. A group of generators that swing together after a disturbance, a \emph{coherent} group, is replaced by one machine with their summed inertia and a matching model. Podmore (1978) gave a systematic method to find coherent groups and build the equivalent. \todo{check: R. Podmore, ``Identification of coherent generators for dynamic equivalents'', \emph{IEEE Trans.\ PAS} 97 (1978)} The equivalent is valid for the disturbances that were used to construct it, and its accuracy beyond them is not guaranteed.
+
+\subsection{The control-theory view}
+
+When the model is linear, $\Delta\dot{\mathbf{x}} = \mathbf{A}\,\Delta\mathbf{x}$, reduction is a matter of linear algebra.
+
+\begin{itemize}
+  \item \emph{Modal truncation} keeps the eigenvalues (modes) that matter for the study, those that are slow, poorly damped or excited by the disturbance, and drops the others, typically the fast ones. Participation factors (\cref{chap:modes-and-regulators}) show which states belong to which mode, so what is dropped is known.
+  \item \emph{Balanced truncation} keeps the states that are the most controllable and observable from the chosen inputs and outputs, and comes with a bound on the error. It treats the model as a black box between inputs and outputs, where modal truncation looks at the physics.
+\end{itemize}
+
+Both preserve the structure less than the physical reductions above do: the reduced states no longer have a meaning as a flux or a speed. For that reason, physical reduction is the one used for models that must be exchanged and read, and the mathematical one for fast computation and control design.
+
+\section{From eight states to two}
+
+\subsection{A ladder of models}
+
+\dated{1960s}In the 1960s and 1970s, a stability study on a computer of the time meant integrating the equations of a hundred machines for a few seconds, many times. The full machine model was out of reach and, more to the point, unnecessary: the swing of a rotor lasts a second, while the stator's own transients vanish in a few cycles. Engineers kept the states that matter on the time scale of the study and removed the others. The classical models of the textbooks, such as those of Anderson and Fouad (1977), and the one-axis models used in the programs of the period are the result. \todo{check: dating of the use of classical and one-axis models in 1960s--70s stability programs; Anderson and Fouad 1977 as a reference for the hierarchy}
+
+IEEE Std 1110 names the model structures by their order and by the number of damper circuits on each axis: ``model 1.0'' for one field winding and no damper, ``2.1'' and ``2.2'' for two circuits on the d axis and one or two on the q axis, and so on. \todo{check: exact IEEE Std 1110 naming (model 1.0, 1.1, 2.1, 2.2, 3.3\ldots) and what the two digits mean} It is a way of saying, on a datasheet, which parameters the model needs.
+
+\fig{thesis-sm-full-model}
+
+The two operations of the previous section give the ladder of \cref{fig:fig-model-orders}.
+
+\fig{fig-model-orders}
+
+\subsection{Order 8 to 6: stator flux algebraic}
+
+The stator flux derivatives in \eqr{park-voltage-equations} are the fastest states of the machine, with time constants of a few milliseconds (the stator's $L/R$ and the network's). On the time scale of rotor swings they are over. Setting them to zero turns two differential equations into algebraic ones, and the stator current is then found with the network equations at each step. This is the \emph{subtransient} model, of order six: field, d damper and two q dampers, speed, angle. It is the one of Sauer and Pai (1998) and of Anderson and Fouad. \todo{check: attribution of the sixth-order subtransient model to Sauer and Pai, Anderson and Fouad}
+
+\subsection{Order 6 to 5, to 4}
+
+Dropping the second q-axis damper gives order five. Dropping the d-axis damper too gives order four, with two voltages behind a transient reactance, one on each axis: the \emph{two-axis} model. It keeps the field and one q-axis circuit (the voltage $E'_\mathrm{d}$) but no longer the fast d-axis damper. Part of the damping that the amortisseur windings provide is lost from here on, and the lower orders lose the rest. Some programs add an artificial damping term to the swing equation to make up for it.
+
+\subsection{Order 4 to 3: the one-axis model}
+
+The q-axis circuits are fast: they have no field winding, only dampers or the rotor body, with time constants of a fraction of a second. They become algebraic too. What is left is the field flux, now written as a voltage behind \sym{transientReactance}, and the two states of the swing equation:
+
+\derive{flux-decay-model}
+
+The voltage $E'$ is proportional to the field flux. It is driven by the exciter voltage \sym{fieldVoltage}, and it is lowered by the d-axis stator current, which demagnetises the rotor, in proportion to the difference between \sym{synchronousReactance} and \sym{transientReactance}. It evolves with the open-circuit time constant \sym{openCircuitTimeConstant}, 5 to \qty{10}{\second}: this is the flux decay of the name.
+
+\subsection{Order 3 to 2: the classical model}
+
+If the study is a first swing, about a second, the field winding with its 5 to \qty{10}{\second} has not moved. The state $E'$ is frozen:
+
+\derive{classical-model}
+
+The machine is a constant voltage behind the transient reactance, and its motion is the swing equation alone, \eqr{swing-equation-pu}. The equal-area criterion of \cref{chap:stability} is the classical model in action, with the reactance \sym{transientReactance} added to the network's.
+
+\problem{classical-model-power}
+
+\begin{derivation}[Why the classical model's field flux can be frozen]
+The field flux obeys a first-order equation with time constant \sym{openCircuitTimeConstant}, 5 to \qty{10}{\second}. Over an interval $\Delta t$ of \qty{1}{\second}, a first-order state moves by a fraction of order $\Delta t / T'_\mathrm{d0}$ of the step applied to it, 10 to 20 per cent. That is an upper bound for the open circuit. With the stator loaded the effective constant is shorter, in the ratio of \eqr{transient-time-constant}, about \qty{1}{\second}, so the field flux does change within a swing. The classical model is a first approximation: acceptable for a rapidly cleared fault, less so for a long study.
+\end{derivation}
+
+\subsection{What each level can and cannot show}
+
+\Cref{tab:model-levels} sums up what each level makes algebraic or freezes, and what it shows.
+
+\begin{table}[t]
+  \centering
+  \caption{What each model order treats as algebraic or frozen, and what it can show.}
+  \label{tab:model-levels}
+  \begin{tabular}{p{0.07\textwidth}p{0.2\textwidth}p{0.15\textwidth}p{0.25\textwidth}p{0.2\textwidth}}
+    \hline
+    Order & Algebraic (fast) & Frozen (slow) & Shows & Does not show \\
+    \hline
+    8 & none & none & everything below, plus stator transients and DC offset & nothing within the model \\
+    6 & stator flux & none & damper action, subtransient effects & stator transients \\
+    5, 4 & stator flux, some dampers & none & the two-axis dynamics & some damper effects \\
+    3 & stator flux, all dampers & none & the field's slow drift, the voltage regulator, voltage control & damping from dampers, fast control \\
+    2 & stator flux, all dampers & field flux & first swing, angle & the regulator, the field's drift, damping \\
+    \hline
+  \end{tabular}
+\end{table}
+
+The consequences for a study follow from the table.
+
+\begin{itemize}
+  \item The classical model shows neither the voltage regulator nor damping. It cannot say whether a regulator will help or hurt a swing. A study of the damping of oscillations (\cref{chap:stability}) needs at least the one-axis model with the exciter.
+  \item The one-axis model shows the slow drift of the field flux and the exciter's response, which is what voltage-stability studies and studies of several seconds need.
+  \item Subtransient models are required when fast phenomena matter: torsional interaction with a turbine shaft, subsynchronous resonance next to a series capacitor, fast converter or exciter controls with an inner loop of a few cycles. \todo{check: that subsynchronous resonance and torsional studies need the subtransient (or EMT) model; usual textbook statement (Kundur 1994, ch.~15)}
+\end{itemize}
+
+The controllers keep their states. The voltage regulator, the stabiliser and the governor (\cref{chap:modes-and-regulators}) are the same dynamic blocks at every level, and reducing the machine does not remove them. What changes is how they couple to the machine.
+
+The pairing rule of the previous section applies to the ladder. A phasor network, which has algebraic equations, goes with an algebraic stator flux (order 6 and below). A network that keeps its inductances and capacitances as states goes with machines that keep their stator flux (order 8). Keeping one and not the other produces spurious modes, not real physics.
+
+A comparison in words shows what the choice can mean. Take a fault near a generator and look for the critical clearing time, the longest time the fault may last. With the classical model, the field flux is frozen: the machine cannot weaken or strengthen, and no regulator acts. With a detailed model, the stator current of the fault demagnetises the machine a little (the field flux falls, as in \eqr{flux-decay-model}) while a fast exciter pushes the field voltage up. Which of the two effects wins determines whether the classical model is optimistic or pessimistic. A fast, high-ceiling exciter tends to make the classical model conservative; a slow exciter, or a heavily loaded machine with significant demagnetisation, makes it optimistic. \todo{check: direction of the classical-model error on critical clearing time versus exciter speed; the answer depends on the case, and a worked reference (Kundur ch.~13, Sauer and Pai) should be checked} The right answer, in practice, is not to trust the direction but to compare on the network at hand.
+
+\section{The induction machine}
+
+\subsection{Steinmetz's circuit}
+
+The induction motor was invented in the 1880s, by Ferraris and Tesla, and its working was soon understood through the analogy with the transformer: a stator winding that carries the supply, and a rotor winding in which currents are induced. C.~P. Steinmetz, who introduced the complex-number method for AC in 1893, drew the equivalent circuit of the machine in the 1890s. \todo{check: Steinmetz's induction motor equivalent circuit in the 1890s, publication (Trans.\ AIEE 1897?)} The circuit, with a resistance that depends on the speed, is still the one in the textbooks.
+
+Induction motors drive pumps, fans, compressors and the air conditioners that make up a large share of the load of many networks. They are not a passive resistance: they have a speed, and can stop. That behaviour is why an accurate load model matters, as the last section of this chapter shows.
+
+Per phase, the machine is a transformer with a stator branch (resistance and leakage reactance), a magnetising branch in parallel, and a rotor branch. In the rotor branch, the only element that depends on the speed is the resistance, which appears as $R_2/s$, where \sym{slip} is the slip defined in \eqr{slip}. The reason is that the rotor sees the field at the slip frequency, and the electrical power crossing the air gap, $R_2 I^2/s$, includes the rotor's heating ($R_2 I^2$) and the mechanical power (the rest). Writing the load resistance of a transformer as $R_2/s$ puts the mechanical power in it.
+
+\fig{fig-induction-circuit}
+
+\subsection{The torque}
+
+Neglect the stator resistance and the magnetising branch. This is a good approximation for the shape of the curve, if not for exact values. The torque then follows from the current in the rotor branch and the power across the air gap, divided by the synchronous speed:
+
+\derive{induction-torque}
+
+with \sym{torque} the torque, \sym{voltageRms} the phase voltage, $R_2$ the rotor resistance seen from the stator, $X$ the total leakage reactance and $\omega_\mathrm{s}$ the synchronous angular speed of \eqr{synchronous-speed}. Plotted against slip it gives the curve of the next figure.
+
+\fig{fig-torque-slip}
+
+Four features of the curve matter.
+
+\begin{itemize}
+  \item \emph{Zero at synchronous speed} ($s = 0$): no relative motion, no induced current, no torque.
+  \item \emph{Stable operation at low slip}: near full load the slip is a few per cent, and the torque is nearly proportional to the slip. If the load increases, the speed falls, the slip grows and the torque grows to match.
+  \item \emph{The peak}, the breakdown torque, at the slip
+\end{itemize}
+
+\derive{breakdown-slip}
+
+\noindent and with the value
+
+\derive{breakdown-torque}
+
+\begin{itemize}
+  \item \emph{Starting} ($s = 1$): the torque is finite, often 1.5 to 2.5 times the rated torque for a standard cage motor, and the current is five to eight times rated. \todo{check: typical starting torque and current ratios for cage motors (IEC 60034-12 design classes)}
+\end{itemize}
+
+Above the peak the slope is the other way. If the load torque rises past the peak, the speed falls, the torque falls with it, and the motor decelerates to standstill: it \emph{stalls}.
+
+\subsection{Breakdown torque goes as the square of the voltage}
+
+The breakdown torque is independent of the rotor resistance, which only moves the peak along the slip axis, and it is proportional to the square of the voltage. A dip of the voltage to 70 per cent of its value leaves about half of the breakdown torque. A motor that was running at 60 per cent of its breakdown torque is then above the peak and, as the voltage returns, finds a torque too small to accelerate its load. It stalls, and a stalled motor draws five to seven times its normal current at a very low power factor, which holds the voltage down.
+
+Where many motors of the same kind are connected, a fault that depresses the voltage for a short time can stall many of them at once. The stalled motors draw a large reactive current, and the voltage cannot recover after the fault is cleared. The phenomenon is called \emph{fault-induced delayed voltage recovery} (FIDVR). It was observed in networks with a large share of small single-phase air-conditioner compressors, which stall within a few cycles of a dip. \todo{check: FIDVR definition and the role of residential air-conditioner compressors (reports from US utilities, e.g.\ Southern California Edison, and NERC FIDVR reports of the 2000s--2010s)} The remedy is in the protection of the motors, which trips the stalled ones, and in the models. A static load model keeps drawing its power at the same impedance and never stalls, so a network study with it misses the event. This is why dynamic motor models are part of the standard composite load model, described below. \todo{check: composite load model with a motor fraction (WECC composite load model); name and structure}
+
+\problem{induction-motor-stall}
+
+\subsection{The dq model and its orders}
+
+The change of variables of \cref{chap:three-phase-tools} applies to the stator and the rotor windings of an induction machine too. With no field winding, both are short-circuited windings, and the model is simpler to write. It has the same ladder of orders as the synchronous machine.
+
+\begin{itemize}
+  \item \emph{Fifth order}: the stator fluxes in d and q, the rotor fluxes in d and q, and the rotor speed. This is the full model, as the order eight is for the synchronous machine. It keeps the stator and rotor electrical transients.
+  \item \emph{Third order}: the stator fluxes are made algebraic, a singular perturbation as above. The rotor fluxes (as one complex voltage behind a transient reactance) and the speed remain. This is the model of phasor-domain stability programs.
+  \item \emph{First order}: both electrical states are algebraic and only the mechanical equation remains, the torque being given by the steady-state circuit above, with the voltage and the slip at the instant considered. The model shows the stall and the restart of a motor: the speed changes slowly enough, of the order of 0.1 to \qty{1}{\second}, for the electrical part to be treated as in equilibrium. It does not show the current surge at the first instant of a dip. \todo{check: typical mechanical time constants of motor plus load of 0.1 to 1\,s and the claim about the first-order model's limitation}
+\end{itemize}
+
+As for the synchronous machine, the choice follows the time scale and the network model: the third-order model goes with a phasor network, the fifth with an electromagnetic-transient one.
+
+Wind turbines often use a \emph{doubly-fed induction generator} (DFIG), a wound-rotor induction machine whose rotor is fed through a converter. The stator is connected directly to the grid and the rotor voltage is controlled in the dq frame: the same equations, with an applied rotor voltage that is no longer zero. The wind turbine itself is the subject of \cref{chap:renewables-storage}. The converter lets the machine run at a speed away from synchronism and gives it the voltage and current control that a plain cage motor lacks.
+
+\section{Load models}
+
+\subsection{The part nobody designs}
+
+A generator has a nameplate, a test report and an engineer who knows it. A load is thousands of unknown devices: heaters, lights, motors, electronic power supplies, in proportions that change with the hour, the season and the weather. A power system study needs one equation for what happens at a bus when the voltage drops, and nobody can read it from a datasheet.
+
+For a long time, the usual practice was to represent the load as constant power for power flow and as constant impedance for dynamic studies, simple assumptions that gave conservative or at least manageable results in the studies of the time. \todo{check: historical practice of constant-impedance load in transient stability programs; the IEEE Task Force 1993 paper discusses it} From the 1980s, voltage collapse incidents (France in 1978 and 1987, Sweden in 1983, Tokyo in 1987) showed that the answer depends on the load's behaviour. \todo{check: dates and places as in the standard list of voltage-collapse incidents (Van Cutsem and Vournas 1998, chap.~1)} The IEEE Task Force on Load Representation for Dynamic Performance published recommendations in 1993 and standard models in 1995, and Karlsson and Hill proposed in 1994 an exponential recovery model. \todo{check: IEEE TF \emph{Trans.\ Power Syst.} 8 (1993), 1995 paper; Karlsson and Hill, \emph{IEEE Trans.\ Power Syst.} 9 (1994)} From the 2000s, large utilities, notably in the western United States, developed \emph{composite} load models, with a motor part and an electronic part. \todo{check: WECC composite load model, development in the 2000s (first versions about 2002--2012)}
+
+\subsection{Static models}
+
+A static load follows the voltage at once: its power is an algebraic function of the voltage \sym{voltageRms} (and frequency), with no state of its own. The most common form is the exponential model:
+
+\derive{exponential-load}
+
+with $P_0$ the power at the reference voltage $U_0$, generally the voltage before the disturbance, and the exponent \sym{loadVoltageExponent}. The same form, with another exponent, is used for reactive power. Three cases are easy to remember.
+
+\begin{itemize}
+  \item $\alpha = 2$: \emph{constant impedance}. A resistive heater is an example: halve the voltage and the power falls to a quarter.
+  \item $\alpha = 1$: \emph{constant current}.
+  \item $\alpha = 0$: \emph{constant power}. Regulated devices, such as the load seen through a tap changer or a converter.
+\end{itemize}
+
+\fig{fig-load-characteristics}
+
+A real mix is in between, with measured exponents for active power of about 0.5 to 1.8 for residential load, and larger for reactive power, 2 to 6, from the magnetising currents of motors and transformers. \todo{check: exponent ranges quoted in the equation note (IEEE TF 1993, Kundur)}
+
+Instead of one exponent, the ZIP model sums the three pure cases, weighted by shares \sym{zipShare} that add to 1:
+
+\derive{zip-load}
+
+with $\kappa_\mathrm{Z}$, $\kappa_\mathrm{I}$ and $\kappa_\mathrm{P}$ the constant-impedance, constant-current and constant-power shares. The model is a polynomial in the voltage, handy for fitting, and the shares have a meaning. Its weakness is at low voltage: a constant-power part keeps drawing the same power as the voltage falls, which requires an ever larger current, and a real device would have tripped long before. Programs switch to a constant-impedance form below a threshold voltage, often about 0.7 per unit. \todo{check: typical switching voltage below which constant-power parts become constant impedance, 0.6--0.8 per unit} The same is done for the power flow of \cref{chap:lines-and-networks}, where a constant-power load makes the equations lose their solution at the nose of the P--V curve.
+
+A static model can also include a factor $(1+k_f\,\Delta f)$, with $k_f$ of the order of 0 to 3 for active power. This is the load damping of the swing equation, to which \cref{chap:stability-classes} returns for frequency stability.
+
+\problem{load-voltage-dip}
+
+\subsection{Dynamic models}
+
+About 60 per cent of the electrical energy of a large grid goes to motors, in industry, in air conditioners and in pumps. \todo{check: share of motor load in electricity consumption, often quoted about 60--70 per cent of industrial consumption; the figure for the whole grid is to be sourced; also the induction-machine page says ``half or more'' of industrial use} An induction motor holds its speed with the slip. When the voltage drops, its maximum torque, which scales with the voltage squared, can fall below the load torque: the motor slows down, draws a large reactive current, and may stall. A motor load is therefore modelled with its equivalent circuit and mechanical equation, with a small number of states: the rotor speed and, in a detailed model, the fluxes.
+
+Many loads are restored after a voltage change. Thermostats and heaters keep running until the temperature is right, and the tap changers of the distribution transformers bring the voltage back to the load. The load's power then falls with the voltage, and recovers with a time constant of tens of seconds to minutes. The Karlsson and Hill model describes this recovery by a state variable that relaxes towards a steady-state characteristic with a time constant $T_\mathrm{p}$, and a transient characteristic that follows the voltage at once. \todo{check: the structure of the Karlsson--Hill model: transient and steady-state exponents with a recovery time constant} The point is that after the first moments the load returns to its pre-disturbance power at a \emph{lower} voltage, and so the load can drive the voltage down further.
+
+\subsection{Composite and power-electronic loads}
+
+A substation feeds a mix: motors of several types, electronic devices, resistive load, and the distribution feeders with their own impedance and voltage regulation. A composite load model puts them in parallel behind an equivalent feeder impedance. The WECC composite load model, developed from the 2000s for the western North American grid, combines motors (three-phase and single-phase air conditioners, with stalling and restarting), an electronic part, and a static part. \todo{check: WECC composite load model components: motors A--D, electronic, static; development period} It was designed to reproduce fault-induced delayed voltage recovery, the slow recovery of voltage after a fault caused by the stalling of air-conditioner compressors. \todo{check: FIDVR as the driver of the WECC composite model}
+
+LED lights, computers, heat pumps and electric-vehicle chargers have a converter between the grid and the load. A regulated converter keeps its output power fixed as the voltage varies. Seen from the grid, it is a constant-power load, $\alpha = 0$, the least favourable for voltage stability, at least until its own protection trips. Its fast control can also make it ride through a dip, or disconnect all at once, and the exact behaviour depends on the device. The share of such loads is growing, so that the load of the next decades is not that of the studies from the 1990s.
+
+\begin{magnitudes}
+\begin{itemize}
+  \item Subtransient time constant of a generator: a few cycles (0.02 to \qty{0.05}{\second}); transient time constant under short circuit: about \qty{1}{\second}; open-circuit field time constant: 3 to \qty{10}{\second}.
+  \item Subtransient reactance: 0.12 to 0.3 per unit; peak breaker current of five to ten times the rated current.
+  \item Time scales of a power system: microseconds for a lightning surge up to hours for unit scheduling; a stator transient lasts a few milliseconds, an electromechanical swing seconds.
+  \item Cage motor at start: 1.5 to 2.5 times the rated torque and five to eight times the rated current; stalled, five to seven times the normal current.
+  \item A voltage dip to 70 per cent of its value leaves about half of a motor's breakdown torque.
+  \item Load exponents: about 0.5 to 1.8 for the active power of residential load, 2 to 6 for reactive power.
+\end{itemize}
+\end{magnitudes}
+
+\begin{towardgrid}
+The full eight-state model is the reference against which the others are judged, and it is what torsional, subsynchronous and fast-control studies need. Most stability studies use a smaller one. Screening the stability of thousands of contingencies uses order two or three; a plant's grid-code compliance study uses a validated order four to six with its exciter and stabiliser; a torsional study returns to eight. Whatever the choice, the nameplate numbers are the same, as are the tests that produced them, which is why a model is trusted only as far as its parameters are measured. With inverter-based plants replacing synchronous machines, the same lesson applies to their models (\cref{chap:grid-forming}). The same ladder exists for them, with the converter's filter currents, DC-link voltage and control loops as states, the fast ones made algebraic in the same way.
+
+No theory gives the error of a reduction for a given network. The check is empirical and cheap: run the reduced and the full model on the same disturbance and compare the critical clearing time, the damping of the main mode, the voltage at the weak bus. If the two disagree on what matters, the reduction has removed something that mattered. This check was built into the author's open-access tool G2ELin, which offers the same network at several model orders (8, 6, 5, 4, 3, 2) so that they can be compared on the same case. \todo{check: that G2ELin includes a reduced-versus-full comparison and a catalogue of synchronous machine orders as described; documentation at https://fkelada-g2elin-docs.static.hf.space} Reduced models are also what makes a digital twin of the grid feasible (\cref{chap:ai-and-cyber}): it must run alongside the real system, and a full EMT model of a continental network cannot. The twin is as good as the reduction that was validated for the question asked.
+
+Motors take a large part of the electricity used in industry. They are the dynamic part of the load that an operator must know in order to tell whether a voltage dip is survivable, and \cref{chap:stability-classes} shows what happens when the load, stalled motors included, asks the network for more than it can give. In planning, a motor's breakdown torque, its inertia and its load curve decide the voltage dip it will ride through. The torque curve of this chapter, with a few dozen lines of code, reproduces the stall.
+
+Of all the components of a study, the load model is the one with the greatest uncertainty: no manufacturer tests it, the composition changes with the hour and the season, and the parameters have to be inferred from measurements of disturbances. Two studies with identical networks and generators can give different answers if the loads are different, and in the worst case an optimistic load model leads to a margin that is not there. This is why operators tend to use conservative load models for the stability limits, and why research on measurement-based and aggregated load identification continues. For voltage stability the load model is the second half of the problem: the network supplies the power that the voltage allows (\cref{chap:network-models}), and the load asks for what its characteristic demands. The operating point is where they meet, and the lab below shows how it disappears.
+
+\lab{pv-curve}{Raise the demand at the end of a line and watch the operating point, where network and load characteristics meet, disappear at the nose of the P--V curve.}
+\end{towardgrid}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item R.~H. Park, ``Two-reaction theory of synchronous machines'', \emph{Transactions of the AIEE} 48 (1929); part II, 52 (1933). \todo{check: part II volume and year}
+  \item C. Concordia, \emph{Synchronous Machines: Theory and Performance}, Wiley, 1951.
+  \item C.~P. Steinmetz, ``Theory and calculation of alternating current phenomena'', 1897 and later editions. \todo{check: the Steinmetz reference and its date}
+  \item G. Kron, \emph{Tensor Analysis of Networks}, Wiley, 1939.
+  \item P. Kokotovi\'c, H.~K. Khalil and J. O'Reilly, \emph{Singular Perturbation Methods in Control: Analysis and Design}, Academic Press, 1986.
+  \item H.~W. Dommel, ``Digital computer solution of electromagnetic transients in single- and multiphase networks'', \emph{IEEE Transactions on Power Apparatus and Systems} 88 (1969).
+  \item R. Podmore, ``Identification of coherent generators for dynamic equivalents'', \emph{IEEE Transactions on Power Apparatus and Systems} 97 (1978). \todo{check: title and volume}
+  \item I.~J. P\'erez-Arriaga, G.~C. Verghese and F.~C. Schweppe, ``Selective modal analysis with applications to electric power systems'', \emph{IEEE Transactions on Power Apparatus and Systems} 101 (1982).
+  \item P.~M. Anderson and A.~A. Fouad, \emph{Power System Control and Stability}, Iowa State University Press, 1977.
+  \item P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994, chapters 3, 4, 7, 13 and 15.
+  \item P.~W. Sauer and M.~A. Pai, \emph{Power System Dynamics and Stability}, Prentice Hall, 1998.
+  \item P.~C. Krause, O. Wasynczuk and S.~D. Sudhoff, \emph{Analysis of Electric Machinery and Drive Systems}, 2nd ed., Wiley-IEEE Press, 2002. \todo{check: edition and year}
+  \item IEEE Std 1110, \emph{Guide for Synchronous Generator Modeling Practices and Parameter Verification with Applications in Power System Stability Analyses}, 2002 (revised 2019).
+  \item IEEE Task Force on Load Representation for Dynamic Performance, ``Load representation for dynamic performance analysis'', \emph{IEEE Transactions on Power Systems} 8 (1993).
+  \item IEEE Task Force on Load Representation for Dynamic Performance, ``Standard load models for power flow and dynamic performance simulation'', \emph{IEEE Transactions on Power Systems} 10 (1995). \todo{check: volume 10, 1995}
+  \item D. Karlsson and D.~J. Hill, ``Modelling and identification of nonlinear dynamic loads in power systems'', \emph{IEEE Transactions on Power Systems} 9 (1994). \todo{check: title}
+  \item T. Van Cutsem and C. Vournas, \emph{Voltage Stability of Electric Power Systems}, Springer (or Kluwer), 1998. \todo{check: publisher, Springer in one page and Kluwer in the other}
+  \item F. Kelada, G2ELin documentation, https://fkelada-g2elin-docs.static.hf.space.
+\end{itemize}

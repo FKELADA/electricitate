@@ -1,0 +1,15 @@
+% Generated from content/problems/relay-grading.yaml. Do not edit.
+\begin{workedexample}{Grading two overcurrent relays}\label{pb:relay-grading}
+\figinline{fig-idmt-curves}
+On a radial feeder, the relay closest to a fault has a pick-up of ${I}_{\mathrm{s1}} = 400\,\mathrm{A}$ and a time multiplier of $T_{\mathrm{MS},1} = 0.1$; the next relay upstream has a pick-up of ${I}_{\mathrm{s2}} = 600\,\mathrm{A}$. Both see a fault current of $I = 4\,\mathrm{kA}$. The upstream relay must wait a grading margin of ${t}_{\mathrm{m}} = 400\,\mathrm{m}\mathrm{s}$ after the downstream one. Find the downstream operating time and the upstream time multiplier.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the downstream relay's operating time.
+\item[(b)] Find the upstream relay's required operating time.
+\item[(c)] Find the upstream time multiplier.
+\end{enumerate}
+\solution
+\pbstep{The standard inverse curve at this current. (\eqr{idmt-standard-inverse})}{{t}_{1} = \frac{{T_{\mathrm{MS},1}}\cdot{k_\mathrm{r}}}{\left({\frac{{I}}{{{I}_{\mathrm{s1}}}}}\right)^{0.02}-1}}{{t}_{1} = \frac{{0.1}\cdot{140\,\mathrm{m}\mathrm{s}}}{\left({\frac{{4\,\mathrm{k}\mathrm{A}}}{{400\,\mathrm{A}}}}\right)^{0.02}-1}}{{t}_{1} = 297\,\mathrm{m}\mathrm{s}}
+\pbstep{Add the grading margin (breaker opening time, relay overshoot, errors).}{{t}_{2} = t_2 = t_1 + t_\mathrm{m}}{{t}_{2} = {297\,\mathrm{m}\mathrm{s}}+{400\,\mathrm{m}\mathrm{s}}}{{t}_{2} = 697\,\mathrm{m}\mathrm{s}}
+\pbstep{The time multiplier that gives that time. (\eqr{idmt-standard-inverse})}{T_{\mathrm{MS},2} = \frac{{{t}_{2}}\cdot\left(\left({\frac{{I}}{{{I}_{\mathrm{s2}}}}}\right)^{0.02}-1\right)}{{k_\mathrm{r}}}}{T_{\mathrm{MS},2} = \frac{{697\,\mathrm{m}\mathrm{s}}\cdot\left(\left({\frac{{4\,\mathrm{k}\mathrm{A}}}{{600\,\mathrm{A}}}}\right)^{0.02}-1\right)}{{140\,\mathrm{m}\mathrm{s}}}}{T_{\mathrm{MS},2} = 0.193}
+\pbcheck{About 0.30 s, 0.70 s and a TMS of 0.19. Each step upstream adds 0.4 s: on a long feeder the relay at the source becomes slow, which is why distance and differential protection exist.}
+\end{workedexample}

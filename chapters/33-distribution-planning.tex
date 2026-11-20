@@ -1,0 +1,257 @@
+\chapter{Planning the distribution grid}
+\label{chap:distribution-planning}
+
+The previous chapter described how voltage is held at transmission level: generators, tap changers, capacitor banks and converters, arranged in a hierarchy whose pilot buses are watched by the operator. Below the substation that picture changes. The voltage is no longer measured in real time, most devices act on their own, and the active power that was a minor player in transmission now moves the voltage too. This chapter follows the planner of the distribution network. It begins with the load for which the network is built, a number that nobody has measured in advance. It goes on to the way a distribution operator shares a fixed budget of voltage between its devices. It ends with the question that rooftop solar panels put to that budget: how much generation can a feeder take?
+
+\section{A load nobody has measured}
+
+A grid is built for the largest load it will ever carry and operated, minute by minute, for a load that has not yet happened. Neither is known in advance, so both are estimated. The question changes with the horizon. For the next hour, the operator needs to know how much generation to hold in reserve (\cref{chap:low-inertia}). For the next day, the market needs a volume to match (\cref{chap:markets-and-new-loads}). For the next winter, the transmission operator must know whether there will be enough generation and imports on the coldest evening. For the next thirty years, someone must decide which lines and plants to build, and for what kind of society.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.8cm}p{4.4cm}p{5.2cm}@{}}
+\toprule
+Horizon & Question it answers & Typical method \\
+\midrule
+Minutes to hours & Reserves, balancing & Latest measurements, recent history, machine learning \\
+Day ahead & Market volume, generation schedule & Weather forecast, similar days, regression or machine learning \\
+Weeks to months & Maintenance, fuel, hydro management & Calendar and weather scenarios \\
+One to ten years & Adequacy, reinforcement of networks & Reference conditions, probabilistic simulation \\
+Decades & Where to invest & Scenarios of economy, electrification and climate \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Two kinds of operator meet two kinds of difficulty. A transmission operator has the load in large, smooth lumps: a region or a country, measured every few seconds. A distribution operator has thousands of feeders, each serving a few hundred customers, most of them without a measurement of their own. The first problem is mainly one of weather, the second one of statistics. They are taken in that order.
+
+\subsection{What drives the load}
+
+Four things account for most of the variation of a national load.
+
+\begin{itemize}
+  \item \emph{Temperature.} Where heating is electric, a colder day means a higher load. France has an unusually high share of electric heating, and RTE estimates the winter sensitivity at about \qty{2.4}{\giga\watt} for each degree of cold (\qty{2.3}{\giga\watt} in its 2012 assessment, \qty{2.4}{\giga\watt} in its review of winter 2018--19). Air conditioning does the same in summer, in Italy, Spain, Texas or Australia, with a smaller slope in Europe.
+  \item \emph{Daylight.} It decides when lights and, in the morning and evening, heating are switched on. Rooftop solar also hides part of the load from the transmission operator, which then sees the \emph{residual load} (\cref{chap:renewables-storage}).
+  \item \emph{The calendar.} Working day, weekend, public holiday, school holiday, the day after a bridge. The weekly rhythm is the strongest after temperature.
+  \item \emph{The economy.} Industry and services follow activity, and a recession lowers the load for years.
+\end{itemize}
+
+Below the heating threshold, the load is, to a good approximation, a straight line in temperature:
+
+\eqn{thermosensitive-load}
+
+\fig{fig-load-vs-temperature}
+
+\subsection{Methods}
+
+Three families of methods are in common use, often together.
+
+\begin{enumerate}
+  \item \emph{Regression on temperature.} The simplest model fits \eqi{thermosensitive-load} to years of history, separately for each hour and day type, with a cooling branch for the summer. Buildings store heat, so the model is usually fed with a \emph{smoothed} temperature that averages the last hours and days rather than the instantaneous value. \todo{check: use of an exponentially smoothed temperature in load forecasting at RTE and other operators; the term ``température lissée''}
+  \item \emph{Similar days.} The archive is searched for days of the same type and nearly the same weather, and their average is taken, scaled to the present level. The method is easy to explain to an operator and strong on special days, such as 1 January.
+  \item \emph{Machine learning.} Gradient-boosted trees and neural networks take the temperature forecast, the calendar and the recent load, and learn the curve from history. They capture interactions that a straight line misses, at the price of explanation and of care at the extremes, where there is little history. A forecast is more useful as a \emph{distribution} than as a number: quantiles of the load tell the operator how much reserve the uncertainty costs. \todo{check: T. Hong and S. Fan, ``Probabilistic electric load forecasting: a tutorial review'', \emph{International Journal of Forecasting}, 32(3), 2016}
+\end{enumerate}
+
+\fig{fig-reference-week}
+
+\subsection{Reference conditions and scenarios}
+
+Designing for the average winter would leave the system short every second year, and designing for the worst conceivable cold would be extravagant. Planners therefore fix two reference conditions. The first is the \emph{normal} temperature, taken from several decades of weather data and adjusted for the warming trend. The second is a \emph{cold} winter, commonly defined as one colder than a year in ten. \todo{check: RTE \emph{Bilan prévisionnel} uses a one-in-ten cold wave as the reference extreme; check the definition} The extra peak of the cold winter is the sensitivity times the extra cold. France's record demand, about \qty{102}{\giga\watt}, was reached in the cold spell of February 2012. \todo{check: French peak consumption record of 102\,098 MW on 8 February 2012}
+
+\problem{cold-spell-peak}
+
+The question that these reference conditions feed is \emph{adequacy}: with the plants, imports, storage and demand response that are expected, how often will supply fall short? The usual measure is the \emph{loss-of-load expectation} (LOLE), the average number of hours per year in which demand cannot be met. It is computed by simulating many years of weather, load and plant outages (a Monte Carlo study) and counting the hours of shortage. It is an expectation, not a worst case. France's criterion is a LOLE of at most three hours per year, and other countries set their own. \todo{check: French reliability criterion of 3 hours of loss of load expectation per year (Code de l'énergie, decree of 2006); the European ERAA also uses LOLE standards set per country}
+
+For the decades ahead there is no history to extrapolate, so operators write \emph{scenarios}: internally consistent stories of consumption, generation and technology, each a plausible future and not a forecast. The European transmission and gas operators publish them together in the Ten-Year Network Development Plan (TYNDP), with scenarios that differ in how much energy comes from central or local sources and how fast decarbonisation goes. \todo{check: ENTSO-E and ENTSOG TYNDP scenarios (TYNDP 2022 and 2024: National Trends, Distributed Energy, Global Ambition)} RTE does the same for France with its \emph{Bilan prévisionnel}, a multi-year adequacy report, and with the \emph{Futurs énergétiques 2050} study, which compared several scenarios built around different mixes of nuclear and renewable energy. \todo{check: RTE \emph{Futurs énergétiques 2050} published in October 2021, six scenarios; \emph{Bilan prévisionnel 2023--2035} published in September 2023}
+
+The scenarios share one feature that matters here. All of them assume more electric use, as heating, transport and industry move away from fossil fuels (\cref{chap:all-electric}), and a load shape changed by heat pumps, vehicles and solar panels (\cref{chap:renewables-storage}). A reference scenario is the one on which the studies of the following sections are done, and the others test how robust the answer is.
+
+\subsection{The distribution side: load without a meter}
+
+A distribution operator (DSO) knows how many customers each medium-voltage/low-voltage (MV/LV) transformer serves, their contracts and, from billing, the energy each one used in the year. It rarely knows the demand of each feeder at each hour. What it must find is the \emph{peak}, to choose the cable and the transformer and to check the voltage drop, which is the subject of the next section. The classical route has three steps. First, each customer's annual energy is turned into a curve, using a standard \emph{load profile} of the customer's class (domestic, small business, and so on). \todo{check: standard load profiles of French DSOs (Enedis profiles RES1 to RES11, PRO1 to PRO6) as used for settlement and planning; names} Second, the curves are added. Third, a correction is applied for the fact that individual peaks do not coincide.
+
+The correction has a name. The \emph{diversity factor} is the sum of the individual maximum demands divided by the maximum demand of the group, and it is always at least 1. Its inverse is the \emph{coincidence factor}. The group's peak divided by the number of customers is the \emph{after-diversity maximum demand} (ADMD). \todo{check: definitions of diversity factor, coincidence factor and ADMD as in Willis, \emph{Power Distribution Planning Reference Book}, and in Kersting} The coincidence factor of a group of \sym{customerCount} customers is:
+
+\eqn{coincidence-factor}
+
+Why does it fall as the group grows? If the demands of the homes at the moment of the group's peak are independent, each with a mean and a spread, the sum has a mean that grows with the number of customers and a random part that grows only as its square root. The design peak sits a few standard deviations above the mean:
+
+\derive{group-peak-normal}
+
+Dividing by the number of customers and by the individual maximum gives the coincidence factor against the size of the group:
+
+\derive{coincidence-factor-n}
+
+\fig{fig-coincidence-factor}
+
+For a handful of homes the factor is near 1. For a hundred it settles near the ratio of the average demand at the peak to the individual maximum. The model assumes that homes behave independently. Customers who respond to the same signal, such as a cold evening, a time-of-use tariff or a charging timer, are not independent, and the real peak is higher than the formula gives. Electric vehicles are the clearest case (\cref{chap:markets-and-new-loads}).
+
+\problem{feeder-peak-households}
+
+Distribution engineers long ago found that the peak of a group of customers of one class is well described by two terms, one proportional to the annual energy \sym{energy} and one proportional to its square root. The formula is named after the Swedish engineer S.~Velander. \todo{check: Velander's formula, attributed to S. Velander (Sweden), first published in the 1920s or 1950s; the reference} It is the group-peak relation above, rewritten with the energy in place of the number of customers:
+
+\derive{velander-formula}
+
+The first term is the mean demand at the peak and the second the random margin. The coefficients depend on the customer class and are fitted from measurements. The formula needs no knowledge of the individual peaks, only the energy on the bills, which is why it became a standard tool of network planning. With \qty{3500}{\kilo\watt\hour} per home per year, and the mean and spread of the example above, \sym{velanderLinear} comes out near $3.4 \times 10^{-4}$ kW per kWh/year and \sym{velanderRoot} near \num{0.05} kW per square root of kWh/year. These numbers come from the assumed demands of the problem, not from a survey.
+
+A meter that records every 15 or 30 minutes at every home (\cref{chap:markets-and-new-loads}) replaces most of this guessing with measurement. The peak of each transformer can be read from the sum of its customers' curves, the coefficients of the formula can be fitted on the feeder itself, and the effect of a new heat pump or charger can be seen in a few months. What remains is to protect privacy, and to plan for loads that do not yet exist.
+
+\subsection{Peaks and valleys}
+
+The studies that follow need both ends of the load. The maximum load decides whether lines, transformers and generation are large enough (\cref{chap:operator-studies}), and the voltage drop at peak sets the lower end of the voltage plan. The \emph{minimum} load, on a spring afternoon with the sun at its highest, decides the overvoltage and the reverse flows, and so the hosting capacity of the last section. Planners therefore keep a small set of reference cases, for example winter peak, summer minimum and a cloudless spring day, and not a single one.
+
+\section{Sharing the voltage budget}
+
+\subsection{The voltage plan}
+
+The customer at the end of a low-voltage street must see a voltage within $\pm\qty{10}{\percent}$ of nominal. In Europe that is the rule of EN 50160, which asks for the 10-minute mean to stay within the band for \qty{95}{\percent} of the week. \todo{check: EN 50160 LV: 230 V $\pm$10 percent for 95 percent of the week, 10-minute mean values; also +10 and $-$15 percent for 100 percent of the time} Between the transmission network and that customer lie a high-voltage/medium-voltage (HV/MV) substation, a feeder of several kilometres, an MV/LV transformer and a low-voltage feeder, and each of them drops the voltage when loaded. The DSO therefore writes a \emph{voltage plan}: it allots to each part a share of the $\pm\qty{10}{\percent}$, so that the customer at the worst place, at the worst time, stays within it. The physics is that of \cref{chap:low-inertia}, with the drop given by \eqr{voltage-drop-approx} of \cref{chap:lines-and-networks}. What is different here is that, below the substation, nobody can see the voltage in real time and almost every device acts blindly on its own.
+
+The table shows how the budget can be shared. It is illustrative and not any operator's rule. The values are changes in per cent of the nominal voltage, added to first order.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Step & Peak load, no generation & Light load, full solar \\
+\midrule
+HV/MV busbar (set by the regulator) & $+3.0$ & $+2.0$ \\
+MV feeder & $-5.0$ & $+1.0$ \\
+MV/LV transformer, off-load tap at $+\qty{2.5}{\percent}$ & $+2.5$ & $+2.5$ \\
+Voltage drop in the transformer & $-2.0$ & $0.0$ \\
+LV feeder & $-6.0$ & $+3.0$ \\
+\midrule
+\textbf{Voltage at the customer, \% of nominal} & \textbf{92.5} & \textbf{108.5} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both end values are inside 90 to 110 per cent, with margins of 2.5 and 1.5 points. The plan is a compromise: raising the busbar helps the peak and hurts the light-load case. The DSO checks it at two reference points, the winter peak and the sunny minimum of the previous section, and the same two-sided budget limits the hosting capacity of a feeder.
+
+\subsection{Tap changers and the automatic regulator}
+
+Until the 1920s, changing a transformer's ratio meant switching it off. The on-load tap changer, which moves from one tap to the next without breaking the current, appeared in Germany in that decade, and with it the possibility of an automatic voltage regulator on a substation transformer. \todo{check: first on-load tap changer (Jansen, Maschinenfabrik Reinhausen) in the 1920s} The scheme did not change much for decades, because it did not need to: power went one way, and the voltage fell along the feeder. Generation connected at the edges of the network, together with a transformer that must serve many feeders with a single tap, made it a design problem again.
+
+A primary (HV/MV) transformer is fitted with an on-load tap changer (OLTC) on its high-voltage winding. A tap changes the number of turns of that winding, and so the secondary voltage, by a step of a per cent or two. \todo{check: typical step 1.25 to 2 percent and range $\pm10$ to $\pm16$ percent for HV/MV OLTC} Moving by \sym{tapPosition} steps, each of relative size \sym{tapStep}, from the neutral tap gives:
+
+\derive{oltc-tap-voltage}
+
+The regulator, an \emph{automatic voltage regulator} (AVR), measures the busbar voltage and moves the tap to bring it back to its set-point. Two parameters keep it from fussing. The \emph{dead band} is the band around the set-point within which it does nothing. It must be wider than a single step, or each step would carry the voltage right over the band and the regulator would hunt back and forth. The \emph{time delay} makes it wait, typically tens of seconds, before it acts, so that a short dip (a motor start, a fault cleared by a recloser) does not wear the contacts. Many regulators shorten the delay when the deviation is large. \todo{check: typical OLTC regulator time delay 30 to 120 s, inverse-time characteristic; dead band slightly wider than one step} A tap changer is a mechanical device and each operation wears its contacts, so a regulator that acts too often is costly in maintenance. \todo{check: OLTC contact life and maintenance intervals, given in operations by manufacturers}
+
+\fig{fig-feeder-tap-deadband}
+
+\subsection{Line-drop compensation, and why generation defeats it}
+
+The aim is the voltage at the customers and not at the busbar, and the heavier the load the more the feeder drops. The AVR therefore adds a compensator. It measures the current of the transformer, computes the voltage the feeder would drop up to a ``load centre'', with a resistance and a reactance set on the device, and subtracts it from the measurement before comparing with the set-point:
+
+\derive{line-drop-compensation}
+
+\fig{fig-oltc-ldc-loop}
+
+At peak the busbar is thus pushed up, in step with the current, and the voltage at the load centre stays near the set-point. Some operators set the compensation by a simpler rule, \emph{compounding}, which only raises the set-point with the current. \todo{check: compounding (compoundage) of the HV/MV set-point with load in French and other practice} The settings come from a power-flow study of the feeders served by the transformer (\cref{chap:lines-and-networks}).
+
+\problem{oltc-tap-ldc}
+
+The compensator sees only the \emph{net} flow at the transformer. Take a feeder with solar panels at its far end. At noon the net current is small, whether the load is small or the load is large and the sun covers it. The compensator reads a light load and lowers the busbar, while the customers upstream of the panels, who draw their power from the substation, now see a low voltage. When the panels export more than the feeders consume, the flow reverses, the ``drop'' has the wrong sign, and the compensator does the opposite of what is needed. Moreover, a transformer feeds several feeders with one tap, and one feeder's problem is not another's. These limitations led to the remedies that follow.
+
+\subsection{Other devices on the feeder}
+
+\emph{Taps on the MV/LV transformer.} A distribution transformer of \qty{20}{\kilo\volt}/\qty{400}{\volt} has \emph{off-load} taps, changed by hand when it is de-energised, in steps of \qty{2.5}{\percent}. The plan above uses the $+\qty{2.5}{\percent}$ position. \todo{check: typical off-load tap range of MV/LV distribution transformers ($\pm2\times2.5$ percent), and the 410 V no-load voltage often used in France} The setting is made once, from the typical load of the street, and left for years. A street that gets a large solar installation can need it changed.
+
+\emph{Step-voltage regulators and capacitors on the MV feeder.} On a long rural feeder, the drop at the end can be more than a tap at the substation can cure without overvoltage near the start. A \emph{step-voltage regulator}, a transformer with taps in autotransformer connection placed along the line, is the standard answer in North America and is used on long overhead lines elsewhere. \todo{check: line step-voltage regulators, typically $\pm10$ percent in 32 steps of 5/8 percent, ANSI/IEEE C57.15; use in Australia and rural Europe} \emph{Capacitor banks}, fixed or switched, reduce the reactive part of the drop in \eqi{voltage-drop-approx} and the losses, and sit in substations and on feeders. At the interface with the transmission network the exchange of reactive power is itself limited in many countries, so the DSO's banks help the transmission operator as well. \todo{check: limits on the reactive power exchanged at the TSO-DSO interface (tan phi limits in France, Germany, others)}
+
+\emph{Reactive power from generators.} Rather than fighting the voltage rise from outside, the DSO asks generators to absorb reactive power. Standards allow four settings for an inverter. \emph{Fixed power factor}, for example 0.95 absorbing, works at all voltages and wastes capacity when nothing is needed. \emph{$\cos\varphi(P)$} absorbs only when the output is high, which is when the rise is. \emph{$Q(U)$} (Volt-VAr) acts on the local voltage and needs no communication. \emph{$P(U)$} (Volt-Watt) cuts the active power when the voltage is still too high.
+
+\fig{fig-volt-var-curve}
+
+The settings must be chosen for the connection point. The remedies are effective on a feeder where the resistance is not far above the reactance, and they cost the inverter some current and so some losses (\cref{chap:power-electronics}). Two units on a feeder with $Q(U)$ curves that are too steep interact and oscillate, so neighbouring units are given gentle, coordinated slopes. \todo{check: $Q(U)$ instability when slopes are too steep on weak LV feeders, discussed in EN 50549 and in the literature} The behaviour that a generator must have is written in the grid code of each country (\cref{chap:grid-forming}).
+
+\emph{Transformers with their own tap changer on the street.} Since the 2010s some DSOs, notably in Germany and Austria, install MV/LV transformers with an on-load tap changer, often in a few steps, using power electronics or vacuum interrupters. \todo{check: regulated MV/LV transformers (regelbare Ortsnetztransformatoren, rONT) in Germany and Austria, steps of about 2 to 2.5 percent and a total range of about $\pm4$ to $\pm8$ percent} Such a transformer treats one street by itself, where the substation tap treats the whole feeder at once. It does not create reactive power or remove current, but only shifts the voltage of the whole street (\cref{chap:network-models}).
+
+\subsection{Coordinated control}
+
+The devices above act on local information and can disagree: a capacitor switches in while an inverter absorbs, a tap moves against another tap. \emph{Coordinated} (or \emph{centralised}) voltage control, known in the literature as Volt/Var optimisation (VVO) or integrated Volt/Var control, gathers measurements from the substation, from some feeders and from smart meters, and sends set-points: the substation voltage, capacitor states, tap positions and the reactive power of the larger generators. \todo{check: Volt/Var optimisation, integrated volt-VAr control (IVVC) and conservation voltage reduction in the US; Enedis Venteea demonstrator (reactive power control of wind farms, 2013--2017)} Because the measurements are few, it needs an estimate of the voltage everywhere: a \emph{distribution state estimate} that fills the gaps with load profiles and the voltages reported by meters (\cref{chap:operator-studies}, \cref{chap:markets-and-new-loads}). The controller then chooses settings that keep all voltages in the plan, with the least losses, and respects the limits of the devices. The calculation takes the same form as the planning studies of \cref{chap:operator-studies}, run in real time.
+
+\section{How much generation a feeder can take}
+
+\subsection{A network built for one direction}
+
+The distribution network (\cref{chap:grid-today}) was designed as a tree. Power goes down from the substation to the customers and the voltage falls along each feeder. The transformer is set so that the last house, at the lowest voltage, is still within limits while the first, at the highest, is not above them. Distributed generation reverses this. In Germany, Australia and elsewhere, rooftop panels were added in their hundreds of thousands during the 2010s, each small and each owner free to connect. \todo{check: scale of rooftop PV deployment in Germany and Australia in the 2010s (millions of systems by the early 2020s)} Operators found that on sunny afternoons the voltage at the end of a street could exceed the limit, the lines could carry more current than they were rated for, or the flow could climb back through the transformer into the medium-voltage network.
+
+Before connecting a plant, the operator asks whether the network will still respect its limits. The answer, in megawatts or kilowatts, was named the \emph{hosting capacity} by Math Bollen. His framework compares every limit (voltage, current, protection and quality) with the generation that would cross it, and takes the lowest as the capacity. \todo{check: M. H. J. Bollen and F. Hassan, \emph{Integration of Distributed Generation in the Power System}, Wiley-IEEE Press, 2011; the term appears in Bollen's work from about 2004} It became a routine tool. Several operators publish \emph{hosting capacity maps} of their feeders, so that a developer can see where connection is easy and where it is not. \todo{check: hosting capacity maps published by distribution operators, for example California (IOU maps), Enedis capacity-reservation maps (Caparéseau), UK DNOs}
+
+\subsection{Voltage rise}
+
+The first limit on a low-voltage feeder is usually the voltage. For a short line the drop between the two ends is, from \eqr{voltage-drop-approx}, proportional to a combination of the active and reactive power drawn at the end. With generation exceeding the load, the net active power drawn is negative and the ``drop'' becomes a rise. EN 50160 allows $\pm\qty{10}{\percent}$ of the nominal voltage at the customer, and the operator shares that budget between the transformer's setting, the voltage drop under load and the rise under generation. A typical rule gives distributed generation about \qty{3}{\percent} of rise on a low-voltage feeder. \todo{check: VDE-AR-N 4105 and similar codes limit the voltage rise due to generators on the LV network to 3 percent; practice varies by country}
+
+\fig{fig-feeder-voltage-profile}
+
+The figure shows the effect on a \qty{400}{\metre} feeder with an evenly spread load. The voltage profile bends the other way and its maximum moves from the start to the end. Take the permitted rise as a value of \sym{voltageDrop} with its sign reversed, in the voltage-drop approximation. The load at the end draws active power \sym{activePower} and the panels export it, while the inverters take reactive power \sym{reactivePower}. The power the end of the feeder can host follows (in the equation, the subscripts ``pv'', ``load'' and ``max'' tell the three apart):
+
+\derive{pv-hosting-limit}
+
+Three things follow, and each is a lever. The load adds one for one: panels that supply a neighbour, a heat pump or a charger do not raise the voltage. The resistance \sym{resistance} divides the whole, so a thicker cable or a shorter feeder raises the capacity in proportion. And the reactive term, the product of the reactance \sym{reactance} and the reactive power \sym{reactivePower}, helps. On low-voltage cables, however, the resistance is greater than the reactance, so reactive power is a weak lever there, compared with a high-voltage line where the reactance is several times the resistance and reactive power is the lever (\cref{chap:low-inertia}).
+
+\problem{pv-hosting-lv-feeder}
+
+\subsection{Other limits}
+
+Voltage is only one of five.
+
+\begin{itemize}
+  \item \emph{Thermal.} The cable, the line or the transformer has a current limit (\cref{chap:ohm-and-joule}). A transformer of \qty{250}{\kilo\volt\ampere} that serves 100 homes cannot take \qty{400}{\kilo\watt} of solar panels at noon, even if the voltage holds. The limit counts the largest net flow, in either direction.
+  \item \emph{Reverse power flow.} When the local generation exceeds the local load, the flow climbs back through the transformer. That can upset equipment designed for one direction: the line-drop compensation of voltage regulators, seen above, and the directional settings of protections.
+  \item \emph{Protection} (\cref{chap:protection-digital}). New generation can change the fault current and blind the relay that should see a fault at the end of a feeder, or cause \emph{sympathetic} trips of healthy feeders. Inverters add little fault current, which is good for the equipment but makes faults harder to detect. A generator must also stop feeding an island that has lost the network (anti-islanding).
+  \item \emph{Power quality} (\cref{chap:power-electronics}). Inverters emit harmonics and, when single-phase units are unevenly spread across the three phases, create a voltage unbalance (\cref{chap:three-phase-tools}). Flicker comes from rapid variations of output.
+\end{itemize}
+
+\subsection{Remedies}
+
+The remedies can be ordered from the cheapest. The first, reactive power from inverters, has been described with the devices of the previous section: a Volt-VAr characteristic or a power-factor setting that needs no new hardware, only a settings file. The others are as follows.
+
+\begin{enumerate}
+  \item \emph{Active-power curtailment.} The inverter reduces its output when the voltage exceeds a limit, a Volt-Watt characteristic, or the export is capped at a fraction of the rating. Germany's 70 per cent rule for small installations, between 2009 and 2022, is the best known case. \todo{check: German EEG 70 percent feed-in limit for small PV systems, introduced in 2009 and abolished in 2022} The energy lost is small, because the peak occurs a few hours a year: cutting the top 30 per cent of the power loses a few per cent of the energy. \todo{check: curtailing the peak at 70 percent of the rated power of a PV plant loses about 3 percent of the annual energy, order of magnitude}
+  \item \emph{Flexible connection.} A new generator accepts a connection with a limited export, adjustable in real time, in exchange for a quicker and cheaper connection than a reinforcement. Several operators in Great Britain and Australia offer it (\cref{chap:renewables-storage}). \todo{check: flexible connections and flexible exports in GB DNOs and Australian networks}
+  \item \emph{Tap changers.} An on-load tap changer on the primary transformer can lower the voltage of the whole MV network and of the LV feeders below it, but cannot treat one feeder that rises while its neighbour falls. Some operators now install LV transformers with on-load taps. \todo{check: distribution transformers with on-load tap changers (OLTC) for LV networks, in Germany and Austria}
+  \item \emph{Storage and loads} (\cref{chap:renewables-storage}, \cref{chap:markets-and-new-loads}). A battery or a flexible load that absorbs power at noon reduces the net export. A shared battery at the end of a feeder is the classic case.
+  \item \emph{Reinforcement.} A larger cable, a second feeder or a larger transformer: the conventional answer, expensive and slow, but permanent. Planning now compares it with the options above, and increasingly chooses a mix.
+\end{enumerate}
+
+\begin{magnitudes}
+  \begin{itemize}
+    \item A one-degree-colder winter evening adds about \qty{2.4}{\giga\watt} in France, nearly two nuclear reactors of \qty{1.3}{\giga\watt}. \todo{check: unit size of French nuclear reactors, 900, 1300 and 1450 MW}
+    \item A group of 120 homes has a peak of about \qty{1.5}{\kilo\watt} per home against \qty{6}{\kilo\watt} for the largest single home: a coincidence factor near a quarter, in the example of the problem. At a power factor of 0.95 that street needs about \qty{185}{\kilo\volt\ampere}, so a \qty{250}{\kilo\volt\ampere} transformer is enough.
+    \item The LOLE criterion of three hours a year corresponds to about \qty{0.03}{\percent} of the hours.
+    \item HV/MV tap changers have steps of 1.25 to \qty{2}{\percent} and ranges of 10 to \qty{16}{\percent}; MV/LV off-load taps have steps of \qty{2.5}{\percent}; line regulators about 5/8 per cent per step. A regulator waits tens of seconds before it moves.
+    \item In the example of the figure, a \qty{6}{\percent} drop at the end of a \qty{15}{\kilo\metre} medium-voltage feeder with an even load is brought back inside the limit by two steps of \qty{1.5}{\percent} at the busbar. The plan assigns 5 to 6 per cent to each of the medium- and low-voltage feeders and about \qty{2.5}{\percent} to the transformer's off-load tap.
+    \item A low-voltage feeder in Europe is a few hundred metres, with a total resistance of a few tenths of an ohm and a hosting capacity for solar panels of a few tens of kilowatts at the end; in a built-up area, with plenty of load, much more. \todo{check: order of magnitude of LV hosting capacity, tens of kW per feeder depending on length and cable cross-section}
+    \item The reactance of a low-voltage cable is about a third of its resistance in the problem above; on overhead lines the ratio is closer to one. A residential rooftop installation is 3 to \qty{10}{\kilo\watt}, so a few houses can reach the limit at the end of a long street.
+  \end{itemize}
+\end{magnitudes}
+
+\begin{towardgrid}
+The static plan of the table has two reference cases and one tap setting. The question now is how much of it can be made adaptive. Voltage measurements at the meters allow tap changers and inverters to be commanded from a measured state, instead of from the worst case. That is the practical meaning of a ``smart grid'' for the DSO, and it is where flexibility meets voltage. The price is a new dependency on communications and on data (\cref{chap:ai-and-cyber}). Even with coordination, the fastest actions must stay local, because the central loop takes seconds to minutes and a cloud passing over a street takes seconds. The settings of the inverters, a $Q(U)$ curve or a Volt-Watt limit, are the local safety net, and the central controller moves the curves, not the voltage (\cref{chap:converter-stability}).
+
+The shape of the load is changing under the planners' feet. Heat pumps raise the cold-weather peak and make it more sensitive to temperature, because their performance falls as it gets colder. Electric vehicles add an evening load, and rooftop solar removes the midday one. Historical regression on the last ten years is therefore no longer enough, and the best forecasts combine a model of the physics (temperature, daylight) with the measured behaviour of each class of customer.
+
+Planning also has to deal with uncertainty. The hosting limit depends on how generation and load coincide, and a deterministic worst case (no load, full sun) is conservative. \emph{Stochastic} hosting-capacity methods run many scenarios of load and weather and fix a capacity that is respected with a given probability, and smart-meter data lets planners replace assumptions with measurements. \todo{check: stochastic hosting capacity methods, for example Monte Carlo, discussed in Bollen and Hassan 2011 and EPRI work} A hosting capacity is not a fixed fact of nature but the outcome of settings (inverter curves, tap positions), rules (the voltage band) and market choices (who pays for reinforcement). Making it dynamic, by monitoring the voltage and commanding the inverters, is the way flexibility and the network meet, and also the way energy communities (\cref{chap:storing-and-sharing}) and electric vehicles can share a feeder without breaking it. The next chapter turns to a different limit of the converter age: instabilities that arise from the control loops of the converters themselves.
+\end{towardgrid}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item M.~H.~J. Bollen and F. Hassan, \emph{Integration of Distributed Generation in the Power System}, Wiley-IEEE Press, 2011.
+  \item W.~H. Kersting, \emph{Distribution System Modeling and Analysis}, CRC Press, 4th ed., 2017.
+  \item H.~L. Willis, \emph{Power Distribution Planning Reference Book}, CRC Press, 2nd ed., 2004 (load curves, coincidence and diversity).
+  \item T. Gönen, \emph{Electric Power Distribution Engineering}, CRC Press, 3rd ed., 2014 (voltage regulation).
+  \item T. Hong and S. Fan, ``Probabilistic electric load forecasting: a tutorial review'', \emph{International Journal of Forecasting}, 32(3), 2016.
+  \item R.~J. Hyndman and G. Athanasopoulos, \emph{Forecasting: Principles and Practice}, OTexts, 3rd ed., 2021, open access at otexts.com/fpp3.
+  \item RTE, \emph{Bilan prévisionnel de l'équilibre offre-demande d'électricité en France} and \emph{Futurs énergétiques 2050}, rte-france.com. \todo{check: titles and editions}
+  \item ENTSO-E and ENTSOG, \emph{Ten-Year Network Development Plan: scenarios report}, entsoe.eu. \todo{check: edition}
+  \item ENTSO-E, \emph{European Resource Adequacy Assessment (ERAA)}, entsoe.eu. \todo{check: edition}
+  \item EN 50160, \emph{Voltage characteristics of electricity supplied by public electricity networks}. \todo{check: current edition}
+  \item EN 50549-1, \emph{Requirements for generating plants to be connected in parallel with distribution networks}. \todo{check: title and edition}
+  \item VDE-AR-N 4105, \emph{Generators connected to the low-voltage network: technical minimum requirements for the connection to and parallel operation with the low-voltage distribution network}. \todo{check: title and edition}
+  \item IEEE 1547-2018, \emph{Standard for interconnection and interoperability of distributed energy resources with associated electric power systems interfaces}.
+  \item ANSI/IEEE C57.15, \emph{Standard requirements, terminology and test code for step-voltage regulators}. \todo{check: title and edition}
+  \item K. Turitsyn, P. Šulc, S. Backhaus and M. Chertkov, ``Options for control of reactive power by distributed photovoltaic generators'', \emph{Proceedings of the IEEE}, 99(6), 2011. \todo{check: exact reference}
+  \item J. Smith, M. Rylander, L. Rogers and R. Dugan, ``It's all in the plan: tools and strategies to help utilities proactively plan for solar PV'', \emph{IEEE Power and Energy Magazine}, 13(2), 2015. \todo{check: exact reference}
+\end{itemize}

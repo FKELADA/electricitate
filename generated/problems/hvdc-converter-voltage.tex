@@ -1,0 +1,14 @@
+% Generated from content/problems/hvdc-converter-voltage.yaml. Do not edit.
+\begin{workedexample}{A thyristor bridge as rectifier and inverter}\label{pb:hvdc-converter-voltage}
+A six-pulse thyristor bridge is fed through its transformer with $U_\mathrm{L} = 170\,\mathrm{kV}$ line-to-line. Find its DC voltage with a firing angle of $\alpha_\mathrm{f} = 15\,^\circ$. At the other end of the line, an identical bridge must hold ${U}_{\mathrm{inv}} = -210\,\mathrm{kV}$ as an inverter: what firing angle does it need? The DC line has a loop resistance of $R = 10\,\Omega$ and carries $i = 2\,\mathrm{kA}$: how much power does it lose?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the rectifier's DC voltage.
+\item[(b)] Find the inverter's firing angle.
+\item[(c)] Find the losses of the DC line.
+\end{enumerate}
+\solution
+\pbstep{The bridge follows the largest line voltage, delayed by the firing angle. (\eqr{six-pulse-converter})}{{U}_{\mathrm{d}} = \frac{3\cdot\sqrt{2}}{\pi}\cdot{U_\mathrm{L}}\cdot\cos\left({\alpha_\mathrm{f}}\right)}{{U}_{\mathrm{d}} = \frac{3\cdot\sqrt{2}}{\pi}\cdot{170\,\mathrm{k}\mathrm{V}}\cdot\cos\left({0.262\,\mathrm{rad}}\right)}{{U}_{\mathrm{d}} = 222\,\mathrm{k}\mathrm{V}}
+\pbstep{A negative average voltage with the same current direction means inversion. (\eqr{six-pulse-converter})}{\alpha_{\mathrm{f},\mathrm{inv}} = \cos^{-1}\left(\frac{{{U}_{\mathrm{inv}}}\cdot\pi}{3\cdot\sqrt{2}\cdot{U_\mathrm{L}}}\right)}{\alpha_{\mathrm{f},\mathrm{inv}} = \cos^{-1}\left(\frac{\left(-210\,\mathrm{k}\mathrm{V}\right)\cdot\pi}{3\cdot\sqrt{2}\cdot{170\,\mathrm{k}\mathrm{V}}}\right)}{\alpha_{\mathrm{f},\mathrm{inv}} = 2.73\,\mathrm{rad}}
+\pbstep{Joule losses in the conductors. (\eqr{joule-power})}{{p}_{\mathrm{loss}} = {R}\cdot{{i}}^{2}}{{p}_{\mathrm{loss}} = {10\,\Omega}\cdot{{2\,\mathrm{k}\mathrm{A}}}^{2}}{{p}_{\mathrm{loss}} = 40\,\mathrm{M}\mathrm{W}}
+\pbcheck{About 222 kV, 156° and 40 MW. Real stations put several bridges in series (two per twelve-pulse group) to reach ±500 kV or more; at 2 kA a ±500 kV bipole carries 2 GW and loses 2 \% in this line.}
+\end{workedexample}
