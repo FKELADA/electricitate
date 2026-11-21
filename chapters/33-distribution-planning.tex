@@ -9,7 +9,7 @@ A grid is built for the largest load it will ever carry and operated, minute by 
 
 \begin{center}
 \small
-\begin{tabular}{@{}p{2.8cm}p{4.4cm}p{5.2cm}@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}LL@{}}
 \toprule
 Horizon & Question it answers & Typical method \\
 \midrule
@@ -19,7 +19,7 @@ Weeks to months & Maintenance, fuel, hydro management & Calendar and weather sce
 One to ten years & Adequacy, reinforcement of networks & Reference conditions, probabilistic simulation \\
 Decades & Where to invest & Scenarios of economy, electrification and climate \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{center}
 
 Two kinds of operator meet two kinds of difficulty. A transmission operator has the load in large, smooth lumps: a region or a country, measured every few seconds. A distribution operator has thousands of feeders, each serving a few hundred customers, most of them without a measurement of their own. The first problem is mainly one of weather, the second one of statistics. They are taken in that order.
@@ -109,7 +109,7 @@ The table shows how the budget can be shared. It is illustrative and not any ope
 
 \begin{center}
 \small
-\begin{tabular}{@{}lrr@{}}
+\begin{tabularx}{\linewidth}{@{}L>{\raggedleft\arraybackslash}p{2.2cm}>{\raggedleft\arraybackslash}p{2.2cm}@{}}
 \toprule
 Step & Peak load, no generation & Light load, full solar \\
 \midrule
@@ -121,7 +121,7 @@ LV feeder & $-6.0$ & $+3.0$ \\
 \midrule
 \textbf{Voltage at the customer, \% of nominal} & \textbf{92.5} & \textbf{108.5} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{center}
 
 Both end values are inside 90 to 110 per cent, with margins of 2.5 and 1.5 points. The plan is a compromise: raising the busbar helps the peak and hurts the light-load case. The DSO checks it at two reference points, the winter peak and the sunny minimum of the previous section, and the same two-sided budget limits the hosting capacity of a feeder.

@@ -218,17 +218,18 @@ The field flux obeys a first-order equation with time constant \sym{openCircuitT
   \centering
   \caption{What each model order treats as algebraic or frozen, and what it can show.}
   \label{tab:model-levels}
-  \begin{tabular}{p{0.07\textwidth}p{0.2\textwidth}p{0.15\textwidth}p{0.25\textwidth}p{0.2\textwidth}}
-    \hline
+  \small
+  \begin{tabularx}{\linewidth}{@{}lLLLL@{}}
+    \toprule
     Order & Algebraic (fast) & Frozen (slow) & Shows & Does not show \\
-    \hline
+    \midrule
     8 & none & none & everything below, plus stator transients and DC offset & nothing within the model \\
     6 & stator flux & none & damper action, subtransient effects & stator transients \\
     5, 4 & stator flux, some dampers & none & the two-axis dynamics & some damper effects \\
     3 & stator flux, all dampers & none & the field's slow drift, the voltage regulator, voltage control & damping from dampers, fast control \\
     2 & stator flux, all dampers & field flux & first swing, angle & the regulator, the field's drift, damping \\
-    \hline
-  \end{tabular}
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
 The consequences for a study follow from the table.

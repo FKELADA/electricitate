@@ -34,6 +34,9 @@
 \RequirePackage{enumitem}
 \RequirePackage{longtable}
 \RequirePackage{booktabs}
+\RequirePackage{tabularx}
+% Tables fill the text width: \begin{tabularx}{\linewidth}{@{}lLL@{}}, L = ragged-right flexible column.
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
 \RequirePackage{etoolbox}
 \RequirePackage{tikz}
 \RequirePackage{pgfplots}
@@ -42,7 +45,9 @@
 \RequirePackage{marginnote}
 \RequirePackage[most]{tcolorbox}
 \RequirePackage[backend=biber,style=authoryear-comp,maxcitenames=2]{biblatex}
-\RequirePackage{url}
+\RequirePackage{xurl}% URLs may break at any character
+% Let a line stretch a little rather than run into the margin (hyphenated compounds, long names).
+\setlength{\emergencystretch}{1.5em}
 \RequirePackage[colorlinks,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
 \RequirePackage[nameinlink,noabbrev]{cleveref}
 \AddToHook{cmd/appendix/after}{\crefalias{chapter}{appendix}}
@@ -94,6 +99,8 @@
 \newcommand{\eqtitle}[1]{\registrycheck{eq}{#1}\csuse{eqtitle@#1}}
 % \eqr{id}: reference to its number ("equation (6.3)")
 \newcommand{\eqr}[1]{\cref{eq:#1}}
+% \eqnum{id}: its number alone ("(6.3)"), for table cells
+\newcommand{\eqnum}[1]{\labelcref{eq:#1}}
 % \eqn{id}: displayed and numbered the first time; later displays repeat its number
 \newcommand{\eqn}[1]{\registrycheck{eq}{#1}%
   \ifcsdef{eqshown@#1}%

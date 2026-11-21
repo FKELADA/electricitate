@@ -30,16 +30,17 @@ A three-phase fault is symmetrical. The others are not, and they are computed fr
 The four shunt faults, with the equations of \cref{chap:three-phase-tools} that give the current when a fault impedance $Z_\mathrm{f}$ is present, are these. In the standard, the voltage that drives each of them is the equivalent source $c\,U_\mathrm{n}/\sqrt{3}$ in place of the pre-fault phase voltage.
 
 \begin{center}
-\begin{tabular}{@{}p{3.2cm}p{4.6cm}p{5.4cm}@{}}
-\hline
-Fault & Sequence networks & Current \\
-\hline
-Three-phase & positive & \eqr{initial-short-circuit-current}; with $Z_\mathrm{f}$, \eqr{three-phase-fault-impedant} \\
-Phase-to-phase & positive and negative in series & \eqr{pp-fault-impedant} \\
-Phase-to-earth & positive, negative and zero in series & \eqr{slg-fault-current}; with $Z_\mathrm{f}$, \eqr{slg-fault-impedant} \\
-Two-phase-to-earth & positive in series with negative in parallel with zero & \eqr{dlg-fault-impedant} \\
-\hline
-\end{tabular}
+\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}L>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{1.7cm}@{}}
+\toprule
+Fault & Sequence networks & Bolted & With $Z_\mathrm{f}$ \\
+\midrule
+Three-phase & positive only & eq.~\eqnum{initial-short-circuit-current} & eq.~\eqnum{three-phase-fault-impedant} \\
+Phase-to-phase & positive and negative in series & & eq.~\eqnum{pp-fault-impedant} \\
+Phase-to-earth & positive, negative and zero in series & eq.~\eqnum{slg-fault-current} & eq.~\eqnum{slg-fault-impedant} \\
+Two-phase-to-earth & positive, then negative in parallel with zero & & eq.~\eqnum{dlg-fault-impedant} \\
+\bottomrule
+\end{tabularx}
 \end{center}
 
 The standard computes the largest current of each type, with the voltage factor $c_\mathrm{max}$, for the equipment, and the smallest, with $c_\mathrm{min}$, for the relays. \todo{check: IEC 60909-0 gives the initial symmetrical currents I''\_k3, I''\_k2, I''\_k2E and I''\_k1, with c\_max and c\_min} Calculations for equipment use \emph{bolted} faults. Relays must also see the \emph{impedant} ones, through an arc or through the soil. A fault resistance of \qty{10}{\ohm} cuts the current of a \qty{20}{\kilo\volt} bus, with the data of the worked example of \cref{chap:three-phase-tools}, from \qtyrange{6}{10}{\kilo\ampere} to about \qty{1}{\kilo\ampere}. One of hundreds of ohms, such as a tree or a conductor on dry ground, leaves less than the load current of a feeder: the case of the high-impedance faults. The protection that sees them is the subject of \cref{chap:protection-digital}.
@@ -131,16 +132,17 @@ A network that is partly cable, as in this example, can be run in this way as lo
 \fig{fig-neutral-earthing-options}
 
 \begin{center}
-\begin{tabular}{@{}p{2.1cm}p{3.2cm}p{2.4cm}p{3cm}p{2.6cm}@{}}
-\hline
+\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{@{}lLLLL@{}}
+\toprule
 Earthing & Earth-fault current & Healthy phases & The arc & Protection \\
-\hline
+\midrule
 Solid & kA, as the three-phase fault & about 1.0 to 1.4 times & persistent & simple, fast tripping \\
 Resistance & hundreds of A, chosen & up to $\sqrt{3}$ & persistent, damped & overcurrent, selective \\
 Isolated & capacitive, a few A to hundreds of A & $\sqrt{3}$ & self-extinguishing if small & voltage, directional \\
 Compensated & a few A to tens of A, residual & $\sqrt{3}$ & self-extinguishing, even if large & wattmetric, transient \\
-\hline
-\end{tabular}
+\bottomrule
+\end{tabularx}
 \end{center}
 
 Practice differs by country, and it changes. In France the \qty{20}{\kilo\volt} networks are earthed through an impedance that limits the earth-fault current, and the overhead networks are moving to compensated neutral. \todo{check: neutral earthing of the French 20 kV distribution, by impedance limiting to 300 A (overhead) or 1000 A (cable), and the conversion of rural overhead networks to compensated neutral by Enedis} In Germany, medium-voltage networks are mostly compensated, with some low-resistance earthing in the cities, \todo{check: share of compensated and low-resistance networks in German MV} and the Nordic countries have extensive compensated or isolated networks. \todo{check: Norway, Sweden and Finland MV practice} In the United Kingdom, resistance earthing is common at \qty{11}{\kilo\volt} and \qty{33}{\kilo\volt}, with solid earthing at \qty{132}{\kilo\volt} and above. In North America, distribution feeders have a multi-grounded neutral conductor, which is solid earthing, and industrial plants use resistance. \todo{check: UK MV practice and North-American multi-grounded four-wire distribution}

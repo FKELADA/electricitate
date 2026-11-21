@@ -29,12 +29,12 @@ The second classification is what decides the dynamics. A synchronous machine br
 
 \begin{table}[ht]
 \centering
-\small
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{@{}p{3.1cm}p{2.4cm}p{2.4cm}p{2.1cm}p{2.4cm}p{3.2cm}@{}}
-\hline
+\footnotesize
+\renewcommand{\arraystretch}{1.2}\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.7cm}LLLLL@{}}
+\toprule
 Technology & Capacity factor & Dispatchable & Grid interface & Inertia constant & Ramp capability \\
-\hline
+\midrule
 Coal & \qty{40}{}--\qty{70}{\percent} & yes & synchronous & high (4--\qty{9}{\second}) & slow, a few per cent of rating per minute \\
 Gas, combined cycle & \qty{40}{}--\qty{60}{\percent} & yes & synchronous & medium to high & medium, 2--\qty{5}{\percent} per minute \\
 Gas turbine (open cycle) & \qty{5}{}--\qty{30}{\percent} & yes & synchronous & low to medium & fast, minutes to full load \\
@@ -44,8 +44,8 @@ Wind & \qty{25}{}--\qty{45}{\percent} onshore, \qty{40}{}--\qty{55}{\percent} of
 Solar PV & \qty{10}{}--\qty{25}{\percent} & no, curtailable only & converter & none unless emulated & follows the sun \\
 Geothermal & \qty{70}{}--\qty{90}{\percent} & yes, mostly base load & synchronous & medium & slow \\
 Batteries & not a source & yes, within their energy & converter & none unless emulated & very fast, milliseconds to seconds \\
-\hline
-\end{tabular}
+\bottomrule
+\end{tabularx}
 \caption{Typical characteristics of the main generation technologies.}
 \label{tab:generation-comparison}
 \end{table}

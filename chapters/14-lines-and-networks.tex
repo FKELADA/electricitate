@@ -223,7 +223,7 @@ Each method suits a different network and a different question, as the following
 
 \begin{center}
 \small
-\begin{tabular}{@{}p{2.6cm}p{2.2cm}p{3.2cm}p{4.2cm}@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2cm}LL@{}}
 \toprule
 Method & Iterations, typical & Cost per iteration & Typical use \\
 \midrule
@@ -233,7 +233,7 @@ Fast decoupled & 6 to 10 & two triangular solves (factors reused) & many cases: 
 DC power flow & 1 (linear) & one solve & markets, N$-$1 screening, flow-based coupling \\
 Backward--forward sweep & 3 to 10 & one pass over the branches & radial distribution feeders \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{center}
 
 All the methods give reactive power and voltage magnitudes, except the DC power flow, which does not. Gauss--Seidel is slow when R/X is near 1, the fast decoupled method does not suit that case, the DC power flow ignores resistance, and Newton--Raphson and the sweep handle it. The rule of thumb that follows: Newton--Raphson when the question is exact and the grid is meshed, fast decoupled when thousands of nearly identical cases must be run on a high-voltage grid, DC when only active flows matter, and the sweep when the grid is a tree with high resistance.

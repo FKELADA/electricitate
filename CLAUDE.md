@@ -9,11 +9,12 @@ The encyclopedia is the source of truth for content. The book adds order, transi
 | Command | What it does |
 |---|---|
 | `node tools/export.mjs` | Regenerates `generated/` (registry, problems, figures, notation, timeline, chapter list) and the adaptation packs `build/sources/NN-<chapter>.md`. Needs `npm ci` done in the encyclopedia. Creates stubs for new chapters of `book.yaml`. |
+| `node tools/figures.mjs [fig-id …]` | Renders the encyclopedia's drawn figures (React SVG) to `generated/img/<id>.pdf` with headless Chrome; no id = all. A drawing without its PDF prints as "[Drawing …: export pending]". Run it for new drawings, then `export` again. |
 | `node tools/check.mjs` | Book rules LaTeX can't check: every encyclopedia page placed, no parachuted equation, references and ids valid |
 | `latexmk` | Builds `build/main.pdf` (LuaLaTeX + biber, see `.latexmkrc`) |
 | `cd build && TEXINPUTS="..;" lualatex registry-test.tex` | Typesets every equation, derivation, figure and problem of the registry (after `export`), to catch syntax LaTeX doesn't accept |
 
-TeX Live 2026 is at `C:\texlive\2026`. Before committing: `node tools/export.mjs && node tools/check.mjs && latexmk`, with `grep '^!' build/main.log` empty. Re-run `export` whenever the encyclopedia changes, and commit `generated/`.
+TeX Live 2026 is at `C:\texlive\2026`. Before committing: `node tools/export.mjs && node tools/check.mjs && latexmk`, with `grep '^!' build/main.log` empty and no `\deffig{…}{…}{}` (figure with no file) left in `generated/figures.tex`; render missing drawings with `tools/figures.mjs` first. Re-run `export` whenever the encyclopedia changes, and commit `generated/`.
 
 ## Where things are
 

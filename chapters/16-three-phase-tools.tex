@@ -167,16 +167,16 @@ With the sequence impedances neglecting resistance, $X_1 = X_2$, and the fault b
   \caption{The four shunt faults as connections of the sequence networks.}
   \label{tab:fault-types}
   \small\renewcommand{\arraystretch}{1.35}
-  \begin{tabular}{@{}p{2.6cm}p{4.6cm}p{2.6cm}p{2.6cm}@{}}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}L>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{1.9cm}@{}}
     \toprule
-    Fault & Networks involved & Current with a fault impedance & Healthy phase \\
+    Fault & Sequence networks & Current, with $Z_\mathrm{f}$ & Healthy phases \\
     \midrule
-    Three-phase & positive & \eqr{three-phase-fault-impedant} & none \\
-    Phase-to-earth & positive, negative and zero in series & \eqr{slg-fault-impedant} & \eqr{slg-healthy-phase-voltage} \\
-    Phase-to-phase & positive and negative in series & \eqr{pp-fault-impedant} & unchanged \\
-    Two-phase-to-earth & positive, then negative in parallel with (zero + $3Z_\mathrm{f}$) & \eqr{dlg-fault-impedant} & up to 1.5 times \\
+    Three-phase & positive only & eq.~\eqnum{three-phase-fault-impedant} & none \\
+    Phase-to-earth & positive, negative and zero in series & eq.~\eqnum{slg-fault-impedant} & eq.~\eqnum{slg-healthy-phase-voltage} \\
+    Phase-to-phase & positive and negative in series & eq.~\eqnum{pp-fault-impedant} & unchanged \\
+    Two-phase-to-earth & positive, then negative in parallel with (zero + $3Z_\mathrm{f}$) & eq.~\eqnum{dlg-fault-impedant} & up to 1.5 times \\
     \bottomrule
-  \end{tabular}
+  \end{tabularx}
 \end{table}
 
 \fig{fig-fault-current-vs-z0}

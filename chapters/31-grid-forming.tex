@@ -29,10 +29,10 @@ The table below sets the two side by side.
 
 \begin{center}
 \small
-\begin{tabular}{@{}p{2.8cm}p{4.9cm}p{4.9cm}@{}}
-\hline
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.4cm}LL@{}}
+\toprule
  & Grid-following & Grid-forming \\
-\hline
+\midrule
 Seen from the grid & Current source (Norton) & Voltage source (Thévenin) \\
 Angle from & A PLL measuring the grid voltage & A power or energy balance (droop, VSM, dVOC, matching) \\
 First reaction to a frequency change & None until measured, then by control (tens to hundreds of milliseconds) & Immediate, through the angle, as a rotor \\
@@ -41,8 +41,8 @@ Fault current & Clipped near rated current, easy to control & Limited by a virtu
 Inertia & Only synthetic, after measurement & Emulated, with an inertia set by the control law (derived later in this chapter), if energy is available behind the DC link \\
 Black start, islands & No & Yes \\
 Maturity & Decades, everywhere & Growing quickly; first large plants since about 2020 \\
-\hline
-\end{tabular}
+\bottomrule
+\end{tabularx}
 \end{center}
 
 \subsection{Strength and inertia}
@@ -292,5 +292,5 @@ Grid-following remains the right choice for most solar and wind plants on a stro
   \item Energy Systems Integration Group (ESIG), \emph{Grid-Forming Technology in Energy Systems Integration}, 2022.
   \item N. Hatziargyriou et al., ``Definition and classification of power system stability, revisited and extended'', \emph{IEEE Transactions on Power Systems}, 36(4), 2021.
   \item National Grid ESO, \emph{GC0137: Minimum specification required for provision of GB grid forming (GBGF) capability}, 2022. \todo{check: title and date}
-  \item G2ELin, an open-access power-system linearisation and EMT simulation tool that implements the four grid-forming laws above: \texttt{https://github.com/FKELADA/G2ELin}.
+  \item G2ELin, an open-access power-system linearisation and EMT simulation tool that implements the four grid-forming laws above: \url{https://github.com/FKELADA/G2ELin}.
 \end{itemize}

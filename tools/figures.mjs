@@ -26,7 +26,9 @@ const encImport = (p) => import(pathToFileURL(join(ENC, 'node_modules', p)).href
 const { createServer } = await encImport('vite/dist/node/index.js')
 const server = await createServer({ root: ENC, logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' })
 // React itself is externalised by Vite's SSR: load the same copy from the encyclopedia.
-const encRequire = createRequire(join(ENC, 'package.json'))
+// Vite writes Windows paths with an upper-case drive letter, and Node caches modules by path
+// string: with "c:\" here, components and renderer get two Reacts and hooks (useId) fail.
+const encRequire = createRequire(join(ENC, 'package.json').replace(/^[a-z]:/, (d) => d.toUpperCase()))
 const { createElement } = encRequire('react')
 const { renderToStaticMarkup } = encRequire('react-dom/server')
 const { content } = await server.ssrLoadModule('/src/lib/content.ts')

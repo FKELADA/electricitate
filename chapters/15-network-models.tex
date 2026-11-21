@@ -113,16 +113,16 @@ It is typically above \qty{99}{\percent} for large transformers, and its maximum
 Since the magnetising current is small, the parallel branch can be moved to the primary terminals (the \emph{approximate}, or cantilever, circuit) with little error. For network studies it can be dropped altogether, and the transformer is a series impedance $R + \mathrm{j}X$, usually with $X \gg R$ for a power transformer. This is the model of the power flow of \cref{chap:lines-and-networks}, and of short-circuit and stability calculations.
 
 \begin{center}
-\begin{tabular}{ll}
-\hline
+\begin{tabularx}{\linewidth}{@{}LL@{}}
+\toprule
 Study & Model \\
-\hline
+\midrule
 Efficiency, no-load behaviour, losses & T or approximate circuit \\
 Short-circuit currents, voltage drop & series impedance \\
 Power flow, stability (phasors) & series impedance, ratio in per unit \\
 Inrush, ferroresonance, lightning & non-linear EMT model with core saturation \\
-\hline
-\end{tabular}
+\bottomrule
+\end{tabularx}
 \end{center}
 
 \subsection{Taps and phase shifters}

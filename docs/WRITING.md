@@ -20,6 +20,8 @@ The book is the linear, printed edition of the encyclopedia in `../Encyclopedia-
 | Same, with its registry derivation in a box ending on the numbered result | `\derive{faraday-coil}` | |
 | Inline formula | `\eqi{ohm-law}` | |
 | Reference to an equation's number | `\eqr{ohm-law}` → “equation (5.2)” | |
+| Same, number only, in a table cell | `eq.~\eqnum{ohm-law}` → “eq. (5.2)” | `\eqr` in a narrow column |
+| A table | `\begin{tabularx}{\linewidth}{@{}lLL@{}}` with `\toprule`/`\midrule`/`\bottomrule` (`L` = flexible ragged-right column) | fixed `p{…cm}` widths that add up to more than the text width (about 11.8 cm), `l` columns holding sentences |
 | Its name | `\eqtitle{ohm-law}` | |
 | Worked example (generated, with the site's numbers) | `\problem{sliding-bar}` (refer to it with `\cref{pb:sliding-bar}`) | rewriting the problem |
 | Figure (floats) | `\fig{fig-faraday-ring}` (refer with `\cref{fig:fig-faraday-ring}`) | |
