@@ -32,14 +32,24 @@ const figures = readdirSync('content/figures')
   .flatMap((f) => yaml.load(readFileSync(join('content/figures', f), 'utf8')))
   .filter((f) => f.component && (only.length === 0 || only.includes(f.id)))
 
-const flags = ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--virtual-time-budget=6000']
+// Each worker reuses its own Chrome profile. Without --user-data-dir, every launch leaves a
+// throwaway profile (HeadlessChrome*, scoped_dir*) of ~0.2 GB in the system temp folder.
+const flags = (worker) => [
+  '--headless=new',
+  '--disable-gpu',
+  '--hide-scrollbars',
+  '--virtual-time-budget=6000',
+  '--no-first-run',
+  '--disable-component-update',
+  `--user-data-dir=${resolve(out, `chrome-profile-${worker}`)}`,
+]
 const unescape = (s) => s.replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
 
-async function one(f) {
+async function one(f, worker) {
   const url = `${base}/#/figure/${f.id}`
-  const { stdout } = await run(chrome, [...flags, '--dump-dom', url], { maxBuffer: 64 * 1024 * 1024 })
+  const { stdout } = await run(chrome, [...flags(worker), '--dump-dom', url], { maxBuffer: 64 * 1024 * 1024 })
   const m = /<pre id="fig-check"[^>]*>([\s\S]*?)<\/pre>/.exec(stdout)
-  if (shots) await run(chrome, [...flags, '--window-size=900,900', `--screenshot=${resolve(out, `${f.id}.png`)}`, url])
+  if (shots) await run(chrome, [...flags(worker), '--window-size=900,900', `--screenshot=${resolve(out, `${f.id}.png`)}`, url])
   if (!m || m[1] === 'pending') return { id: f.id, issues: [{ type: 'no-report' }] }
   return JSON.parse(unescape(m[1]))
 }
@@ -47,8 +57,8 @@ async function one(f) {
 const results = []
 const queue = [...figures]
 await Promise.all(
-  Array.from({ length: 4 }, async () => {
-    for (let f = queue.shift(); f; f = queue.shift()) results.push(await one(f))
+  Array.from({ length: 4 }, async (_, worker) => {
+    for (let f = queue.shift(); f; f = queue.shift()) results.push(await one(f, worker))
   }),
 )
 results.sort((a, b) => b.issues.length - a.issues.length || a.id.localeCompare(b.id))
