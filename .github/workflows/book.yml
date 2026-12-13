@@ -18,13 +18,13 @@ jobs:
   pdf:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: xu-cheng/latex-action@v3
+      - uses: actions/checkout@v7
+      - uses: xu-cheng/latex-action@v4
         with:
           working_directory: book
           root_file: main.tex
           latexmk_use_lualatex: true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: book-pdf
           path: book/build/main.pdf
@@ -36,7 +36,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: book-pdf
       - name: Replace the PDF of the book-draft release
