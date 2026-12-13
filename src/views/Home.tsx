@@ -9,6 +9,8 @@ import type { PartId } from '../lib/types'
 import { NotFound, TYPE_LABEL } from './common'
 
 const ROMAN = ['I', 'II', 'III', 'IV']
+// Built by .github/workflows/book.yml from book/ and attached to the book-draft release.
+const BOOK_PDF = 'https://github.com/FKELADA/electricitate/releases/download/book-draft/electricitate-book-draft.pdf'
 
 function counts(part: PartId) {
   return {
@@ -85,6 +87,11 @@ export function Home() {
           <h3>Labs</h3>
           <p>Instant labs for intuition, and real Python notebooks running in your browser for the numbers.</p>
           <a href="#/labs">All labs →</a>
+        </div>
+        <div>
+          <h3>The book</h3>
+          <p>The same content read in order, from amber to the modern grid, as a printable PDF. Draft edition: rebuilt from this site&apos;s registry at every change of the book.</p>
+          <a href={BOOK_PDF}>Download the draft edition (PDF) →</a>
         </div>
       </section>
     </div>

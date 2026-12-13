@@ -1,14 +1,22 @@
 # Checks every push and pull request: the same commands as before committing locally.
 # The content tests enforce the notation and derivation rules of the registry.
+# A push to main that passes is published to GitHub Pages (https://fkelada.github.io/electricitate/).
+# Changes to book/ only are left to book.yml.
 name: CI
 
 on:
   push:
     branches: [main]
+    paths-ignore: ['book/**']
   pull_request:
+    paths-ignore: ['book/**']
 
 permissions:
   contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   check:
@@ -24,3 +32,21 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    if: github.event_name == 'push'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

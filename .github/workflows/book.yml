@@ -1,0 +1,49 @@
+# Builds the book (book/, LuaLaTeX) when it changes and publishes the PDF as the asset of the
+# "book-draft" release, which the site's home page links to. book/generated/ is committed
+# (node tools/export.mjs, run locally), so only TeX is needed here.
+name: Book
+
+on:
+  push:
+    branches: [main]
+    paths: ['book/**', '.github/workflows/book.yml']
+  pull_request:
+    paths: ['book/**', '.github/workflows/book.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: book
+          root_file: main.tex
+          latexmk_use_lualatex: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: book-pdf
+          path: book/build/main.pdf
+
+  release:
+    if: github.event_name != 'pull_request'
+    needs: pdf
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: book-pdf
+      - name: Replace the PDF of the book-draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mv main.pdf electricitate-book-draft.pdf
+          gh release view book-draft > /dev/null 2>&1 || gh release create book-draft --prerelease --title "Book, draft edition" --notes "Electricity, from amber to the modern grid: draft edition, rebuilt at every change of the book."
+          gh release upload book-draft electricitate-book-draft.pdf --clobber
