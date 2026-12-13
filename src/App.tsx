@@ -135,7 +135,7 @@ export default function App() {
         </PageRoutes>
       </main>
       <footer className="footer">
-        Encyclopedia Electricitate · written by Fadi Kelada · {content.pages.length} pages written, {content.planned.length} planned, {content.equations.length} equations, {content.problems.length} problems
+        Encyclopedia Electricitate · written by Fadi Kelada · {content.pages.length} pages written, {content.planned.length} planned, {content.equations.length} equations, {content.problems.length} problems · v{__APP_VERSION__} · {import.meta.env.PROD ? 'production' : 'development'}
       </footer>
     </HashRouter>
   )

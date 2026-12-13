@@ -1,7 +1,7 @@
 {
   "name": "encyclopedia-electricitate",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "Encyclopedia Electricitate: an interactive, graph-shaped encyclopedia of electricity with live equations, worked problems and labs",
   "scripts": {
