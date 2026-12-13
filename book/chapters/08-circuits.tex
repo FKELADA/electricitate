@@ -1,0 +1,116 @@
+\chapter{Kirchhoff and circuits in time}
+\label{chap:circuits}
+
+Part I followed the discovery of the electric and magnetic fields and ended with Maxwell's equations, which hold the whole of the theory. Part II turns to what engineers built on it. The first step is a modest one: to stop following fields point by point and to treat a circuit as a handful of components joined by wires, each described by a single relation between a voltage and a current. Two rules, due to Gustav Kirchhoff, say how such components combine. Faraday's law and the conservation of charge, met in earlier chapters, give both of them. With the rules in hand, the chapter writes the first differential equations of the book: one for a resistor in series with an inductor, and one for a resistor, an inductor and a capacitor.
+
+\section{Two rules for any circuit}
+
+\dated{1845}In 1845 Gustav Kirchhoff was a student at the University of Königsberg, in his early twenties, in the circle of the physicist Franz Neumann. He wanted to know how current distributes itself in a conductor that branches, and he found two rules that needed nothing but Ohm's idea (\cref{chap:ohm-and-joule}). His 1845 note dealt with currents spreading through plates; the full statement for networks of wires followed in 1847.
+\todo{check: 1845 paper on current in a plane or circular disc; 1847 paper as the full network statement; Kirchhoff's age (born 1824)}
+
+The first rule is about junctions. Current flowing into a point of the circuit must flow out again: charge is neither created nor stored there. The second is about loops. Walking around any closed path of a circuit and adding up the voltage differences met on the way, we end where we started, at the same potential, so the sum is zero.
+
+Kirchhoff went on to other things. With Robert Bunsen he founded spectroscopy around 1859, showing that each element has its own spectral lines, and the same year he stated the law of thermal radiation that led to the black-body problem and, later, to quantum theory.
+\todo{check: dates 1859--1860 for the Kirchhoff--Bunsen spectroscopy and for Kirchhoff's law of thermal radiation}
+
+\subsection{The current law}
+
+The two laws are older than Maxwell's equations, but in this book they are consequences of them. They are known as KCL for the current law and KVL for the voltage law.
+
+Charge conservation is the continuity equation (\eqr{continuity}, met in \cref{chap:the-pile}). Integrated over a small volume around a node of the circuit, it gives the current law. Wires carry current in, and the node is a point where charge cannot accumulate (a capacitor plate is a component, not a node), so what flows in equals what flows out.
+
+\derive{kcl}
+
+Each current is counted positive when it leaves the node, and the sum runs over every wire attached to it.
+
+\subsection{The voltage law}
+
+Faraday's law in integral form (\eqr{faraday-integral}, \cref{chap:faraday-induction}) relates the circulation of the electric field around a closed path to the changing flux through it. If no changing magnetic flux links the loop outside the components themselves, the right-hand side is zero. The circulation then splits into one voltage drop per component.
+
+\derive{kvl}
+
+The law fails when that assumption fails. A loop pierced by a changing flux, for example the secondary of a transformer or a long loop of wire near a lightning strike, has a non-zero circulation. In a circuit this is usually handled by drawing the effect of the flux as an inductor: the loop is then back to a lumped circuit, where the voltage law holds again with the extra element included. This is what the next section does. At high frequencies or over long distances even this picture breaks down, and a distributed model is needed, the subject of \cref{chap:heaviside-telegraph}.
+
+\subsection{Solving a network}
+
+With Ohm's law (\eqr{ohm-law}) for each resistor, a circuit with $b$ branches has $b$ unknown currents. The current law provides independent equations at the nodes, the voltage law one per independent loop, and together they give exactly $b$ linear equations. Solving a network is solving a linear system. That is the whole method, and it is what a computer does for a grid with thousands of nodes.
+
+\fig{kirchhoff-node-loop}
+
+Applying the two laws to the simplest arrangements gives the rules every student learns. Resistors carrying the same current add their voltages, by the voltage law, so in series their resistances add.
+
+\derive{series-resistance}
+
+Resistors sharing the same voltage add their currents, by the current law, so in parallel the inverses of their resistances add.
+
+\derive{parallel-resistance}
+
+A series pair across a voltage \sym{voltage} splits it in proportion to the resistances. This is the voltage divider, used in everything from sensors to measurement transformers.
+
+\derive{voltage-divider}
+
+\problem{series-parallel-network}
+
+\section{The RL circuit: electrical inertia}
+
+\Cref{chap:faraday-induction} described Faraday's iron ring. Its primary winding was an RL circuit: a battery, a switch, and a winding with its own resistance and inductance. When the switch closes, the current does not jump to the value that Ohm's law predicts. It rises, quickly at first, then more and more slowly. Every relay, every motor winding and every transformer being energised does the same.
+
+Going around the loop, the voltage law (\eqr{kvl}) holds once the changing flux has been tidied away inside the inductor, where it appears as the voltage of \eqr{inductor-voltage}. Take a DC source \sym{sourceVoltage}, a resistance \sym{resistance} and an inductance \sym{inductance} in series.
+
+\fig{fig-rl-circuit}
+
+\derive{rl-ode}
+
+This is a first-order linear differential equation. Dividing by \sym{resistance} shows a time constant.
+
+\derive{rl-time-constant}
+
+The solution, starting from zero current, is the following.
+
+\derive{rl-step-response}
+
+After one time constant the current has reached 63\,\% of its final value; after five, more than 99\,\%. The inductor behaves as inertia does in mechanics: it opposes any change in the current, and the time constant says how long the change takes.
+
+\problem{rl-switch-on}
+
+\lab{rl-notebook}{Solve the same equation numerically in Python and compare it with the exact solution. Change the time step and watch the numerical method go wrong.}
+
+\section{The RLC circuit: the electrical oscillator}
+
+Add a capacitor (\cref{chap:measuring-a-force}) to the RL circuit and something new appears: the circuit can ring. Energy sloshes back and forth between the magnetic field of the inductor and the electric field of the capacitor, and the resistor slowly turns it into heat. The same equation describes a mass on a spring with friction, a pendulum, and, as \cref{chap:stability} shows, the oscillations of whole power grids.
+
+Let \sym{charge} be the charge on the capacitor, so that $\sym{current} = \mathrm{d}\sym{charge}/\mathrm{d}t$. With the capacitor's relation between charge and voltage (\eqr{capacitor-def}), the voltage law gives the equation of the series circuit.
+
+\fig{fig-rlc-circuit}
+
+\derive{rlc-ode}
+
+Free solutions, those with no source, are looked for in the form $\mathrm{e}^{st}$. Substituting gives the characteristic equation $\sym{inductance}\,s^2 + \sym{resistance}\,s + 1/\sym{capacitance} = 0$. Its roots are written with two numbers, the natural frequency and the damping ratio.
+
+\derive{rlc-natural-frequency}
+
+\derive{rlc-damping-ratio}
+
+In terms of these, the roots are
+\[
+  s_{1,2} = -\sym{dampingRatio}\,\sym{naturalFrequency} \pm \sym{naturalFrequency}\sqrt{\sym{dampingRatio}^2 - 1}.
+\]
+If \sym{dampingRatio} is less than 1 the roots are complex: the circuit oscillates at $\sym{naturalFrequency}\sqrt{1-\sym{dampingRatio}^2}$ with an amplitude that decays as $\mathrm{e}^{-\sym{dampingRatio}\,\sym{naturalFrequency}\,t}$. If \sym{dampingRatio} is 1 or more, the circuit returns to rest without oscillating.
+
+\problem{rlc-critical-damping}
+
+\lab{rlc-explorer}{Explore how the response of the series circuit changes with its three components.}
+
+\begin{towardgrid}
+A power system is a circuit with a very large number of nodes (the buses) and branches (the lines and transformers). Writing the current law at every bus and Ohm's law on every branch gives the network equations, whose structure depends only on how the buses are connected: this is the idea of the network as a graph (\cref{chap:lines-and-networks}). With alternating currents the same two laws hold for phasors (\cref{chap:complex-numbers-phasors}) and the unknowns are complex. The nonlinear version, where loads are given in power rather than current, is the power-flow problem solved daily by system operators.
+
+The two numbers of the RLC circuit, the natural frequency and the damping ratio, are the most important in power-system dynamics. Each oscillation mode of a network thousands of kilometres across is characterised by an eigenvalue $s = -\sym{dampingRatio}\,\sym{naturalFrequency} \pm \mathrm{j}\,\sym{naturalFrequency}\sqrt{1-\sym{dampingRatio}^2}$, exactly like this three-component circuit (\cref{chap:stability}).
+\end{towardgrid}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item G. Kirchhoff, ``Ueber den Durchgang eines elektrischen Stromes durch eine Ebene, insbesondere durch eine kreisförmige'', \emph{Annalen der Physik und Chemie}, 64 (vol.\ 140 in the continuous numbering), 1845.
+  \item G. Kirchhoff, ``Ueber die Auflösung der Gleichungen, auf welche man bei der Untersuchung der linearen Vertheilung galvanischer Ströme geführt wird'', \emph{Annalen der Physik und Chemie}, 72, 1847.
+  \item G. Kirchhoff and R. Bunsen, ``Chemische Analyse durch Spectralbeobachtungen'', \emph{Annalen der Physik und Chemie}, 110, 1860.
+\end{itemize}

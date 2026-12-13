@@ -1,0 +1,19 @@
+% Generated from content/problems/condenser-excitation.yaml. Do not edit.
+\begin{workedexample}{How hard must a condenser be excited?}\label{pb:condenser-excitation}
+\figinline{fig-condenser-vcurve}
+A $S_\mathrm{b} = 100\,\mathrm{MVA}$ synchronous condenser at $U_\mathrm{L} = 11\,\mathrm{kV}$ has a direct-axis synchronous reactance of $Z_{\mathrm{pu},\mathrm{d}} = 1.8$ per unit on its own rating. It spins with no turbine and its losses are neglected. What is its reactance in ohms? What internal EMF, as a phase-to-neutral voltage, must the field current produce for it to deliver its full ${Q}_{1} = 100\,\mathrm{Mvar}$ to the grid? And what EMF lets it absorb ${Q}_{2} = -30\,\mathrm{Mvar}$ instead?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the base impedance.
+\item[(b)] Find the synchronous reactance in ohms.
+\item[(c)] Find the internal EMF needed to deliver the full rating.
+\item[(d)] Find the internal EMF when absorbing the given power.
+\end{enumerate}
+\solution
+\pbstep{The impedance that draws the base power at the base voltage. (\eqr{base-impedance})}{Z_\mathrm{b} = \frac{{{U_\mathrm{L}}}^{2}}{{S_\mathrm{b}}}}{Z_\mathrm{b} = \frac{{{11\,\mathrm{k}\mathrm{V}}}^{2}}{{1\times10^{8}\,\mathrm{VA}}}}{Z_\mathrm{b} = 1.21\,\Omega}
+\pbstep{Per unit back to ohms. (\eqr{per-unit-impedance})}{{Z}_{\mathrm{d}} = {Z_{\mathrm{pu},\mathrm{d}}}\cdot{Z_\mathrm{b}}}{{Z}_{\mathrm{d}} = {1.8}\cdot{1.21\,\Omega}}{{Z}_{\mathrm{d}} = 2.18\,\Omega}
+\pbstep{Phase voltage of the grid. (\eqr{line-voltage-star})}{U = \frac{{U_\mathrm{L}}}{\sqrt{3}}}{U = \frac{{11\,\mathrm{k}\mathrm{V}}}{\sqrt{3}}}{U = 6.35\,\mathrm{k}\mathrm{V}}
+\pbstep{The EMF that makes the machine deliver the full reactive rating. (\eqr{condenser-reactive-power})}{E_{\mathrm{q},1} = {U}+\frac{{{Q}_{1}}\cdot{{Z}_{\mathrm{d}}}}{3\cdot{U}}}{E_{\mathrm{q},1} = {6.35\,\mathrm{k}\mathrm{V}}+\frac{{1\times10^{8}\,\mathrm{var}}\cdot{2.18\,\Omega}}{3\cdot{6.35\,\mathrm{k}\mathrm{V}}}}{E_{\mathrm{q},1} = 17.8\,\mathrm{k}\mathrm{V}}
+\pbstep{A negative reactive power is absorbed; the EMF falls below the grid voltage. (\eqr{condenser-reactive-power})}{E_{\mathrm{q},2} = {U}+\frac{{{Q}_{2}}\cdot{{Z}_{\mathrm{d}}}}{3\cdot{U}}}{E_{\mathrm{q},2} = {6.35\,\mathrm{k}\mathrm{V}}+\frac{\left(-3\times10^{7}\,\mathrm{var}\right)\cdot{2.18\,\Omega}}{3\cdot{6.35\,\mathrm{k}\mathrm{V}}}}{E_{\mathrm{q},2} = 2.92\,\mathrm{k}\mathrm{V}}
+\pbcheck{About 1.21 Ω and 2.18 Ω; the phase voltage is 6.35 kV. Delivering 100 Mvar needs an EMF of about 17.8 kV, 2.8 times the grid voltage (1 + x\_d, for a rating equal to the base), and absorbing 30 Mvar one of 2.9 kV, 0.46 times it.}
+\pbcheck{The field current, and with it the EMF, has to nearly triple to go from floating to full output: this is why a condenser has a heavy exciter, and why the over-excited limit is a thermal limit of the field and the stator.}
+\end{workedexample}

@@ -1,0 +1,184 @@
+\chapter{Grids of converters}
+\label{chap:converter-grids}
+
+The previous chapter looked at blackouts and at the long work of restoring a grid from nothing. It was written about events that have happened. This chapter opens the last part of the book, which looks forward, and it starts from the most direct consequence of the chapters on converters: if more and more of the sources are converters, what remains of the grid when the synchronous machines are gone? Three subjects follow. The first is the grid made only of converters, and the four services that the machines once gave without being asked. The second is a family of semiconductors, silicon carbide and gallium nitride, that makes faster and smaller converters possible. The third is a device built on them, the solid-state transformer, which replaces a block of iron by converters and a small transformer at a much higher frequency.
+
+\section{A grid without synchronous machines}
+
+\subsection{An old assumption}
+
+Every power-system textbook written before 2010 assumes that the grid is made of synchronous machines, and that the converters at its edge are small enough to be followers (\cref{chap:grid-forming}). The machines gave the grid its frequency, its voltage and its stiffness, without being asked. The question here is what remains if the machines go: a grid where, at some hours or all the time, every source is a converter.
+
+Small systems have gone first. On King Island, in Bass Strait, Hydro Tasmania ran wind, solar, a battery, a flywheel and diesel sets together, and for periods stopped the diesel altogether. \todo{check: King Island Renewable Energy Integration Project (Hydro Tasmania), about 2010; diesel-off operation, components and ratings} On Kauai, in Hawaii, the island utility has operated for periods on solar and batteries only. \todo{check: KIUC, Kauai, periods of operation without synchronous generators, with grid-forming battery inverters; dates}
+
+Larger grids have raised their limits step by step. Ireland and Northern Ireland allow instantaneous shares of non-synchronous generation of about three-quarters of demand, and aim higher. \todo{check: EirGrid DS3 programme, limit raised to 75 \% (March 2022, not 2021) and target of 95 \%} South Australia has met all of its demand from wind and solar for short periods, with synchronous condensers installed to keep a minimum short-circuit level. \todo{check: South Australia at 100 \% of demand from wind and solar (including rooftop PV) around October 2021; synchronous condensers at Davenport and Robertstown (ElectraNet, 2021)} Great Britain's operator has set itself the goal of running the whole system carbon-free, at least for some hours, which means without gas-fired machines. \todo{check: NESO ambition of zero-carbon operation in 2025}
+
+None of these large systems runs without any synchronous machine at all: a few units, or condensers, are kept for the services described below. The research and the field tests of recent years ask what it takes to remove them. \todo{check: U.S. DOE UNIFI consortium (2022) for grid-forming specifications; AEMO's engineering roadmap to 100 \% renewables, 2022}
+
+\fig{fig-machine-services}
+
+Four services came free with the machines. In a grid of converters each one must be provided on purpose.
+
+\subsection{Inertia}
+
+After a loss of power the frequency moves at the rate given by the swing relation, \eqr{rocof} of \cref{chap:synchronous-machine}. With no machine, the inertia constant \sym{inertiaConstant} is whatever the converters' control and their energy source provide. A grid-forming converter shows an inertia through the filter on its power measurement, \eqi{virtual-inertia-droop} (\cref{chap:grid-forming}), but a filter is only a control law. Behind it must stand energy. The DC link of the converter holds only a few milliseconds of rated power, from \eqr{dc-link-time-constant} of \cref{chap:power-electronics}, so the energy must come from further back: a battery, the rotor of a wind turbine, the headroom of a solar plant (\cref{chap:renewables-storage}).
+
+The worked example below sizes an island of \qty{25}{\mega\volt\ampere}. To keep the fall of frequency under \qty{0.5}{\hertz\per\second} after a loss of \qty{3}{\mega\watt}, the units together must show $H = \qty{6}{\second}$, which requires a filter of about \qty{0.33}{\hertz} and an energy of \qty{18}{\mega\joule}. It is a small price in cells, if the converters are big enough to deliver it.
+
+\fig{fig-island-rocof}
+
+\problem{inverter-island-inertia}
+
+\subsection{Synchronising torque}
+
+Two machines stay in step because of the slope of their power-angle curve. If a rotor drifts ahead, the electrical power it delivers rises and brakes it back. That slope is the synchronising coefficient, \eqr{synchronizing-coefficient} of \cref{chap:stability}. It comes from the physics of the machine and its reactance.
+
+A converter has no rotor and no physical angle to hold. Its angle is whatever its control integrates. A droop makes it behave in the same way: the frequency is lowered when the power rises, and the angle is the integral of the frequency, so the same feedback appears. The unit keeps in step because its control law says so. This is a property to be designed and tested, and its bandwidth must be well below that of the voltage and current loops under it (\cref{chap:converter-stability}). The thesis of F.~Kelada shows that when several grid-forming units are close to one another, high droops can produce slow, poorly damped oscillations between them (\cref{fig:thesis-gfl-gfm-sources} gives the two source models that the thesis compares).
+
+\subsection{Fault current}
+
+A synchronous machine gives five to eight times its rating in a short circuit, for a fraction of a second, with no control. The semiconductors of a converter tolerate only about 1.1 to 1.5 times, and so the fault current of an all-inverter grid is of the order of the load current. \todo{check: converter short-circuit current about 1.1--1.5 pu; synchronous machine 5--8 pu} The short-circuit ratio of a point, \eqi{short-circuit-ratio} (\cref{chap:converter-stability}), would then be at most about 1 to 1.5 for the whole fleet, since the short-circuit power is only that of the converters' current limits. A grid-following plant needs 2 to 3 or more.
+
+Protection that waits for a large current no longer sees faults (\cref{chap:protection-digital}). Operators call this \emph{system strength} and now put a minimum on it. \todo{check: AEMO ``system strength'' requirements and minimum fault levels in the National Electricity Market, 2022} The remedies are synchronous condensers (\cref{chap:low-inertia}), oversized converters, and protection based on voltage, on direction, on communication or on differential principles.
+
+\subsection{A voltage reference}
+
+A grid-following converter needs a voltage to follow, which its phase-locked loop measures. If no unit forms one, nothing is left to follow. At least some units must therefore be grid-forming. How many depends on the grid. Studies suggest a share of the order of a few tens of per cent of the converter capacity, spread so that no weak point depends on a distant unit, \todo{check: studies of the minimum share of grid-forming converters (NREL, ESIG 2022, AEMO), commonly cited from 20 to 40 \%} but the answer is a question of the network and not a single number.
+
+\subsection{Time scales}
+
+Without the slow dynamics of rotors, the dynamics that remain are those of controls, from tens of milliseconds to a second, and they overlap with one another. A phasor model, which assumes the network is in a quasi-steady state, can miss interactions that appear in the electromagnetic-transient domain (\cref{chap:electromagnetic-transients}).
+
+\fig{thesis-dynamics-timescales}
+
+\section{Wide-bandgap semiconductors}
+
+\subsection{A limit set by the crystal}
+
+Silicon has dominated electronics since the 1950s, and power electronics since the thyristor (\cref{chap:power-electronics}). A power switch must do two opposite things: block a high voltage when off, and conduct a high current with little loss when on. Both depend on a layer of lightly doped semiconductor, the \emph{drift layer}. Its thickness is set by the highest electric field that the crystal can bear before an avalanche of charge carriers starts, the \emph{critical field}. That of silicon is about \qty{0.3}{\mega\volt\per\centi\metre}. \todo{check: critical field of silicon about 0.3 MV/cm} The limit is physical, not a matter of better engineering.
+
+In a semiconductor, electrons occupy a \emph{valence band} and must gain an energy equal to the \emph{band gap} to move to the \emph{conduction band} and conduct. A wider gap means that a stronger field is needed to start the avalanche, and that fewer carriers are freed by heat. The gaps are about \qty{1.12}{\electronvolt} for silicon, \qty{3.26}{\electronvolt} for the 4H polytype of silicon carbide (SiC), \qty{3.4}{\electronvolt} for gallium nitride (GaN) and \qty{5.5}{\electronvolt} for diamond. \todo{check: band gaps Si 1.12 eV, 4H-SiC 3.26 eV, GaN 3.4 eV, diamond about 5.5 eV (Baliga; Millán et al. 2014)} The critical field is roughly \qty{2.5}{\mega\volt\per\centi\metre} for SiC, \qty{3.3}{\mega\volt\per\centi\metre} for GaN and about \qty{10}{\mega\volt\per\centi\metre} for diamond. \todo{check: critical fields 4H-SiC 2.2--3 MV/cm, GaN 3.3 MV/cm, diamond about 10 MV/cm} SiC also conducts heat about three times better than silicon, which helps to evacuate the losses. \todo{check: thermal conductivity SiC about 3.7--4.9 W/(cm K), silicon about 1.5}
+
+\subsection{From laboratory to product}
+
+SiC Schottky diodes were sold from 2001, \todo{check: first commercial SiC Schottky diode, Infineon, 2001} and SiC MOSFETs from about 2010 to 2011. \todo{check: first commercial SiC MOSFETs, Rohm 2010 and Cree 2011} The first mass-market electric car with a SiC traction inverter was the Tesla Model 3, from 2017. \todo{check: Tesla Model 3 (2017), SiC MOSFET power modules from STMicroelectronics in the inverter} GaN transistors, lateral devices grown on silicon wafers, arrived in fast chargers for phones and laptops from the late 2010s, \todo{check: GaN fast chargers on the market from about 2018--2019} and are sold for up to about \qty{650}{\volt}. \todo{check: commercial GaN power transistors rated up to about 650--700 V} Diamond remains a research subject: wafers are small and doping is hard.
+
+\subsection{Why a high field gives a thin and low-resistance layer}
+
+To block a given voltage, the electric field falls from its peak at the junction to zero across the drift layer, and the voltage is the area under that triangle. Setting the peak to the critical field gives the thickness:
+
+\derive{drift-layer-thickness}
+
+At \qty{1200}{\volt}, silicon needs about \qty{80}{\micro\metre} and SiC about \qty{10}{\micro\metre}.
+
+A thin layer also has a low resistance. The thinner it is, the shorter the path for the current, and the more heavily it can be doped, since the field rises faster, so more carriers carry the current. The two effects multiply:
+
+\derive{specific-on-resistance}
+
+The critical field enters as its cube and the blocking voltage as its square. A material with ten times the critical field of silicon has, at the same voltage, a specific on-resistance hundreds of times lower, even though its mobility is a little lower. The example below gives about \qty{150}{\milli\ohm\cm\squared} for silicon and \qty{0.5}{\milli\ohm\cm\squared} for SiC at \qty{1200}{\volt}. These are ideal limits. Real devices have other resistances (channel, substrate, contacts) and stand several times above them. \todo{check: real SiC MOSFETs at 1200 V reach a few mOhm cm$^2$, several times the ideal limit}
+
+\fig{fig-wbg-on-resistance}
+
+\problem{wbg-drift-layer}
+
+\subsection{Unipolar against bipolar}
+
+Above about \qty{600}{\volt} a silicon MOSFET has too high a resistance. \todo{check: silicon power MOSFETs competitive only up to about 600--900 V} The silicon device at \qty{1200}{\volt} is therefore the IGBT, which floods its drift layer with carriers of both signs to lower the resistance. That works, but when the device turns off the stored carriers must be removed, which makes a \emph{tail current} and slow switching losses (\cref{chap:power-electronics}). A SiC MOSFET at \qty{1200}{\volt} is unipolar: its resistance is low enough and its switching has no tail.
+
+\subsection{Switching losses and frequency}
+
+The loss of a hard-switched device, \eqi{switching-loss} of \cref{chap:power-electronics}, grows in proportion to the switching frequency. A smaller chip has smaller capacitances to charge and a shorter transition, so SiC reduces the energy per switching. The figures assumed here are \qty{2}{\milli\joule} against \qty{10}{\milli\joule} for the silicon IGBT at \qty{100}{\ampere} and \qty{600}{\volt}, which corresponds, in that equation, to a transition time falling from \qty{333}{\nano\second} to \qty{67}{\nano\second}. A given cooling limit is then reached at a frequency five times higher.
+
+\fig{fig-wbg-losses}
+
+The frequency matters for control as well, since a higher switching frequency lets the control act faster. The figure from the thesis shows the link for the inner current loop of a converter: the faster its settling time, the higher the bandwidth, and the switching frequency must be about ten times that bandwidth. The \qty{10}{\kilo\hertz} of a high-voltage converter allows a settling time near \qty{0.7}{\milli\second}, and the \qty{50}{\kilo\hertz} that a medium-voltage converter might use allows about \qty{0.14}{\milli\second}. Wide-bandgap devices push this bound up, and with it the speed of the control on which the stability of converters depends (\cref{chap:converter-stability}).
+
+\fig{thesis-switching-frequency-bandwidth}
+
+\section{The solid-state transformer}
+
+\subsection{An old device, a new idea}
+
+The transformer (\cref{chap:war-of-the-currents}) is among the most reliable machines of the grid: no moving parts, an efficiency of 99\,\% or more, a life of decades. It does one thing, which is to change an AC voltage and isolate two circuits, and it does it at the grid frequency. A \emph{solid-state transformer} (SST) does the same job through power electronics, and so can do more: regulate the voltage, supply or absorb reactive power, block the harmonics of a load from the grid, limit a fault current, and offer a DC port. The cost is a series of converters in place of a block of iron.
+
+The idea of a high-frequency link between two converters goes back to William McMurray at General Electric around 1970, \todo{check: McMurray, GE, high-frequency link converter, US patent 3,517,300 (1970)} and a ``solid-state transformer'' concept was proposed in a US study of 1980. \todo{check: W. McMurray 1970 and J. L. Brooks, ``Solid state transformer concept development'', Naval Civil Engineering Laboratory, 1980} The dual-active-bridge converter, the usual middle stage, was described by De Doncker, Divan and Kheraluwala in 1991. \todo{check: De Doncker, Divan, Kheraluwala, IEEE Trans. Industry Applications 27(1), 1991} Practical designs waited for switches that block kilovolts and switch fast, silicon carbide in particular. Huber and Kolar's history of 2016 traces how the concepts evolved. \todo{check: Huber, Kolar, IEEE Industrial Electronics Magazine 10(3), 2016}
+
+The usual SST has three stages, as in the figure. A rectifier turns the medium-voltage AC into a DC link. An inverter makes a high-frequency square wave from it. A medium-frequency (MF) transformer steps it down and isolates. A second rectifier gives a low-voltage DC bus, from which an inverter can supply \qty{50}{\hertz} AC and a DC port can supply DC loads or storage.
+
+\fig{fig-sst-chain}
+
+\subsection{Why a higher frequency makes the core smaller}
+
+The EMF equation of a winding, \eqr{transformer-emf} of \cref{chap:war-of-the-currents}, fixes how much iron a voltage needs. For a given voltage \sym{voltageRms} and number of turns \sym{turns}, the product of the frequency \sym{frequency}, the peak flux density \sym{Bpeak} and the section \sym{area} is constant. Raise the frequency and the section falls in proportion, as the figure shows: the flux needed to produce the same EMF is smaller if it changes faster, by the law of Faraday and Lenz (\cref{chap:faraday-induction}). Comparing two designs gives the ratio of their sections:
+
+\derive{transformer-area-scaling}
+
+\fig{fig-mft-core-scaling}
+
+\problem{sst-core-scaling}
+
+From \qty{50}{\hertz} to \qty{10}{\kilo\hertz} the frequency is multiplied by 200. The core is not made 200 times smaller, for two reasons. The iron losses (hysteresis and eddy currents) grow with frequency, so MF cores use nanocrystalline alloys or ferrites, which saturate at 0.5 to \qty{1.2}{\tesla} instead of \qty{1.7}{\tesla}, and run at a lower peak flux density still. \todo{check: nanocrystalline and ferrite cores for MFTs, saturation flux density about 1.2 T and 0.4--0.5 T respectively} And a transformer is more than a core: at medium voltage the insulation between the windings must withstand tens of kilovolts, in a small volume, and keep partial discharges away. In practice the gain in weight and volume is real but a factor of a few, not hundreds. \todo{check: reported mass and volume reductions of MF transformers against 50 Hz ones, order of a few to ten}
+
+\subsection{The other side of the trade}
+
+A converter loses energy at each switching, in proportion to the frequency (\eqi{switching-loss}), so the frequency cannot be raised at will. Conduction losses of the many semiconductors add to it. A good SST reaches efficiencies of 97 to 98.5\,\%, against 99\,\% or more for a conventional distribution transformer, \todo{check: SST efficiencies 97--98.5 \% against $\geq$ 99 \% for distribution transformers (Huber, Kolar 2019; She, Huang, Burgos 2013)} and each per cent is heat to evacuate from a compact enclosure.
+
+\subsection{The medium-frequency stage}
+
+In the dual active bridge, two full bridges are joined by the MF transformer and its leakage inductance. Each bridge makes a square wave. The power flows from the bridge that leads in phase to the one that lags, and its direction and size are set by the phase shift between them. This works in both directions and, with the right switching moment, with low switching losses (soft switching). Many modules are connected in series on the medium-voltage side and in parallel on the low-voltage side, since no single switch blocks 10 or \qty{20}{\kilo\volt}. The structure is modular, which also gives redundancy.
+
+\section{Toward the grid, in orders of magnitude}
+
+\begin{magnitudes}
+\begin{itemize}
+  \item Converter current in a fault: 1.1 to 1.5 times rating, against 5 to 8 for a machine.
+  \item DC-link energy: about \qty{3}{\milli\second} of rated power, against 2 to \qty{9}{\second} for a rotor.
+  \item Inertia requirement for an island: a few seconds, so an energy of a few seconds of the largest credible loss. Droop 2 to 5\,\%. Voltage loop of tens of hertz and current loops of hundreds, so a separation of about ten between loops.
+  \item A silicon IGBT module switches at 1 to \qty{3}{\kilo\hertz} in megawatt converters; a SiC one at 10 to \qty{100}{\kilo\hertz}. \todo{check: typical switching frequencies, as in the chapter on power electronics}
+  \item SiC MOSFET modules of 1.2 and \qty{1.7}{\kilo\volt} are widespread, 3.3 and \qty{6.5}{\kilo\volt} are on the market, and 10 to \qty{15}{\kilo\volt} devices have been demonstrated. \todo{check: SiC MOSFETs and modules of 3.3 kV and 6.5 kV commercial; 10--15 kV demonstrated (Wolfspeed/Cree, others)}
+  \item A fast SiC edge rises at \qty{50}{\volt\per\nano\second} or more. \todo{check: SiC dv/dt 50--100 V/ns} An inductive loop of a few tens of nanohenries then shows voltage spikes, a cable acts as a transmission line (\cref{chap:heaviside-telegraph}), and motor windings suffer, so the gate drive and layout matter as much as the chip.
+  \item A conventional \qty{16.7}{\hertz} railway transformer needs three times the section of a \qty{50}{\hertz} one at the same voltage and flux density: $50/16.7 \approx 3$. A \qty{10}{\kilo\volt} winding of 500 turns needs about \qty{560}{\centi\metre\squared} of core at \qty{50}{\hertz} and \qty{1.6}{\tesla}, and about \qty{11}{\centi\metre\squared} at \qty{10}{\kilo\hertz} and \qty{0.4}{\tesla}, in the example above.
+  \item In a data centre, a \qty{1}{\mega\watt} rack at \qty{54}{\volt} draws about \qty{18500}{\ampere}, against \qty{1250}{\ampere} at \qty{800}{\volt}: a fifteen-fold lower current, and a 220-fold lower Joule loss in the same copper, \eqi{joule-power} (\cref{chap:ohm-and-joule}).
+\end{itemize}
+\end{magnitudes}
+
+\begin{towardgrid}
+\emph{A hybrid for a long time.} The realistic path is not a step from machines to none, but a long mix, in which the share of converters at any hour rises, and synchronous machines, and the condensers that replace them, hold a shrinking but essential role. What a grid code can do is to say what must be \emph{provided}: inertia, fault current, a reference. Any technology can then compete to provide it (\cref{chap:grid-forming}, \cref{chap:low-inertia}).
+
+\emph{The next question.} If the services of machines can be replaced one by one, the grid of the future is no longer a set of machines tied by physics, but a set of software tied by agreement: tuned, tested and updated. That asks for common models, EMT-capable simulation, verified behaviour under fault and, for a very large system, the answer to a question not yet settled in practice: what happens in a system the size of a continent when the last machine is gone? The first answers are found in the chapters on low-inertia grids and microgrids (\cref{chap:low-inertia}, \cref{chap:grid-forming}).
+
+\emph{Electric vehicles.} An inverter in a car is limited by weight, cost and cooling. A SiC inverter loses less at partial load, which is where a car is driven, and so spares battery, which pays for the higher cost of the chip. \todo{check: SiC inverter efficiency gain at partial load, claimed vehicle range gain of a few per cent} The same logic applies to charging stations (\cref{chap:markets-and-new-loads}): GaN in the on-board charger, SiC in the DC fast charger.
+
+\emph{Solar and storage.} Inverters for photovoltaics and batteries (\cref{chap:renewables-storage}) use SiC to reach efficiencies above 98\,\% and to cut the size of their filters and cooling. \todo{check: SiC-based PV and storage inverters with peak efficiency above 98 \%, commonly 98.5--99 \%} A smaller filter also means a smaller energy buffer, which matters for grid-forming control, where the converter must act as a voltage source.
+
+\emph{Medium voltage.} The prize is at medium voltage, where silicon needed several levels, or many modules in series, to switch \qty{10}{\kilo\volt} at kilohertz. SiC MOSFETs at \qty{10}{\kilo\volt} and more allow simpler converters and are the enabling technology of the solid-state transformer and of medium-voltage DC networks. For transmission-level HVDC (\cref{chap:power-electronics}), silicon IGBT modules in modular multilevel converters, switching rarely, remain the standard; SiC would add cost where the frequency is not the limit. The limits of SiC are its crystals, which are hard to make, with wafers costing several times more than silicon ones, \todo{check: SiC wafer cost against silicon, several times} and its gate oxide, which limits reliability. The chip also survives a short circuit for a shorter time than a silicon one, so protection must be faster. For the grid the question is not the device alone, but whether the system gains more than the extra cost of the switch.
+
+\emph{Traction.} The first applications of the SST that paid for themselves were on the railways, where weight matters most. A locomotive at \qty{15}{\kilo\volt} and \qty{16.7}{\hertz}, as in Germany, Austria, Switzerland, Norway and Sweden, carries a transformer of several tonnes. \todo{check: 15 kV 16.7 Hz electrification in Germany, Austria, Switzerland, Norway, Sweden; 25 kV 50 Hz elsewhere} A ``power electronic traction transformer'' built by ABB was tested on a locomotive in the early 2000s, \todo{check: ABB PETT, trial on a shunting locomotive in Geneva, 2001} and several manufacturers have studied or built MF traction converters since. The gain is mass and efficiency, not control.
+
+\emph{Data centres and DC distribution.} An AI data centre receives medium-voltage AC and distributes \qty{50}{\hertz} AC to racks, with several conversions on the way (transformer, uninterruptible supply, power distribution, power supplies in each server). A DC bus avoids some of them and carries the same power at a lower current. The Open Compute Project and others studied \qty{380}{\volt} DC for years. \todo{check: 380 V DC distribution demonstrated for data centres (ETSI, Open Compute, EMerge Alliance)} In 2025 NVIDIA proposed an \qty{800}{\volt} DC architecture for racks of a megawatt, fed from the medium voltage by solid-state transformers or rectifiers, for deployment from 2027. \todo{check: NVIDIA 800 VDC architecture for AI factories, announced 2025, targeting 1 MW racks, deployment from 2027} The reasons are given with the growth of electricity demand (\cref{chap:all-electric}): rack power rises faster than copper can follow at \qty{54}{\volt}.
+
+\emph{On the grid.} On a distribution network (\cref{chap:grid-today}), an SST with a DC port could connect solar panels, batteries and charging stations without extra converters, and regulate the voltage of its low-voltage side independently of the medium-voltage side. Because it is a converter, it limits its own fault current, to about 1.5 to 2 times its rating, \todo{check: SST fault current limited to about 1.5--2 pu by the converters} instead of passing on the full short-circuit current of the grid. That is good for the breakers and hard for the protection that expects a large current. A converter is also limited in overload, whereas an oil transformer can carry well above its rating for hours thanks to its thermal mass. \todo{check: IEEE C57.91 emergency loading of oil transformers, about 150 \% for hours}
+
+\emph{What holds the SST back.} Cost comes first: a conventional transformer is cheap, and it is hard for an SST to match it. Reliability is second: a transformer has no semiconductors, an SST has hundreds, with DC-link capacitors and gate drives, and a failure must not take the whole unit with it, so modules are redundant. Third come standards and experience, since utilities have decades of loading and maintenance practice for oil transformers. The SST is therefore chosen where its extra functions or its weight are worth the price: traction, data centres, EV fast charging, and some feeder-regulation pilots.
+\end{towardgrid}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item F.~Kelada, \emph{Study of dynamics and stability in low inertia power systems with high penetration of inverter-based resources}, PhD thesis, Université Grenoble Alpes, 2024. \url{https://theses.fr/2024GRALT065}.
+  \item B.~Kroposki et al., ``Achieving a 100\% renewable grid: operating electric power systems with extremely high levels of variable renewable energy'', \emph{IEEE Power and Energy Magazine}, 15(2), 2017.
+  \item Energy Systems Integration Group, \emph{Grid-Forming Technology in Energy Systems Integration}, 2022.
+  \item AEMO, \emph{Engineering Roadmap to 100\% Renewables}, 2022. \todo{check: title and year}
+  \item J.~Matevosyan et al., ``Grid-forming inverters: are they the key for high renewable penetration?'', \emph{IEEE Power and Energy Magazine}, 17(6), 2019.
+  \item R.~Rosso, X.~Wang, M.~Liserre, X.~Lu and S.~Engelken, ``Grid-forming converters: control approaches, grid-synchronization, and future trends: a review'', \emph{IEEE Open Journal of Industry Applications}, 2, 2021.
+  \item B.~J. Baliga, \emph{Fundamentals of Power Semiconductor Devices}, Springer, 2008 (the drift-layer analysis and the specific on-resistance limit).
+  \item B.~J. Baliga, ``Power semiconductor device figure of merit for high-frequency applications'', \emph{IEEE Electron Device Letters}, 10(10), 1989.
+  \item J.~Millán, P.~Godignon, X.~Perpiñà, A.~Pérez-Tomás and J.~Rebollo, ``A survey of wide bandgap power semiconductor devices'', \emph{IEEE Transactions on Power Electronics}, 29(5), 2014.
+  \item T.~Kimoto and J.~A. Cooper, \emph{Fundamentals of Silicon Carbide Technology: Growth, Characterization, Devices and Applications}, Wiley-IEEE Press, 2014.
+  \item X.~She, A.~Q. Huang, Ó.~Lucía and B.~Ozpineci, ``Review of silicon carbide power devices and their applications'', \emph{IEEE Transactions on Industrial Electronics}, 64(10), 2017.
+  \item S.~Huber and J.~W. Kolar, ``Solid-state transformers: on the origins and evolution of key concepts'', \emph{IEEE Industrial Electronics Magazine}, 10(3), 2016.
+  \item X.~She, A.~Q. Huang and R.~Burgos, ``Review of solid-state transformer technologies and their application in power distribution systems'', \emph{IEEE Journal of Emerging and Selected Topics in Power Electronics}, 1(3), 2013.
+  \item R.~W. A.~A. De Doncker, D.~M. Divan and M.~H. Kheraluwala, ``A three-phase soft-switched high-power-density DC/DC converter for high-power applications'', \emph{IEEE Transactions on Industry Applications}, 27(1), 1991.
+  \item N.~Mohan, T.~M. Undeland and W.~P. Robbins, \emph{Power Electronics: Converters, Applications and Design}, Wiley, 3rd ed., 2003.
+  \item NVIDIA, ``Why scaling AI compute performance requires a new power architecture'' (800~VDC architecture), NVIDIA technical blog, 2025. \url{https://blogs.nvidia.com/blog/800-vdc-power-architecture-ai-factory}
+\end{itemize}

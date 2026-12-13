@@ -1,0 +1,18 @@
+% Generated from content/problems/heat-pump-electricity.yaml. Do not edit.
+\begin{workedexample}{A heat pump on a cold day}\label{pb:heat-pump-electricity}
+On a design day at ${\Theta}_{\mathrm{c}} = 263\,\mathrm{K}$ outside, a house needs ${P}_{\mathrm{th}} = 8\,\mathrm{kW}$ of heat. Its heat pump feeds underfloor heating at ${\Theta}_{\mathrm{h}} = 308\,\mathrm{K}$ and reaches ${\eta}_{\mathrm{C}} = 45\,\%$ of the Carnot limit. What is that limit, the heat pump's actual coefficient of performance and its electrical power? With old radiators that need water at ${\Theta}_{\mathrm{h},2} = 328\,\mathrm{K}$, what electrical power would it draw instead?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the Carnot limit.
+\item[(b)] Find the actual coefficient of performance.
+\item[(c)] Find the electrical power.
+\item[(d)] Find the electrical power with the hotter radiators.
+\end{enumerate}
+\solution
+\pbstep{The best any heat pump can do across this lift. (\eqr{carnot-heat-pump})}{{\mathrm{COP}}_{\mathrm{h}} = \frac{{{\Theta}_{\mathrm{h}}}}{{{\Theta}_{\mathrm{h}}}-{{\Theta}_{\mathrm{c}}}}}{{\mathrm{COP}}_{\mathrm{h}} = \frac{{308\,\mathrm{K}}}{{308\,\mathrm{K}}-{263\,\mathrm{K}}}}{{\mathrm{COP}}_{\mathrm{h}} = 6.84}
+\pbstep{The real machine reaches a fraction of it.}{\mathrm{COP} = \mathrm{COP} = \eta_\mathrm{C}\,\mathrm{COP}_\mathrm{h}}{\mathrm{COP} = {0.45}\cdot{6.84}}{\mathrm{COP} = 3.08}
+\pbstep{Electricity for the heat needed. (\eqr{cop-definition})}{{P}_{\mathrm{el}} = \frac{{{P}_{\mathrm{th}}}}{{\mathrm{COP}}}}{{P}_{\mathrm{el}} = \frac{{8\,\mathrm{k}\mathrm{W}}}{{3.08}}}{{P}_{\mathrm{el}} = 2.6\,\mathrm{k}\mathrm{W}}
+\pbstep{The limit with the hotter water. (\eqr{carnot-heat-pump})}{{\mathrm{COP}}_{\mathrm{h},2} = \frac{{{\Theta}_{\mathrm{h},2}}}{{{\Theta}_{\mathrm{h},2}}-{{\Theta}_{\mathrm{c}}}}}{{\mathrm{COP}}_{\mathrm{h},2} = \frac{{328\,\mathrm{K}}}{{328\,\mathrm{K}}-{263\,\mathrm{K}}}}{{\mathrm{COP}}_{\mathrm{h},2} = 5.05}
+\pbstep{Same fraction of the limit.}{{\mathrm{COP}}_{2} = \mathrm{COP}_2 = \eta_\mathrm{C}\,\mathrm{COP}_\mathrm{h,2}}{{\mathrm{COP}}_{2} = {0.45}\cdot{5.05}}{{\mathrm{COP}}_{2} = 2.27}
+\pbstep{Electricity with the radiators. (\eqr{cop-definition})}{{P}_{\mathrm{el},2} = \frac{{{P}_{\mathrm{th}}}}{{{\mathrm{COP}}_{2}}}}{{P}_{\mathrm{el},2} = \frac{{8\,\mathrm{k}\mathrm{W}}}{{2.27}}}{{P}_{\mathrm{el},2} = 3.52\,\mathrm{k}\mathrm{W}}
+\pbcheck{Carnot limit about 6.8, a real COP about 3.1 and 2.6 kW; with water at 55 °C, about 3.5 kW. On the coldest days the heat pumps of a whole country draw together, which sets the new winter peak the grid must meet.}
+\end{workedexample}

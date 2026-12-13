@@ -1,0 +1,186 @@
+\chapter{Modes and regulators}
+\label{chap:modes-and-regulators}
+
+The previous chapter ended with a single machine on an infinite bus, which has one oscillation and a formula for its frequency. A real grid is not like that. It has hundreds of machines, each with its own exciter, governor and stabiliser, linked by a network. This chapter first shows how the eigenvalue idea of small-signal stability is carried to such a system, so that the few modes that matter can be found, measured and acted upon. It then looks at the devices that shape those modes: the voltage regulator and its stabiliser, which act on the field of the machine, and the governor, which acts on its power.
+
+\section{Modal analysis}
+
+\subsection{From one machine to a continent}
+
+The linearised model of a large grid has hundreds or thousands of states and as many modes. Nobody can read the answer off the equations. What operators and planners need is a way to find the few modes that matter, to say how well damped they are, and to tell what to change to improve them.
+
+Computers made the eigenvalue approach possible for large systems in the 1970s and 1980s. \dated{1982}In 1982 Ignacio Pérez-Arriaga, George Verghese and Fred Schweppe published ``Selective modal analysis with applications to electric power systems''. It introduced the participation factor, a number that says how much a given state takes part in a given mode. \todo{check: Pérez-Arriaga, Verghese, Schweppe, \emph{IEEE Trans.\ PAS} 101(9), 1982, pp.\ 3117--3125; and that the participation factor is first defined there} It turned a pile of eigenvalues into something an engineer can act on: put the stabiliser where the speed participates most.
+
+\subsection{Linearise, then read the eigenvalues}
+
+The method has four steps. The first is to linearise. The system is written $\dot{\mathbf{x}} = \mathbf{f}(\mathbf{x})$, with an equilibrium $\mathbf{x}_0$, the operating point, which comes from a power flow. For small deviations the system obeys
+
+\eqn{state-space-linearisation}
+
+where $\mathbf{A}$ is the Jacobian of $\mathbf{f}$ at $\mathbf{x}_0$. This is the first method of Lyapunov, met in \cref{chap:stability}: the equilibrium is stable if all eigenvalues of $\mathbf{A}$ have a negative real part, unstable if one has a positive real part, and the test is silent if the largest real part is zero. The states are angles, speeds, fluxes and controller variables. The algebraic network equations have been eliminated.
+
+The second step is to take the eigenvalues. Each eigenvalue is a mode. Real eigenvalues are monotonic decays or drifts. Complex ones come in conjugate pairs and are oscillations:
+
+\derive{mode-eigenvalue}
+
+The imaginary part is the angular frequency of the oscillation and the real part is the decay rate, $-\zeta\omega_0$. The damping ratio \sym{dampingRatio} is thus read straight from the complex plane. A mode whose eigenvalue sits on a ray of constant damping keeps the same ratio whatever its frequency. Operators draw such rays at 5 and 10 per cent as planning thresholds. \todo{check: 5 per cent minimum and 10 per cent target as common planning criteria; they vary by operator and region}
+
+\fig{fig-eigenvalue-plane}
+
+\Cref{fig:fig-eigenvalue-plane} shows the usual picture. A few modes lie to the left of the 5 per cent line and are well damped. A local mode lies near 1 to \qty{2}{\hertz}. An inter-area mode near \qty{0.3}{\hertz} sits close to the line. A control mode lies towards the real axis. An unstable mode sits in the right half-plane, where the time response grows as $\mathrm{e}^{\sigma t}$ with $\sigma > 0$.
+
+\subsection{Eigenvectors and mode shapes}
+
+The third step uses the eigenvectors. For each eigenvalue $\underline{\lambda}_i$ there is a right eigenvector $\mathbf{v}_i$, with $\mathbf{A}\mathbf{v}_i = \underline{\lambda}_i\mathbf{v}_i$, and a left eigenvector $\mathbf{w}_i$, with $\mathbf{w}_i^{\mathsf T}\mathbf{A} = \underline{\lambda}_i\mathbf{w}_i^{\mathsf T}$. The free response is a sum of modes, each along its right eigenvector.
+
+The right eigenvector is the \emph{mode shape}: it says how the states move in that mode. For the speed states of the machines, the shape tells which machines swing against which, and with what relative amplitude and phase. In an inter-area mode, machines in one region have shapes of opposite sign to those of the machines in another. The left eigenvector says how much each state excites the mode, which in the language of control is a matter of observability and controllability.
+
+\fig{fig-mode-shapes}
+
+\subsection{Participation factors}
+
+The mode shape depends on the units of the states, so a large entry may only mean that a state is measured in small units. The fourth step, the participation factor, fixes this by combining both vectors:
+
+\eqn{participation-factor}
+
+It is the product of the $k$-th entries of $\mathbf{v}_i$ and $\mathbf{w}_i$, a dimensionless number. For each mode the factors over all states sum to 1. A state with a participation near 1 \emph{is} the mode, and one near 0 does not matter. This answers practical questions. To damp a mode, add a stabiliser on the machine whose speed participates most. To simplify a model, remove the states that participate in no mode of interest, as \cref{chap:machine-models} does.
+
+In a real study it is useful to sort the modes by the kind of state with the largest participation. The categories used in the G2ELin tool, an open linearisation and EMT tool built at G2ELab, are:
+
+\begin{itemize}
+  \item \emph{synchronisation}: rotor swing, the droop angle of a grid-forming converter, a phase-locked loop;
+  \item \emph{control}: AVR, PSS, governor, converter loops;
+  \item \emph{unit electrical}: fluxes, damper windings, filters, the DC link;
+  \item \emph{network}: bus voltages, branch currents.
+\end{itemize}
+
+\todo{check: classification as described in the G2ELin documentation, https://fkelada-g2elin-docs.static.hf.space}
+
+A mode dominated by rotor states and speeds is the classic electromechanical one. A mode of the voltage regulator is a control mode. A lightly damped one at a high frequency that involves branch currents is a network mode, and shows that a model with a dynamic network was needed. Sorting by kind also checks consistency: a phasor network combined with a dynamic stator flux gives spurious network modes.
+
+\subsection{The modes of a power system}
+
+The practical families, with frequencies in the usual ranges, are the following. \todo{check: frequency ranges from Kundur ch.~12 (local about 1--2 Hz, inter-area about 0.1--0.8 Hz, torsional about 10--50 Hz)}
+
+\begin{itemize}
+  \item \emph{Local modes}, 1 to \qty{2}{\hertz}: one plant against the rest of the system. The formula for the frequency, \eqr{electromechanical-mode}, gives the order of magnitude from the inertia and the synchronizing coefficient.
+  \item \emph{Inter-area modes}, about 0.1 to \qty{0.8}{\hertz}: groups of machines against other groups through weak ties. They are hard to damp and hard to model well, since many machines take part with similar participation.
+  \item \emph{Control modes}: exciters, governors and converter controls with poorly tuned loops. They show up as real or complex eigenvalues far from the rotor swing.
+  \item \emph{Torsional modes}: the shaft of a turbine-generator is a chain of masses, with modes at frequencies of tens of hertz. They are linked to the resonances of \cref{chap:converter-stability}.
+\end{itemize}
+
+\dated{1996}On 10 August 1996, in the break-up of the western North American grid (WSCC), recordings show a growing oscillation at about \qty{0.25}{\hertz} in the minutes before the system separated: an inter-area mode that lost its damping after a series of outages. \todo{check: WSCC 10 August 1996, about 0.25 Hz, Kosterev, Taylor and Mittelstadt, \emph{IEEE Trans.\ Power Systems} 14(3), 1999} Modal analysis of the pre-event configuration is exactly what would show the margin eroding.
+
+\subsection{Sensitivity and root locus}
+
+An eigenvalue depends on every parameter. Its sensitivity to a parameter says in which direction it moves when the parameter changes. Plotting the eigenvalue as the parameter varies, whether a gain, a time constant or a line reactance, gives the \emph{root locus}. Tuning a stabiliser is this exercise: the gain is increased until the poorly damped mode crosses the 10 per cent line, and stopped before a control mode on the same path crosses into the right half-plane. The participation factor is itself a sensitivity: it is the derivative of the eigenvalue with respect to a diagonal entry of $\mathbf{A}$, as its definition says.
+
+\subsection{The limits}
+
+The method is blind to anything outside its small-disturbance premise. A fault, the loss of a large unit, the saturation of a limiter or a protection trip is a large change, and the system may then not be in the neighbourhood of the equilibrium that the linear model describes. For such events the tools are time simulation and direct energy methods, as in \cref{chap:stability}. Eigenvalues also say nothing about how large a disturbance the system can still absorb. And the answer holds at one operating point: each loading, topology and dispatch has its own state matrix, so a study scans many.
+
+\section{Excitation systems and the voltage regulator}
+
+\subsection{Exciters}
+
+The field winding of a generator needs direct current, a few thousand amperes for a large unit. The first machines took it from a small DC generator on the same shaft, a \emph{DC exciter}. These were slow, with brushes and commutators to maintain. In the middle of the twentieth century \emph{AC exciters} replaced them: a small alternator on the shaft, whose output is rectified, sometimes in rotating diodes without brushes. Later, \emph{static exciters} took the power from the generator's own terminals through a transformer and thyristor rectifiers, with no rotating part and a response time of a few hundredths of a second. \todo{check: sequence and approximate dates of DC, AC (brushless) and static exciters; IEEE 421.5 classes DC, AC and ST}
+
+The three families are described by block diagrams in IEEE Std 421.5, first issued as a recommended practice in 1981 and revised in 1992, 2005 and 2016. \todo{check: IEEE Std 421.5 edition years} A study picks the model that matches the plant. The simplest is the one that follows.
+
+\subsection{The voltage regulator}
+
+The AVR (automatic voltage regulator) compares the terminal voltage with a reference, amplifies the error and feeds the exciter. The simplest model, a static exciter of the reduced IEEE ST1A type, is a first-order lag with a high gain:
+
+\eqn{avr-model}
+
+With \sym{avrGain} of 100 to 400 and a time constant of a few hundredths of a second, the terminal voltage stays within a fraction of a per cent of the reference. The model has limits that are not drawn. One is the ceiling voltage of the exciter, a few times rated, which a large disturbance reaches at once. The other is the minimum, which bounds the field voltage below.
+
+\fig{thesis-sm-avr}
+
+\subsection{The paradox of the fast exciter}
+
+\dated{1952}In 1952 W.~G. Heffron and R.~A. Phillips linearised a machine with a voltage regulator and found a set of constants (K1 to K6) that relate the electrical torque to the angle and to the flux. \todo{check: Heffron and Phillips, AIEE 1952, ``Effect of a modern amplidyne voltage regulator on underexcited operation of large turbine generators''} \dated{1969}In 1969 F.~P. deMello and C. Concordia explained a paradox. A fast regulator with a high gain \emph{raises} the synchronising torque, so that the machine holds on better after a large disturbance. But it can \emph{reduce the damping torque} until it becomes negative, and then the oscillations grow. They proposed to add a signal to the regulator to restore the damping: the \emph{power system stabiliser} (PSS). \todo{check: deMello and Concordia, \emph{IEEE Trans.\ PAS} 88 (1969), pp.\ 316--329}
+
+Their argument rests on a view of the electrical power after a small disturbance. It has a component in phase with the angle, which pulls the rotor back, and a component in phase with the speed, which damps it:
+
+\derive{damping-torque}
+
+The synchronising coefficient \sym{synchronizingCoefficient} sets the frequency of the oscillation, and the damping coefficient \sym{dampingCoefficient} sets the damping ratio. With a constant field flux, the classical model, there is only the first term: the machine is an undamped spring, plus whatever the dampers provide. The fast AVR holds the voltage up when the angle grows. It thus adds electrical power in step with the angle, and \sym{synchronizingCoefficient} grows. But the delays of the field and of the exciter put this power out of phase with the speed, and the damping part becomes negative. The effect is largest for a heavily loaded machine connected to a weak network by a long line. \todo{check: that negative damping from a high-gain AVR is largest for heavy load and weak connections (deMello and Concordia; Kundur ch.~12)}
+
+The frequency of the mode was given by \eqr{electromechanical-mode}. With the damping torque of \eqr{damping-torque} in hand, the damping ratio that goes with it can now be derived, as promised in the previous chapter:
+
+\derive{electromechanical-damping}
+
+The ratio grows with \sym{dampingCoefficient} and falls with inertia and with frequency. A negative damping coefficient, as the fast AVR may produce, gives a negative ratio: an oscillation that grows.
+
+\subsection{The stabiliser}
+
+\fig{fig-avr-pss-loop}
+
+The PSS (\cref{fig:fig-avr-pss-loop}) takes a measure of the rotor's speed, or of the accelerating power, or of the frequency. It passes it through a \emph{washout} filter, a high-pass that removes the steady value so that the stabiliser acts only on oscillations. Then come one or two \emph{phase-lead} stages that compensate the lag of the exciter and the field, and a gain. The output is added to the input of the AVR. The stabiliser thus creates an electrical torque in phase with the speed, that is, positive damping, at the frequency of the modes of interest, 0.2 to \qty{2}{\hertz}.
+
+\fig{thesis-sm-pss}
+
+The standard multi-band model of IEEE Std 421.5, the PSS2B, uses two inputs (speed and power) and several filter bands to cover local and inter-area modes. \todo{check: PSS2B structure, its two inputs and its filter bands, in IEEE 421.5-2005} Setting the lead needs a model of the machine, the exciter and the network at the frequency of the mode, or else a field test. A badly tuned stabiliser can do harm: too little lead gives no damping, and too much lag hurts the synchronising torque.
+
+\problem{pss-damping}
+
+\subsection{Limiters}
+
+A regulator that kept the voltage whatever happened would burn the field winding or push the machine out of step. \emph{Over-excitation limiters} reduce the field current after a delay, when it exceeds the thermal limit of the winding. \emph{Under-excitation limiters} stop the field from being reduced beyond the point at which the machine would lose synchronism or its end region would overheat. They act in the seconds to minutes after a disturbance. They are central to voltage-stability studies (\cref{chap:stability-classes}), in which the over-excitation limiter, by taking away the voltage support of the machine, is often the event that triggers a collapse. \todo{check: over-excitation limiter action as a trigger of voltage instability (Van Cutsem and Vournas 1998; Kundur ch.~14)}
+
+\section{Governors}
+
+\subsection{Droop}
+
+The governor measures the speed and adjusts the valve of the turbine, whether steam, water or gas. A governor that held the speed exactly, an \emph{isochronous} one, would in a grid with several machines fight with the others, each trying to impose its own speed. So governors are given a \emph{droop}: the speed falls slightly as the output rises.
+
+\eqn{governor-droop}
+
+A droop of 5 per cent means that a 5 per cent fall in frequency, \qty{2.5}{\hertz} at \qty{50}{\hertz}, would take the unit from no load to full load. Every unit under droop control shares a change of load in proportion to its rating divided by its droop, with no communication between them. This is \emph{primary control}. The sum of these droops, with the response of the load itself, is the network characteristic of \cref{chap:stability-classes}. After primary control the frequency has not returned to its nominal value. Secondary control, a slower loop run by the operator, does that; it is the subject of \cref{chap:low-inertia}.
+
+\fig{thesis-sm-governor}
+
+\problem{droop-sharing}
+
+\subsection{Steam, hydro and gas}
+
+The turbine dictates the speed at which the governor can act.
+
+\begin{itemize}
+  \item \emph{Steam} turbines: the valves act on steam that is stored in the boiler, the headers and the reheater. The high-pressure stage responds at once, while the reheater adds a lag of several seconds to the low-pressure stages. The power response to a valve step is a fast jump followed by a slow rise.
+  \item \emph{Hydro} turbines: the water in the penstock has inertia. Opening the gate to increase power first \emph{reduces} the power for a moment, because the water pressure at the turbine falls before the flow accelerates. This \emph{non-minimum-phase} response is why the hydro governor uses a \emph{temporary} (transient) droop, large and fast-fading, in addition to the permanent one. It prevents the governor from over-correcting while the water catches up. \todo{check: temporary droop of the order of 0.3--1.0 pu with a reset time of several seconds (Kundur ch.~3, 9)}
+  \item \emph{Gas} turbines: the models in the standard libraries combine a speed governor, a temperature limiter (the machine reduces its fuel above its exhaust temperature limit) and an acceleration limiter. At low ambient temperature the limits are slack. At high temperature the output is capped, and the unit cannot always deliver the primary reserve expected of it. \todo{check: this description of gas turbine temperature-limited response; typical gas turbine models (Rowen 1983)}
+\end{itemize}
+
+The governor loop is much slower than the exciter loop, with time constants from seconds to tens of seconds. It acts on the speed deviation, where the AVR acts on the voltage, and the two loops interact little. That is why they appear in two separate blocks of the machine model.
+
+\begin{magnitudes}
+\begin{itemize}
+  \item Local electromechanical modes: 1 to \qty{2}{\hertz}. Inter-area modes: about 0.1 to \qty{0.8}{\hertz}. Torsional modes: tens of hertz.
+  \item Planning thresholds for the damping ratio: 5 per cent as a minimum and 10 per cent as a target, depending on the operator.
+  \item Static exciter: gain \sym{avrGain} of 100 to 400, time constant of a few hundredths of a second.
+  \item Stabiliser: acts on modes of 0.2 to \qty{2}{\hertz}.
+  \item Governor droop of 5 per cent: \qty{2.5}{\hertz} of frequency change on a \qty{50}{\hertz} grid between no load and full load.
+\end{itemize}
+\end{magnitudes}
+
+\begin{towardgrid}
+Measured modes are now tracked in operation, from synchrophasors that give the frequency and damping of oscillations in real time (\cref{chap:protection-digital}). Some operators issue warnings or re-dispatch when the damping of a mode falls below a threshold. A concern for the future is that converters add new states, in their controls and in their phase-locked loops, which bring modes at frequencies with no rotor involved. These need a participation analysis too, and a model that includes them (\cref{chap:stability-classes}, \cref{chap:converter-stability} and \cref{chap:low-inertia}).
+
+Whenever a generator is replaced by an inverter-based source, the functions of this chapter must be re-created by control. Voltage regulation, damping of oscillations and frequency response are now defined as requirements in grid codes, and a converter delivers them by software (\cref{chap:low-inertia} and \cref{chap:grid-forming}). For a synchronous machine the same functions are the states that every model reduction of \cref{chap:machine-models} leaves intact. Their parameters, rather than those of the rotor, often decide the damping of the electromechanical modes of a network. The primary control described above is the first stage of the frequency response studied in \cref{chap:stability-classes}.
+\end{towardgrid}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item W.~G. Heffron and R.~A. Phillips, ``Effect of a modern amplidyne voltage regulator on underexcited operation of large turbine generators'', \emph{AIEE Transactions} 71 (1952). \todo{check: title, volume, year}
+  \item F.~P. deMello and C. Concordia, ``Concepts of synchronous machine stability as affected by excitation control'', \emph{IEEE Transactions on Power Apparatus and Systems}, 88(4), 1969. \todo{check: issue number}
+  \item I.~J. Pérez-Arriaga, G.~C. Verghese and F.~C. Schweppe, ``Selective modal analysis with applications to electric power systems, part I: heuristic introduction'', \emph{IEEE Transactions on Power Apparatus and Systems}, 101(9), 1982. \todo{check: part I and issue number}
+  \item D. Kosterev, C. Taylor and W. Mittelstadt, ``Model validation for the August 10, 1996 WSCC system outage'', \emph{IEEE Transactions on Power Systems}, 14(3), 1999.
+  \item IEEE Std 421.5, \emph{Recommended Practice for Excitation System Models for Power System Stability Studies}, 1981 (revised 1992, 2005, 2016).
+  \item P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994, chapters 8, 9 and 12.
+  \item P.~W. Sauer and M.~A. Pai, \emph{Power System Dynamics and Stability}, Prentice Hall, 1998.
+  \item J. Machowski, J.~W. Bialek and J.~R. Bumby, \emph{Power System Dynamics}, 2nd ed., Wiley, 2008.
+  \item G2ELin documentation, \url{https://fkelada-g2elin-docs.static.hf.space}.
+\end{itemize}

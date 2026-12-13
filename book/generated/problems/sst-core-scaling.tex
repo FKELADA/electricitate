@@ -1,0 +1,15 @@
+% Generated from content/problems/sst-core-scaling.yaml. Do not edit.
+\begin{workedexample}{How small is a medium-frequency core?}\label{pb:sst-core-scaling}
+The primary winding of a transformer for $U = 10\,\mathrm{kV}$ (RMS) has $N = 500$ turns. A conventional design runs at ${f}_{1} = 50\,\mathrm{Hz}$ with a peak flux density of ${\hat{B}}_{1} = 1.6\,\mathrm{T}$ in silicon steel. A medium-frequency design for a solid-state transformer runs at ${f}_{2} = 10\,\mathrm{kHz}$ and, because core losses grow with frequency, at only ${\hat{B}}_{2} = 400\,\mathrm{m}\mathrm{T}$. Find the core section of each design, and by what factor the medium-frequency core is smaller.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the core section at the lower frequency.
+\item[(b)] Find the core section at the higher frequency.
+\item[(c)] Find the factor by which the medium-frequency core is smaller.
+\end{enumerate}
+\solution
+\pbstep{EMF equation of the winding at the conventional frequency, solved for the core section. (\eqr{transformer-emf})}{{A}_{1} = \frac{{U}\cdot\sqrt{2}}{2\cdot\pi\cdot{{f}_{1}}\cdot{N}\cdot{{\hat{B}}_{1}}}}{{A}_{1} = \frac{{10\,\mathrm{k}\mathrm{V}}\cdot\sqrt{2}}{2\cdot\pi\cdot{50\,\mathrm{Hz}}\cdot{500}\cdot{1.6\,\mathrm{T}}}}{{A}_{1} = 0.0563\,\mathrm{m}^{2}}
+\pbstep{The same equation at the medium frequency. (\eqr{transformer-emf})}{{A}_{2} = \frac{{U}\cdot\sqrt{2}}{2\cdot\pi\cdot{{f}_{2}}\cdot{N}\cdot{{\hat{B}}_{2}}}}{{A}_{2} = \frac{{10\,\mathrm{k}\mathrm{V}}\cdot\sqrt{2}}{2\cdot\pi\cdot{10\,\mathrm{k}\mathrm{Hz}}\cdot{500}\cdot{400\,\mathrm{m}\mathrm{T}}}}{{A}_{2} = 0.00113\,\mathrm{m}^{2}}
+\pbstep{The ratio of sections, as a check on the two results. (\eqr{transformer-area-scaling})}{k_\mathrm{A} = \frac{{{f}_{2}}\cdot{{\hat{B}}_{2}}}{{{f}_{1}}\cdot{{\hat{B}}_{1}}}}{k_\mathrm{A} = \frac{{10\,\mathrm{k}\mathrm{Hz}}\cdot{400\,\mathrm{m}\mathrm{T}}}{{50\,\mathrm{Hz}}\cdot{1.6\,\mathrm{T}}}}{k_\mathrm{A} = 50}
+\pbcheck{About 563 cm² at 50 Hz and 11.3 cm² at 10 kHz, a factor of 50 with the default values. At equal flux density the factor would be 200, the ratio of the frequencies.}
+\pbcheck{The saving is real but not free: a medium-frequency transformer needs two or three converter stages in front of it, which cost, lose heat and can fail.}
+\end{workedexample}

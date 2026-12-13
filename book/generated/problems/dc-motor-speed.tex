@@ -1,0 +1,17 @@
+% Generated from content/problems/dc-motor-speed.yaml. Do not edit.
+\begin{workedexample}{Speed and torque of a DC motor}\label{pb:dc-motor-speed}
+A separately excited DC motor is supplied with $u = 220\,\mathrm{V}$. Its armature resistance is $R = 500\,\mathrm{m}\Omega$, its machine constant $K = 120$ and its flux per pole $\Phi = 10\,\mathrm{m}\mathrm{Wb}$. At the present load it draws $i = 40\,\mathrm{A}$. Find the EMF, the speed, the torque and the mechanical power.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the EMF of the armature.
+\item[(b)] Find the angular speed.
+\item[(c)] Find the torque.
+\item[(d)] Find the mechanical power.
+\end{enumerate}
+\solution
+\pbstep{Armature circuit (KVL). (\eqr{dc-armature})}{\mathcal{E} = {u}-{R}\cdot{i}}{\mathcal{E} = {220\,\mathrm{V}}-{500\,\mathrm{m}\Omega}\cdot{40\,\mathrm{A}}}{\mathcal{E} = 200\,\mathrm{V}}
+\pbstep{The EMF sets the speed. (\eqr{dc-machine-emf})}{\omega = \frac{{\mathcal{E}}}{{K}\cdot{\Phi}}}{\omega = \frac{{200\,\mathrm{V}}}{{120}\cdot{10\,\mathrm{m}\mathrm{Wb}}}}{\omega = 167\,\mathrm{rad}/\mathrm{s}}
+\pbstep{The current sets the torque. (\eqr{dc-machine-torque})}{T = {K}\cdot{\Phi}\cdot{i}}{T = {120}\cdot{10\,\mathrm{m}\mathrm{Wb}}\cdot{40\,\mathrm{A}}}{T = 48\,\mathrm{N}\mathrm{m}}
+\pbstep{Mechanical power of the shaft. (\eqr{rotational-power})}{p = {T}\cdot{\omega}}{p = {48\,\mathrm{N}\mathrm{m}}\cdot{167\,\mathrm{rad}/\mathrm{s}}}{p = 8\,\mathrm{k}\mathrm{W}}
+\pbcheck{About 167 rad/s, some 1600 rpm. Power check: E i = 200 V × 40 A = 8 kW, the same as T ω.}
+\pbcheck{Weaken the field (smaller Φ) and the motor speeds up for the same supply voltage: field weakening.}
+\end{workedexample}

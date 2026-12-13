@@ -1,0 +1,132 @@
+\chapter{Heaviside and the telegraph}
+\label{chap:heaviside-telegraph}
+
+Kirchhoff's laws and the circuits of the previous chapter treat a wire as a point: a current enters at one end and leaves at the other, at once. A long telegraph line is not like that. This chapter follows how engineers found out, and what they put in place of the point. Oliver Heaviside appears here rather than at the end of Part I, where his work on Maxwell's equations might have placed him, because the equations he wrote for the telegraph line are built from Kirchhoff's laws and from inductance and capacitance. They belong with the circuits, and they prepare the lines of \cref{chap:lines-and-networks}.
+
+\section{A wire is not a point}
+
+A telegraph line is a long wire, and a long wire is not a point in a circuit. Switch on a battery at one end and the other end does not respond at once: the signal takes time, and it arrives changed.
+
+\dated{1855}In the 1850s this was a commercial question. The first cables laid under the sea were meant to carry messages across the Atlantic, and the Atlantic is some three thousand kilometres wide. In 1855 William Thomson (later Lord Kelvin) treated a cable as a long conductor with resistance and with capacitance to the surrounding sea. Charge has to fill that capacitance through that resistance, and he showed that the process is diffusion, like heat spreading along a rod. The time a signal needs grows as the \emph{square} of the length: his ``law of squares''. Double the cable and the signal takes four times as long.
+
+\dated{1857}In 1857 Gustav Kirchhoff took the other limit. He studied a wire with inductance as well as capacitance, and found a wave equation. For a wire of negligible resistance the waves travel at a speed that he noted was close to that of light. This was before Maxwell's theory; it was one of the hints that electricity and light were related.
+\todo{check: Kirchhoff 1857 paper in Annalen der Physik 100; that he found a speed close to that of light, and the wire geometry he assumed}
+
+\dated{1858}The first transatlantic cable was laid in August 1858 and carried a message from Queen Victoria to the American president, which took many hours to send. The cable failed after a few weeks. Wildman Whitehouse, the company's electrician, was pushing the signal with large voltages; Thomson, who thought a sensitive receiver was the answer, had designed his mirror galvanometer for that purpose. The cable, as Thomson had predicted, smeared each pulse into a slow rise and fall, so that successive dots ran together.
+\todo{check: duration of the first message (about 16 hours), the failure after roughly three weeks, and Whitehouse's high-voltage induction coils}
+
+\dated{1866}A new cable, much better made, was laid by the \emph{Great Eastern} in 1866 and worked. By then the design rules were settled: a thick copper core to lower the resistance, careful insulation, a sensitive receiver. Thomson was knighted for his part in it.
+\todo{check: 1866 cable laid by the Great Eastern; Thomson's knighthood in 1866}
+
+Neither Thomson nor Kirchhoff had the whole picture.
+
+\section{Heaviside}
+
+\dated{1876}In 1876 Oliver Heaviside, then a young former telegraph operator, wrote down the equations that carry all four effects at once: resistance, inductance, leakage and capacitance, each spread along the line. They contain Thomson's diffusion and Kirchhoff's waves as two limits, and a third case that nobody had expected: a line that transmits signals without distortion.
+\todo{check: ``On the extra current'', Philosophical Magazine, 1876, as the first appearance; the form in the Electrician papers of 1885--87}
+
+\fig{portrait-oliver-heaviside}
+
+\begin{portrait}{Oliver Heaviside}{1850--1925}
+Oliver Heaviside was born on 18 May 1850 in Camden Town, London, into a modest family. He left school at sixteen and taught himself the rest. In 1867 he went to Newcastle and in 1869 joined the Great Northern Telegraph Company, which ran the cable to Denmark, as an operator, and he spent his free hours on electricity. He left the job in 1874 and, apart from some years in London, lived on his own and on little money, first with his parents, later in Devon, writing papers and reading everything he could find.
+\todo{check: dates of the Newcastle employment (1868 start, 1874 departure) and his later residences (Paignton, Torquay)}
+
+What he read was Maxwell's \emph{Treatise} (1873). It was hard going: the theory was spread over some twenty equations in as many unknowns, written in components, with the potentials in front and the fields hidden behind them. Heaviside decided that the potentials could go. In papers of 1884--85, in the trade journal \emph{The Electrician}, he rewrote the theory directly in terms of the electric and magnetic fields and took it down to the four vector equations that are now called Maxwell's equations (\cref{chap:maxwell}). Maxwell was dead by then; the compact form is Heaviside's. Heinrich Hertz reached the same reduction independently in 1884, and Heaviside leaned on the vector notation that J.\ Willard Gibbs was teaching at Yale, which he developed in parallel. The same energy-minded way of working led him, in 1884--85, to the flow of electromagnetic energy that John Henry Poynting had published first.
+\todo{check: Heaviside's reduction dated 1884--85; Hertz's independent version 1884; Gibbs's vector analysis (privately printed lectures 1881--84)}
+
+He was also a coiner of words. \emph{Conductance} (1885), \emph{inductance} and \emph{impedance} (1886), \emph{admittance} and \emph{permittance} (1887) and \emph{reluctance} (1888) come from him; \emph{reactance} and \emph{susceptance}, often credited to him, came from others.
+\todo{check: which of these terms are Heaviside's and their years; ``permittance'' is rarely used now}
+
+His operational calculus treated differentiation as an algebraic operator, and solved circuit and line problems with a speed and a lack of apology that scandalised mathematicians. It worked, it was later put on firm ground with Laplace transforms, and the step function that bears his name comes from it.
+
+In 1902 he and the American engineer Arthur Kennelly proposed, separately, that a conducting layer high in the atmosphere explains why radio waves follow the curvature of the Earth. It was called the Kennelly--Heaviside layer, later the ionosphere's E region; observations by Edward Appleton and others in the 1920s confirmed it.
+\todo{check: 1902 date for both Kennelly and Heaviside; Appleton's confirmation c.\ 1924}
+
+Late recognition came: Fellow of the Royal Society in 1891, an honorary doctorate from Göttingen in 1905, the first Faraday Medal of the Institution of Electrical Engineers in 1922.
+\todo{check: FRS 1891; Göttingen 1905; Faraday Medal 1922}
+He died at Torquay on 3 February 1925.
+\end{portrait}
+
+His most practical contribution concerned long telegraph and telephone lines. Starting in 1876 he studied how a signal travels along a cable with resistance, inductance, leakage and capacitance spread along its length. He found that a line distorts a signal unless its resistance, inductance, leakage and capacitance per unit length satisfy a simple relation, given as \eqr{heaviside-condition} below, and that natural cables are far from it, because they have too little inductance. His remedy was to add inductance on purpose, at intervals. Loading coils built on this idea appeared on telephone lines around 1900, from work by Michael Pupin in the United States and George Campbell at AT\&T. Heaviside took no patent and made no money from it.
+\todo{check: Heaviside's distortionless condition dated 1887; first loaded telephone lines c.\ 1900 (Pupin patent 1899, Campbell)}
+
+His quarrel with William Preece, engineer-in-chief of the British Post Office, is well documented. Preece held that inductance was a nuisance on telegraph lines and, as head of the state telegraph system, was in a position to act on that belief. Heaviside's papers on the subject, in \emph{The Electrician}, ran into Preece's opposition from 1887, and his series was later halted; he never forgave it. Both men's attitudes hardened with the years.
+\todo{check: Preece's position (Post Office engineer-in-chief from 1892, earlier chief electrician); date and circumstances of the end of Heaviside's Electrician series}
+
+\section{The line as a ladder}
+
+Cut the line into small slices of length $\Delta x$. Each slice has a series resistance $\sym{resistancePerLength}\,\Delta x$ and a series inductance $\sym{inductancePerLength}\,\Delta x$, and between the two conductors a leakage conductance $\sym{conductancePerLength}\,\Delta x$ and a capacitance $\sym{capacitancePerLength}\,\Delta x$. The line is a ladder of such slices.
+
+\fig{line-ladder}
+
+The voltage drop along a slice is the sum of the drop across its resistance and the drop across its inductance: this is the voltage law (\eqr{kvl}) with the voltage of an inductor (\eqr{inductor-voltage}). The current that leaves the slice sideways is what is lost through the leakage and what charges the capacitance: this is the current law (\eqr{kcl}) with the current into a capacitor (\eqr{capacitor-current}). Dividing by $\Delta x$ and letting it shrink to zero turns the two relations into the telegrapher's equations.
+
+\derive{telegrapher-pde}
+
+The voltage \sym{voltage} is the voltage between the two conductors at a point of the line, and the current \sym{current} flows along the line. Both depend on position and time. Many textbooks use a capital letter for the voltage and drop the primes on the per-length quantities, which are written here \sym{resistancePerLength}, \sym{inductancePerLength}, \sym{conductancePerLength} and \sym{capacitancePerLength}.
+
+The ladder is not a new law. It is Maxwell's equations applied to two conductors, with the fields summarised by the per-length values: \sym{inductancePerLength} stands for the magnetic energy stored around the conductors, \sym{capacitancePerLength} for the electric energy between them, and \sym{resistancePerLength} and \sym{conductancePerLength} for losses.
+
+Three special cases give the three historical results.
+
+\subsection{The lossless line}
+
+If \sym{resistancePerLength} and \sym{conductancePerLength} are negligible, the two equations combine into the wave equation, and disturbances travel at the following speed.
+
+\derive{line-wave-speed}
+
+In a wave moving in one direction, voltage and current keep a fixed ratio, the characteristic impedance.
+
+\derive{characteristic-impedance}
+
+For an overhead line the numbers below give a speed close to that of light (\eqi{speed-of-light}), within a few per cent. That is no coincidence. The wave travels in the air around the conductors, and the electrical constants of the air set both quantities (\cref{chap:maxwell}).
+
+\begin{magnitudes}
+\begin{itemize}
+  \item The Atlantic is some \qty{3000}{\kilo\metre} wide.
+  \item Overhead line: inductance about \qty{1}{\milli\henry\per\kilo\metre} (\cref{chap:faraday-induction}) and capacitance about \qty{11}{\nano\farad\per\kilo\metre}.
+  \item Their product is about \qty{1.1e-11}{\second\squared\per\kilo\metre\squared}, and the speed comes out near \qty{3e5}{\kilo\metre\per\second}.
+  \item The characteristic impedance is about \qty{300}{\ohm}.
+\end{itemize}
+\todo{check: typical overhead-line capacitance of about 11 nF/km and the resulting characteristic impedance near 300 ohm (real lines range from about 250 to 450 ohm depending on geometry)}
+\end{magnitudes}
+
+\problem{overhead-line-surge}
+
+\subsection{The cable}
+
+In a submarine cable the inductance and the leakage are small compared with the resistance and the capacitance. The equations then reduce to a diffusion equation, and the time for a signal to cross a length \sym{length} is of order the following, proportional to $\sym{length}^2$: Thomson's law of squares.
+
+\derive{cable-diffusion-time}
+
+\problem{long-cable-signalling}
+
+\subsection{The distortionless line}
+
+In general, a pulse sent along a lossy line decays and also changes shape, since different frequencies travel at different speeds and are attenuated differently. Heaviside saw that there is one choice for which the shape is kept.
+
+\derive{heaviside-condition}
+
+The condition says that the time constant of the series branch equals that of the shunt branch. The pulse still decays, but without changing shape, and the speed is the same for every frequency. Real cables had far too little inductance to satisfy it, so Heaviside proposed adding some.
+
+\begin{towardgrid}
+The same equations describe a power line; only the time scale changes. When a switch opens, or lightning strikes a conductor, a pulse of voltage and current leaves the point of the event and runs along the line at close to the speed of light, with the ratio \sym{characteristicImpedance} between its voltage and its current. At the end of the line, where the impedance changes, part of it is reflected. A reflected surge can add to the incoming one and stress the insulation. Surge arresters, the shielding wires at the top of towers and the design of substations all rest on this picture.
+
+The same description lies behind fault location by travelling waves, which times the arrival of the pulse at the two ends.
+\todo{check: that travelling-wave fault location is in commercial use on high-voltage lines (confirm wording)}
+
+For lines at \qty{50}{\hertz} or \qty{60}{\hertz}, a few hundred kilometres long, the same equations in their sinusoidal form give the model of the transmission line (\cref{chap:lines-and-networks}), where the effect of the length on voltage and reactive power appears.
+\end{towardgrid}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item O. Heaviside, \emph{Electrical Papers}, 2 vols., London, 1892, and \emph{Electromagnetic Theory}, 3 vols., London, 1893--1912.
+  \item O. Heaviside, ``On the extra current'', \emph{Philosophical Magazine} (1876); ``Electromagnetic induction and its propagation'', \emph{The Electrician} (1885--87), reprinted in \emph{Electrical Papers}, 1892.
+  \item W. Thomson, ``On the theory of the electric telegraph'', \emph{Proceedings of the Royal Society of London} 7 (1855).
+  \item G. Kirchhoff, ``Ueber die Bewegung der Elektricität in Drähten'', \emph{Annalen der Physik und Chemie} 100 (1857).
+  \item J. C. Maxwell, \emph{A Treatise on Electricity and Magnetism}, Oxford, 1873.
+  \item P. J. Nahin, \emph{Oliver Heaviside: The Life, Work, and Times of an Electrical Genius of the Victorian Age}, Johns Hopkins University Press, 2002.
+  \item B. J. Hunt, \emph{The Maxwellians}, Cornell University Press, 1991, ch.\ 5 (Heaviside, the telegraph and the line).
+  \item D. M. Pozar, \emph{Microwave Engineering}, Wiley, chapter on transmission-line theory.
+\end{itemize}

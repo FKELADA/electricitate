@@ -1,0 +1,15 @@
+% Generated from content/problems/pwm-inverter-dc-link.yaml. Do not edit.
+\begin{workedexample}{How high must the DC link be?}\label{pb:pwm-inverter-dc-link}
+\figinline{fig-buck-converter}
+A three-phase inverter must feed a $U_\mathrm{L} = 400\,\mathrm{V}$ grid (line-to-line) with sine–triangle PWM, keeping a modulation index of at most $m_\mathrm{a} = 0.9$ so as to stay linear with some margin. What DC-link voltage does it need?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the phase voltage.
+\item[(b)] Find its peak.
+\item[(c)] Find the DC-link voltage.
+\end{enumerate}
+\solution
+\pbstep{Phase voltage from the line voltage. (\eqr{line-voltage-star})}{U = \frac{{U_\mathrm{L}}}{\sqrt{3}}}{U = \frac{{400\,\mathrm{V}}}{\sqrt{3}}}{U = 231\,\mathrm{V}}
+\pbstep{Peak of the sinusoid. (\eqr{rms-sine})}{\hat{u} = {U}\cdot\sqrt{2}}{\hat{u} = {231\,\mathrm{V}}\cdot\sqrt{2}}{\hat{u} = 327\,\mathrm{V}}
+\pbstep{Each leg makes m\_a U\_dc / 2 at most. (\eqr{pwm-inverter-voltage})}{{U}_{\mathrm{dc}} = \frac{2\cdot{\hat{u}}}{{m_\mathrm{a}}}}{{U}_{\mathrm{dc}} = \frac{2\cdot{327\,\mathrm{V}}}{{0.9}}}{{U}_{\mathrm{dc}} = 726\,\mathrm{V}}
+\pbcheck{About 230 V, 325 V and 720 V. Real inverters on a 400 V grid run their DC links at 650 to 800 V, using third-harmonic injection (15 \% more voltage) to save some of it.}
+\end{workedexample}

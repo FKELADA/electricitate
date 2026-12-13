@@ -1,0 +1,13 @@
+% Generated from content/problems/critical-clearing.yaml. Do not edit.
+\begin{workedexample}{How long can a fault last?}\label{pb:critical-clearing}
+A generator sends ${P}_{\mathrm{m}} = 500\,\mathrm{MW}$ to a strong grid at a load angle of ${\delta}_{0} = 30\,^\circ$. Its rating is $S = 1000\,\mathrm{MVA}$, its inertia constant $H = 5\,\mathrm{s}$, and the synchronous angular speed ${\omega}_{\mathrm{s}} = 314\,\mathrm{rad}/\mathrm{s}$. A three-phase fault near the generator stops all power transfer until it is cleared, after which the line is back. Find the critical clearing angle and the critical clearing time.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the critical clearing angle.
+\item[(b)] Find the critical clearing time.
+\end{enumerate}
+\solution
+\pbstep{Equal areas for a fault with no power transfer. (\eqr{critical-clearing-angle})}{{\delta}_{\mathrm{c}} = \cos^{-1}\left(\left(\pi-2\cdot{{\delta}_{0}}\right)\cdot\sin\left({{\delta}_{0}}\right)-\cos\left({{\delta}_{0}}\right)\right)}{{\delta}_{\mathrm{c}} = \cos^{-1}\left(\left(\pi-2\cdot{0.524\,\mathrm{rad}}\right)\cdot\sin\left({0.524\,\mathrm{rad}}\right)-\cos\left({0.524\,\mathrm{rad}}\right)\right)}{{\delta}_{\mathrm{c}} = 1.39\,\mathrm{rad}}
+\pbstep{Time for the rotor to accelerate to that angle. (\eqr{critical-clearing-time})}{{t}_{\mathrm{c}} = \sqrt{\frac{4\cdot{H}\cdot{S}\cdot\left({{\delta}_{\mathrm{c}}}-{{\delta}_{0}}\right)}{{{\omega}_{\mathrm{s}}}\cdot{{P}_{\mathrm{m}}}}}}{{t}_{\mathrm{c}} = \sqrt{\frac{4\cdot{5\,\mathrm{s}}\cdot{1\times10^{9}\,\mathrm{VA}}\cdot\left({1.39\,\mathrm{rad}}-{0.524\,\mathrm{rad}}\right)}{{314\,\mathrm{rad}/\mathrm{s}}\cdot{500\,\mathrm{M}\mathrm{W}}}}}{{t}_{\mathrm{c}} = 332\,\mathrm{m}\mathrm{s}}
+\pbcheck{About 80° and 0.33 s. Transmission protection clears faults in about 0.1 s, a comfortable margin here; heavily loaded machines (larger δ0) have much less.}
+\pbcheck{Try δ0 = 50° in the lab: the critical time falls quickly.}
+\end{workedexample}

@@ -1,0 +1,219 @@
+\chapter{Major blackouts}
+\label{chap:blackouts}
+
+The preceding chapters built the vocabulary of stability, the machines and controls that keep a grid in step, and the protection that watches over it (\cref{chap:stability}, \cref{chap:stability-classes}, \cref{chap:protection-digital}). This chapter looks at the cases where all of that was not enough. It first sorts the ways in which a grid can collapse, then goes through the large blackouts since 1965 in order, and draws the few lessons that keep coming back. It then studies the Iberian blackout of 28 April 2025, which followed none of the classic patterns, and ends with what comes after any collapse: the slow rebuilding of the grid from nothing, by black start and restoration.
+
+\section{How a grid collapses}
+
+A large blackout is rare and is never caused by one thing. It is a chain: an initial event the system should have survived, a weakness found or created by the conditions of the day, and a cascade that no one stopped in time. The value of a list of blackouts lies in the pattern that emerges from it. A short typology comes first.
+
+The classification of \cref{chap:stability-classes} gives the vocabulary. \Cref{fig:fig-blackout-timeline} places the events of this chapter in time, and \cref{fig:fig-stability-tree} recalls the classes of stability.
+
+\fig{fig-blackout-timeline}
+
+\fig{fig-stability-tree}
+
+\begin{itemize}
+  \item \emph{Cascading overloads.} One line trips, its flow moves to the neighbours, one of them overloads and trips in turn, and so on. The mechanism is thermal and slow at first (minutes), and fast at the end. Protection does what it was told to do, and that is the problem.
+  \item \emph{Voltage collapse.} The grid cannot supply the reactive power that the loads and lines need, so voltages fall, motors stall, more current flows, and voltage falls further. The P--V curve and its nose show how the margin disappears (\cref{chap:stability-classes}).
+  \item \emph{Loss of synchronism.} Generators in one area swing against those in another and cannot be pulled back. The outcome depends on how long a fault lasts, as the critical clearing time shows (\cref{chap:stability}).
+  \item \emph{Frequency collapse.} The generation lost is more than the system can make up with its reserves, and the frequency falls through the thresholds where load, and then generating units, are disconnected (\cref{chap:stability-classes}).
+  \item \emph{Extreme weather and fuel.} Storms, heat waves and cold waves can strike generation, lines and demand at once, outside the assumptions of the usual $N\!-\!1$ planning.
+\end{itemize}
+
+\lab{fault-clearing}{Vary the clearing time of a fault and watch the rotor either return or run away.}
+
+\lab{pv-curve}{Load a line step by step along its P--V curve and watch the voltage margin shrink towards the nose.}
+
+\section{The events, in order}
+
+Each entry gives how the event started, then the lesson that the engineers drew from it.
+
+\dated{1965}\textbf{Northeast United States and Canada, 9 November 1965.} A protective relay on one line from the Niagara area was set to trip at a current within the line's normal loading, and tripped it. The flow moved to the other lines, which tripped in turn, and the cascade left a very large area without power. \todo{check: 1965 blackout, relay setting on a line of the Ontario/Niagara system; extent of the outage and number of people affected} \emph{Lesson}: a protection setting is a part of the system's design and must be checked against the loading it will see.
+
+\dated{1977}\textbf{New York, 13 July 1977.} A sequence of lightning strikes on lines, with breakers that did not operate as expected, led to overloads and a loss of generation. The city lost power. \todo{check: New York 13 July 1977, sequence of lightning faults, stuck breaker, loss of the Con Edison system; duration of the outage} \emph{Lesson}: breaker failure and reclosing, and the operators' ability to shed load in time to save the city, matter as much as the first event.
+
+\dated{1978}\textbf{France, 19 December 1978.} On a cold working day with high demand, a heavily loaded line tripped on overload. Without enough reactive power in the east and the north, voltages fell, other lines tripped, and finally the east of the country separated from the grid and a large part of the country lost supply. \todo{check: France 19 December 1978, line overload trip, voltage collapse, separation of the grid, duration and amount of load lost} The incident was a voltage collapse of the classic form (\cref{chap:stability-classes}) and is the origin of the hierarchical voltage control set up by EDF afterwards. \todo{check: link between the 1978 incident and EDF's secondary voltage control; sources give the control as in France from the late 1970s} \emph{Lesson}: voltage needs a plan as well as frequency.
+
+\dated{1996}\textbf{Western North America, 10 August 1996.} A growing inter-area oscillation of about \qty{0.25}{\hertz}, hot weather, heavily loaded lines and a number of line trips led to the separation of the grid into islands. \todo{check: WSCC 10 August 1996, oscillation of about 0.25 Hz and the line outages preceding it} \emph{Lesson}: damping must be monitored in operation, not only calculated in planning (\cref{chap:stability}).
+
+\dated{2003}\textbf{North America, 14 August 2003.} In Ohio, a few lines sagged into trees and tripped while loaded. At the same time, the alarm software in a control centre had stopped working and operators lacked the picture, and the neighbouring operators were not informed. \todo{check: 2003 blackout, alarm and logging software failure at FirstEnergy; line contacts with trees in Ohio; role of MISO} As the flows moved, lines tripped on zone~3 distance relays that took the load for a fault (\cref{chap:protection-digital}), and the cascade took about 50~million people off supply. \todo{check: about 50 million people in the US and Canada} \emph{Lessons}: situational awareness, vegetation management, review of zone~3 settings, and the beginning of mandatory reliability standards and of synchrophasor monitoring (\cref{chap:protection-digital}). \todo{check: US Energy Policy Act 2005, mandatory reliability standards}
+
+\textbf{Italy, 28 September 2003.} Italy was importing a large share of its demand. A line from Switzerland tripped after touching a tree, and other lines overloaded and tripped in turn. The connection lost its synchronism and Italy separated from the continent; the generation in Italy did not match its demand, the frequency fell, and the country blacked out. \todo{check: Italy 28 September 2003, Swiss line tripped (tree contact), cascade, loss of synchronism, frequency collapse; duration} \emph{Lesson}: a heavily importing area depends on its ties, and the plan for the case where they trip must be ready.
+
+\dated{2006}\textbf{Continental Europe, 4 November 2006.} A line over the river Ems in Germany was switched off on purpose, for a ship to pass, and the operators had not checked the consequence well enough. \todo{check: 4 November 2006, planned disconnection of a 380 kV line over the Ems; insufficient $N\!-\!1$ check and coordination} Lines overloaded and tripped, and the synchronous area split in three parts, with a large power deficit in the west and a surplus in the north-east. Under-frequency load shedding in the deficit area and the reduction of generation in the surplus area restored the balance, and the system was resynchronised within a short time. \todo{check: duration and extent of the 2006 split; load shed in the western area; time to resynchronise} \emph{Lessons}: coordination between operators of different countries, and the value of the automatic defence plan.
+
+\dated{2012}\textbf{India, 30--31 July 2012.} Two days in a row, the northern grid, and then the northern, eastern and north-eastern grids, collapsed. Heavy flows on weak interconnections, low frequency and a lack of frequency discipline were the context. \todo{check: India 30--31 July 2012, overdrawing by states, tripping of the 400 kV Bina--Gwalior line, and the loss of the northern, eastern and north-eastern regions} The number of people affected was larger than 600~million. \todo{check: more than 600 million people in the second event} \emph{Lesson}: discipline of the participants and a good defence plan.
+
+\dated{2016}\textbf{South Australia, 28 September 2016.} Storms brought down transmission towers, and several faults occurred within a short time. A number of wind farms reduced their output after a series of faults, because of settings in their control, and the power import over the interconnector grew, and tripped on its own protection. The island, with its high share of wind, lost synchronism with the rest and the frequency fell faster than the load shedding could act. \todo{check: South Australia 2016, tower failures, wind-farm ride-through settings (consecutive voltage dips), Heywood interconnector trip, RoCoF; AEMO final report 2017} \emph{Lesson}: converter plants must ride through faults, and low inertia makes the time to act short (\cref{chap:low-inertia}).
+
+\dated{2019}\textbf{Great Britain, 9 August 2019.} A lightning strike caused a line fault. In the next moments a gas plant and an offshore wind farm both disconnected, which was more than the reserve secured against, and the frequency fell to about \qty{48.8}{\hertz}. \todo{check: GB 9 August 2019, Little Barford and Hornsea disconnected after the lightning strike; frequency about 48.8 Hz} Low-frequency demand disconnection operated and about 1.1~million customers lost supply. \todo{check: about 1.1 million customers} \emph{Lesson}: the largest loss to cover can be two unrelated plants triggered by the same event, and the settings of plants matter.
+
+\dated{2021}\textbf{Texas, February 2021 (winter storm Uri).} The storm brought extreme cold. Gas production and plants of all types froze, and demand rose, and operators had to shed load for days to stop the frequency from falling. \todo{check: Texas February 2021, widespread generator outages in the cold, extent and duration of load shedding, number of customers, deaths; no figures without sources} \emph{Lesson}: not a cascade of the network but a failure of fuel and of plants beyond $N\!-\!1$; adequacy under extreme weather, and the winterisation of plants.
+
+\textbf{Iberian Peninsula, 28 April 2025.} The most recent event of the list is treated at length in the last section of this chapter.
+
+\section{Why: the recurring lessons}
+
+\textbf{Situational awareness.} In 2003 and in several other events, operators did not know the state of the system. State estimation, alarms and wide-area monitoring are the answer.
+
+\textbf{Vegetation.} Trees under or near lines are the starting point of two of the events above. A line that sags from heating touches a tree it cleared when cold.
+
+\textbf{Protection settings.} Relays set for the day-to-day network can contribute to the cascade, as zone~3 relays did in 2003, and as a relay set too low did in 1965.
+
+\textbf{Coordination between operators.} Disturbances cross borders and control areas faster than the phone calls. The 2006 split led to better coordination and to a joint framework for the operation of the European grid.
+
+\textbf{Defence plans.} Automatic measures reduce the blackout to a smaller event: \emph{under-frequency load shedding} (stages of load disconnected at preset frequencies), \emph{controlled islanding} (cutting the system on purpose into parts that can survive), tripping of generation in surplus areas, and \emph{emergency voltage control}.
+
+\textbf{Restoration and black start.} After a blackout the system is rebuilt from the bottom. A \emph{black-start} unit (a hydro plant, a gas turbine with a diesel engine) can start without a supply from the grid, then energise a line to a bigger plant, which then picks up the load step by step, so that frequency and voltage stay within limits. Inrush currents, voltage rise on lightly loaded lines (\cref{chap:lines-and-networks}) and the cold-load pickup limit the speed. A restoration takes hours to days. The plan for it must be written and exercised.
+
+\section{The Iberian blackout, 28 April 2025}
+
+\subsection{A sunny Monday}
+
+28 April 2025 was, in the words of the ENTSO-E Expert Panel, a typical spring day in Spain: mild, mostly sunny, with solar output similar to the days before. Renewable production rose through the morning, prices fell, and Spain's exports reached about \qty{5}{\giga\watt}. \dated{2025}At 12:33 mainland Spain and Portugal lost their entire supply, the largest blackout in Europe in two decades. A few minutes later only a handful of loads in France had noticed (about \qty{7}{\mega\watt}, and one nuclear plant tripped).
+
+Several reports exist. The Spanish government's analysis committee published its report on 17 June 2025; Red Eléctrica published its own on 18 June. The Expert Panel of ENTSO-E, the European association of transmission operators, published a factual report on 3 October 2025 and its final report, with the root causes and recommendations, on 20 March 2026. The account below follows the final report, which collected data from the operators of Spain, Portugal and France, from distribution operators, more than forty generating companies and two inverter manufacturers. All times are Central European Summer Time.
+
+It is worth saying first what the event was not. It was not a shortage of power: Spain was exporting. It was not a cyber attack: the government committee's working group found no evidence of one. And, according to the Expert Panel's simulations, it would not have been prevented by more inertia. It was a voltage problem, the opposite of the classic collapse described above: voltages that rose until the plants protected themselves by tripping.
+
+\subsection{The system that morning}
+
+\fig{fig-iberia-system}
+
+At 12:32 the south-west of Spain produced \qty{18.7}{\giga\watt} for a local demand of \qty{8.3}{\giga\watt}, \qty{12.9}{\giga\watt} of it from solar PV. The surplus flowed north and to the borders over long \qty{400}{\kilo\volt} lines: the angle between Carmona, near Seville, and S.~Llogaia, near the French border, was about \qty{80}{\degree}. Two cross-border lines were out for planned maintenance, among them the Brovales--Alqueva \qty{400}{\kilo\volt} tie between Spain and Portugal.
+
+Spain operated its \qty{400}{\kilo\volt} grid with an upper limit of \qty{435}{\kilo\volt}, wider than its neighbours (Portugal kept \qtyrange{380}{420}{\kilo\volt}). From about 10:30 the voltage became more variable and briefly approached \qty{435}{\kilo\volt}. The government committee noted that ten synchronous plants were scheduled for voltage control that day, and that the number connected was the lowest of the year. The renewable plants, under the rules then in force, ran at a \emph{fixed power factor}: they absorbed reactive power in proportion to their active power, and did not respond to the voltage.
+
+Two oscillations had also occurred. Between 12:03 and 12:08 the Iberian system swung at \qty{0.63}{\hertz}. The Expert Panel classifies it as a \emph{forced oscillation} from converter-driven instability (\cref{chap:converter-stability}), with its largest amplitude between Carmona and Almaraz, next to an inverter-based plant. Between 12:19 and 12:22 came a classic inter-area oscillation at \qty{0.2}{\hertz}, the east--centre--west mode of Continental Europe (\cref{chap:modes-and-regulators}), which the first may have helped to excite. To damp them, the operators reduced exports to France, coupled lines in the south of Spain and changed the operating mode of the HVDC link with France. It worked, but each of these measures raised the voltage: coupling lines adds their charging capacitance, and lighter flows leave lines below their natural load, where they produce reactive power (\cref{chap:network-models}). Some shunt reactors had also been switched out earlier, during low-voltage spells of the oscillations. At 12:32:00 the \qty{400}{\kilo\volt} voltages were below \qty{420}{\kilo\volt} and the oscillations had died down.
+
+\subsection{The last 85 seconds}
+
+\fig{fig-iberia-sequence}
+
+\begin{enumerate}
+  \item \textbf{12:32:00 to 12:32:57: a slow drift.} Voltages at many nodes rose. Large renewable plants in Spain reduced their output by about \qty{500}{\mega\watt} in total; because they held a fixed power factor, they also absorbed less reactive power. The net load seen from the transmission grid rose by about \qty{317}{\mega\watt}, partly from small rooftop PV inverters disconnecting on overvoltage and partly from loads that draw more at higher voltage (\cref{chap:machine-models}). Another \qty{208}{\mega\watt} of wind and solar units dropped or tripped, for reasons not established.
+  \item \textbf{12:32:57: Granada.} A \qty{400}{\kilo\volt}/\qty{220}{\kilo\volt} transformer near Granada tripped on overvoltage protection on its \qty{220}{\kilo\volt} side, disconnecting \qty{355}{\mega\watt} of PV, wind and solar-thermal plants that were also absorbing 165~Mvar. The \qty{400}{\kilo\volt} voltage there was \qty{417.9}{\kilo\volt}, below the limit. Its loss added a step to the voltage.
+  \item \textbf{12:33:16: Badajoz.} Two sets of trips at two \qty{400}{\kilo\volt} substations near Badajoz removed \qty{727}{\mega\watt} of PV and solar thermal, on overvoltage protection, at an estimated \qty{432.4}{\kilo\volt}.
+  \item \textbf{12:33:17 to 12:33:18: everywhere in the south and west.} \qty{928}{\mega\watt} of wind and solar tripped in Segovia, Huelva, Badajoz, Sevilla and Cáceres. Most trip causes could not be established; the Panel found that some plants' overvoltage settings were below the voltages they were required to withstand. In all, more than \qty{2.5}{\giga\watt} had been lost since 12:32:00, and the voltage in the south was rising sharply, dragging up Portugal's too.
+  \item \textbf{12:33:19: loss of synchronism.} With generation falling, the frequency fell and the angle to the rest of Europe grew. Spain and Portugal began to lose synchronism with the Continent. Load shedding and the defence plans of both countries operated as designed between 12:33:19 and 12:33:22, but could not save the system.
+  \item \textbf{12:33:20.473} the link to Morocco tripped on underfrequency; \textbf{12:33:21.535} the AC lines between France and Spain opened on loss-of-synchronism protection, which kept the disturbance out of the rest of Europe. The peninsula was an island, still losing generation. The RoCoF stayed within \qty{1}{\hertz\per\second} until 12:33:20.56, by which time the frequency was already near \qty{49}{\hertz}.
+  \item \textbf{12:33:23.960} the HVDC link to France, still exporting in constant-power mode, tripped. Voltage and frequency collapsed in both countries.
+\end{enumerate}
+
+\subsection{Why the voltage ran away}
+
+\fig{fig-iberia-spiral}
+
+The mechanism is a positive feedback. A plant that trips on overvoltage takes with it the reactive power it was absorbing; the voltage at the plants nearby rises; more of them trip. The size of each step is the ratio of reactive power to grid strength, given by \eqr{shunt-voltage-step} of \cref{chap:low-inertia}: the voltage change at a node, as a fraction of its voltage, is the reactive power switched divided by the short-circuit power of the grid at that node. The loss of 165~Mvar of absorption at Granada, or of the larger amounts in the next twenty seconds, was a large fraction of what a lightly loaded southern grid could take. Nothing reacted fast enough to stop it.
+
+The Panel's root cause tree lists, without ranking them:
+\begin{itemize}
+  \item the reactive power of several conventional units, under the rule (Operational Procedure 7.4) that asked them to follow a reference, reached that reference in less than \qty{75}{\percent} of the hourly samples; the rule set no requirement on dynamic behaviour and no penalty;
+  \item the renewable plants' fixed power factor, by which they did not respond to voltage, and by which any drop in their output also cut their reactive absorption;
+  \item shunt reactors switched by hand, which takes minutes; in the last episode the dispatchers had no time to act;
+  \item protection settings at some plants below the required withstand voltages, and the small margin, in Spain's wide voltage band, between the operating limit and the voltage at which generators may disconnect;
+  \item the design of voltage control in some shared local generation networks, behind the transmission connection point, not aligned with system needs;
+  \item the two oscillations and the measures taken against them, which raised the voltage.
+\end{itemize}
+
+Simulations by the Panel show that larger reactive margins could have let the system run at lower voltage and survive. The analysis of inertia shows that even a much higher inertia would not have avoided the loss of synchronism, because the cascade of generator trips removed the synchronising torque too fast. The frequency is how the collapse ended, not how it began. The rate at which it falls after a loss of power is the one given by \eqr{rocof} of \cref{chap:synchronous-machine}, which depends on the inertia; here it was the voltage, not the inertia, that decided the outcome.
+
+\subsection{Restoration}
+
+\fig{fig-iberia-restoration}
+
+Both operators started their restoration plans at once. The grid was rebuilt from two directions: \emph{top-down}, by energising lines from France (Argia--Hernani at 12:43, Baixas--Vic at 13:35) and from Morocco (from 13:04, resynchronised at 14:34 after a trip), and \emph{bottom-up}, from hydro and gas plants able to start without external supply. Several black-start attempts failed, or their islands did not hold; those areas were re-energised later from a neighbouring zone. By 15:07 all Spanish nuclear plants had external supply for their auxiliaries. At 18:36 a \qty{220}{\kilo\volt} line from Spain brought continental frequency back to Portugal; at 19:32 the southern zone, connected with Morocco, was synchronised with the northern one. The Portuguese transmission grid was fully restored at 00:22 on 29 April, the Spanish one at about 04:00: about 12 and 16 hours. The Panel noted problems with voice communication at several distribution operators and generators, and poor observability of the distribution grids used in bottom-up restoration.
+
+\subsection{Lessons of Iberia}
+
+\textbf{Voltage control must be dynamic, and everyone's job.} A grid where most of the generation sits behind converters running at a fixed power factor has lost most of its automatic voltage control. Since the incident Spain has moved to a reinforced operating mode with more synchronous units scheduled, and the procedure that lets renewable plants control voltage (PO~7.4 for asynchronous plants) has been brought into force; the Panel's recommendations go further, to automatic switching of reactive devices, requirements on dynamic reactive behaviour, and protection settings coordinated with withstand requirements across Europe. These are the themes of \cref{chap:low-inertia} and \cref{chap:grid-forming}.
+
+\textbf{A grid can fail upwards.} Textbooks teach voltage collapse; Iberia showed the opposite, a cascade of overvoltages at light load in a grid rich in cables, long unloaded lines and converters. The margin that mattered was the reactive power the system could still absorb.
+
+\textbf{Data.} Without PMUs across Europe (\cref{chap:protection-digital}) the sequence could not have been reconstructed to the millisecond; without fault recorders at many plants, the cause of most trips could not be established at all.
+
+\section{Black start and the rebuilding of the grid}
+
+\subsection{A grid that has to start from nothing}
+
+The Iberian restoration, told above, followed a method that is older than that event and is common to every large blackout. A power station needs electricity to run: pumps, fans, control systems, the excitation of the generator, the motors that open the gates of a dam. When the whole grid is down, the stations that are still intact are stuck, each waiting for a neighbour. Restoration needs a way out of that circle. A \emph{black-start unit} is a plant that can start without any outside supply and energise a dead network part by part. \dated{2017}The European network code on emergency and restoration, in force since 2017, makes the operators of each country identify such units and plan the sequence. \todo{check: Commission Regulation (EU) 2017/2196, in force December 2017; wording of the black-start definition (marked checked in the encyclopedia)}
+
+Hydro plants are the classic answer. A small battery or diesel set opens the gates and the water does the rest, so a unit can be turning and exciting within minutes (\cref{chap:power-stations}). Gas turbines and diesel sets start from their own batteries or small diesel engines. Steam plants, whether coal, gas or nuclear, cannot: their auxiliaries need tens of megawatts, a few percent of the plant's rating, and a unit that tripped hot restarts more easily than one that cooled for many hours. \todo{check: auxiliary consumption of a large steam unit, about 5--8~\% of its output, tens of MW} A nuclear plant, in particular, needs an outside supply to cool its reactor safely. After the Iberian blackout the first goal was therefore to bring external supply back to all the Spanish ones, achieved within about two and a half hours.
+
+Batteries with grid-forming inverters (\cref{chap:grid-forming}) are the new members of the family. They start in milliseconds, need no fuel and no water, and have begun to be contracted as black-start services in Great Britain and Australia. \todo{check: first commercial black-start services from grid-forming batteries (Great Britain under National Grid ESO's procurement, Australia) and the dates} The Distributed ReStart project in Great Britain, from 2020 to 2022, tested restoration from wind, solar, batteries and small hydro connected to distribution networks. \todo{check: National Grid ESO, SP Energy Networks and SSEN ``Distributed ReStart'' project, 2020--2022, results and partners}
+
+Restoration proceeds in one of two directions, or in both. \emph{Bottom-up} restoration starts from black-start units and builds islands that grow until they are joined. \emph{Top-down} restoration starts from a healthy neighbouring grid, which energises the tie lines and gives the first load. Both were used in Italy after 28 September 2003, when the country lost its connections to the continent: lines from the neighbouring countries were re-energised, Italian plants restarted, and supply was back within the day. \todo{check: Italy 2003 restoration both top-down and bottom-up, supply restored within about a day (UCTE final report; marked checked in the encyclopedia)} Both were used again in Spain and Portugal in 2025, where lines from France and Morocco were energised within an hour or two while hydro and gas plants started their islands, several of which did not hold. Portugal's transmission grid was fully restored after about 12 hours and Spain's after about 16.
+
+\fig{fig-restoration-sequence}
+
+\Cref{fig:fig-iberia-restoration}, earlier in this chapter, shows the Iberian sequence against this scheme.
+
+\subsection{The skeleton and its four limits}
+
+The plan is a sequence, written in advance. The unit is started; a \emph{cranking path} is energised, a line often of \qtyrange{110}{220}{\kilo\volt} with the least reactive power and the fewest transformers, to the auxiliaries of a large plant; that plant is restarted; the network is extended; and only then is load picked up. The skeleton is chosen for how few things can go wrong on it. Four physical limits then govern each step.
+
+\textbf{Charging power and voltage rise.} An unloaded line or cable is a capacitor, and it produces reactive power, as \eqr{line-charging-power} gives (\cref{chap:network-models}). The figure is about \qty{0.6}{\mega\var\per\kilo\metre} at \qty{400}{\kilo\volt} for an overhead line, and ten times that or more for a cable. A lone generator must absorb it, and a machine can only absorb reactive power in a limited, under-excited range. Besides, the voltage at the open end of a line is higher than at the sending end, by the factor of \eqr{ferranti-effect}.
+
+\fig{fig-ferranti-profile}
+
+The rise is about \qty{2}{\percent} on a \qty{200}{\kilo\metre} line (\qty{2.4}{\percent} for the line of the problem below) and \qty{10}{\percent} at \qty{400}{\kilo\metre}. Restoration plans energise short sections first, keep shunt reactors connected, and add load as soon as possible, because a load absorbs the reactive power that the lines produce. This is the physics that drove the voltages up in Iberia in 2025.
+
+\problem{black-start-line-energising}
+
+\textbf{Inrush of transformers.} Closing a breaker on a transformer can make its core saturate for the first cycles. The magnetising current then reaches several times the rated current, with a strong second harmonic, and decays over seconds. \todo{check: transformer inrush peak of 5--10 times rated current, decaying in seconds, rich in second harmonic} From a strong grid it is a nuisance. From a single generator it distorts the voltage, can trip protections and can excite resonances (\cref{chap:power-electronics}). The remedies are to energise from the low-voltage side where the source is, to close at a chosen point on the wave, and, for converter sources, a \emph{soft energisation}, ramping the voltage up from zero so that the flux builds up slowly. A converter, limited to about 1.1 to 1.5 times its rating (\cref{chap:grid-forming}), cannot deliver the inrush that a machine does.
+
+\textbf{Load blocks.} A small island has little inertia and a limited governor reserve. A block of load causes a settled frequency fall, set by the droop of the unit (\cref{chap:modes-and-regulators}), and an initial rate of fall, set by the relation of \eqr{rocof} of \cref{chap:synchronous-machine}.
+
+\fig{fig-black-start-block}
+
+The first instants matter as much as the settled value. The problem below takes an assumed \qty{50}{\mega\watt} gas turbine (\qty{60}{\mega\volt\ampere}, $H = \qty{3}{\second}$) that can accept a block of \qty{20}{\mega\watt} at a \qty{5}{\percent} droop within a fall of \qty{1}{\hertz}, and still sees \qty{2.8}{\hertz\per\second} at the instant of connection. Restoration therefore uses blocks of a few percent to some tens of percent of the largest unit's rating, and waits between them. \emph{Cold-load pickup} adds a difficulty: after hours without supply, thermostats, heat pumps and motors all start together, and the demand is a multiple of the normal one. \todo{check: cold-load pickup 2--3 times the normal demand, decaying over tens of minutes to hours}
+
+\problem{black-start-load-pickup}
+
+\textbf{Synchronising islands.} Two islands energised separately have different frequencies and angles. Closing the breaker that joins them forces them into step, and the power that flows is the one of \eqr{power-transfer} (\cref{chap:lines-and-networks}), with $\delta$ the angle at closing: a large angle means a large surge. Synchronism-check relays therefore allow the closure only within limits on the differences of voltage, frequency and angle, of the order of a few percent, \qtyrange{0.1}{0.2}{\hertz} and \qtyrange{10}{20}{\degree}. \todo{check: typical synchro-check settings: voltage difference a few percent, frequency difference about 0.1--0.2 Hz, angle difference about 10--20 degrees} PMUs show operators the angle between regions (\cref{chap:protection-digital}).
+
+\subsection{Why it is harder now}
+
+Fewer synchronous plants are online, so fewer can cheaply form a skeleton. Many of the sources that are available are small and spread over distribution networks, which the transmission operator cannot see well: the Iberian report noted exactly these limits in the observability of distribution grids and in voice communication. Converters bring the other problems of a weak, low-inertia island (\cref{chap:low-inertia}): their current limit, their control interactions (\cref{chap:converter-stability}) and their need for a grid-forming unit. The answer is to design for it: to specify black-start capability for batteries and some renewable plants, to rehearse restoration and to test the plan.
+
+Operators test black-start units every year and run exercises with their neighbours, since a plan that has never been tried will not work on the day. A microgrid (\cref{chap:grid-forming}) is a restoration island at small scale, and a good place to learn the sequence.
+
+\begin{towardgrid}
+The lessons of this chapter point in the same direction. Operators have long planned for voltage that falls and frequency that falls; Iberia added voltage that rises, set off by plants protecting themselves. In a grid where converters supply most of the energy, voltage control and protection settings have to be designed together, and the plants have to take part in the control of voltage, as \cref{chap:low-inertia} and \cref{chap:grid-forming} describe. The same holds after a collapse: the sources that are left to restart a dead grid are more and more often converters, and a skeleton network needs a grid-forming unit as well as inertia. Measurements taken at many points, with accurate time stamps (\cref{chap:protection-digital}), are what allow such an event to be understood afterwards. The next chapter, which opens the last part of the book, takes up grids in which converters replace the synchronous machines altogether, and the semiconductors and transformers that such grids will rest on (\cref{chap:converter-grids}).
+\end{towardgrid}
+
+\begin{magnitudes}
+\begin{itemize}
+  \item Black start: a cranking power of \qty{1}{\mega\watt} to a few megawatts to start a gas turbine or a hydro unit.
+  \item Line charging: about \qty{0.6}{\mega\var\per\kilo\metre} at \qty{400}{\kilo\volt} (overhead line); \qty{3}{\mega\var\per\kilo\metre} for a \qty{225}{\kilo\volt} cable.
+  \item Load blocks in restoration: \qtyrange{5}{30}{\percent} of the unit rating.
+  \item Restoration of an entire country: hours to a day or more.
+  \item North America, 2003: about 50~million people off supply. \todo{check: figure}
+  \item India, 2012: more than 600~million people affected in the second event. \todo{check: figure}
+  \item Great Britain, 2019: about 1.1~million customers lost supply; frequency down to about \qty{48.8}{\hertz}. \todo{check: figures}
+  \item Iberia, 2025: more than \qty{2.5}{\giga\watt} of generation lost in the last 85 seconds before the collapse; restoration in about 12 hours (Portugal) and 16 hours (Spain).
+\end{itemize}
+\end{magnitudes}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item ENTSO-E Expert Panel, \emph{Grid Incident in Spain and Portugal on 28 April 2025: Final Report}, 20 March 2026; chapter 1 (summary), sections 1.2--1.5, figures 1-4, 1-7, 1-12, 1-15, 1-16.
+  \item ENTSO-E Expert Panel, \emph{Factual report} on the grid incident in Spain and Portugal on 28 April 2025, 3 October 2025.
+  \item Government of Spain, Comité para el análisis de las circunstancias que concurrieron en la crisis de electricidad del 28 de abril de 2025, report (non-confidential version), 17 June 2025; summary in the press release of the Ministry for the Ecological Transition (MITECO), 17 June 2025.
+  \item Red Eléctrica, report under Operational Procedure 9, 18 June 2025.
+  \item U.S.--Canada Power System Outage Task Force, \emph{Final Report on the August 14, 2003 Blackout in the United States and Canada}, 2004.
+  \item UCTE, \emph{Final Report: System Disturbance on 4 November 2006}, 2007.
+  \item AEMO, \emph{Black System South Australia 28 September 2016: final report}, 2017.
+  \item National Grid ESO / Ofgem, reports on the power outage of 9 August 2019.
+  \item P. Kundur et al., ``Definition and classification of power system stability'', \emph{IEEE Transactions on Power Systems}, 19(3), 2004.
+  \item G. Andersson et al., ``Causes of the 2003 major grid blackouts in North America and Europe, and recommended means to improve system dynamic performance'', \emph{IEEE Transactions on Power Systems}, 20(4), 2005.
+  \item T. Van Cutsem and C. Vournas, \emph{Voltage Stability of Electric Power Systems}, Springer, 1998.
+  \item M. M. Adibi (ed.), \emph{Power System Restoration: Methodologies and Implementation Strategies}, IEEE Press, 2000.
+  \item IEEE Task Force on Power System Restoration, ``Power system restoration: a bibliography'' and related papers, \emph{IEEE Transactions on Power Systems}, 1980s--2000s. \todo{check: exact references}
+  \item European Commission, Regulation (EU) 2017/2196 establishing a network code on electricity emergency and restoration, 2017.
+  \item UCTE, \emph{Final Report of the Investigation Committee on the 28 September 2003 Blackout in Italy}, 2004.
+  \item P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994.
+  \item National Grid ESO, \emph{Distributed ReStart} project reports, 2020--2022. \todo{check: title and dates}
+\end{itemize}

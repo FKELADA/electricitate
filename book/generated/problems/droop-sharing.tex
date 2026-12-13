@@ -1,0 +1,16 @@
+% Generated from content/problems/droop-sharing.yaml. Do not edit.
+\begin{workedexample}{Two governors share a frequency drop}\label{pb:droop-sharing}
+\figinline{fig-avr-pss-loop}
+Two units run on a $f = 50\,\mathrm{Hz}$ grid: unit A of ${P}_{A} = 600\,\mathrm{MW}$ with a droop of $R_{\mathrm{p},A} = 4\,\%$, unit B of ${P}_{B} = 300\,\mathrm{MW}$ with a droop of $R_{\mathrm{p},B} = 5\,\%$. After an incident the frequency settles $\Delta f = -100\,\mathrm{mHz}$ below nominal. How much extra power does each unit give? Unit A was producing 80 \% of its rating: what frequency drop would bring it to full output?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the extra output of unit A.
+\item[(b)] Find the extra output of unit B.
+\item[(c)] Find the frequency deviation that takes A from 80 \% to 100 \%.
+\end{enumerate}
+\solution
+\pbstep{Unit A follows its droop line. (\eqr{governor-droop})}{{\Delta P}_{A} = \frac{-{\Delta f}\cdot{{P}_{A}}}{{f}\cdot{R_{\mathrm{p},A}}}}{{\Delta P}_{A} = \frac{-\left(-100\,\mathrm{m}\mathrm{Hz}\right)\cdot{600\,\mathrm{M}\mathrm{W}}}{{50\,\mathrm{Hz}}\cdot{0.04}}}{{\Delta P}_{A} = 30\,\mathrm{M}\mathrm{W}}
+\pbstep{Unit B follows its own. (\eqr{governor-droop})}{{\Delta P}_{B} = \frac{-{\Delta f}\cdot{{P}_{B}}}{{f}\cdot{R_{\mathrm{p},B}}}}{{\Delta P}_{B} = \frac{-\left(-100\,\mathrm{m}\mathrm{Hz}\right)\cdot{300\,\mathrm{M}\mathrm{W}}}{{50\,\mathrm{Hz}}\cdot{0.05}}}{{\Delta P}_{B} = 12\,\mathrm{M}\mathrm{W}}
+\pbstep{The frequency deviation for a given change of output (here 20 \% of A's rating). (\eqr{governor-droop})}{{\Delta f}_{A} = \frac{-{R_{\mathrm{p},A}}\cdot{f}\cdot{{\Delta P}_{A}}}{{{P}_{A}}}}{{\Delta f}_{A} = \frac{-{0.04}\cdot{50\,\mathrm{Hz}}\cdot{120\,\mathrm{M}\mathrm{W}}}{{600\,\mathrm{M}\mathrm{W}}}}{{\Delta f}_{A} = -400\,\mathrm{m}\mathrm{Hz}}
+\pbcheck{About 30 MW from A and 12 MW from B for a 100 mHz drop, and a drop of 400 mHz to bring A to full output.}
+\pbcheck{Nobody tells the units how to share: each reads the same frequency and follows its own line. A stiffer droop (smaller R\_p) takes a larger share.}
+\end{workedexample}

@@ -1,0 +1,205 @@
+\chapter{Storing and sharing}
+\label{chap:storing-and-sharing}
+
+The previous chapter ended with technologies that are still far from the everyday grid. This chapter returns to a problem that is already present: what to do with energy that arrives at the wrong time or in the wrong place. Wind and sun produce when the weather decides, and the best sites are often far from the cities. Three answers are examined. The first is to store energy for days and seasons, beyond what the batteries of \cref{chap:renewables-storage} can do. The second is to move it across thousands of kilometres, with the direct-current links introduced in \cref{chap:power-electronics}. The third works at the other end of the scale: neighbours who share the output of local generation and are billed as if they had consumed it together.
+
+\section{Storing across seasons}
+
+\subsection{The gap}
+
+A grid battery is sized for one to four hours (\cref{chap:renewables-storage}). That is the right answer to the daily cycle of the sun: the surplus of noon is stored and released at dusk. It is the wrong answer to a windless week in winter, or to the fact that a solar-rich grid has its surplus in summer and its demand peak in winter. As the share of wind and solar grows, the need moves from hours to days and seasons. The difficulty is then no longer power but energy: a large amount, held for a long time and rarely used.
+
+\subsection{Pumped hydro came first}
+
+\dated{1890s}The first pumped-storage plants date from the 1890s, in Italy and Switzerland. \todo{check: first pumped-storage plants, Italy and Switzerland, 1890s} They multiplied with the large nuclear and coal plants built after 1960, which ran best at constant output. Today pumped hydro is the large majority of the world's grid energy storage. \todo{check: pumped hydro about 90 per cent of global grid storage energy capacity, IEA/IRENA; roughly 160 GW installed} The first large compressed-air plant followed at Huntorf, in Germany, in 1978, in a salt cavern. \todo{check: Huntorf CAES, 1978, 290 MW initial, in salt caverns; McIntosh, Alabama, 1991, 110 MW}
+
+Since about 2010 many technologies have been developed to be cheaper than batteries over long durations: flow batteries, whose electrolyte sits in tanks; iron--air batteries, which rust and un-rust iron; thermal stores; liquefied or compressed air; and hydrogen. There is no agreed definition of ``long duration''. A figure of 8 to 10 hours is common, and some programmes aim at 100 hours and more. \todo{check: US DOE Long Duration Storage Shot (10 h or more); LDES Council definition; Form Energy 100-hour target}
+
+\subsection{Power and energy are two purchases}
+
+Every store has a part that converts power (an inverter, a turbine, a stack, a pump) and a part that holds energy (cells, a tank, a cavern, a reservoir). The energy delivered at constant power is the product of the two ratings, as in \eqr{energy-constant-power}, and the ratio of energy to power is the discharge duration.
+
+A lithium-ion battery buys its energy and its power together, in the same cells. Doubling the duration means doubling the cells, so the energy part is costly and the power part nearly free. A flow battery, a cavern or a tank does the reverse: the energy part is cheap and the power part is a large fixed cost (a stack, a compressor, an electrolyser). In words, the cost of a store is the cost per kilowatt times its power, plus the cost per kilowatt hour times its energy. Which term dominates depends on the duration. Short durations are governed by the cost per kilowatt; long durations are governed by the cost per kilowatt hour and by how many times a year the store is used. A technology with an expensive power part and a cheap energy part is poor for one hour and the best for a hundred.
+
+\fig{fig-storage-map}
+
+\fig{fig-ldes-bands}
+
+\subsection{Round-trip efficiency and the price of rare use}
+
+The efficiency of a store is the energy out over the energy in, the round-trip efficiency of \eqr{round-trip-efficiency}. For a store used a few times a year, as a reserve for rare lulls, a low efficiency costs little: the energy is cheap surplus, and little of it is wasted in absolute terms. For a store used every day it matters a great deal. This is why hydrogen, with a round trip of 30 to 40 per cent, \todo{check: power-to-hydrogen-to-power round trip 30--40 per cent} is considered for seasons and not for the day.
+
+\subsection{Pumped hydro, the benchmark}
+
+The energy delivered by a mass of water falling through the net head \sym{hydraulicHead} is given by the following relation, which combines the energy of a falling mass with the constant-power energy above.
+
+\derive{pumped-storage-energy}
+
+For a head of \qty{400}{\metre} and an efficiency of 0.9, a gigawatt hour takes about a million tonnes of water, as the first problem shows.
+
+\problem{ldes-pumped-hydro-volume}
+
+The round trip of pumped hydro is 70 to 80 per cent, \todo{check: pumped hydro round trip 70--80 per cent} lifetimes are many decades, and the machines are synchronous (\cref{chap:power-stations}). The limit is geography: two reservoirs, a height difference, and consent to build.
+
+\subsection{The challengers, one by one}
+
+\begin{itemize}
+  \item \emph{Vanadium flow battery.} The electrolyte contains vanadium in four oxidation states, in sulphuric acid, and is pumped through a stack where it exchanges electrons across a membrane. Energy is in the tank volume and power in the stack, so the two scale independently. A single cell gives about 1.2 to \qty{1.6}{\volt}, there is no capacity loss from cycling, and the life is 20 years or more. The energy density is low, some tens of watt hours per litre, and vanadium is a costly metal. \todo{check: vanadium cell voltage about 1.4 V; energy density 15--25 Wh/L; first demonstrations by Skyllas-Kazacos at UNSW in the 1980s; Dalian 100 MW / 400 MWh in China, 2022--2024}
+  \item \emph{Iron--air.} On discharge, iron takes in oxygen from the air and rusts; on charge, the rust is reduced back to iron. The materials are iron, water and air, with a cell voltage near \qty{1.2}{\volt} and a round trip well below that of lithium-ion. A US company, Form Energy, has built a first utility pilot of 100 hours, \qty{1.5}{\mega\watt} for \qty{150}{\mega\watt\hour}, at a Minnesota co-operative, which ran well behind schedule. Each kilowatt hour is cheap in materials, but the kilowatt part is as expensive as in any low-efficiency system. \todo{check: Form Energy, Great River Energy, Cambridge MN, 1.5 MW / 100 h; reported over a year behind schedule in October 2026; energisation date not confirmed}
+  \item \emph{Compressed air.} Air is compressed into a salt cavern or a tank and released through a turbine. The first plants reheat the expanding air with gas, so they burn fuel (diabatic designs). \emph{Adiabatic} designs store the heat of compression and use it again, reaching a round trip of 60 to 70 per cent in design. Liquid-air variants cool the air until it liquefies. \todo{check: round trip of diabatic CAES about 40--55 per cent, adiabatic about 60--70 per cent in design; Zhangjiakou, China, 300 MW adiabatic plant}
+  \item \emph{Thermal and Carnot batteries.} Electricity heats a store (molten salt, sand, rock, water), and a heat engine turns the heat back into electricity; or a heat pump charges the store and a steam cycle discharges it. With the same two temperatures, the Carnot factor of the heat pump (its formula belongs to \cref{chap:all-electric}) and the Carnot factor of the engine, \eqr{carnot-efficiency}, multiply to one, so that an ideal store loses nothing. Real machines reach 50 to 70 per cent. The heat engine is a steam cycle with a synchronous generator, which brings inertia. \todo{check: round trip of Carnot batteries about 50--70 per cent, e.g. Siemens Gamesa ETES pilot in Hamburg, 130 MWh}
+  \item \emph{Seasonal hydrogen.} Electrolysis (\cref{chap:markets-and-new-loads}), a salt cavern, and a fuel cell or a turbine. Storing a further kilowatt hour costs very little, since a cavern holds hundreds of gigawatt hours. \todo{check: capacity of salt caverns for hydrogen, order of hundreds of GWh} But the power parts, the electrolyser and the turbine, are a large cost for a plant that works a few weeks a year.
+\end{itemize}
+
+\fig{fig-carnot-battery}
+
+The second problem puts a winter lull against a summer surplus.
+
+\problem{ldes-seasonal-hydrogen}
+
+\section{Sharing across continents}
+
+\subsection{An old idea}
+
+The sun is always shining somewhere and the wind always blowing, and the best sites are far from the cities. A long enough line would make a continent into one power plant. Before HVDC the idea was limited by physics: alternating-current lines of that length would not carry the power (\cref{chap:lines-and-networks}). HVDC removed the limit (\cref{chap:power-electronics}), and the proposals began.
+
+\subsection{Proposals}
+
+\dated{2009}\emph{Desertec}, a concept of 2009 and the industrial initiative that followed, imagined concentrated solar plants and wind farms in North Africa and the Middle East supplying Europe through DC links (\cref{chap:renewables-storage}). \todo{check: Desertec Industrial Initiative (Dii) founded in Munich in 2009; most founding shareholders left by 2014--2015; Dii refocused as a consultancy} The \emph{Asia Super Grid}, proposed after the Fukushima accident in 2011, would join Mongolian wind and solar to China, Korea and Japan. \todo{check: Asia Super Grid proposal by SoftBank (Masayoshi Son) in 2011, and the later Renewable Energy Institute studies of the Northeast Asia grid} China's State Grid proposed a \emph{Global Energy Interconnection} in 2015. \todo{check: Global Energy Interconnection initiative, State Grid Corporation of China, Liu Zhenya, 2015}
+
+\emph{Xlinks}, a Morocco to Great Britain project, would bring about \qty{3.6}{\giga\watt} from solar and wind farms in Morocco through four subsea HVDC cables of about 3\,800 to \qty{4000}{\kilo\metre}, which would be the longest in the world. The UK government decided in 2025 not to support it in the contracts for difference scheme, and the promoters have kept looking for another route. \emph{Sun Cable} planned a \qty{4000}{\kilo\metre} link from solar plants in northern Australia to Singapore; the company went into administration in 2023. \todo{check: Sun Cable, Australia--Asia PowerLink, about 4\,200 km, 3 GW to Singapore; administration January 2023 and its later status}
+
+\subsection{What exists}
+
+Links of a few hundred kilometres are an ordinary business: NorNed (Norway to the Netherlands, \qty{580}{\kilo\metre}, \qty{700}{\mega\watt}, 2008), NordLink (Norway to Germany, \qty{623}{\kilo\metre}, \qty{1.4}{\giga\watt}, 2021) and the North Sea Link (Norway to Great Britain, about \qty{720}{\kilo\metre}, \qty{1.4}{\giga\watt}, 2021). On land China has gone much further: $\pm\qty{800}{\kilo\volt}$ links of 6 to \qty{8}{\giga\watt} over some \qty{2000}{\kilo\metre} from the 2010s, and the $\pm\qty{1100}{\kilo\volt}$, \qty{12}{\giga\watt} link from Changji to Guquan, of about \qty{3300}{\kilo\metre}, commissioned in 2019. A supergrid is these links, made longer and joined.
+
+\subsection{Why AC stops}
+
+The power of a line between two buses, \eqr{power-transfer}, falls with the reactance of the line, at a given angle $\delta$ between the two ends. The reactance grows with length, at about \qty{0.3}{\ohm\per\kilo\metre} for a \qty{765}{\kilo\volt} overhead line. \todo{check: series reactance of a 765 kV overhead line, about 0.3 ohm/km} A \qty{765}{\kilo\volt} single circuit at 30° carries about \qty{1}{\giga\watt} over \qty{1000}{\kilo\metre}, and about half of that at 15°. Series compensation, as in \cref{chap:power-electronics}, doubles it, at a cost. A DC link has no angle to hold.
+
+\fig{fig-ac-dc-capability}
+
+\subsection{The loss of a DC link}
+
+The conductors of a DC link heat, as described in \cref{chap:ohm-and-joule}, by an amount that depends on the voltage between them.
+
+\derive{hvdc-line-loss}
+
+The share lost is proportional to the distance and to the power, and falls with the \emph{square} of the voltage. A $\pm\qty{800}{\kilo\volt}$ bipole at \qty{6}{\giga\watt} over \qty{1000}{\kilo\metre}, with \qty{0.015}{\ohm\per\kilo\metre} for both conductors (an assumed value), loses 3.5 per cent in the line, and about 1 per cent in each converter station. \todo{check: converter station losses about 0.7--1 per cent each} At $\pm\qty{525}{\kilo\volt}$ and \qty{2}{\giga\watt} with \qty{0.016}{\ohm\per\kilo\metre} it loses 2.9 per cent, as the problem below finds.
+
+\problem{hvdc-link-loss}
+
+As an illustration with assumed numbers, a \qty{1.8}{\giga\watt} bipole at $\pm\qty{525}{\kilo\volt}$ over \qty{3800}{\kilo\metre}, with the same \qty{0.016}{\ohm\per\kilo\metre}, loses 9.9 per cent in the line, so that some 12 per cent would be lost end to end. This is why the voltage went from $\pm\qty{500}{\kilo\volt}$ to $\pm\qty{800}{\kilo\volt}$ and $\pm\qty{1100}{\kilo\volt}$: for the same power the current falls, and the loss falls with the square of the current. Cables, which have less conductor section than lines, lose more per kilometre.
+
+\subsection{Cost and break-even}
+
+A link costs a part that does not depend on its length, mostly its stations at the ends, and a part per kilometre.
+
+\eqn{link-cost}
+
+AC terminals are cheap and AC lines dear (more circuits, compensation stations). DC converters are expensive and DC lines cheaper (two conductors, smaller towers). The link is DC beyond the distance where the two costs are equal.
+
+\derive{break-even-distance}
+
+\fig{fig-ac-dc-break-even}
+
+With the assumed round numbers of the figure it is \qty{750}{\kilo\metre}, within the 600 to \qty{800}{\kilo\metre} usually quoted for overhead lines, with capitalised losses lowering it (\cref{chap:power-electronics}). For submarine cables, the physical limit seen in \cref{chap:renewables-storage}, the charging current, brings it down to 50 to \qty{100}{\kilo\metre}.
+
+\subsection{Time zones and weather}
+
+The sun moves 15° of longitude each hour. Two sites 3\,800 km apart in latitude, like Morocco and Great Britain, have nearly the same solar noon, so for solar power the gain is mostly the better resource and not a time shift. A link from the Gulf to Europe, or from Mongolia to Japan, shifts the peak by one to three hours. \todo{check: time difference between Mongolia and Japan about 1 h, Morocco and the UK none, Gulf to Europe 1--3 h, by longitude} Weather is a better argument: wind in two regions \qty{1000}{\kilo\metre} apart is partly uncorrelated, which smooths the sum (\cref{chap:renewables-storage}).
+
+\section{Sharing between neighbours}
+
+\subsection{Producers next door}
+
+Rooftop solar made it normal for a household to produce electricity. A householder with panels but without a battery uses part of the output on the spot and sells the rest, or gives it away, at a low price. A neighbour who produces nothing buys at the full retail price. Between them an obvious trade is missing: the surplus of one could supply the other, locally, at a price in between. Regulation, not engineering, had to make that possible.
+
+\subsection{Law catches up}
+
+The European Union gave energy communities a legal definition in two texts: the \emph{renewable energy community} in the Renewable Energy Directive of 2018 (RED II), and the \emph{citizen energy community} in the electricity directive of 2019. \todo{check: Directive (EU) 2018/2001, Article 22 (renewable energy communities) and Article 21 (renewables self-consumers); Directive (EU) 2019/944, Article 16 (citizen energy communities)} Member states had to transpose them, and have done so in different ways. France allowed \emph{collective self-consumption} from 2017: several consumers and producers, linked by a legal entity, within a perimeter of the low-voltage network, share the output, and the network operator allocates it. \todo{check: French ordinance 2016-1019 and law 2017-227; perimeter initially behind the same MV/LV substation, extended since (2 km, up to 20 km under conditions)} Germany has had \emph{tenant electricity} (Mieterstrom), in which a building's owner sells solar power to its tenants, since 2017. \todo{check: German Mieterstromgesetz, 2017}
+
+In a few pilots, neighbours trade energy directly, often with a ledger on a blockchain. The Brooklyn Microgrid, started in 2016 by LO3 Energy, is the best known. \todo{check: Brooklyn Microgrid, LO3 Energy, 2016, Park Slope/Gowanus} Power Ledger in Australia, Vandebron in the Netherlands, sonnenCommunity in Germany and Piclo in Great Britain are other names. \todo{check: Power Ledger (Australia), Vandebron (NL), sonnenCommunity (DE), Piclo (GB): peer-to-peer or local-matching pilots; check which remain in operation} Most are small, and several have been wound down or turned into more conventional services. The technology was never the hard part. The rules on network charges and on who may supply are.
+
+\subsection{Nothing changes in the physics}
+
+The current from a neighbour's panels flows to the nearest consumer by the laws of \cref{chap:circuits}, through the same feeder, transformer and protection as before. The community has no wire of its own, unless it builds a private network, and no electron is labelled. A ``trade'' between two members is an \emph{accounting} statement: the energy that went into the grid at one meter during an interval is credited to a consumer behind another meter, in the same interval.
+
+\subsection{Accounting by interval}
+
+The accounting needs time-stamped data, which is why it relies on the smart meters of \cref{chap:markets-and-new-loads}. For each interval of 15 or 30 minutes, the operator knows what each member took and what each producer fed in. The generation is shared according to \emph{allocation keys}: static (a fixed share per member) or dynamic (proportional to each member's consumption in that interval, or by priority). Whatever is not consumed by members, or not covered by the generation, passes through the member's supplier as usual. Two ratios describe the result. The first is the share of the generation that is consumed locally.
+
+\eqn{self-consumption-rate}
+
+The second is the share of the consumption that is covered locally.
+
+\eqn{self-sufficiency-rate}
+
+The energy consumed locally is the sum over the intervals of the smaller of the generation and the consumption. This is a bookkeeping step: in any interval the community cannot use more than it produces or more than it consumes.
+
+\fig{fig-community-balance}
+
+\subsection{What the community is offered}
+
+Three things can differ from the standard retail bill.
+
+\begin{itemize}
+  \item \emph{The energy price.} Local generation is priced between the feed-in price the producer would get and the retail price the consumer would pay, so that both gain. The reference is the wholesale price (\cref{chap:markets-and-new-loads}), and dynamic tariffs make a local price competitive only in some hours.
+  \item \emph{Network charges.} Some countries reduce the network tariff on energy consumed within the community, on the grounds that it does not travel far through the network. \todo{check: France: reduced TURPE (network tariff) for collectively self-consumed energy; the principle that local use pays less network fees is debated} This is the largest financial effect, and the most debated. The costs of the network are mostly fixed and do not fall when energy travels a shorter distance, so the savings of the community must be paid by the other customers. That is a question of fairness and of cost recovery.
+  \item \emph{Services to the system.} A community with batteries, electric-vehicle charging and heat pumps can act as an \emph{aggregator} of local flexibility, to reduce peaks on the local transformer or to offer reserve (\cref{chap:renewables-storage}). This is a source of value that does not depend on the sharing of the energy at all.
+\end{itemize}
+
+A community that builds a \emph{private network}, or an island with its own storage, is a microgrid (\cref{chap:grid-forming}), which is different from an accounting community. A cable of its own can bypass the public network, but then the community takes on its protection, its voltage and its security of supply.
+
+\begin{magnitudes}
+\begin{itemize}
+  \item A gigawatt hour is \qty{1}{\giga\watt} for an hour, \qty{250}{\mega\watt} for four hours, or \qty{10}{\mega\watt} for four days.
+  \item A wind lull of a week over a country that needs \qty{50}{\giga\watt} on average, with half covered by other sources, would call for some \qty{4}{\tera\watt\hour} of storage, over a hundred times the energy of the largest pumped-storage plants (some tens of gigawatt hours). \todo{check: largest pumped-storage reservoirs hold some tens of GWh (Bath County, USA, about 24 GWh)} Two days at \qty{200}{\mega\watt} through hydrogen means spending \qty{28}{\giga\watt\hour} of surplus to get back 9.6, as the second problem shows.
+  \item DC lines lose 3 to 4 per cent per \qty{1000}{\kilo\metre} and about 1 per cent per station.
+  \item Power per bipole: \qty{2}{\giga\watt} on cables at $\pm\qty{525}{\kilo\volt}$, 6 to \qty{12}{\giga\watt} on overhead lines at $\pm\qty{800}{\kilo\volt}$ to $\pm\qty{1100}{\kilo\volt}$.
+  \item Break-even with AC: 600 to \qty{800}{\kilo\metre} for overhead lines, 50 to \qty{100}{\kilo\metre} for cables.
+  \item A link of several gigawatts and \qty{1000}{\kilo\metre} costs of the order of a billion euros or more, mostly in the stations and cables, and takes 8 to 15 years from idea to energisation for a subsea link of this size. \todo{check: order of magnitude of project costs of HVDC links of 1--3 GW and 600--1000 km; typical development time of long HVDC interconnectors}
+  \item A community of 20 households with a shared solar plant of \qty{60}{\kilo\watt} peak, as in the figure: the plant makes about \qty{450}{\kilo\watt\hour} on a clear day, and the households consume about as much over 24 hours, but only the part that coincides with the sun is used locally. Doubling the plant raises the self-sufficiency rate and lowers the self-consumption rate: the two move in opposite directions as generation grows. A battery of a few hours of the average load can bring both up. A typical European household consumes a few thousand kilowatt hours per year, so such a community uses a few tens of megawatt hours a year.
+\end{itemize}
+\end{magnitudes}
+
+\begin{towardgrid}
+\emph{Which machine is on the grid.} Pumped hydro, compressed air with a turbine and a Carnot battery with a steam turbine connect through synchronous generators, which bring inertia and short-circuit current (\cref{chap:low-inertia}). Flow batteries, iron--air and fuel cells connect through converters, and need grid-forming control to give the same support (\cref{chap:grid-forming}). The technology of a store therefore changes what it gives the grid in the first seconds, while its duration decides what it gives over the following weeks.
+
+\emph{Who needs long-duration storage.} Daily shifting is served by batteries, and storage that lasts a day or two reduces the need for fast-ramping fossil plants. Beyond a few days the alternatives are many: dispatchable plants burning a stored fuel, interconnection over distance, demand flexibility (\cref{chap:all-electric}), and oversizing wind and solar. Long-duration storage has to beat each of them at the cost of the energy it holds, not at the cost of its power rating.
+
+\emph{A large infeed.} A single bipole of 2 to \qty{3.6}{\giga\watt} is already the size of the reference incident of Continental Europe (\qty{3}{\giga\watt}), and larger than the largest loss that smaller systems are built for. Its loss, as an AC fault on the converter or a failure of a cable, is a frequency problem (\cref{chap:stability-classes}) and, for a grid with few synchronous machines, an acute one (\cref{chap:low-inertia}). Hence rules of the kind that the largest single infeed must not exceed what the receiving system can survive, and arrangements such as two bipoles in parallel. \todo{check: operators' limits on the largest infeed (e.g. the 3 GW reference incident of Continental Europe) and bipole arrangements}
+
+\emph{Geopolitics, soberly.} A supergrid ties the electricity security of one country to the infrastructure and the decisions of others. An exporter gains a market and an importer a supplier, so the dependence runs both ways, but it is not symmetric: the importer can build other sources, and the exporter cannot move its cable. Long links cross the territory or waters of several states, and need treaties, permits and a stable regulatory regime over decades. Subsea infrastructure is exposed: damage to Baltic cables and pipelines in 2023 and 2024 showed how little it takes to cut a link. \todo{check: Balticconnector damage October 2023; Estlink 2 power cable damage December 2024; causes under investigation} The equipment itself, converters and high-voltage cables, comes from a handful of manufacturers, with order books that fill years ahead. \todo{check: limited number of HVDC cable and converter suppliers, order books until the 2030s} None of this makes supergrids impossible. It means they will be built where an agreement already exists, between partners who trade already, and in steps: a link, then a second, then a network. The same trade-offs apply to the alternative, local storage and flexibility, whose costs are decreasing.
+
+\emph{A fixed cost to be shared.} If members of a community consume less from the grid, the network charges collected per kilowatt hour fall while the costs of the network do not. Regulators who authorise energy communities therefore take care over the design of the network tariff, which in some countries is moving from a price per kilowatt hour to a fixed charge and a charge based on power. \todo{check: trend of network tariffs towards capacity or power-based charges in Europe}
+
+\emph{Communities as a lever.} Local use of solar power reduces the flow on a feeder and so raises its hosting capacity (\cref{chap:distribution-planning}). A community with a battery behind the transformer, or with controllable chargers, is a ready-made flexible resource for the distribution network (\cref{chap:grid-today}). Whether this materialises depends less on technology than on the willingness of the operator to buy the flexibility and of the regulators to let communities supply it.
+
+\emph{Trust and security.} A community depends on meter data that are correct and private, on contracts the members understand, and on a secure platform for allocation and billing (\cref{chap:ai-and-cyber}). Many projects therefore choose a simple allocation done by the operator over a technically ambitious ledger.
+\end{towardgrid}
+
+The next chapter turns from stores and links to the sources themselves: reactors of a new size, and the machine that fusion promises.
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item International Energy Agency, \emph{Energy Storage} tracking report, and \emph{Batteries and Secure Energy Transitions}, 2024.
+  \item International Renewable Energy Agency, \emph{Electricity Storage and Renewables: Costs and Markets to 2030}, 2017.
+  \item A. Dunn, H. Kamath and J.-M. Tarascon, ``Electrical energy storage for the grid: a battery of choices'', \emph{Science} 334, 2011.
+  \item US Department of Energy, \emph{Long Duration Storage Shot}, 2021.
+  \item P. Denholm, W. Cole and N. Blair, \emph{Moving Beyond 4-Hour Li-Ion Batteries: Challenges and Opportunities for Long(er)-Duration Energy Storage}, NREL, 2023.
+  \item M. Skyllas-Kazacos et al., ``Progress in flow battery research and development'', \emph{Journal of The Electrochemical Society} 158(8), 2011.
+  \item E.~W. Kimbark, \emph{Direct Current Transmission}, Vol.~1, Wiley, 1971.
+  \item J. Arrillaga, \emph{High Voltage Direct Current Transmission}, 2nd ed., IET, 1998.
+  \item G. Czisch, \emph{Scenarios for a Future Electricity Supply: Cost-Optimised Variations on Supplying Europe and its Neighbours with Electricity from Renewable Energies}, IET, 2011. \todo{check: title and publisher}
+  \item D. Van Hertem and M. Ghandhari, ``Multi-terminal VSC HVDC for the European supergrid: obstacles'', \emph{Renewable and Sustainable Energy Reviews} 14(9), 2010.
+  \item Z. Liu, \emph{Global Energy Interconnection}, Academic Press, 2015. \todo{check: author, title, publisher and year}
+  \item Xlinks, \emph{Morocco--UK Power Project} documents, and UK Department for Energy Security and Net Zero, decision of June 2025. \todo{check: titles and dates}
+  \item CIGRE, technical brochures of Study Committee B4 (HVDC and power electronics).
+  \item Directive (EU) 2018/2001 on the promotion of the use of energy from renewable sources (RED II), 2018, and Directive (EU) 2019/944 on common rules for the internal market for electricity, 2019.
+  \item REScoop.eu, \emph{Energy communities in the EU}, public reports. \todo{check: title of a specific REScoop publication}
+  \item T. Sousa, T. Soares, P. Pinson, F. Moret, T. Baroche and E. Sorin, ``Peer-to-peer and community-based markets: a comprehensive review'', \emph{Renewable and Sustainable Energy Reviews} 104, 2019.
+  \item Y. Parag and B.~K. Sovacool, ``Electricity market design for the prosumer era'', \emph{Nature Energy} 1, 2016.
+  \item Commission de régulation de l'énergie (CRE), deliberations on collective self-consumption and network tariffs. \todo{check: specific deliberation numbers if cited}
+\end{itemize}

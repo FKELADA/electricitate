@@ -1,0 +1,17 @@
+% Generated from content/problems/iot-load-attack.yaml. Do not edit.
+\begin{workedexample}{A botnet of water heaters}\label{pb:iot-load-attack}
+Suppose an attacker controls $N_\mathrm{d} = 2\times10^{5}$ connected appliances of ${P}_{\mathrm{d}} = 3\,\mathrm{kW}$ each and switches them all on at the same instant. The synchronous area runs at $f = 50\,\mathrm{Hz}$ with $S = 60\,\mathrm{GVA}$ of rotating machines of average inertia constant $H = 4\,\mathrm{s}$, and its power–frequency characteristic is $K_\mathrm{f} = 3\,\mathrm{GW}/\mathrm{Hz}$. Estimate the sudden imbalance, the initial rate of change of frequency and the quasi-steady frequency deviation. How many appliances would be needed to push the frequency down by ${\Delta f}_{\mathrm{max}} = -800\,\mathrm{mHz}$, where under-frequency load shedding begins?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the power imbalance.
+\item[(b)] Find the initial rate of change of frequency.
+\item[(c)] Find the quasi-steady frequency deviation.
+\item[(d)] Find the number of appliances that would bring the frequency to the load-shedding threshold.
+\end{enumerate}
+\solution
+\pbstep{All the appliances switch on together.}{\Delta P = \Delta P = -N_\mathrm{d}\,P_\mathrm{d}}{\Delta P = -{2\times10^{5}}\cdot{3\,\mathrm{k}\mathrm{W}}}{\Delta P = -600\,\mathrm{M}\mathrm{W}}
+\pbstep{In the first instants only inertia answers. (\eqr{rocof})}{\frac{\mathrm{d}f}{\mathrm{d}t} = \frac{{f}\cdot{\Delta P}}{2\cdot{H}\cdot{S}}}{\frac{\mathrm{d}f}{\mathrm{d}t} = \frac{{50\,\mathrm{Hz}}\cdot\left(-600\,\mathrm{M}\mathrm{W}\right)}{2\cdot{4\,\mathrm{s}}\cdot{6\times10^{10}\,\mathrm{VA}}}}{\frac{\mathrm{d}f}{\mathrm{d}t} = -0.0625\,\mathrm{Hz}/\mathrm{s}}
+\pbstep{Once the governors have acted, the deviation is set by the characteristic. (\eqr{steady-state-frequency-deviation})}{\Delta f = \frac{{\Delta P}}{{K_\mathrm{f}}}}{\Delta f = \frac{\left(-600\,\mathrm{M}\mathrm{W}\right)}{{3\times10^{9}\,\mathrm{W}/\mathrm{Hz}}}}{\Delta f = -200\,\mathrm{m}\mathrm{Hz}}
+\pbstep{The imbalance that would reach the threshold. (\eqr{steady-state-frequency-deviation})}{{\Delta P}_{\mathrm{max}} = {{\Delta f}_{\mathrm{max}}}\cdot{K_\mathrm{f}}}{{\Delta P}_{\mathrm{max}} = \left(-800\,\mathrm{m}\mathrm{Hz}\right)\cdot{3\times10^{9}\,\mathrm{W}/\mathrm{Hz}}}{{\Delta P}_{\mathrm{max}} = -2.4\,\mathrm{G}\mathrm{W}}
+\pbstep{Divide by the power of one appliance.}{N_{\mathrm{d},\mathrm{max}} = N_\mathrm{d,max} = -\Delta P_\mathrm{max} / P_\mathrm{d}}{N_{\mathrm{d},\mathrm{max}} = \frac{-\left(-2.4\,\mathrm{G}\mathrm{W}\right)}{{3\,\mathrm{k}\mathrm{W}}}}{N_{\mathrm{d},\mathrm{max}} = 8\times10^{5}}
+\pbcheck{About −600 MW, −0.06 Hz/s and −0.2 Hz; some 800 000 appliances for −0.8 Hz. The nadir is deeper than the settled value, so fewer would trip the first stage. This is why operators treat coordinated control of many small loads as a risk of the same order as the loss of a large plant.}
+\end{workedexample}

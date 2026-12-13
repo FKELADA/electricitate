@@ -1,0 +1,130 @@
+\chapter{Power stations}
+\label{chap:power-stations}
+
+The previous chapter opened the generator and found in its rotor the inertia that holds a grid's frequency steady. A rotor does not turn by itself, however. Something has to push it, and that something is a turbine driven either by steam or hot gas, or by falling water. This chapter follows the two families of power station that have supplied most of the world's electricity: thermal plants, which turn heat into shaft work, and hydropower, which takes the work directly from water. For each we look at the history of the machine, at the physics that limits it, and at what it gives to the grid besides energy: inertia, reserves, voltage control.
+
+\section{Thermal power plants}
+
+\subsection{From the piston to the turbine}
+
+Piston steam engines drove the first generators. \dated{1884}In 1884 Charles Parsons, in England, patented a multi-stage reaction steam turbine coupled to a dynamo, running at about \num{18000}\,rpm. \todo{check: Parsons 1884 patent, turbo-generator of about 7.5 kW at 18\,000 rpm} Turbines were smaller, ran faster and vibrated less than piston engines, and they scaled: units of tens of megawatts before 1920, hundreds by the 1950s, and about \qty{1}{\giga\watt} by the 1970s. \todo{check: unit sizes over time, 1 GW turbo-generators from the 1970s} The steam cycle itself is older, from the work of Rankine in the 1850s. \todo{check: Rankine cycle, William Rankine, 1850s}
+
+The gas turbine reached the electric grid later. A first plant at Neuchâtel, in Switzerland, ran in 1939. \todo{check: Neuchâtel 1939, Brown Boveri, 4 MW, first gas turbine for electricity generation} Large, efficient units arrived from the 1970s and 1980s. Combined-cycle plants, which use the gas turbine's hot exhaust to make steam, became the standard way to burn gas.
+
+Thermal plants (coal, gas, oil, biomass and nuclear) still produce the large majority of the world's electricity, with fossil fuels about \qty{60}{\percent}. \todo{check: Ember/IEA global mix} In Europe coal has fallen sharply, replaced by wind, solar and gas, and gas plants now often act as backup for variable sources. \todo{check: EU coal-fired generation decline since about 2010, gas as balancing source} The different ways of generating are compared in \cref{chap:generation}.
+
+\subsection{The limit set by heat}
+
+A thermal plant takes heat at a hot temperature $\Theta_\mathrm{h}$, rejects part of it at a cold temperature $\Theta_\mathrm{c}$, and gives the difference as work. The second law of thermodynamics caps the efficiency:
+
+\eqn{carnot-efficiency}
+
+A steam cycle at \qty{600}{\celsius}, rejecting heat at about \qty{30}{\celsius}, is limited to about \qty{65}{\percent}, and real plants reach 40 to 47 per cent. \todo{check: ultra-supercritical coal plants of 43--47 per cent net, LHV} The lesson is that the hot source must be as hot as the materials allow, and the cold sink as cold as the river, the sea or the air will provide. Every plant that burns, splits or concentrates something to make heat obeys the same limit, including nuclear and geothermal plants (\cref{chap:generation}) and concentrated solar plants (\cref{chap:renewables-storage}).
+
+\fig{fig-carnot-technologies}
+
+\subsection{The steam cycle}
+
+A steam plant has four steps in a loop, the Rankine cycle. A \emph{feed pump} raises the pressure of liquid water. The \emph{boiler} turns it into steam and superheats it. The \emph{turbine} expands the steam to low pressure, giving work. The \emph{condenser} turns the exhaust steam back to water, at a pressure below atmospheric, using cooling water or air.
+
+Raising the steam pressure and temperature raises the efficiency. \emph{Subcritical} plants run below \qty{22}{\mega\pascal}, the critical point of water, \emph{supercritical} plants above it, and \emph{ultra-supercritical} plants at about \qty{600}{\celsius} and 25 to \qty{30}{\mega\pascal}. \todo{check: critical pressure of water 22.1 MPa; USC about 600 °C, 25--30 MPa} A \emph{reheat} returns the steam to the boiler partway to raise its temperature again. Feedwater heaters use steam bled from the turbine to warm the water entering the boiler.
+
+\subsection{Gas turbines, combined cycles and engines}
+
+A gas turbine compresses air, burns fuel in it, and expands the hot gas in a turbine that drives the compressor and a generator. This is the Brayton cycle. The gas enters the turbine above \qty{1300}{\celsius}, but leaves hot, at around \qty{600}{\celsius}. A \emph{combined cycle} (CCGT) sends this exhaust to a heat-recovery boiler that feeds a steam turbine, so that two cycles share the temperature range. Efficiencies above 60 per cent are reached. \todo{check: best CCGT efficiency, about 60--64 per cent net LHV} A single gas turbine alone reaches 35 to 40 per cent.
+
+Diesel and gas reciprocating engines, from tens of kilowatts to about \qty{20}{\mega\watt} per unit, supply islands and isolated grids, back-up power and fast peaking units. \todo{check: large gas/diesel engine units up to about 20 MW} Their efficiency, up to about 45 per cent, holds at part load better than that of turbines, and they start in minutes.
+
+\subsection{Fuels and carbon dioxide}
+
+Coal, natural gas and oil are the main fuels; biomass and waste are burned in the same kind of plant. The emission of CO\textsubscript{2} per kilowatt-hour of electricity depends on the carbon content of the fuel and on the efficiency: about 0.8 to \qty{1.0}{\kilo\gram\per\kilo\watt\hour} for coal, and about 0.35 to 0.4 for a combined-cycle gas plant. \todo{check: direct emission factors, IPCC AR5 / IEA; coal about 0.82--1.0, CCGT 0.35--0.4 kg CO2/kWh} Biomass can be carbon-neutral only if what is burned regrows, which is debated and depends on the source.
+
+\emph{Carbon capture} removes the CO\textsubscript{2} from the flue gas by chemical absorption, followed by compression and storage. It can remove about 90 per cent of the CO\textsubscript{2} of a plant, at the cost of some 10 to 25 per cent of its output. \todo{check: capture rate about 90 per cent, energy penalty about 10--25 per cent of output} It remains in limited deployment: only a handful of large power plants have operated with it, such as Boundary Dam in Canada and Petra Nova in the USA, and Petra Nova was stopped in 2020. \todo{check: Boundary Dam 2014, Petra Nova 2017 start, suspended 2020, restarted 2023} The cost and the storage are the obstacles.
+
+\emph{Combined heat and power} (CHP), or cogeneration, uses the exhaust or extraction steam for district heat or for industry. Total fuel use can reach 80 to 90 per cent, but the electricity of the plant then follows the demand for heat, which limits its use for the grid. \todo{check: CHP total efficiency 75--90 per cent}
+
+\subsection{The turbo-generator}
+
+A steam turbine runs best at high speed, so the generator on the same shaft is a two-pole \emph{round-rotor} machine: \qty{3000}{rpm} at \qty{50}{\hertz}, \qty{3600}{rpm} at \qty{60}{\hertz}, as the synchronous speed of \eqr{synchronous-speed} requires (see \cref{chap:synchronous-machine}). The rotor is a long steel forging, cooled by hydrogen or water. Its inertia constant \sym{inertiaConstant}, defined by \eqr{inertia-constant}, is high, typically 4 to \qty{9}{\second}. \todo{check: typical H of steam turbo-generators including the turbine, 3 to 9 s} A \qty{600}{\mega\watt} unit therefore holds the kinetic energy that would supply its own rating for several seconds. It is this stored energy that slows the fall of the frequency when a plant trips, as the swing equation of \cref{chap:synchronous-machine} shows.
+
+\subsection{Flexibility limits}
+
+A thermal plant cannot be turned down to zero. It has a \emph{minimum stable load}, often 20 to 40 per cent of rating for coal and 30 to 50 per cent for a CCGT, below which combustion or the steam conditions become unstable. \todo{check: minimum stable load of coal 20--40 per cent, CCGT 30--50 per cent}
+
+The \emph{ramp rate} is a few per cent of rating per minute: about 1 to 4 per cent for coal, 2 to 5 per cent for a CCGT, and open-cycle gas turbines can reach full load in 10 to 15 minutes. \todo{check: ramp rates of coal, CCGT and OCGT}
+
+\emph{Start-up} is slow and depends on how hot the steel is. For a large coal unit it takes about 2 to 4 hours from hot (shut down less than 8 hours), 5 to 8 hours from warm, and up to 10 hours or more from cold (after a weekend or more). A CCGT takes about 1 hour hot, and up to 3 hours cold. \todo{check: coal and CCGT start-up times hot/warm/cold} Cycling also wears the plant, through thermal stress. This is why a grid with much wind and solar prefers gas and hydro for the variations (\cref{chap:renewables-storage}).
+
+\begin{towardgrid}
+A turbo-generator provides inertia, a large short-circuit current, reactive power and voltage control through its excitation, and primary frequency reserve through its governor (\cref{chap:modes-and-regulators} and \cref{chap:low-inertia}). The reserve comes at a price: the plant must run below full output to keep some margin, and its steam control valves must be partly throttled.
+
+When coal and then gas units close and wind and solar replace them, the inertia, the short-circuit power and the reserves must be found elsewhere: in synchronous condensers, in storage, in grid-forming converters (\cref{chap:low-inertia} and \cref{chap:grid-forming}). A closed thermal plant is not only a loss of energy; it is a loss of those services. Hence some plants are kept as \emph{reserve} or converted to synchronous condensers.
+\end{towardgrid}
+
+\section{Hydropower}
+
+\subsection{From water wheels to Niagara}
+
+Water wheels drove mills for two thousand years. \dated{1882}The first hydroelectric plant is usually dated to 1882, on the Fox River at Appleton, Wisconsin: the Vulcan Street plant, with a small DC dynamo lighting a house and a paper mill. \todo{check: Vulcan Street Plant, Appleton, Wisconsin, September 1882, about 12.5 kW, DC; sometimes called the first hydroelectric central station in North America} It opened in the same year as the Pearl Street station of \cref{chap:war-of-the-currents}.
+
+The modern water turbine came before electricity. Benoît Fourneyron built a reaction turbine in the 1820s and 1830s. \todo{check: Fourneyron, outward-flow turbine, 1827 first, 1832 prize} James B. Francis, in Lowell, Massachusetts, developed the inward-flow turbine that bears his name in the 1840s. \todo{check: Francis turbine, 1849} Lester Pelton invented the impulse wheel for high heads in California in the 1870s, \todo{check: Pelton wheel, patented 1880} and Viktor Kaplan, in Brno, devised the adjustable-blade propeller turbine for low heads around 1913. \todo{check: Kaplan turbine, patent 1913}
+
+\dated{1895}The Adams power station at Niagara Falls started in 1895, with generators designed by Westinghouse around Tesla's polyphase patents, and then sent power to Buffalo, some \qty{35}{\kilo\metre} away, in 1896. \todo{check: Adams Station 1895, Westinghouse 5000 hp two-phase generators, transmission to Buffalo 1896} It was a landmark in the war of the currents (\cref{chap:war-of-the-currents}): polyphase alternating current could carry a waterfall's power to a distant city. Hydro then gave many countries their first grids.
+
+Large dams followed: Hoover (1936), Itaipu on the Brazil--Paraguay border (\qty{14}{\giga\watt}, 1984 onward) and the Three Gorges dam in China (\qty{22.5}{\giga\watt}, completed about 2012). \todo{check: Itaipu 14 GW, first units 1984; Three Gorges 22.5 GW, 2012; Hoover 1936} Three Gorges is the largest power station in the world by installed capacity.
+
+\subsection{The power of water}
+
+A mass flow of water falls through a net head, which is the height difference less the losses in the pipe (the penstock). Each second a volume \sym{volumeFlowRate} falls through \sym{hydraulicHead}, and the electric power at the generator terminals is:
+
+\derive{hydro-power}
+
+Here \sym{efficiency} is the combined efficiency of turbine and generator, 0.85 to 0.95 for a large plant. \todo{check: hydro plant overall efficiency of 85--95 per cent} A flow of \qty{100}{\metre\cubed\per\second} through \qty{100}{\metre} of head, at \qty{90}{\percent}, gives about \qty{88}{\mega\watt}.
+
+\subsection{Types of plant and of turbine}
+
+A \emph{run-of-river} plant has little storage and takes whatever flows; its output follows the river. A \emph{reservoir} plant stores water behind a dam, and the operator chooses when to use it: this is a dispatchable plant. \emph{Pumped storage} has two reservoirs, one above the other, and moves water up when power is cheap and down when it is dear.
+
+The head sorts the turbines. Low heads (under about \qty{30}{\metre}, run-of-river) suit the Kaplan, a propeller whose blades turn to follow the flow. Medium heads (30 to \qty{300}{\metre}) suit the Francis, the most common, which takes water radially inward through guide vanes and fits a wide range. High heads (above about \qty{300}{\metre}) suit the Pelton wheel, in which a jet hits buckets on a wheel and the pressure is converted wholly to speed. \todo{check: usual head ranges of Kaplan, Francis, Pelton turbines} The same equation applies to all of them: what changes is the shape that wastes the least.
+
+\fig{fig-turbine-selection}
+
+\subsection{The generator and the water column}
+
+Water turbines turn slowly, from about 60 to \qty{750}{rpm}. By \eqr{synchronous-speed}, a \qty{50}{\hertz} machine at \qty{100}{rpm} needs 30 pole pairs, so the rotor is a wide wheel of \emph{salient} poles, not the round cylinder of a steam turbo-generator (\cref{chap:synchronous-machine}). Its inertia constant is lower than that of a steam machine, typically 2 to \qty{4}{\second}, though a large diameter gives a high moment of inertia. \todo{check: hydro generator H of 2 to 4 s} Hydro generators are rated from a few megawatts to about \qty{1}{\giga\watt} per unit. \todo{check: largest hydro units around 1 GW, Baihetan 1 GW}
+
+The governor must open and close the gates, but the water in the penstock has mass. To accelerate it, the pressure at the turbine must first fall. So when the gate opens, the turbine power \emph{first drops} and then rises. This is a non-minimum-phase response, with a right-half-plane zero. A governor tuned as for a steam turbine would be unstable, so hydro governors use a large \emph{temporary droop} with a slow reset: a high droop at fast changes and the normal droop (about 5 per cent) in the steady state. The details are in \cref{chap:modes-and-regulators}, and in the IEEE working group model listed in the further reading.
+
+The result is that hydro units give fast, but not instantaneous, primary reserve: a unit already spinning changes its output within seconds to tens of seconds, and one at standstill can reach full load within a few minutes, where a cold thermal plant needs hours. \todo{check: hydro start-up from standstill to full load in about 1 to 5 minutes; pumped-storage mode changes in minutes}
+
+A hydro unit also needs little auxiliary power. Station batteries or a small diesel set are enough to open the gates and excite the generator, and the water does the rest. It is the usual first plant to restart a dead grid, since it needs no external electricity (\cref{chap:blackouts}).
+
+\subsection{Pumped storage, share and costs}
+
+About 70 to 80 per cent of the energy used to pump comes back. \todo{check: pumped storage round-trip efficiency 70 to 80 per cent} This ratio of energy out to energy in is the round-trip efficiency of a storage system, defined in \cref{chap:renewables-storage}. Pumped storage makes up the largest part of the world's grid-scale storage capacity, with about \qty{200}{\giga\watt}, and holds hours of energy. \todo{check: pumped storage about 160--200 GW worldwide, IHA} Variable-speed designs use a doubly-fed induction machine or a full converter, so the pump can take a controlled power and the unit can give fast frequency response in both modes. Goldisthal, in Germany, was among the first in Europe, with two of its four units variable-speed, in 2003. \todo{check: Goldisthal 1060 MW, commissioned 2002--2004, two variable-speed units}
+
+Hydro provides about 14 to 15 per cent of the world's electricity, the largest renewable source. \todo{check: hydro share of world electricity, about 14--15 per cent, IHA, Ember}
+
+It has costs. A dam floods land and can displace people: Three Gorges is reported to have displaced over a million. \todo{check: Three Gorges resettlement, about 1.3 million people} It changes river flow, blocks fish and sediment, and a reservoir with decaying vegetation can emit methane, especially in the tropics. Dam failures, such as Banqiao in China in 1975, caused very large loss of life. \todo{check: Banqiao 1975, tens of thousands dead, estimates vary} Droughts reduce output. On the other side, hydro has low emissions over its life and long plant lifetimes of many decades.
+
+\begin{towardgrid}
+Reservoir hydro is the best flexible resource of many grids (Norway, Switzerland, Austria, Brazil, Canada, the Alps for Europe). It follows load, supplies frequency containment reserve and restoration reserve (\cref{chap:low-inertia}), absorbs wind and solar surpluses when its reservoirs allow, and provides reactive power and voltage control.
+
+With a lower inertia constant than steam units, but with many large units, hydro still provides a significant part of the inertia of grids where it dominates. Its fast power change is a counter to a falling frequency (\cref{chap:synchronous-machine} and \cref{chap:low-inertia}). Pumped storage in pumping mode is also a load that can be shed in seconds.
+
+As wind and solar replace thermal plants, hydro is asked to ramp more often and to start more often, which wears the machines. The old plants become the \emph{firming} resource of a renewable grid (\cref{chap:generation} and \cref{chap:renewables-storage}).
+\end{towardgrid}
+
+\todo{notebook: a place for Fadi's own experience of power plants or generator behaviour, if he wishes.}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994 (including the chapter on prime movers and governing: hydraulic turbines).
+  \item M.~M. El-Wakil, \emph{Powerplant Technology}, McGraw-Hill, 1984.
+  \item IEEE Working Group on Prime Mover and Energy Supply Models for System Dynamic Performance Studies, ``Hydraulic turbine and turbine control models for system dynamic studies'', \emph{IEEE Transactions on Power Systems}, 7(1), 1992.
+  \item J. Raabe, \emph{Hydro Power: The Design, Use, and Function of Hydromechanical, Hydraulic, and Electrical Equipment}, VDI-Verlag, 1985.
+  \item IPCC, \emph{Climate Change 2014: Mitigation of Climate Change} (Annex III, technology-specific cost and performance parameters), Cambridge University Press, 2014.
+  \item International Energy Agency, \emph{World Energy Outlook} and \emph{Energy Technology Perspectives}, annual.
+  \item International Hydropower Association, \emph{Hydropower Status Report}, annual. \todo{check: year}
+\end{itemize}

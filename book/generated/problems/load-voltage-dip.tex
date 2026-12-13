@@ -1,0 +1,16 @@
+% Generated from content/problems/load-voltage-dip.yaml. Do not edit.
+\begin{workedexample}{What a load does when the voltage drops}\label{pb:load-voltage-dip}
+\figinline{fig-load-characteristics}
+A substation's load is ${P}_{0} = 100\,\mathrm{MW}$ at its normal phase voltage ${U}_{0} = 11.55\,\mathrm{kV}$. A disturbance lowers the voltage to $U = 10.39\,\mathrm{kV}$. Estimate the load with an exponential model of exponent $\alpha = 1.3$, then with a ZIP model of shares ${\kappa}_{Z} = 0.4$, ${\kappa}_{I} = 0.3$ and ${\kappa}_{P} = 0.3$, and find the exponent that would make the two agree.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the load with the exponential model.
+\item[(b)] Find the load with the ZIP model.
+\item[(c)] Find the equivalent exponent of the ZIP mix.
+\end{enumerate}
+\solution
+\pbstep{One exponent for the whole load. (\eqr{exponential-load})}{{P}_{\mathrm{exp}} = {{P}_{0}}\cdot\left({\frac{{U}}{{{U}_{0}}}}\right)^{{\alpha}}}{{P}_{\mathrm{exp}} = {100\,\mathrm{M}\mathrm{W}}\cdot\left({\frac{{10.4\,\mathrm{k}\mathrm{V}}}{{11.5\,\mathrm{k}\mathrm{V}}}}\right)^{{1.3}}}{{P}_{\mathrm{exp}} = 87.2\,\mathrm{M}\mathrm{W}}
+\pbstep{Three shares, each with its own behaviour. (\eqr{zip-load})}{{P}_{\mathrm{ZIP}} = {{P}_{0}}\cdot\left({{\kappa}_{Z}}\cdot\left({\frac{{U}}{{{U}_{0}}}}\right)^{2}+\frac{{{\kappa}_{I}}\cdot{U}}{{{U}_{0}}}+{{\kappa}_{P}}\right)}{{P}_{\mathrm{ZIP}} = {100\,\mathrm{M}\mathrm{W}}\cdot\left({0.4}\cdot\left({\frac{{10.4\,\mathrm{k}\mathrm{V}}}{{11.5\,\mathrm{k}\mathrm{V}}}}\right)^{2}+\frac{{0.3}\cdot{10.4\,\mathrm{k}\mathrm{V}}}{{11.5\,\mathrm{k}\mathrm{V}}}+{0.3}\right)}{{P}_{\mathrm{ZIP}} = 89.4\,\mathrm{M}\mathrm{W}}
+\pbstep{The exponent that gives the same power. (\eqr{exponential-load})}{{\alpha}_{\mathrm{eq}} = \frac{\ln\left(\frac{{{P}_{\mathrm{ZIP}}}}{{{P}_{0}}}\right)}{\ln\left(\frac{{U}}{{{U}_{0}}}\right)}}{{\alpha}_{\mathrm{eq}} = \frac{\ln\left(\frac{{89.4\,\mathrm{M}\mathrm{W}}}{{100\,\mathrm{M}\mathrm{W}}}\right)}{\ln\left(\frac{{10.4\,\mathrm{k}\mathrm{V}}}{{11.5\,\mathrm{k}\mathrm{V}}}\right)}}{{\alpha}_{\mathrm{eq}} = 1.06}
+\pbcheck{A 10 \% dip gives about 87 MW and 89 MW, and an equivalent exponent of about 1.06. The load “helps” the network by taking less, at least for a while.}
+\pbcheck{Thermostats and tap changers then restore much of it within minutes: the static models describe only the first seconds.}
+\end{workedexample}

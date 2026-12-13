@@ -1,0 +1,239 @@
+\chapter{Electromagnetic transients}
+\label{chap:electromagnetic-transients}
+
+The previous chapter ended on a difficulty of method. The instabilities of converter-driven grids live in control loops and network resonances that act in milliseconds or less, and a phasor model removes exactly that part of the network. Studying them means going back to simulations that follow the waveform itself. This chapter sets the two ways of simulating a grid side by side, follows the method that made the waveform simulation practical, and ends with its use against real equipment: a simulator that keeps pace with the clock, so that a protection relay or a converter controller can be connected to it.
+
+\section{Two pictures of one grid}
+
+A short circuit, a line trip, a converter that changes its set point: to see what happens next, an engineer writes the equations of the network and the machines and integrates them in time, as in \cref{chap:grid-simulation}. Two families of programs do this, and the difference is in what they call ``the voltage''.
+
+An \emph{EMT} (electromagnetic transient) program computes the instantaneous voltage of each phase, the \qty{50}{\hertz} sine itself, step by step. An \emph{RMS} or \emph{phasor} program, also called a \emph{transient stability} program, computes only its amplitude and phase, two numbers that change slowly.
+
+\subsection{Why there are two}
+
+The first digital program for EMT was written by Hermann Dommel at the Bonneville Power Administration in the late 1960s and became the EMTP, described in the next section. \todo{check: Dommel, ``Digital computer solution of electromagnetic transients in single and multiphase networks'', IEEE Trans.\ PAS-88(4), 1969; EMTP developed at BPA with W.\ Scott Meyer} It was made for switching surges and lightning, phenomena of microseconds to milliseconds.
+
+The stability programs came from a different question: after a fault, will the generators stay in step (\cref{chap:stability})? That is a matter of seconds, of rotor angles and of the slow power flow between machines. For that, the fast detail of the network is not needed, and a model that skips it can simulate a whole interconnection, thousands of buses, on the computers of the time. Each family grew its own tools, models and engineers.
+
+In a grid of synchronous machines the two time scales are well apart: the network adjusts in a few milliseconds, the machines in seconds. A power converter has control loops that act in a fraction of a millisecond, on the very time scale that the RMS model removes. The two scales now overlap, and phenomena that a phasor model cannot represent have appeared in real grids (\cref{chap:converter-stability}).
+
+\fig{thesis-simulation-tools}
+
+\subsection{The RMS model: an algebraic network}
+
+In a phasor model, voltages and currents are complex numbers at the fundamental frequency, and the network is the matrix equation of \eqr{nodal-equations}, met in \cref{chap:lines-and-networks}. It has no derivative. The only differential equations left are those of the machines, their controls and the loads, so the whole system is a set of differential-algebraic equations, as in \eqr{dae-power-system}. Since the network is solved as if it were always in sinusoidal steady state, the model is called \emph{quasi-static}. The step can then be 1 to \qty{10}{\milli\second}, up to half a cycle of \qty{50}{\hertz}, which no waveform model could afford, and the matrix is the one of the power-flow problem.
+
+\subsection{The link between them: the dq frame}
+
+A balanced three-phase set becomes, in a frame turning at the synchronous speed, two constant numbers: the d and q components of the space vector of \eqr{park-space-vector} (\cref{chap:three-phase-tools}). In that frame a steady \qty{50}{\hertz} sine is a constant, and the ``amplitude and phase'' of a phasor model are its polar form.
+
+An RMS model is, in effect, the dq model of the machines and the network with the stator and network flux derivatives set to zero: the transient of the stator and of the lines, which die out in a few milliseconds, is assumed to be over. \todo{check: classical statement that transient-stability models neglect stator and network transients (Kundur 1994, chapters 3 and 13)} This is a model-order reduction, the elimination of the fast states of a system (\cref{chap:machine-models}), and it is exactly what makes the step ten to a hundred times longer.
+
+\section{Dommel's method}
+
+\subsection{A program for transients}
+
+Lightning, switching and faults make voltages and currents that change within microseconds, and a phasor cannot describe them. Before digital computers, such studies were done on \emph{transient network analysers} built from real components. \dated{1969}In 1969 Hermann W. Dommel, then at the Bonneville Power Administration in the United States, published ``Digital computer solution of electromagnetic transients in single- and multiphase networks'' in the \emph{IEEE Transactions on Power Apparatus and Systems}. Its idea was to avoid solving differential equations at all: make every element algebraic, then use a standard circuit solver.
+
+The method was developed at BPA into the \emph{Electromagnetic Transients Program} (EMTP), distributed in the 1970s and widely adopted by utilities. Later versions went in several directions: the Alternative Transients Program (ATP), the commercial EMTP-RV, PSCAD and others, all built on the same core, which is also found in the EMT mode of general power-system tools. Dommel's own \emph{EMTP Theory Book}, written at BPA in 1986, remains the standard reference. \todo{check: EMTP Theory Book, BPA 1986; second edition, Microtran, 1992}
+
+\subsection{Companion models}
+
+An EMT program keeps, for every inductance and every capacitance of the network, the differential equation of that element, \eqr{inductor-voltage} (\cref{chap:faraday-induction}) and \eqr{capacitor-current} (\cref{chap:the-pile}), written per phase. Each line is a lumped $\pi$ section (\cref{chap:network-models}) or, for a long line, a travelling-wave model, described below.
+
+Take an inductor and integrate over one step \sym{timeStep} by the trapezoidal rule of \eqr{trapezoidal-rule} (\cref{chap:grid-simulation}). Written with $\mathrm{d}i/\mathrm{d}t = u/L$, the rule gives $i_{n+1} = i_n + \tfrac{h}{2L}(u_n + u_{n+1})$. At the time $t_{n+1}$, the unknown is $u_{n+1}$; everything else is known from the previous step. Rearranged, the inductor behaves, for this step, like a conductance in parallel with a current source.
+
+\derive{companion-inductor}
+
+The conductance \sym{conductance_eq} depends only on the element and the step. The \emph{history current source} \sym{currentHistory} is computed from step $n$, with the old current and voltage; it holds all that the inductor remembers. The capacitor is treated in the same way, from its own equation.
+
+\derive{companion-capacitor}
+
+\fig{fig-companion-models}
+
+A resistor has no memory and stays as it is. A switch is a very small or very large conductance. A voltage source with a series resistance becomes a current source with a parallel one (a Norton equivalent). Whatever the network, it is now a \emph{purely resistive} circuit with current sources, one per element with memory.
+
+\problem{companion-conductance}
+
+\subsection{The nodal solution}
+
+Kirchhoff's current law applied at each node (\cref{chap:circuits}) gives the same structure as the admittance matrix of \eqr{nodal-equations}, but with real numbers and instantaneous values.
+
+\derive{emt-nodal}
+
+The matrix \sym{conductanceMatrix} contains the resistors and the companion conductances; the right-hand side \sym{nodeCurrentsInst} holds the sources and the history currents. After solving, the new currents in each inductor and capacitor are computed and the history sources updated for the next step.
+
+With a constant step and unchanged topology the matrix is the same at every step, so it is factorised once; every step then costs only a forward and a backward substitution of a sparse matrix. A switching operation changes a conductance and requires a new factorisation. Dommel also showed how to treat non-linear elements by a \emph{compensation method}, solving a small system for them alone on top of the linear network.
+
+\subsection{Transmission lines: Bergeron's model}
+
+A line is not a lumped element: a disturbance at one end appears at the other after a travel time \sym{timeDelay}, which is a few microseconds per kilometre.
+
+\derive{line-travel-time}
+
+A cascade of small R-L-C sections would be accurate only for a short line, or would need very many sections. Dommel used instead the travelling-wave solution of the telegrapher's equations (\cref{chap:heaviside-telegraph}), presented for water-hammer problems by Louis Bergeron in a book of 1949. \todo{check: Bergeron, \emph{Du coup de b\'elier en hydraulique au coup de foudre en \'electricit\'e}, Dunod, 1949} Seen from one end, the line is a resistor equal to the characteristic impedance \sym{characteristicImpedance}, in parallel with a current source that depends only on what happened at the other end one travel time ago.
+
+\derive{bergeron-line}
+
+For a lossless line this is exact: there is no differential equation to integrate, so no numerical error from the line itself. The two ends are not coupled within a step, which allows a large network to be split into subsystems linked only by lines. In exchange, the line cannot be shorter than one step: a \qty{200}{\kilo\metre} overhead line, with \sym{timeDelay} of about \qty{0.67}{\milli\second}, is fine at \qty{50}{\micro\second}, a \qty{5}{\kilo\metre} one is not, and the step must then be shortened or the line replaced by a lumped model. Losses are added by placing resistors at the ends and the middle; the frequency dependence of the conductor and of the ground is handled by more elaborate models, as in the work of José Martí. \todo{check: J.\ R.\ Marti, ``Accurate modelling of frequency-dependent transmission lines in electromagnetic transient simulations'', IEEE Trans.\ PAS, 101(1), 1982}
+
+\subsection{Numerical oscillations}
+
+The trapezoidal rule is A-stable, but it does not damp fast modes: an input that jumps and a mode too fast for the step leave a persistent oscillation, alternating in sign at each step. The classic case is an inductor whose current is cut abruptly, for example when a switch opens.
+
+\fig{fig-trapezoidal-ringing}
+
+The cure, proposed by José Martí and Jiming Lin in 1989, is the \emph{critical damping adjustment} (CDA). \todo{check: J.\ R.\ Marti, J.\ Lin, ``Suppression of numerical oscillations in the EMTP'', IEEE Trans.\ Power Systems 4(2), 739--747, 1989} When a program detects a discontinuity (a switch opening or closing), it takes two half steps with backward Euler, which is critically damped and gives no oscillation, then goes back to the trapezoidal rule; all companion conductances are recomputed with $h/2$ for the occasion.
+
+A cruder remedy is to add a small damping resistor in parallel with inductors or in series with capacitors, which spoils the accuracy somewhat. Many programs also let the user choose backward Euler for the whole run in a difficult case, accepting its extra damping and lower accuracy. Switching instants, finally, rarely fall on a step boundary: the program interpolates back to the exact instant, and the interpolated state seeds the new step.
+
+\section{What the phasor cannot see}
+
+The RMS view has no instantaneous waveform, so it misses everything that is not an amplitude and a phase at the fundamental.
+
+\subsection{The DC offset}
+
+A fault on an inductive loop is not a clean sine: the current starts from zero and cannot jump, so a decaying exponential adds to the sine.
+
+\derive{fault-current-offset}
+
+The offset decays with the time constant of the loop.
+
+\derive{dc-offset-time-constant}
+
+\fig{fig-fault-current-emt-rms}
+
+\problem{fault-offset-decay}
+
+\subsection{Other things lost}
+
+\begin{itemize}
+  \item \emph{Harmonics and unbalance}, from converters, saturation or arcs (\cref{chap:power-electronics}), and the behaviour of the negative-sequence and zero-sequence networks beyond a simple model (\cref{chap:three-phase-tools}).
+  \item \emph{Fast converter controls.} Current loops, phase-locked loops, voltage loops and their delays, all of hundreds of hertz to kilohertz, are either removed or replaced by their steady-state gain. Their interactions with each other and with the network cannot appear.
+  \item \emph{Sub-synchronous and other resonances.} The electrical resonance of a series-compensated line, at a frequency below \qty{50}{\hertz}, does not exist in a model with a network that has no dynamics (\cref{chap:converter-stability}).
+  \item \emph{Switching and travelling waves.} Overvoltages, lightning, energisation, the individual switching of a converter: only EMT.
+\end{itemize}
+
+\subsection{What EMT costs}
+
+The number of steps is the simulated time divided by the step.
+
+\eqn{time-step-count}
+
+Ten seconds at \qty{50}{\micro\second} is 200\,000 steps, against 1\,000 at \qty{10}{\milli\second} for a phasor model.
+
+\problem{emt-rms-step-count}
+
+Each EMT step also solves a larger network: three phases, every inductance and capacitance, controls with their small time constants. A phasor program runs an interconnection of thousands of buses; a detailed EMT model is, by default, limited to a region of a few hundred, or to a simplified equivalent of the rest. \todo{check: indicative scale of detailed EMT models, a few hundred buses, against thousands for RMS} The step itself must be a fraction of the shortest time constant to be represented: 10 to \qty{100}{\micro\second} is usual, and a few microseconds when converters switch at several kilohertz. \todo{check: usual EMT time steps 10--100 \textmu s; smaller for switching converters}
+
+\subsection{Why converter-dominated grids go back to EMT}
+
+The question is one of time scales. A grid-forming or grid-following converter (\cref{chap:grid-forming}) has an inner current loop, a few milliseconds or less in settling time, in series with a filter and the network's own inductances. The thesis of F.~Kelada finds, with a linearised model, that slowing the current loop of the converters beyond a threshold makes a fast mode unstable, and then confirms it with an EMT simulation of the WSCC and CIGRE test networks, where the oscillation grows at the predicted settings. A phasor model of the same networks cannot show it, since the interaction takes place in the part of the network that it has made static. \todo{check: thesis result, instability at current-loop settling times of about 0.6--0.75 ms in the WSCC and CIGRE networks; the RMS model cannot represent it}
+
+\fig{thesis-emt-current-loop-instability}
+
+The same thesis notes a second, quieter reason. A linear model is valid only near its operating point (\cref{chap:stability}), and as parameters approach the limit, non-linearities matter and the simulation departs from the linear prediction.
+
+\fig{thesis-emt-vs-linear-dc-link}
+
+The usual division of labour is therefore this: a linear model, or an RMS study, finds where to look; an EMT simulation confirms, with every non-linearity included.
+
+\subsection{Between the two}
+
+Several compromises exist.
+
+\begin{itemize}
+  \item \emph{Hybrid simulation (co-simulation).} The network is cut in two at a chosen interface. A region of interest, around a converter or an HVDC link, is simulated in EMT; the rest, with its thousands of buses, in RMS. At each exchange step, the EMT side sees the RMS side as an equivalent source (a Thévenin or Norton equivalent at the fundamental), and the RMS side sees the EMT region as a phasor extracted from its waveforms. The difficulty lies in the interface: the different steps, the harmonics that return, and the stability of the coupling. \todo{check: interfacing techniques for transient stability and EMT programs, Jalili-Marandi et al., IEEE Trans.\ Power Delivery 24(4), 2009}
+  \item \emph{Dynamic phasors.} Instead of one phasor, the waveform is described by a small set of time-varying Fourier coefficients: the fundamental, sometimes a few harmonics, or the shifted-frequency band of a resonance. The step can remain larger than in EMT, while the network keeps some of its dynamics. \todo{check: generalised averaging, Sanders, Noworolski, Liu, Verghese, IEEE Trans.\ Power Electronics 6(2), 1991; dynamic phasors applied to power systems, Mattavelli et al., 1999}
+  \item \emph{EMT models in the grid codes.} One consequence of all this is a requirement, now written in some grid codes, that the owner of a converter-based plant supply an EMT model of it in addition to the RMS one, so that the operator can study it in its region. \todo{check: EMT-model requirements in grid codes (for example GB, Australia, ENTSO-E network codes)}
+\end{itemize}
+
+\section{Real-time simulation and hardware in the loop}
+
+\subsection{A grid on a shelf}
+
+Before a relay is installed in a substation, or a converter's controller on an offshore platform, someone has to be sure that it will do the right thing during a fault. Testing on the real grid is out of the question, and faults are not on demand. The older answer was a physical model: the transient network analyser, a room of scaled inductors, capacitors and switches, on which relays and controllers could be tried. \todo{check: transient network analysers (TNA), analogue scale models of power systems used from the 1930s to the 1990s} It was accurate and expensive, and each new network meant a new set of wires.
+
+The digital version had to compute fast enough to replace the physical model: a step of tens of microseconds of grid time computed within those tens of microseconds. The first commercial real-time digital simulator, the RTDS, was developed at the Manitoba HVDC Research Centre in Winnipeg and appeared in the early 1990s, for the design of HVDC controls (\cref{chap:power-electronics}), whose fast and complicated controls had no other safe test. \todo{check: RTDS developed at the Manitoba HVDC Research Centre, first units around 1989--1993, RTDS Technologies founded 1994} Other vendors followed, such as OPAL-RT, founded in Montreal in 1997, and Typhoon HIL, founded in 2008, which focuses on power electronics. \todo{check: OPAL-RT (1997, Montreal), Typhoon HIL (2008), other vendors exist} Over the years the processors have become faster, so that a bigger network fits in the same step, and programmable logic chips (FPGA) have given steps of a microsecond or below, the scale of a converter's own switching.
+
+The wider use is recent, and it follows the instabilities of \cref{chap:converter-stability}. A converter's behaviour is set by software that the owner's engineers wrote, and only partly known to the grid operator. Its interactions with the grid cannot be tested one by one on the real system. A real-time simulator running an EMT model of the surrounding grid, connected to the real controller, is the closest test to the real thing before it is switched on.
+
+\subsection{Fixed step and a hard deadline}
+
+An offline simulation can take longer on a hard step, to iterate or to cut the step, and nobody notices. A real-time one cannot. It uses a fixed step \sym{duration} and must finish all its computations in at most that much wall-clock time, step after step. With \eqr{time-step-count}, a test of a given length takes \sym{simulationStepCount} steps, each with the same deadline: a step of \qty{50}{\micro\second} is 20\,000 per second. If a step is late, the simulation falls behind the clock, and the device under test sees a grid that no longer corresponds to its own time. This is an \emph{overrun}, and the simulator has to flag it as a failure of the test, not hide it.
+
+\fig{fig-real-time-step}
+
+\problem{real-time-step-budget}
+
+\subsection{What runs inside}
+
+The same companion models as in an offline EMT program run inside: every inductance and capacitance replaced by a resistance and a current source updated each step, as in \eqr{companion-inductor}, and a network solved as linear algebraic equations. The model must be shaped for the deadline.
+
+A transmission line helps. A travelling wave takes some time to cross it, longer than a step on a line of a few tens of kilometres, so that its two ends can be computed independently. The network is cut at such lines into subsystems that run on separate processor cores, in parallel. \todo{check: line propagation delay used to decouple subnetworks across processor cores in real-time simulators} The model must also have a constant matrix, as far as possible: a change of topology means a new factorisation, which has to fit in the step.
+
+Converters with their individual switching are the difficult part. A switching that happens between two steps must be rounded to a step, which introduces errors unless the step is very short or the switching is interpolated. This is where FPGA solvers, with steps below a microsecond or a few microseconds, are used. \todo{check: FPGA-based solvers with steps from about 250 ns to 2 \textmu s for power electronics}
+
+\subsection{Hardware in the loop}
+
+In \emph{hardware in the loop} (HIL), a real device is placed in the loop with the simulated grid. The simulator computes voltages and currents that the device would see; they are converted to analogue signals (D/A), the device reacts, and its outputs (trip commands, switching signals, measured currents) are read back (A/D) and fed into the model for the next step.
+
+\fig{fig-hil-loop}
+
+Two kinds exist, and they differ in how much power is involved.
+
+\begin{itemize}
+  \item \emph{Controller HIL} (CHIL). Only signals pass between the simulator and the device: low-voltage measurements in, gate signals or references out. This is the usual way to test a controller, a protection relay (secondary voltages and currents of a few volts or amperes at most) or a plant controller. The device is the real hardware, with the software of the real product.
+  \item \emph{Power HIL} (PHIL). The power stage of the device, a converter, a battery or a motor, is connected too, through a \emph{power amplifier} that reproduces the simulated voltage at the device's terminals at the real power, and measures the current. The amplifier replaces the simulated network at the interface. It has a bandwidth and a delay of its own, and the loop made up of the amplifier and the simulated impedance can itself become unstable, depending on the interface algorithm and on the ratio between the impedance of the simulated side and of the device. \todo{check: Ren, Steurer, Baldwin, IEEE Trans.\ Industry Applications 44(4), 2008, interface algorithms and stability of PHIL}
+\end{itemize}
+
+\subsection{Delays}
+
+Every step of the loop adds delay: at least one step (the value computed in step $k$ is applied at step $k+1$), plus the converters and the amplifier. A delay is a phase lag, and the lag grows with frequency: a delay of \qty{50}{\micro\second} is \qty{0.9}{\degree} at \qty{50}{\hertz} but \qty{18}{\degree} at \qty{1}{\kilo\hertz}, and a converter's current loop has a bandwidth of that order. A test bench with a delay comparable to that of the real world is a faithful one; with too long a delay it can introduce an instability that the real grid would not have, or hide one that it would.
+
+\begin{magnitudes}
+\begin{itemize}
+  \item EMT step: 10 to \qty{100}{\micro\second}; RMS step: 1 to \qty{10}{\milli\second}; FPGA models of converters: a microsecond or less. A \qty{50}{\micro\second} step is 400 steps per \qty{50}{\hertz} cycle (\qty{20}{\milli\second}). \todo{check: indicative step sizes}
+  \item Duration: a fraction of a second to a few seconds for EMT, tens of seconds to minutes for RMS. Phenomena covered: from kilohertz and above for EMT, from about 0.1 to \qty{5}{\hertz} of electromechanical swings for RMS.
+  \item DC offset: a time constant of tens of milliseconds on a transmission line (X/R of 10 to 20), a cycle or less on a distribution cable. The first peak of an asymmetrical fault current reaches about 1.8 to 2 times the amplitude of the AC part.
+  \item Companion models at \qty{50}{\micro\second}: a reactor of \qty{100}{\milli\henry} becomes \qty{4}{\kilo\ohm}, a capacitor of \qty{10}{\micro\farad} becomes \qty{2.5}{\ohm}. The matrix mixes very different numbers, and is still solved without trouble because it is sparse and diagonally dominant.
+  \item Travel time of a line: \qty{3.3}{\micro\second\per\kilo\metre} overhead, \qty{5}{\micro\second\per\kilo\metre} in a cable.
+  \item Real-time loop delay: one or two steps, 50 to \qty{150}{\micro\second} at \qty{50}{\micro\second}. Models of the order of hundreds of nodes per simulator rack, or more with several cores, beyond which the model is reduced or the network equivalenced. A converter controller test lasts seconds to minutes of simulated time, a protection test a few hundred milliseconds per case, and a campaign thousands of such cases, which can be scripted.
+\end{itemize}
+\end{magnitudes}
+
+\begin{towardgrid}
+\emph{Who uses which.} Planning and operation studies of whole interconnections (frequency, rotor-angle stability, voltage) are run in RMS, since there is no other way to simulate thousands of buses. EMT is used for insulation coordination, protection, HVDC and FACTS, converter control design, and the connection studies of wind and solar plants in weak grids. An interconnection with a high share of converters needs both, and a way to move from one to the other: the question ``where must this area be in EMT?'' is itself a study.
+
+\emph{What each hides.} A study that finds no problem in RMS has found no problem in what RMS represents. The reverse holds for EMT: a model that is correct but local says nothing about the swings of the interconnection. Neither is the right one. The right tool is the one whose assumptions are not violated by the question, as in the case study of \cref{chap:grid-simulation}, which follows one fault in both. The thesis's own tool, G2ELin, combines an EMT simulation with a linearised model of the same network, so that the two methods check each other. EMT is also not the only way to such results: a state-space model solved with a standard ODE method is possible too, and for stiff systems it needs the implicit rules of \cref{chap:grid-simulation}. Dommel's nodal form suits large networks because it uses the sparsity of the network and handles switching naturally. With converters, the step is set by the converter's switching rather than by the network, EMT models of a whole grid are large and slow, and model reduction and parallel computing matter.
+
+\emph{Protection.} A relay decides in one or two cycles whether to trip (\cref{chap:protection-digital}). With a real-time simulator, a relay is tested with the real fault currents of the network in which it will be installed, including the DC offset and the saturation of current transformers, on thousands of fault locations, types and resistances, and with the actual network that the relay protects, not a textbook one. Digital substations can feed a relay over the network by \emph{sampled values} and \emph{GOOSE} messages (IEC 61850), so that the test bench sends digital messages instead of analogue signals.
+
+\emph{Converter controls and HVDC replicas.} The controls and protection of an HVDC link are a complex piece of software and hardware, specific to each link. A manufacturer builds a replica of them to be tested against a real-time model of the network. Several operators keep a replica of the control and protection systems of the links they own, connected to a real-time simulator, to study interactions with the surrounding grid, to test a change of software before it goes on site, to train operators, and to analyse an incident. \todo{check: that TSOs keep control and protection replicas of their HVDC links (for example RTE, Statnett, National Grid, TenneT); replicas supplied by the manufacturer to the owner} The same applies to grid-following and grid-forming controllers of large batteries and wind or solar plants: verifying a plant's control in a model of the weak part of the grid where it will be connected is an increasingly usual part of the connection process, and the grid's operator may ask for it.
+
+\emph{Digital twins.} A real-time simulator of a part of the grid, fed with measurements from the substation or from phasor measurement units, is one form of a digital twin (\cref{chap:ai-and-cyber}): a model that runs alongside the real system and that can be used to test a decision on the replica before applying it to the original. Most such twins today are offline or near real time, and fewer than the name suggests are connected to the control room. \todo{check: state of digital twins of grids in operation}
+
+\emph{Limits.} A real-time test is no better than the model in it: the grid, its parameters, and the device's own model if the device is simulated. It cannot find what the model leaves out, such as a resonance that was not modelled or a neighbour that was not represented. The manufacturer's model of a converter may be a black box with a fixed time step of its own. And the loop's delays and the amplifier of a PHIL setup can themselves limit what the test can say.
+
+The next chapter turns from the study of fast phenomena to one of the events that most often provokes them: the short circuit, its calculation, the earthing that limits its effects, and lightning (\cref{chap:faults-and-earthing}).
+\end{towardgrid}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item H. W. Dommel, ``Digital computer solution of electromagnetic transients in single- and multiphase networks'', \emph{IEEE Transactions on Power Apparatus and Systems}, PAS-88(4), 388--399, 1969.
+  \item H. W. Dommel, \emph{EMTP Theory Book}, Bonneville Power Administration, 1986 (2nd ed., Microtran Power System Analysis Corporation, Vancouver, 1992).
+  \item N. Watson and J. Arrillaga, \emph{Power Systems Electromagnetic Transients Simulation}, IET, 2003 (2nd ed., 2018).
+  \item L. Bergeron, \emph{Du coup de bélier en hydraulique au coup de foudre en électricité}, Dunod, Paris, 1949.
+  \item J. R. Martí and J. Lin, ``Suppression of numerical oscillations in the EMTP'', \emph{IEEE Transactions on Power Systems}, 4(2), 1989.
+  \item J. Mahseredjian, V. Dinavahi and J. A. Martinez, ``Simulation tools for electromagnetic transients in power systems: overview and challenges'', \emph{IEEE Transactions on Power Delivery}, 24(3), 2009. \todo{check: authors, title and year}
+  \item P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994 (chapters 3 and 13: stator and network transients neglected in stability studies).
+  \item J. Machowski, J. W. Bialek and J. R. Bumby, \emph{Power System Dynamics: Stability and Control}, 2nd ed., Wiley, 2008.
+  \item V. Jalili-Marandi, V. Dinavahi, K. Strunz, J. A. Martinez and A. Ramirez, ``Interfacing techniques for transient stability and electromagnetic transient programs'', \emph{IEEE Transactions on Power Delivery}, 24(4), 2009. \todo{check: authors, title, volume and year}
+  \item S. R. Sanders, J. M. Noworolski, X. Z. Liu and G. C. Verghese, ``Generalized averaging method for power conversion circuits'', \emph{IEEE Transactions on Power Electronics}, 6(2), 1991. \todo{check: title, volume and year}
+  \item M. O. Faruque et al., ``Real-time simulation technologies for power systems design, testing, and analysis'', \emph{IEEE Power and Energy Technology Systems Journal}, 2(2), 2015. \todo{check: authors, title, volume and year}
+  \item W. Ren, M. Steurer and T. L. Baldwin, ``Improve the stability and the accuracy of power hardware-in-the-loop simulation by selecting appropriate interface algorithms'', \emph{IEEE Transactions on Industry Applications}, 44(4), 2008. \todo{check: title, volume and year}
+  \item IEC 61850, \emph{Communication networks and systems for power utility automation} (sampled values, GOOSE).
+  \item F. Kelada, \emph{Study of dynamics and stability in low inertia power systems with high penetration of inverter-based resources}, PhD thesis, Université Grenoble Alpes, 2024. \url{https://theses.fr/2024GRALT065} (comparison of simulation tools, EMT validation of the linearised model; figures reproduced from it).
+  \item G2ELin, an open-access tool combining EMT simulation and linearisation, \url{https://github.com/FKELADA/G2ELin}.
+\end{itemize}

@@ -1,0 +1,15 @@
+% Generated from content/problems/frequency-deviation-europe.yaml. Do not edit.
+\begin{workedexample}{Losing 3 GW in Continental Europe}\label{pb:frequency-deviation-europe}
+On a $f = 50\,\mathrm{Hz}$ synchronous area, the load is ${P}_{L} = 300\,\mathrm{GW}$ with a self-regulation $D = 1$, and generators worth ${P}_{g} = 35\,\mathrm{GW}$ of rating take part in primary control with a droop of $R_\mathrm{p} = 5\,\%$. The rotating machines total $S = 300000\,\mathrm{MVA}$ with an average inertia constant $H = 4\,\mathrm{s}$. A fault trips $\Delta P = -3000\,\mathrm{MW}$ of generation. Estimate the initial rate of change of frequency and the deviation once primary control has acted.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the initial rate of change of frequency.
+\item[(b)] Find the network power–frequency characteristic.
+\item[(c)] Find the quasi-steady frequency deviation.
+\end{enumerate}
+\solution
+\pbstep{In the first instants only inertia acts. (\eqr{rocof})}{\frac{\mathrm{d}f}{\mathrm{d}t} = \frac{{f}\cdot{\Delta P}}{2\cdot{H}\cdot{S}}}{\frac{\mathrm{d}f}{\mathrm{d}t} = \frac{{50\,\mathrm{Hz}}\cdot\left(-3\,\mathrm{G}\mathrm{W}\right)}{2\cdot{4\,\mathrm{s}}\cdot{3\times10^{11}\,\mathrm{VA}}}}{\frac{\mathrm{d}f}{\mathrm{d}t} = -0.0625\,\mathrm{Hz}/\mathrm{s}}
+\pbstep{Governors and load self-regulation together. (\eqr{power-frequency-characteristic})}{K_\mathrm{f} = \frac{\frac{{{P}_{g}}}{{R_\mathrm{p}}}+{D}\cdot{{P}_{L}}}{{f}}}{K_\mathrm{f} = \frac{\frac{{35\,\mathrm{G}\mathrm{W}}}{{0.05}}+{1}\cdot{300\,\mathrm{G}\mathrm{W}}}{{50\,\mathrm{Hz}}}}{K_\mathrm{f} = 2\times10^{10}\,\mathrm{W}/\mathrm{Hz}}
+\pbstep{Where the frequency settles. (\eqr{steady-state-frequency-deviation})}{\Delta f = \frac{{\Delta P}}{{K_\mathrm{f}}}}{\Delta f = \frac{\left(-3\,\mathrm{G}\mathrm{W}\right)}{{2\times10^{10}\,\mathrm{W}/\mathrm{Hz}}}}{\Delta f = -150\,\mathrm{m}\mathrm{Hz}}
+\pbcheck{About −0.06 Hz/s, 20 GW/Hz and −150 mHz: inside the 200 mHz that ENTSO-E allows for its 3 GW reference incident.}
+\pbcheck{The lowest point, the nadir, is deeper than the settled value; the lab shows how it depends on how fast the governors act.}
+\end{workedexample}

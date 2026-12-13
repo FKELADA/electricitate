@@ -1,0 +1,17 @@
+% Generated from content/problems/black-start-line-energising.yaml. Do not edit.
+\begin{workedexample}{Energising a 400 kV line from a lone unit}\label{pb:black-start-line-energising}
+\figinline{fig-ferranti-profile}
+A $\ell = 200\,\mathrm{km}$ overhead 400 kV line ($L' = 1\,\mathrm{mH}/\mathrm{km}$ and $C' = 12\,\mathrm{nF/km}$ per phase, $\omega = 314\,\mathrm{rad}/\mathrm{s}$) is energised from one end by a black-start unit, with nothing connected at the far end. The sending-end phase voltage is ${U}_{1} = 230.9\,\mathrm{kV}$. What is the voltage at the open end? How much reactive power must the unit absorb? And how long a line could it energise if it can absorb ${Q}_{\mathrm{max}} = 80\,\mathrm{Mvar}$ at most?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the phase constant of the line.
+\item[(b)] Find the voltage at the open end, as a phase voltage.
+\item[(c)] Find the reactive power the line produces.
+\item[(d)] Find the length of line that the unit can energise within its absorption limit.
+\end{enumerate}
+\solution
+\pbstep{The phase constant of a lossless line. (\eqr{phase-constant})}{\beta = {\omega}\cdot\sqrt{{L'}\cdot{C'}}}{\beta = {314\,\mathrm{rad}/\mathrm{s}}\cdot\sqrt{{1\times10^{-6}\,\mathrm{H}/\mathrm{m}}\cdot{1.2\times10^{-11}\,\mathrm{F}/\mathrm{m}}}}{\beta = 1.09\times10^{-6}\,\mathrm{rad}/\mathrm{m}}
+\pbstep{Voltage at the open end, in terms of the sending end. (\eqr{ferranti-effect})}{{U}_{2} = \frac{{{U}_{1}}}{\cos\left({\beta}\cdot{\ell}\right)}}{{U}_{2} = \frac{{231\,\mathrm{k}\mathrm{V}}}{\cos\left({1.09\times10^{-6}\,\mathrm{rad}/\mathrm{m}}\cdot{200\,\mathrm{k}\mathrm{m}}\right)}}{{U}_{2} = 237\,\mathrm{k}\mathrm{V}}
+\pbstep{The capacitance of the line produces reactive power, which the source must take. (\eqr{line-charging-power})}{Q = {\omega}\cdot{C'}\cdot{\ell}\cdot{{U_\mathrm{L}}}^{2}}{Q = {314\,\mathrm{rad}/\mathrm{s}}\cdot{1.2\times10^{-11}\,\mathrm{F}/\mathrm{m}}\cdot{200\,\mathrm{k}\mathrm{m}}\cdot{{400\,\mathrm{k}\mathrm{V}}}^{2}}{Q = 1.21\times10^{8}\,\mathrm{var}}
+\pbstep{The same relation solved for the length that matches the unit's absorption limit. (\eqr{line-charging-power})}{{\ell}_{\mathrm{max}} = \frac{{{Q}_{\mathrm{max}}}}{{\omega}\cdot{C'}\cdot{{U_\mathrm{L}}}^{2}}}{{\ell}_{\mathrm{max}} = \frac{{8\times10^{7}\,\mathrm{var}}}{{314\,\mathrm{rad}/\mathrm{s}}\cdot{1.2\times10^{-11}\,\mathrm{F}/\mathrm{m}}\cdot{{400\,\mathrm{k}\mathrm{V}}}^{2}}}{{\ell}_{\mathrm{max}} = 133\,\mathrm{k}\mathrm{m}}
+\pbcheck{β about 1.09e-6 rad/m (0.22 rad over the line), a phase voltage of about 236.5 kV at the open end (+2.4 \%, 409.7 kV line to line), 121 Mvar produced, and about 133 km of line for 80 Mvar. A generator absorbs reactive power only in its under-excited range: restoration plans energise short sections, or switch shunt reactors in, before adding length.}
+\end{workedexample}

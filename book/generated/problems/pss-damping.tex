@@ -1,0 +1,18 @@
+% Generated from content/problems/pss-damping.yaml. Do not edit.
+\begin{workedexample}{How much damping must a stabiliser add?}\label{pb:pss-damping}
+\figinline{fig-eigenvalue-plane}
+A generator with an inertia constant $H = 4\,\mathrm{s}$ has a synchronizing coefficient $K_\mathrm{s} = 1.2$ at its operating point (${\omega}_{\mathrm{s}} = 314\,\mathrm{rad}/\mathrm{s}$ synchronous). Its damper windings and the load give a damping coefficient $K_\mathrm{D} = 2$. Find the frequency and damping ratio of its electromechanical mode, then the damping coefficient a stabiliser must bring the total to, to reach ${\zeta}_{\mathrm{target}} = 10\,\%$.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the natural angular frequency of the mode.
+\item[(b)] Find its frequency.
+\item[(c)] Find its damping ratio.
+\item[(d)] Find the total damping coefficient needed for the target.
+\end{enumerate}
+\solution
+\pbstep{The rotor on the spring of the grid. (\eqr{electromechanical-mode})}{\omega_0 = \sqrt{\frac{{{\omega}_{\mathrm{s}}}\cdot{K_\mathrm{s}}}{2\cdot{H}}}}{\omega_0 = \sqrt{\frac{{314\,\mathrm{rad}/\mathrm{s}}\cdot{1.2}}{2\cdot{4\,\mathrm{s}}}}}{\omega_0 = 6.86\,\mathrm{rad}/\mathrm{s}}
+\pbstep{In hertz. (\eqr{angular-frequency})}{f = \frac{{\omega_0}}{2\cdot\pi}}{f = \frac{{6.86\,\mathrm{rad}/\mathrm{s}}}{2\cdot\pi}}{f = 1.09\,\mathrm{Hz}}
+\pbstep{The damping torque against the inertia. (\eqr{electromechanical-damping})}{\zeta = \frac{{K_\mathrm{D}}}{4\cdot{H}\cdot{\omega_0}}}{\zeta = \frac{{2}}{4\cdot{4\,\mathrm{s}}\cdot{6.86\,\mathrm{rad}/\mathrm{s}}}}{\zeta = 0.0182}
+\pbstep{The damping coefficient for the target ratio. (\eqr{electromechanical-damping})}{K_{\mathrm{D},\mathrm{target}} = 4\cdot{H}\cdot{\omega_0}\cdot{{\zeta}_{\mathrm{target}}}}{K_{\mathrm{D},\mathrm{target}} = 4\cdot{4\,\mathrm{s}}\cdot{6.86\,\mathrm{rad}/\mathrm{s}}\cdot{0.1}}{K_{\mathrm{D},\mathrm{target}} = 11}
+\pbcheck{About 1.1 Hz with under 2 \% damping: an oscillation that takes some ten periods to halve. A total K\_D of about 11 is needed for 10 \%, which is what a well-tuned PSS provides.}
+\pbcheck{A fast voltage regulator can make K\_D negative at high load; the stabiliser then has to make up for it before adding anything.}
+\end{workedexample}

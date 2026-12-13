@@ -1,0 +1,14 @@
+% Generated from content/problems/emt-rms-step-count.yaml. Do not edit.
+\begin{workedexample}{How many steps for ten seconds of grid?}\label{pb:emt-rms-step-count}
+A study needs ${t}_{\mathrm{sim}} = 10\,\mathrm{s}$ of simulated time after a fault. An EMT program takes a step of ${\Delta t}_{\mathrm{EMT}} = 50\,\mu\mathrm{s}$, a phasor (RMS) program a step of ${\Delta t}_{\mathrm{RMS}} = 10\,\mathrm{ms}$. How many steps does each take, and how many times more steps does the EMT run need?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the number of EMT steps.
+\item[(b)] Find the number of RMS steps.
+\item[(c)] Find the ratio of the two.
+\end{enumerate}
+\solution
+\pbstep{Simulated time divided by the step, for the EMT run. (\eqr{time-step-count})}{N_{\mathrm{st},\mathrm{EMT}} = \frac{{{t}_{\mathrm{sim}}}}{{{\Delta t}_{\mathrm{EMT}}}}}{N_{\mathrm{st},\mathrm{EMT}} = \frac{{10\,\mathrm{s}}}{{50\,\mu \mathrm{s}}}}{N_{\mathrm{st},\mathrm{EMT}} = 2\times10^{5}}
+\pbstep{The same for the phasor run. (\eqr{time-step-count})}{N_{\mathrm{st},\mathrm{RMS}} = \frac{{{t}_{\mathrm{sim}}}}{{{\Delta t}_{\mathrm{RMS}}}}}{N_{\mathrm{st},\mathrm{RMS}} = \frac{{10\,\mathrm{s}}}{{10\,\mathrm{m}\mathrm{s}}}}{N_{\mathrm{st},\mathrm{RMS}} = 1000}
+\pbstep{Bookkeeping, the ratio of the two counts (equal to the ratio of the two steps).}{N_{\mathrm{st},\mathrm{ratio}} = \frac{N_\mathrm{EMT}}{N_\mathrm{RMS}}}{N_{\mathrm{st},\mathrm{ratio}} = \frac{{2\times10^{5}}}{{1000}}}{N_{\mathrm{st},\mathrm{ratio}} = 200}
+\pbcheck{With the default values: 200 000 EMT steps, 1 000 RMS steps, a ratio of 200. And each EMT step is also heavier, since the network is solved with its inductances and capacitances, so the real cost gap is larger still.}
+\end{workedexample}

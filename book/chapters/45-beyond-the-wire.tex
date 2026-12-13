@@ -1,0 +1,230 @@
+\chapter{Beyond the wire}
+\label{chap:beyond-the-wire}
+
+The chapters of this part look at what the grid might become. Some of it is already real, some is plausible, and some is ruled out by the equations. This chapter takes the most literal of the questions: can electricity travel without a wire? The answer has two halves. Over short distances, measured in coil diameters, it can, and it already does in phones and in a few car parks. Over long distances it needs apertures of kilometres, and the proposal that pushes this furthest, a power station in orbit, shows what that means in practice.
+
+\section{A wireless link already in every grid}
+
+A transformer moves power from one winding to another with no electrical connection between them. Only a magnetic field crosses the gap. In a good transformer the gap is a few millimetres of insulation and almost all the flux is shared. This is wireless power in the strict sense, and it has worked since the 1880s (\cref{chap:war-of-the-currents}). The question is what happens when the gap is made larger, up to the size of a room, a road or a sky.
+
+\dated{1899}Nikola Tesla spent much of his career on the idea of sending power without wires, using resonant circuits and, in his view, the Earth itself as a conductor. He experimented in Colorado Springs in 1899 and began building a large tower at Wardenclyffe, on Long Island, in 1901. \todo{check: Colorado Springs experiments, 1899 to 1900; Wardenclyffe construction start 1901, abandonment around 1905--1906, demolition 1917} The project was never completed and the tower was taken down in 1917. Tesla did not achieve the transmission of useful power over a distance, and the claims that he did are not supported by documented measurements. He did contribute, with others, to the practice of tuned circuits, which return below.
+
+For a century afterwards, wireless meant radio: signals, for which a millionth of a watt at the receiver is enough. Power is another matter, because the receiver must collect a useful share of what the transmitter sends. How large that share can be is set by geometry and by losses. The sections that follow take both, first for coils close together, then for beams.
+
+\section{Two regimes}
+
+Around a source working at wavelength \sym{wavelength}, the field has two zones. Close to the source, at distances much smaller than the wavelength, the field is mostly \emph{stored}: energy flows out and back each cycle, and the magnetic field of a coil falls off as the cube of the distance, like that of a magnet. Far away, the field is a \emph{radiated} wave, as in \cref{chap:maxwell}. It carries energy outward whether or not anything receives it, and its amplitude falls only as the distance. For a small coil the crossover is at about \sym{wavelength}$/2\pi$. \todo{check: the usual boundary between the zones, about one wavelength divided by $2\pi$ for small antennas, and the Fraunhofer distance $2D^2/\lambda$ for large apertures}
+
+At the mains frequency of \qty{50}{\hertz} the wavelength is \qty{6000}{\kilo\metre}, so every practical distance is near field. At \qty{100}{\kilo\hertz} it is \qty{3}{\kilo\metre}; at \qty{2.45}{\giga\hertz} it is \qty{12}{\centi\metre}.
+
+\fig{fig-near-far-field}
+
+The two regimes lead to two techniques. In the near field the receiver is part of the transmitter's circuit. It takes power from the stored field, and if it is absent almost nothing is lost, because a coil that does not radiate does not spend energy on empty space. In the far field the transmitter sends a beam, and the receiver catches what it can.
+
+\section{Coils: inductive coupling}
+
+\subsection{Mutual inductance and the coupling coefficient}
+
+Two coils, with a current in the first, share part of the flux. The voltage in the second follows Faraday's law for a coil, \eqr{faraday-coil} of \cref{chap:faraday-induction}, where the flux comes from the first coil. The proportionality between the current in one coil and the flux linked with the other is the mutual inductance \sym{mutualInductance}. Compared with the self-inductances $L_1$ and $L_2$ of the coils, it gives a dimensionless number between 0 and 1, the coupling coefficient \sym{couplingCoefficient}:
+
+\eqn{coupling-coefficient}
+
+A value near 1 means that nearly all the flux of one coil goes through the other, as in a transformer with an iron core. A phone on its charging pad has a value of a few tenths, and a vehicle charger across a ground clearance of the order of \qty{15}{\centi\metre} gives of the order of 0.1 to 0.3. These figures are illustrative; they depend on the geometry and on the alignment. \todo{check: typical $k$ ranges for phone pads (about 0.3 to 0.7) and for vehicle pads (about 0.1 to 0.3)}
+
+\subsection{How the coupling falls with distance}
+
+For two flat circular coils on the same axis, with \sym{turns} turns and radius \sym{radius}, the mutual inductance follows from the flux of a magnetic dipole through a ring, the same calculation as for a magnet near a coil in \cref{chap:faraday-induction}:
+
+\derive{coaxial-coils-mutual-inductance}
+
+The self-inductance of each coil is, for thin windings,
+
+\derive{loop-inductance}
+
+Two results follow. Close together, at a distance \sym{axialPosition} small compared with the radius, the coupling is a fixed fraction that depends on the shape of the coils. Far apart, the denominator of the mutual inductance grows as the cube of the distance, and the coupling declines with it: doubling the distance divides \sym{couplingCoefficient} by eight. The useful range of an inductive link is therefore measured in \emph{coil diameters}, not in metres. A bigger coil reaches further, but no coil reaches much more than a few of its own diameters.
+
+Misalignment acts in the same way. A receiver moved sideways by about one radius loses a large part of the flux, and at some offsets the field lines cross the receiving coil in both directions and the coupling falls to zero. This is why phone pads use magnets or several overlapping coils to keep the alignment, and why vehicle chargers guide the driver over the pad. \todo{check: lateral misalignment of coaxial coils (zero of mutual inductance at an offset of the order of the radius for equal coils) and alignment aids in Qi (magnetic alignment in Qi2)}
+
+\subsection{The circuit: resonance}
+
+\fig{fig-wpt-circuit}
+
+With a small \sym{couplingCoefficient}, the current in the receiving coil is small. Without compensation, most of the voltage applied to the transmitting coil is spent driving its own reactance: the inverter would circulate a large reactive current for a small useful power. The remedy is to make both coils resonant, each with a capacitor chosen to cancel its reactance at the working frequency (\cref{chap:complex-numbers-phasors}). At resonance the inverter sees only resistances: the small resistance of its own coil, and the receiving circuit reflected through the coupling as an equivalent resistance. The power then divides between the losses in the two coils and the load, in proportion to these resistances.
+
+The losses of a coil are measured by its quality factor \sym{qualityFactor}, the ratio of its reactance to its resistance. The product that matters for the link is $k\,Q_\mathrm{f}$, taking the same quality factor for both coils. The maximum efficiency of the link, with the load chosen for best transfer, depends only on this product:
+
+\derive{resonant-link-efficiency}
+
+If $k\,Q_\mathrm{f}$ is much greater than 1, the efficiency tends to 1: a weak coupling can be compensated by a high quality factor. If it is much smaller than 1, the efficiency is small and grows with the square of the product. Half efficiency is reached at a product of about \num{2.8}. A coil of copper wire at a few megahertz can reach a quality factor of the order of a thousand, \todo{check: $Q$ of the order of 1000 for the MIT coils; Kurs et al.\ quote values around 2500 for unloaded coils} so a coupling of 0.01 gives a product of 10 and an efficiency of about \qty{80}{\percent}. The rectifier, the inverter and any metal near the coils bring the system efficiency below this bound.
+
+\fig{fig-resonant-link}
+
+\subsection{Frequency and compensation}
+
+The quality factor is the reactance of the coil divided by its resistance, and the reactance grows with frequency, so a higher frequency raises it, until other losses take over. The skin and proximity effects push the current to the surface of the wire and raise its resistance; the switching losses of the inverter grow (\cref{chap:power-electronics}); and the ferrite cores that guide the flux heat up. Coils are therefore wound with litz wire, many fine insulated strands twisted together. Practical systems settle on a compromise: around 100 to \qty{200}{\kilo\hertz} for phones, \qty{85}{\kilo\hertz} for vehicles, and \qty{6.78}{\mega\hertz}, an industrial frequency band, for systems that aim at a looser coupling. \todo{check: Qi range 87--205 kHz, SAE J2954 nominal 85 kHz (79--90 kHz band), AirFuel Resonant at 6.78 MHz ISM band}
+
+The capacitor can be placed in series or in parallel with each coil, giving four basic arrangements (series--series, series--parallel, parallel--series, parallel--parallel). Higher-power chargers add an inductor to form an LCC network. The choice decides whether the receiver behaves as a voltage or a current source, how the resonant frequency depends on the coupling and the load, and how safely the transmitter behaves when no receiver is present. \todo{check: the four basic compensation topologies and the use of LCC compensation in vehicle chargers; cite a review such as Zhang and Mi, IEEE Trans.\ Vehicular Technology, 2016}
+
+One effect is common to all. When two resonators are coupled more strongly than their losses (roughly $k\,Q_\mathrm{f} \gg 1$), the single resonance splits into two, above and below the original frequency. A transmitter that stays at the original frequency then delivers \emph{less} power as the receiver comes closer. Controllers track the operating point for that reason. \todo{check: frequency splitting in over-coupled resonant links}
+
+\subsection{A demonstration, and the other plate}
+
+\dated{2007}In 2007 a group at MIT (Kurs and co-workers) lit a \qty{60}{\watt} lamp from a distance of about \qty{2}{\metre}, with two resonant coils of about \qty{60}{\centi\metre} in diameter working near \qty{10}{\mega\hertz}, at an efficiency of about \qty{40}{\percent}. \todo{check: Kurs, Karalis, Moffatt, Joannopoulos, Fisher, Soljacic, Science 317, 83 (2007): 60 W, 2 m, about 40 per cent, about 10 MHz, coil diameter 60 cm} The distance is about three to four times the coil diameter. The result showed that a range of a few diameters is possible with high-$Q$ resonators, and that it does not require a precise alignment. It did not remove the limit set by the coupling: beyond several diameters, the product $k\,Q_\mathrm{f}$ is too small.
+
+\lab{wireless-link}{Move a receiving coil away from a transmitting coil and find the distance at which the resonant link stops delivering useful power.}
+
+The dual of the inductive link is capacitive: two pairs of metal plates and the electric field between them. Plates of useful size have small capacitances, so capacitive links need high frequencies and high voltages. They are thin and light, and are used where a flat interface matters, such as some industrial and robotic applications. \todo{check: capacitive power transfer applications and power levels}
+
+\section{Wireless power in use}
+
+\subsection{Phones and small devices}
+
+The Qi standard of the Wireless Power Consortium, first published in 2010, \todo{check: Wireless Power Consortium founded 2008, Qi first published 2010} covers pads from a few watts to \qty{15}{\watt} and more, using coils a few centimetres wide at a frequency of the order of 100 to \qty{200}{\kilo\hertz}. Two practical problems shape the design. A coin or a key on the pad sits in the same alternating field and heats by eddy currents, so the transmitter must detect \emph{foreign objects}, for example by comparing the power it sends with the power the phone reports receiving. And a misaligned phone sees a weaker coupling, so the pad and the phone exchange messages to adjust the power.
+
+\problem{qi-charger-efficiency}
+
+Measured efficiencies from the wall to the battery are lower than this coil-to-coil limit (\cref{pb:qi-charger-efficiency}), because the rectifier, the converters and the metal parts of the phone all take their share. \todo{check: typical wall-to-battery efficiency of Qi chargers, of the order of 60 to 80 per cent}
+
+\subsection{Electric vehicles}
+
+Stationary charging pads under a parked car use the same physics at a higher power. The SAE J2954 recommended practice defines power classes, up to about \qty{11}{\kilo\watt} for light vehicles, with a working frequency of \qty{85}{\kilo\hertz}. \todo{check: SAE J2954 power classes (3.7, 7.7, 11 kW), 85 kHz, year of publication 2020} Efficiencies from the grid to the battery of the order of \qty{90}{\percent} have been reported for such systems, a few points lower than a plug. \todo{check: reported end-to-end efficiencies of about 90 per cent for 11 kW pads} The advantage is convenience and automation: a vehicle can charge without a driver, for instance at a taxi rank or a bus stop. For the grid, a charger that needs no human action is one that can be scheduled, which is how charging becomes a flexible load (\cref{chap:all-electric}).
+
+\fig{fig-ev-pad}
+
+Coils buried in a road can feed a vehicle in motion. Pilot sections have been built in several countries, with lengths of hundreds of metres to a few kilometres. \todo{check: dynamic wireless charging pilots (for example Sweden, Italy, France, Michigan, South Korea) with lengths and dates; name only those confirmed} They address the cost of the battery: a vehicle that charges along the way can carry a smaller one. The cost of the road infrastructure per kilometre is high, the coils must be switched on only under a vehicle, and for the moment these are tests, not networks.
+
+\subsection{Machines and implants}
+
+Wireless links power automated guided vehicles in factories, rotating parts where slip rings would wear, and sealed equipment under water. At the other end of the scale, small coils couple through skin to power or recharge medical implants, at milliwatts to watts.
+
+\section{Far field: beams}
+
+To send power over a distance much greater than the wavelength, the transmitter radiates a beam, and a receiving aperture collects part of it. For a transmitting aperture of area $A_\mathrm{t}$ and a receiving one of area $A_\mathrm{r}$, at distance \sym{distance} apart, in free space and in the far field, the Friis transmission formula gives the received fraction:
+
+\derive{friis-transmission}
+
+The received fraction is the product of the two areas divided by the square of the wavelength and of the distance. The distance appears squared: if it doubles, the received power falls to a quarter. This is the spreading of a beam, the same law that governs the intensity of a wave as it expands (\cref{chap:maxwell}). A shorter wavelength helps, and so do larger apertures. When the product of the areas becomes comparable with the square of the wavelength times the distance, the formula would give a fraction close to one or above, and the far-field form no longer applies. The beam-collection efficiency, met below, takes over.
+
+As an illustration, two dishes of \qty{3}{\metre} diameter (about \qty{7}{\metre\squared} each) at \qty{5.8}{\giga\hertz} (wavelength about \qty{5.2}{\centi\metre}), \qty{1}{\kilo\metre} apart, collect $7 \times 7 / (0.052^2 \times 1000^2) \approx 2$ per cent of the transmitted power. At \qty{100}{\metre} they would be in the near-beam regime and could collect most of it.
+
+\dated{1964}William C. Brown, at Raytheon, demonstrated in 1964 a small helicopter held aloft by a microwave beam. \todo{check: W.~C. Brown, 1964 demonstration of a microwave-powered helicopter, at Raytheon; frequency (2.45 GHz) and altitude} The receiver was a rectenna: an array of antennas, each followed by a diode that rectifies the microwaves into direct current. Brown also led the 1975 experiment at the Goldstone site in California, where \qty{30}{\kilo\watt} of direct current were obtained from a beam over a distance of about \qty{1.5}{\kilo\metre}, at a reported efficiency of about \qty{80}{\percent} from microwave to direct current at the rectenna. \todo{check: Goldstone 1975, 30 kW DC, 1.54 km, 82 per cent rectenna efficiency; check against Brown 1984} The rectenna is not the problem, then. The collection of the beam over the distance is, and that is what the Friis formula describes.
+
+A laser beam has a wavelength about a hundred thousand times shorter than a microwave beam, so its apertures can be small. The price is the conversion. A laser turns electricity into light, and a photovoltaic receiver tuned to the colour of the laser turns it back, each step with a modest efficiency. The beam is scattered by fog and must be switched off if anything crosses it. Demonstrations have sent hundreds of watts over a kilometre or more. \todo{check: laser power beaming demonstrations (e.g.\ US DARPA PRAD 2025, over 800 W over 8.6 km; earlier NASA and LaserMotive demonstrations); check figures}
+
+At the smallest scale, sensors and tags harvest the radio signals around them, or the field of a dedicated reader, as RFID tags do. The power is microwatts to milliwatts: enough for a sensor that wakes up rarely, not for a lamp.
+
+\section{Safety}
+
+Any wireless link puts a field where people may be. The International Commission on Non-Ionizing Radiation Protection (ICNIRP) publishes limits for exposure, both in the near-field magnetic range, relevant to charging pads, and in the microwave range, relevant to beams. \todo{check: ICNIRP guidelines 2010 for 1 Hz to 100 kHz, and 2020 for 100 kHz to 300 GHz} A vehicle charger must stay within the limits around the car, including for a person with an implant, and it must detect a cat or a can under the vehicle. A power beam must have a power density at ground level low enough to be compatible with the limits, which sets the minimum size of the receiving aperture. It must also be steered off or switched off if it loses its target.
+
+\section{Power from orbit}
+
+\subsection{The proposal}
+
+\dated{1968}In 1968 Peter Glaser, an engineer at Arthur D. Little, published in \emph{Science} the idea of a satellite in geostationary orbit that would collect sunlight with large arrays and send the power to Earth as a microwave beam. \todo{check: P.~E. Glaser, ``Power from the Sun: its future'', Science 162, 1968} The idea is simple to state. Above the atmosphere there are no clouds and no weather, and no night for most of the year, so a given area of solar panel produces much more energy than on the ground. The difficulty is everything between the panel and the socket.
+
+After the oil crisis of 1973, NASA and the US Department of Energy studied the concept in some detail. The reference system of 1979 had satellites in geostationary orbit, each delivering about \qty{5}{\giga\watt} to the ground, with a transmitting antenna of about \qty{1}{\kilo\metre} in diameter, a frequency of \qty{2.45}{\giga\hertz} and a rectenna on the ground of about \qty{10}{\kilo\metre} by \qty{13}{\kilo\metre}. \todo{check: DOE/NASA Satellite Power System Concept Development and Evaluation Program, reference system 1978--1980: 5 GW at the ground, 60 satellites, 1 km antenna, 10 km by 13 km rectenna, 2.45 GHz} The study found no physical obstacle, but concluded that the cost of launch and of assembly in orbit was far too high. The programme ended in 1980 or soon after. \todo{check: end of the NASA/DOE programme} Interest returned at intervals: with studies by NASA in 1995 and 1999, \todo{check: NASA Fresh Look Study 1995--1997 and SERT 1999--2000} by JAXA in Japan, and, since the 2010s, with the fall of launch prices and of the price of solar cells.
+
+\subsection{Why orbit}
+
+The solar irradiance above the atmosphere, at the mean Earth--Sun distance, is about \qty{1361}{\watt\per\metre\squared} (the solar constant, \sym{irradiance}). \todo{check: total solar irradiance of about 1361 W/m$^2$} On the ground the same panel receives much less on average, because of the atmosphere, the clouds, the angle of the sun and the night. In geostationary orbit, at about \qty{36000}{\kilo\metre} altitude, a satellite sits in the shadow of the Earth only for a short time each day in the weeks around the equinoxes, up to about 70 minutes, \todo{check: maximum eclipse duration in GEO, about 70 minutes, around the equinoxes, for about 45 days each season} and for the rest of the year it is in sunlight. A panel there can have a capacity factor several times higher than on the ground, \todo{check: ratio of orbital to ground capacity factor, often quoted as around 5 to 10} and, with the right orientation, it delivers the same power through the day, without storage.
+
+\subsection{The chain of efficiencies}
+
+Power passes through several stages, and the overall efficiency \sym{efficiency} is the product of their efficiencies. The numbers below are illustrative, of the order given in the studies, and not those of a particular design.
+
+\begin{enumerate}
+  \item \emph{Photovoltaic conversion} in orbit, 20 to 30 per cent of the sunlight on the panel. \todo{check: space-grade multijunction cells 30 per cent or more}
+  \item \emph{Direct current to microwave} conversion at the transmitter, 70 to 85 per cent.
+  \item \emph{Beam collection}, the share of the transmitted power that reaches the receiving aperture, which can be above 90 per cent if the apertures are large enough (see below).
+  \item \emph{Rectenna}, microwave to direct current, 80 to 90 per cent. \todo{check: rectenna efficiency at 2.45 GHz, 80 to 90 per cent at high power density; lower at low density}
+  \item \emph{Inverter and grid connection}, about 95 per cent.
+\end{enumerate}
+
+Taking 25, 80, 90, 85 and 95 per cent gives about 15 per cent from sunlight on the array to alternating current on the grid. That is no worse than a ground solar plant, but the cost per square metre of collecting area is far greater, because the array has to be launched and assembled. The case for space solar rests on the continuity of the supply, not on the efficiency.
+
+\fig{fig-ssp-chain}
+
+\subsection{Why the apertures are so large}
+
+The Friis formula says that the collected power depends on the product of the two apertures divided by the square of the product of wavelength and distance. A dimensionless combination of the same quantities, the Goubau parameter \sym{goubauParameter}, summarises it. Its square is the product of the transmitting area and the receiving area, divided by the square of the wavelength and of the distance:
+
+\eqn{goubau-parameter}
+
+The wavelength follows from the frequency \sym{frequency} by \eqr{wave-relation} of \cref{chap:maxwell}, with the speed of light in place of the speed. At \qty{2.45}{\giga\hertz} the wavelength is about \qty{12}{\centi\metre}; at \qty{5.8}{\giga\hertz}, about \qty{5}{\centi\metre}. For a beam with a smoothly tapered power distribution on the transmitter, the fraction of the power that falls on the receiving aperture depends only on \sym{goubauParameter}: \todo{check: Goubau and Schwering 1961, collection efficiency for optimum (Gaussian-like) aperture illumination, $\eta = 1 - \exp(-\tau^2)$; check applicability to the registered equation}
+
+\derive{beam-collection-efficiency}
+
+At \sym{goubauParameter} equal to 1 the collection efficiency is \qty{63}{\percent}; at 2 it is \qty{98}{\percent}; at 3 it is more than \qty{99.98}{\percent}. A design therefore aims for a value of about 2 or more.
+
+With a wavelength of \qty{12}{\centi\metre} and a distance of \qty{36000}{\kilo\metre}, the product of the wavelength and the distance is about \qty{4.3e6}{\metre\squared}. For a value of 2, the square root of the product of the areas must be about \qty{8.6}{\kilo\metre\squared}. Two circular apertures of equal size would each need an area of \qty{8.6}{\kilo\metre\squared}, a diameter of about \qty{3.3}{\kilo\metre}. A transmitter of about \qty{1}{\kilo\metre} and a rectenna of \qty{10}{\kilo\metre} or more, as in the 1979 reference system, give a value of the same order, with the sizes split unevenly. The transmitter is kept smaller because it must be launched and assembled; the receiver can be larger because it sits on the ground.
+
+\fig{fig-ssp-beam}
+
+\problem{ssp-rectenna}
+
+A shorter wavelength allows smaller apertures for the same \sym{goubauParameter}. But the atmosphere absorbs and scatters more at higher frequencies, and rain affects the beam above a few gigahertz. The frequencies \qty{2.45}{\giga\hertz} and \qty{5.8}{\giga\hertz} lie in bands reserved for industrial, scientific and medical uses, and in a window where the atmosphere is nearly transparent. \todo{check: ISM bands 2.45 and 5.8 GHz; atmospheric attenuation at those frequencies, including rain} The rectenna technology is also mature at these frequencies.
+
+The beam would cross the atmosphere with a power density that, in the old reference design, was about \qty{23}{\milli\watt\per\centi\metre\squared} at the centre of the rectenna, falling below \qty{1}{\milli\watt\per\centi\metre\squared} at its edge. \todo{check: 1979 reference design power densities (23 mW/cm$^2$ at centre, 1 mW/cm$^2$ at the edge)} The rectenna site would be fenced, and the beam would pass over a limited area. Pointing a beam of this size relies on a pilot signal from the ground that the satellite locks on to; with no pilot, the phased array defocuses. \todo{check: retrodirective phased-array concept with a pilot beam} This is a design concept, and no system of this size has been built.
+
+\subsection{What has been demonstrated}
+
+Brown's helicopter and the Goldstone transmission, described above, were ground and low-altitude tests. In Japan, small tests of microwave transmission from a ground transmitter to a receiver, with some hundreds of watts over tens of metres, took place in the 2010s. \todo{check: JAXA and Kyoto University demonstrations, for example 1.8 kW over 55 m in 2015} They show that the rectenna and the phased array work. They do not show transmission over tens of thousands of kilometres.
+
+\dated{2023}In orbit, the California Institute of Technology launched in January 2023 a prototype, the Space Solar Power Demonstrator (SSPD-1), carrying three experiments, among them MAPLE, a microwave array that sent power to a receiver on the same spacecraft and a signal to a receiver on the ground. \todo{check: SSPD-1 launched 3 January 2023 (Transporter-6); MAPLE transmitted power wirelessly in space and a signal was detected at Caltech in Pasadena in 2023} The power transferred was of the order of watts at most, and the energy detected on the ground was extremely small. \todo{check: amounts of power in MAPLE; the ground detection was a signal, not useful power} The test covered the lightweight flexible array and the steering of a beam by phasing, which are essential for a large system.
+
+Plans exist. The Japanese space agency JAXA has had a roadmap for space solar power for years, with an in-orbit demonstration planned. \todo{check: JAXA SSPS roadmap and the OHISAMA project, with a planned demonstration of power transmission from low orbit around 2025} In Europe, the European Space Agency ran the SOLARIS study from 2022 to assess feasibility and costs, and the results were presented around 2023 to 2025. \todo{check: ESA SOLARIS preparatory programme, 2022 onward; its findings and any decision at the 2022 ministerial council} In China and the United States, research groups have proposed designs and testbeds. \todo{check: Chinese Bishan / Omegalink concept, and the US Air Force Research Laboratory SSPIDR / Arachne project; confirm names and status before keeping this sentence}
+
+The gap between the two is wide. What has been shown is milliwatts to watts in space, and kilowatts on the ground over tens of metres. What is proposed is gigawatts at \qty{36000}{\kilo\metre}. That is a factor of about a billion in power and of about a million in distance, and nothing in between has been built.
+
+\section{What is real, what is plausible, what is ruled out}
+
+Over short distances, wireless power is real and efficient: from a few millimetres to a few diameters of the coils, at efficiencies of 85 to 95 per cent in good conditions. It is in phones today and, on a smaller scale, in vehicle chargers. Over long distances the Friis formula allows it only with very large apertures. A wireless replacement for a transmission line, which carries hundreds of megawatts over hundreds of kilometres, is not plausible with known physics: the apertures would have to be kilometres across at both ends, and the wire is far cheaper. The grid will keep its wires.
+
+For space solar power the same three words apply.
+
+\begin{itemize}
+  \item \emph{Real today:} microwave power transfer at short range, rectennas, phased arrays, small in-orbit tests.
+  \item \emph{Plausible:} pilot satellites of kilowatts to a megawatt in the 2030s, if funding is found. \todo{check: any announced timeline; remove if not supported}
+  \item \emph{Speculative:} gigawatt systems in geostationary orbit that are competitive with ground sources.
+\end{itemize}
+
+\begin{towardgrid}
+The wireless link matters for the grid at its edges. Wireless charging of vehicles changes the shape of the load of a car park or a street, and allows controlled charging without human action, which connects to the flexible loads of \cref{chap:all-electric}.
+
+The beam idea at its largest scale is the collection of solar power in orbit. Its cost depends on the price per kilogram in orbit, on the mass per square metre of the array, and on assembling structures of kilometre size in space with robots. \todo{check: cost studies, such as the 2008 and 2019 estimates, and current launch prices per kilogram; leave out figures that are not confirmed} Studies since 2010 claim that the target could be reached, but they depend on launch prices that are still reductions to come, and on large production series. A sober reading is that it is a technical possibility, not an economic one today.
+
+It would also have to compete. A ground solar plant with storage supplies the evening with batteries that are falling in price (\cref{chap:renewables-storage}), and space solar must be cheaper than that, as well as cheaper than other low-carbon sources such as wind and nuclear power. Its remaining advantage is a source that does not vary with weather or season, which has value in a grid with a high share of renewables.
+
+A rectenna of \qty{1}{\giga\watt} to \qty{5}{\giga\watt} would be a large direct-current source at one point. It would connect through converters, as in \cref{chap:power-electronics}, and would add no inertia, in the sense of \cref{chap:low-inertia}. The grid that it would feed is the one described in \cref{chap:all-electric}, with a demand greater than today's.
+\end{towardgrid}
+
+\begin{magnitudes}
+\begin{itemize}
+  \item Wavelength: \qty{6000}{\kilo\metre} at \qty{50}{\hertz}; \qty{3}{\kilo\metre} at \qty{100}{\kilo\hertz}; \qty{12}{\centi\metre} at \qty{2.45}{\giga\hertz}.
+  \item Transformer: gap of millimetres, efficiency above 99 per cent.
+  \item Phone pad: a few millimetres, \qty{5}{\watt} to \qty{15}{\watt} and more, coil link above 90 per cent, wall to battery lower.
+  \item Vehicle pad: 10 to \qty{25}{\centi\metre}, \qty{3.7}{\kilo\watt} to \qty{11}{\kilo\watt}, about 90 per cent from grid to battery.
+  \item Resonant coils with loose coupling: a few coil diameters, watts to kilowatts, efficiency falling quickly with distance.
+  \item Microwave beam: \qty{1}{\kilo\metre} and more, kilowatts in experiments, efficiency set by the apertures.
+  \item Laser beam: up to kilometres, hundreds of watts, limited by the conversions.
+  \item Space solar power, 1979 reference: \qty{5}{\giga\watt} at the ground from \qty{36000}{\kilo\metre}, about 15 per cent from sunlight to grid.
+\end{itemize}
+\end{magnitudes}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item N. Tesla, patents and lectures on wireless transmission, 1891 to 1900s; for the Wardenclyffe project, M. Cheney, \emph{Tesla: Man Out of Time}, 1981. \todo{check: the Cheney biography and its year; add a more critical historical study if available}
+  \item A. Kurs, A. Karalis, R. Moffatt, J.~D. Joannopoulos, P. Fisher and M. Soljacic, ``Wireless power transfer via strongly coupled magnetic resonances'', \emph{Science} 317, 2007. \todo{check: authors, volume and pages}
+  \item S.~Y.~R. Hui, W. Zhong and C.~K. Lee, ``A critical review of recent progress in mid-range wireless power transfer'', \emph{IEEE Transactions on Power Electronics}, 2014. \todo{check: authors, title, year}
+  \item H.~T. Friis, ``A note on a simple transmission formula'', \emph{Proceedings of the IRE}, 1946. \todo{check: title and year}
+  \item J.~C. Maxwell, \emph{A Treatise on Electricity and Magnetism}, 1873, for the mutual inductance of coaxial circles. \todo{check: article number in the Treatise}
+  \item W.~C. Brown, ``The history of power transmission by radio waves'', \emph{IEEE Transactions on Microwave Theory and Techniques}, 1984. \todo{check: title, volume and year}
+  \item G. Goubau and F. Schwering, ``On the guided propagation of electromagnetic wave beams'', \emph{IRE Transactions on Antennas and Propagation}, 1961. \todo{check: title, journal and year}
+  \item P.~E. Glaser, ``Power from the Sun: its future'', \emph{Science}, 1968. \todo{check: volume 162, pages, year}
+  \item US Department of Energy and NASA, \emph{Satellite Power System: Concept Development and Evaluation Program, Reference System Report}, 1978 to 1979. \todo{check: exact title and number}
+  \item European Space Agency, \emph{SOLARIS} study documentation, 2022 to 2025; Caltech Space Solar Power Project, announcements and papers on SSPD-1 and MAPLE, 2023 to 2024; JAXA, space solar power systems roadmap and publications. \todo{check: reports available, titles and years}
+  \item Wireless Power Consortium, \emph{Qi specification}; SAE International, \emph{J2954: Wireless Power Transfer for Light-Duty Plug-in/Electric Vehicles and Alignment Methodology}. \todo{check: titles and revision years}
+  \item ICNIRP, \emph{Guidelines for limiting exposure to time-varying electric and magnetic fields}, 2010, and \emph{Guidelines for limiting exposure to electromagnetic fields (100 kHz to 300 GHz)}, 2020. \todo{check: titles and years}
+\end{itemize}

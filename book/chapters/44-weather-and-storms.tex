@@ -1,0 +1,146 @@
+\chapter{Heat, floods and solar storms}
+\label{chap:weather-and-storms}
+
+The previous chapter looked at new sources of energy (\cref{chap:new-nuclear}). This one turns to the other side of the question: what the weather does to a grid that already exists. Two kinds of stress are met. The first comes from the air and the water around the equipment: heat, fire, floods and wind, which are becoming more frequent. The second comes from the Sun, and reaches the grid through the Earth's magnetic field and Faraday's law (\cref{chap:faraday-induction}). The two have little in common physically, but both hit many components at once over a whole region, as in the blackouts of \cref{chap:blackouts}.
+
+\section{Grids in a changing climate}
+
+\subsection{Designed for the past}
+
+Lines, transformers and substations are built to last for decades, and they are sized for the climate recorded when they were designed: the hottest day, the strongest wind, the highest flood. Those records are being exceeded more often. \todo{check: IPCC AR6 WG2 (2022) on the increase in frequency and intensity of heat extremes and in conditions favourable to fire, and on infrastructure exposure} At the same time, more of daily life depends on electricity (\cref{chap:all-electric}). A blackout in a heat wave, with air conditioning off, is a health problem and not only an inconvenience.
+
+\subsection{Heat, fire and water}
+
+Heat acts in four ways, and they add up. First, a conductor carries less current in warm air, as the next subsection shows. Second, it sags more when hot: the metal expands, and the lowest point of the span descends towards the ground or the trees, so a heavily loaded line on a hot day is closest to its clearance limit. Third, transformers age faster. The paper insulation of the windings decays more quickly the hotter it gets, and the failure of the insulation is the usual end of a transformer's life. Fourth, generation suffers too. Thermal power plants reject their heat to rivers or the sea and have to cut their output when the water is too warm, as happened to some nuclear and gas plants in Europe in the summer of 2022 (\cref{chap:generation}). \todo{check: French nuclear output reductions due to river temperature limits, summer 2022} Solar panels lose about \qtyrange{0.3}{0.5}{\percent} of their output per kelvin of cell temperature (\cref{chap:renewables-storage}). \todo{check: crystalline silicon temperature coefficient of power about $-0.3$ to $-0.5$ \%/K} Meanwhile demand peaks, since cooling is the main load of a hot afternoon in many regions. \todo{check: air conditioning as main driver of summer peak demand, e.g. in the US and the Gulf}
+
+Lines can start fires, and fires can destroy lines. \dated{2018}On 8 November 2018 the Camp Fire destroyed the town of Paradise, California, and killed 85 people. The investigators attributed it to a failed component on a Pacific Gas \& Electric transmission line, and the utility entered bankruptcy in 2019. \todo{check: Camp Fire, 8 Nov 2018, Paradise CA, 85 deaths; CAL FIRE investigation attributing it to a PG\&E transmission line (worn C-hook on a tower, Caribou--Palermo 115 kV line); PG\&E Chapter 11 filing, January 2019} In response, utilities in California began to switch lines off in advance when wind and dryness make ignition likely. These are the \emph{public safety power shutoffs} (PSPS). In October 2019 they left several hundred thousand customers, millions of people, without power for days. \todo{check: PG\&E PSPS of 9--12 October 2019, about 730\,000 customers, about 2 million people} Cutting power to avoid a fire trades one risk for another, and that trade is what a resilience plan must weigh.
+
+Floods reach substations, which are often low, near rivers or the coast, and sea water short-circuits equipment. \dated{2012}In October 2012, Hurricane Sandy flooded substations in New York, and millions lost power across the region. \todo{check: Hurricane Sandy, October 2012, Con Edison East River substation flood, millions of customers in the Northeast without power} Wind brings down poles and lines, and storm surges and lightning add to the damage. In February 2021 the opposite extreme, severe cold in Texas, froze generation and gas supply and forced days of load shedding (\cref{chap:blackouts}). \todo{check: Texas winter storm Uri, February 2021; FERC--NERC joint report} Heat, fire, flood and cold are different stresses, but all of them strike the same assets, at the same time as demand moves.
+
+\subsection{What limits a line}
+
+The first effect of heat can be put in numbers. A conductor warms until the heat it makes equals the heat it loses. The heat made per metre is the Joule heating of its resistance per metre, \eqi{joule-power} (\eqr{joule-power}, \cref{chap:ohm-and-joule}). The heat lost is carried away by the air, in proportion to the temperature difference:
+
+\eqn{conductor-heat-loss}
+
+Balancing the two gives the largest current that the line can carry without exceeding its allowed conductor temperature, its \emph{ampacity}:
+
+\derive{conductor-ampacity}
+
+\fig{fig-ampacity-ambient}
+
+This is a simplified model. The real standard, IEEE~738, also accounts for the sun, which heats the conductor, for its radiation, and for the speed and direction of the wind, which changes \sym{thermalConductancePerLength} a great deal: a strong wind across the line can nearly double the capacity. \todo{check: IEEE 738, effect of wind speed on conductor ampacity, order of magnitude} But the main dependence is the one shown. Because the current goes with the square root of the margin between the allowed conductor temperature and the air temperature, a loss of \qty{15}{\kelvin} of margin costs about \qty{16}{\percent} in the example of the problem below.
+
+\problem{line-heat-wave-derating}
+
+\subsection{Sag and ageing}
+
+The sag of a line limits it in a second way. A span of length $L$ with a sag $D$ has a conductor length slightly larger than $L$. A parabolic approximation gives an increase of the sag of about $3L^2\alpha\,\Delta T/(16D)$ for a temperature rise $\Delta T$ and a linear expansion coefficient $\alpha$. \todo{check: parabolic-sag approximation, elastic and creep effects neglected} For a \qty{300}{\metre} span with \qty{8}{\metre} of sag, an aluminium-based conductor ($\alpha \approx 19\times10^{-6}$ per kelvin \todo{check: expansion coefficient of ACSR about $19\times10^{-6}$ /K}) heated by \qty{50}{\kelvin} sags about \qty{2}{\metre} more. That is why clearances, rather than the temperature of the metal, often limit the rating.
+
+Transformers suffer in a different way. The guide IEEE~C57.91 models the rate of ageing of the winding insulation as an Arrhenius law of the hot-spot temperature, relative to a reference of \qty{110}{\celsius}. \todo{check: IEEE C57.91 relative ageing law, reference hot spot 110 °C for thermally upgraded paper} The rate roughly doubles for every \qtyrange{6}{7}{\kelvin}, as \cref{fig:fig-transformer-ageing} shows. A transformer that runs \qty{10}{\kelvin} hotter during a heat wave uses up its insulation several times faster.
+
+\fig{fig-transformer-ageing}
+
+\begin{magnitudes}
+\begin{itemize}
+  \item With the assumptions of \cref{fig:fig-ampacity-ambient}, the ampacity of a conductor limited to \qty{80}{\celsius} is about \qty{1300}{\ampere} at \qty{0}{\celsius}, \qty{1035}{\ampere} at \qty{30}{\celsius} and \qty{866}{\ampere} at \qty{45}{\celsius}. For a \qty{400}{\kilo\volt} three-phase line (apparent power $\sqrt{3}\,UI$) that is about \qty{900}{\mega\volt\ampere}, \qty{717}{\mega\volt\ampere} and \qty{600}{\mega\volt\ampere}.
+  \item Allowing \qty{100}{\celsius} in an emergency gives about \qty{18}{\percent} more at \qty{30}{\celsius}.
+  \item A conductor sags about \qty{2}{\metre} more when heated by \qty{50}{\kelvin}, in a \qty{300}{\metre} span with \qty{8}{\metre} of sag.
+  \item The ageing of transformer insulation doubles for every \qtyrange{6}{7}{\kelvin} of hot-spot temperature.
+  \item In practice, utility ratings are often fixed, one for summer and one for winter, from conservative weather assumptions. \todo{check: seasonal static line ratings are common practice} The difficulty is that the hot, windless afternoon is also the day of the peak.
+\end{itemize}
+\end{magnitudes}
+
+\subsection{Adapting the grid}
+
+Several responses exist, and they work at different levels.
+
+\emph{Dynamic line rating.} Instead of a fixed summer rating, a line can be rated from the weather it actually sees, by measuring conductor temperature, sag, tension or the local wind. It often shows a higher capacity than the static one, since the assumed weather is conservative, and a lower one on a hot, windless day, which is also useful to know. \todo{check: DLR typically gives 10--30 \% above static rating most of the time, sometimes below} The United States adopted a rule in 2021 requiring transmission providers to use ambient-adjusted ratings and to move towards dynamic ones. \todo{check: FERC Order No.~881 (December 2021), ambient-adjusted ratings by July 2025, with a further rulemaking on DLR} Monitoring and modelling make this possible (\cref{chap:ai-and-cyber}).
+
+\emph{Hardening.} Substation equipment can be raised or protected against floods, wooden poles replaced by steel or composite ones, conductors covered or buried in fire-prone areas, vegetation cleared, and the protection made faster and more sensitive in high-risk weather (\cref{chap:protection-digital}). Undergrounding removes the exposure to wind and fire, but costs several times more than overhead lines, is harder to repair after a flood and does not remove the heat problem, since cables are cooled by soil and not by air. \todo{check: undergrounding costs, order of 3--10 times overhead for distribution, more at transmission level}
+
+\emph{Flexibility and islands.} If damage cannot be avoided, it can be contained: by sectionalising the network to localise a fault, by adding batteries and local generation behind a microgrid controller that can run as an island (\cref{chap:grid-forming}), and by making demand more flexible (\cref{chap:renewables-storage}). Resilience concerns how fast the grid recovers, and not only the number of outages. This ties to the black-start and restoration plans of \cref{chap:blackouts}.
+
+\emph{Planning.} The unit of risk changes. Instead of a typical year and a rare one-in-ten-years event, planners must test the grid against correlated extremes (a heat wave across a continent, a drought that lowers hydro output and cooling water, a wildfire season) and put a price on the loss of supply. The answer will vary by region: hot and dry, wet and flooded, cold and icy.
+
+\section{Geomagnetic storms}
+
+\subsection{From the Sun to the ground}
+
+The Sun sometimes throws out a \emph{coronal mass ejection} (CME), a cloud of magnetised plasma of billions of tonnes. If it is aimed at the Earth it arrives after one to three days, \todo{check: CME transit time Sun--Earth, typically 1--3 days, fastest about 17 hours in 1859} and presses on the Earth's magnetic field. Electric currents in the ionosphere and the magnetosphere then change, and the magnetic field at the ground varies by hundreds of nanotesla in minutes. This is a \emph{geomagnetic storm}. \todo{check: ground magnetic variations of hundreds of nT in minutes in strong storms, against a steady field of about 50\,000 nT at mid-latitudes} Against the steady field of about \qty{50000}{\nano\tesla} the change is small, but it is fast, and Faraday's law responds to the rate of change.
+
+That law gives the rest (\cref{chap:faraday-induction}). A changing magnetic field comes with an electric field. In the ground, which is a conductor, this electric field, the \emph{geoelectric field}, drives currents. Its size depends on how fast the magnetic field changes and on the ground: it is larger on resistive rock, such as the igneous rock of the Canadian Shield, than on conductive sediments, \todo{check: geoelectric fields are larger over resistive igneous rock (Canadian Shield, Scandinavia) than over conductive sediments} and it is larger near coasts. Typical figures are around \qty{1}{\volt\per\kilo\metre} in a strong storm and several volts per kilometre in extreme ones. \todo{check: geoelectric field values in strong storms, order 1--10 V/km (Pulkkinen et al. 2012, 2017; NERC benchmark of 8 V/km in TPL-007)} A volt per kilometre is nothing to a person, but a line of hundreds of kilometres becomes a source of hundreds of volts, in series with a circuit of very low resistance.
+
+\subsection{Telegraphs and Quebec}
+
+The first victims were telegraph operators. \dated{1859}On 1 September 1859 Richard Carrington saw a flare on the Sun, and within a day a huge storm disturbed telegraph systems in Europe and North America, with sparks and shocks, and some operators worked with their batteries disconnected. \todo{check: Carrington flare 1 Sept 1859 (Carrington, MNRAS 1860); storm of 1--2 September 1859 and telegraph effects (Boteler 2006)} The ``Carrington event'' remains the reference extreme for a storm, and an event of that size today would meet a network of hundreds of thousands of kilometres of long lines. \todo{check: Carrington-class events, return period estimates of 1 in 100 to 1 in 500 years, wide range}
+
+\dated{1989}At 02:44 on 13 March 1989, a storm brought down the Hydro-Québec grid in about 90 seconds and left some six million people without power for about nine hours. \todo{check: Hydro-Québec 13 March 1989, collapse in about 92 seconds, 6 million customers, about 9 hours (Bolduc 2002)} Quebec has resistive rock and long \qty{735}{\kilo\volt} lines carrying hydro power from the north: the ideal circumstances. \todo{check: Hydro-Québec 735 kV network on the Canadian Shield, long lines from the north} The static VAr compensators of the network, which absorb or supply reactive power (\cref{chap:low-inertia}), tripped on the harmonic distortion, the voltage fell, and the network separated. \todo{check: seven SVCs tripped on harmonics (Bolduc 2002)} On the same night a step-up transformer at a nuclear plant in New Jersey was damaged. \todo{check: Salem nuclear plant step-up transformer damaged, 13 March 1989}
+
+Later storms were less severe for the grids, with some local effects. After the Halloween storms of October 2003 a regional blackout hit Malmö, Sweden, for a few tens of minutes, and transformers were damaged in South Africa. \todo{check: Malmö blackout 30 October 2003 (Wik et al. 2008); Eskom transformer damage, late 2003} In May 2024 the strongest storm in two decades, rated G5 by NOAA, caused auroras at low latitudes but no large outage. Operators had been warned, by NOAA's first severe-storm watch in about two decades and by a call with the grid reliability coordinators.
+
+\subsection{From field to current}
+
+A line between two substations, each with a transformer whose neutral is grounded, forms a circuit through the ground (\cref{fig:fig-gic-loop}).
+
+\fig{fig-gic-loop}
+
+Faraday's law integrated on this loop, \eqr{faraday-integral} of \cref{chap:faraday-induction}, gives an induced voltage that acts along the line. The ground path is broad and a good conductor, so it carries no voltage of its own, and in a uniform field the voltage in the line is the field times the line length. The changes take seconds to minutes, so inductances are negligible, and Ohm's law (\eqr{ohm-law}) decides:
+
+\derive{gic-loop-current}
+
+With \qty{1}{\volt\per\kilo\metre}, \qty{200}{\kilo\metre} and \qty{3}{\ohm}, the \emph{geomagnetically induced current} (GIC) is \qty{67}{\ampere}, as the problem below works out. It splits into one third in each phase of a transformer, and it reverses when the field does. Long, high-voltage lines matter most: the induced voltage grows with the length, while the resistance of the loop, with several conductors in parallel and big windings, stays at a few ohms.
+
+\problem{gic-two-substations}
+
+\subsection{What a transformer does with a direct current}
+
+A transformer's core carries an alternating flux that stays below the knee of its magnetisation curve (\cref{chap:war-of-the-currents}, \cref{chap:faraday-induction}). A quasi-DC current in a winding adds a constant offset to the flux, which the core cannot decay. In each cycle, in one direction, the peak flux crosses the knee and the core saturates. The magnetising current, normally a fraction of a percent of the rated current, \todo{check: transformer no-load magnetising current, typically 0.2--2 \% of rated current} becomes a sharp spike (\cref{fig:fig-gic-saturation}).
+
+\fig{fig-gic-saturation}
+
+This \emph{half-cycle saturation} has three consequences. First, the spikes are rich in harmonics, even and odd, which flow into the network, heat other equipment and trip relays and capacitor banks (\cref{chap:power-electronics}, \cref{chap:protection-digital}). Second, the magnetising current is inductive: the transformer absorbs reactive power, roughly in proportion to the GIC and to the voltage, \todo{check: reactive power absorbed by a transformer under GIC, roughly proportional to GIC and to voltage} and when many transformers do so at once the voltage sags across a whole region (\cref{chap:low-inertia}). Third, the flux is pushed outside the core, into the tank and the structure, where it heats them. Hot spots can damage the insulation, and the life of the transformer is shortened even if it does not fail at once. The design matters: a three-limb core offers a high-reluctance path to the DC flux and is less sensitive, while single-phase units and five-limb or shell-type cores are more sensitive. \todo{check: three-limb transformers less susceptible to GIC than single-phase banks, shell-type and five-limb cores}
+
+\subsection{Defence}
+
+\emph{Mitigation.} In design, transformers can be built to tolerate a DC flux, or fitted with a \emph{neutral-blocking device}: a capacitor in the neutral blocks the DC, with a bypass that closes when a fault current needs a path to ground. \todo{check: neutral-blocking capacitors in transformer neutrals, with fault bypass; used in North America} A resistor in the neutral does less, and raises the loop resistance in the equation above. In operation, when a storm is forecast, operators postpone maintenance, bring more generation and reactive reserve online, reduce the loading of the most exposed transformers and switch off sensitive protection settings. Monitoring relies on GIC sensors in the neutrals and on magnetometers, which feed real-time models (\cref{chap:ai-and-cyber}).
+
+\emph{Forecasting.} The Sun is watched by satellites, and CMEs can be seen leaving it. A spacecraft at the first Lagrange point, about 1.5 million kilometres from the Earth, measures the solar wind roughly 15 to 60 minutes before it arrives. \todo{check: DSCOVR and ACE at L1, lead time 15--60 minutes} National agencies, such as NOAA's Space Weather Prediction Center, issue warnings on a scale from G1 to G5. The uncertain part is the direction of the magnetic field in the cloud (its southward component) when it arrives. That direction sets how strong the storm will be and is only known late.
+
+\emph{Standards.} In the United States, the NERC standard TPL-007 requires owners of the bulk power system to assess their network against a benchmark storm and to mitigate the risk. \todo{check: NERC TPL-007-1 (2016), later versions; benchmark geoelectric field 8 V/km} The solar cycle peaks about every 11 years, and the current one reached its maximum in 2024 to 2025, \todo{check: solar cycle 25 maximum, 2024--2025} but a big storm can happen at any time of the cycle.
+
+\emph{A different risk.} Unlike a heat wave, a geomagnetic storm hits widely and quickly, and equipment such as large transformers has lead times of a year or more. \todo{check: lead time for large power transformers, 1--2 years or more} As in many of the blackouts of \cref{chap:blackouts}, the danger is not one fault but many components stressed at once, over a whole region.
+
+\begin{magnitudes}
+\begin{itemize}
+  \item A moderate storm gives a geoelectric field of a few tenths of a volt per kilometre; a severe one, a few volts per kilometre.
+  \item With a \qty{200}{\kilo\metre}, \qty{3}{\ohm} loop, the neutral current is about \qty{20}{\ampere} and \qty{300}{\ampere} for \qty{0.3}{\volt\per\kilo\metre} and \qty{4.5}{\volt\per\kilo\metre}.
+  \item In an actual network the GICs are computed on the whole meshed network of resistances (\cref{chap:lines-and-networks}), since the field also drives currents through the shorter lines and transformers nearby. The largest values are at the ends of long lines and in substations at the edge of the network.
+  \item A transformer can saturate on a few tens of amperes of DC in its neutral, \todo{check: order of magnitude of GIC that saturates a large transformer} small against its rated current of hundreds of amperes, but large against its normal magnetising current.
+\end{itemize}
+\end{magnitudes}
+
+\begin{towardgrid}
+Heat and solar storms ask the same question of the grid in two forms: how much margin remains when the assumptions of the design no longer hold. For heat, the answer is a rating that follows the real weather (dynamic line rating), hardening of the exposed assets, islands that can run alone, and planning tested against correlated extremes. For solar storms it is transformers and neutrals that tolerate a direct current, operating rules for the hours after a forecast, and standards such as TPL-007 that make owners assess the risk. In both cases the measurements and models of \cref{chap:ai-and-cyber} are what let operators see the stress as it builds, and the restoration plans of \cref{chap:blackouts} are the last line when it cannot be avoided. The next chapter leaves the wire altogether (\cref{chap:beyond-the-wire}).
+\end{towardgrid}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item IEEE Std 738-2012, \emph{IEEE Standard for Calculating the Current-Temperature Relationship of Bare Overhead Conductors}.
+  \item IEEE Std C57.91-2011, \emph{IEEE Guide for Loading Mineral-Oil-Immersed Transformers and Step-Voltage Regulators}.
+  \item R. C. Carrington, ``Description of a singular appearance seen in the Sun on September 1, 1859'', \emph{Monthly Notices of the Royal Astronomical Society}, 20, 1860.
+  \item M. Lehtinen and R. Pirjola, ``Currents produced in earthed conductor networks by geomagnetically-induced electric fields'', \emph{Annales Geophysicae}, 3, 1985.
+  \item D. H. Boteler, R. J. Pirjola and H. Nevanlinna, ``The effects of geomagnetic disturbances on electrical systems at the Earth's surface'', \emph{Advances in Space Research}, 22(1), 1998.
+  \item L. Bolduc, ``GIC observations and studies in the Hydro-Québec power system'', \emph{Journal of Atmospheric and Solar-Terrestrial Physics}, 64(16), 2002.
+  \item R. Pirjola, ``Review on the calculation of surface electric and magnetic fields and of geomagnetically induced currents in ground-based technological systems'', \emph{Surveys in Geophysics}, 26, 2005.
+  \item M. Wik et al., ``Space weather events in July 1982 and October 2003 and the effects of geomagnetically induced currents on Swedish technical systems'', \emph{Annales Geophysicae}, 26, 2008.
+  \item A. Pulkkinen et al., ``Geomagnetically induced currents: science, engineering, and applications readiness'', \emph{Space Weather}, 15, 2017.
+  \item NERC, \emph{Reliability Standard TPL-007: Transmission System Planned Performance for Geomagnetic Disturbance Events}. \todo{check: current version}
+  \item NOAA Space Weather Prediction Center, event summary and service assessment of the May 2024 geomagnetic storm. \todo{check: exact title}
+  \item US Department of Energy, \emph{U.S. Energy Sector Vulnerabilities to Climate Change and Extreme Weather}, 2013.
+  \item IPCC, \emph{Climate Change 2022: Impacts, Adaptation and Vulnerability} (Working Group II contribution to the Sixth Assessment Report), Cambridge University Press, 2022.
+  \item CAL FIRE, \emph{Camp Fire Incident Investigation Report}, 2019. \todo{check: exact title and date}
+  \item FERC, NERC and regional entities, \emph{The February 2021 Cold Weather Outages in Texas and the South Central United States}, joint report, 2021. \todo{check: title and date}
+  \item FERC, \emph{Order No.~881: Managing Transmission Line Ratings}, 2021. \todo{check: title and date}
+\end{itemize}

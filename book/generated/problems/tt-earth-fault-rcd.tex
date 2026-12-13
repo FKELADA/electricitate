@@ -1,0 +1,18 @@
+% Generated from content/problems/tt-earth-fault-rcd.yaml. Do not edit.
+\begin{workedexample}{A phase touches the case, in a TT installation}\label{pb:tt-earth-fault-rcd}
+\figinline{fig-earthing-tt}
+In a TT installation on a ${U}_{0} = 230\,\mathrm{V}$ phase-to-earth network, the source's star point is earthed through ${R}_{\mathrm{B}} = 10\,\Omega$ and the appliances' frames through ${R}_{\mathrm{A}} = 40\,\Omega$. A phase conductor touches the metal frame of an appliance. Find the fault current and the voltage on the frame. Would a circuit breaker see this current? A residual-current device of ${I}_{\mathrm{n}} = 300\,\mathrm{m}\mathrm{A}$ is fitted: what is the largest electrode resistance it allows if ${U}_{\mathrm{lim}} = 50\,\mathrm{V}$ is the touch voltage to be avoided, and is the installation within it?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the resistance of the fault loop.
+\item[(b)] Find the fault current.
+\item[(c)] Find the voltage on the frame.
+\item[(d)] Find the largest electrode resistance with the device.
+\end{enumerate}
+\solution
+\pbstep{The two electrodes are in series in the fault loop. (\eqr{series-resistance})}{{R}_{\mathrm{loop}} = {{R}_{\mathrm{A}}}+{{R}_{\mathrm{B}}}}{{R}_{\mathrm{loop}} = {40\,\Omega}+{10\,\Omega}}{{R}_{\mathrm{loop}} = 50\,\Omega}
+\pbstep{Ohm's law across the loop. (\eqr{ohm-law})}{{i}_{\mathrm{f}} = \frac{{{U}_{0}}}{{{R}_{\mathrm{loop}}}}}{{i}_{\mathrm{f}} = \frac{{230\,\mathrm{V}}}{{50\,\Omega}}}{{i}_{\mathrm{f}} = 4.6\,\mathrm{A}}
+\pbstep{The frame is at the middle of the divider formed by the two electrodes. (\eqr{tt-touch-voltage})}{{U}_{\mathrm{t}} = \frac{{{U}_{0}}\cdot{{R}_{\mathrm{A}}}}{{{R}_{\mathrm{A}}}+{{R}_{\mathrm{B}}}}}{{U}_{\mathrm{t}} = \frac{{230\,\mathrm{V}}\cdot{40\,\Omega}}{{40\,\Omega}+{10\,\Omega}}}{{U}_{\mathrm{t}} = 184\,\mathrm{V}}
+\pbstep{The device trips at its rated residual current at the latest. (\eqr{rcd-earth-resistance-limit})}{{R}_{\mathrm{max}} = \frac{{{U}_{\mathrm{lim}}}}{{{I}_{\mathrm{n}}}}}{{R}_{\mathrm{max}} = \frac{{50\,\mathrm{V}}}{{300\,\mathrm{m}\mathrm{A}}}}{{R}_{\mathrm{max}} = 167\,\Omega}
+\pbcheck{About 50 Ω, 4.6 A, 184 V, and 167 Ω. A fault current of 4.6 A is a fraction of the 16 A of a small circuit breaker, which needs several times its rating to trip within the required time: the breaker does not see it, while the frame is held at 184 V, far above 50 V.}
+\pbcheck{The earth resistance of 40 Ω is below the 167 Ω allowed, and the 4.6 A is far above the 0.3 A of the device, so it trips: the installation is within the rule. With a 30 mA device the limit would be 1.67 kΩ.}
+\end{workedexample}

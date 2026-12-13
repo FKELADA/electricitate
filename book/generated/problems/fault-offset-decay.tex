@@ -1,0 +1,15 @@
+% Generated from content/problems/fault-offset-decay.yaml. Do not edit.
+\begin{workedexample}{How long does the DC offset of a fault last?}\label{pb:fault-offset-decay}
+A short circuit at the end of a high-voltage line is fed through a fault loop of reactance $X_L = 40\,\Omega$ and resistance $R = 2.5\,\Omega$ at $f = 50\,\mathrm{Hz}$. The fault starts at the worst moment, so that the DC offset is as large as it can be. Find the time constant of the offset, and the X/R ratio of the loop.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the angular frequency.
+\item[(b)] Find the time constant of the DC offset.
+\item[(c)] Find the X/R ratio of the loop.
+\end{enumerate}
+\solution
+\pbstep{Angular frequency of the source. (\eqr{angular-frequency})}{\omega = 2\cdot\pi\cdot{f}}{\omega = 2\cdot\pi\cdot{50\,\mathrm{Hz}}}{\omega = 314\,\mathrm{rad}/\mathrm{s}}
+\pbstep{The offset decays with the time constant of the loop, written with the reactance. (\eqr{dc-offset-time-constant})}{{\tau}_{\mathrm{a}} = \frac{{X_L}}{{\omega}\cdot{R}}}{{\tau}_{\mathrm{a}} = \frac{{40\,\Omega}}{{314\,\mathrm{rad}/\mathrm{s}}\cdot{2.5\,\Omega}}}{{\tau}_{\mathrm{a}} = 50.9\,\mathrm{m}\mathrm{s}}
+\pbstep{Bookkeeping, the ratio that short-circuit studies quote.}{\frac{X}{R} = \frac{X_L}{R}}{\frac{X}{R} = \frac{{40\,\Omega}}{{2.5\,\Omega}}}{\frac{X}{R} = 16}
+\pbcheck{About 314 rad/s, 51 ms (2.5 cycles of 50 Hz) and an X/R of 16. After three time constants, 150 ms, 5 \% of the initial offset is left: as long as a transmission fault is cleared, the offset is still there.}
+\pbcheck{The same offset, with R four times larger, would last a quarter as long: on a distribution cable, with an X/R of a few units, it is gone in a cycle.}
+\end{workedexample}

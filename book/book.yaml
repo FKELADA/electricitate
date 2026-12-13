@@ -1,0 +1,174 @@
+# The book is the encyclopedia (../Encyclopedia-Electricitate) read in order.
+# Parts are the encyclopedia's parts; each chapter adapts the listed pages, in this order,
+# into continuous prose. `planned` lists outline pages not written yet in the encyclopedia:
+# the chapter stays a stub until they exist.
+# `node tools/check.mjs` fails if a written encyclopedia page is in no chapter.
+
+title: Electricity
+subtitle: From amber to the modern grid
+author: Fadi Kelada
+
+parts:
+  - id: genesis
+    chapters:
+      - id: amber-and-lodestone
+        title: Amber and lodestone
+        pages: [amber-and-lodestone, william-gilbert, electric-charge, leyden-jar, benjamin-franklin]
+      - id: measuring-a-force
+        title: Measuring a force
+        pages: [charles-augustin-coulomb, coulombs-law, electric-field, gauss-law, capacitance]
+      - id: the-pile
+        title: The pile and the current
+        pages: [alessandro-volta, voltaic-pile, electric-current]
+      - id: oersted-ampere
+        title: Ørsted's needle and Ampère's currents
+        pages: [oersted-1820, andre-marie-ampere, biot-savart-law, amperes-law, lorentz-force-law]
+      - id: ohm-and-joule
+        title: Ohm and Joule
+        pages: [ohms-law, joule-effect]
+      - id: faraday-induction
+        title: Faraday and induction
+        pages: [michael-faraday, faraday-1831, magnetic-flux, faraday-lenz-law, heinrich-lenz, joseph-henry, inductance]
+      - id: maxwell
+        title: Maxwell's synthesis
+        pages: [james-clerk-maxwell, displacement-current, maxwell-equations, electromagnetic-waves, poynting-vector]
+
+  - id: electrification
+    chapters:
+      - id: circuits
+        title: Kirchhoff and circuits in time
+        pages: [kirchhoff-laws, rl-circuit, rlc-circuit]
+      - id: heaviside-telegraph
+        title: Heaviside and the telegraph
+        pages: [oliver-heaviside, telegrapher-equations]
+      - id: dynamos-and-motors
+        title: Dynamos and motors
+        pages: [dynamo, dc-machine]
+      - id: war-of-the-currents
+        title: The war of the currents
+        pages: [pearl-street-1882, transformer, war-of-the-currents, early-power-systems]
+      - id: complex-numbers-phasors
+        title: Complex numbers and phasors
+        pages: [leonhard-euler, complex-numbers, phasors, resonance]
+      - id: three-phase
+        title: The rotating field and three-phase power
+        pages: [rotating-field, induction-motor, three-phase-systems, lauffen-frankfurt-1891]
+      - id: lines-and-networks
+        title: Lines and networks
+        pages: [transmission-lines, network-graph, power-flow]
+      - id: network-models
+        title: Modelling the network
+        pages: [per-unit-system, transformer-model, line-models]
+      - id: three-phase-tools
+        title: Fortescue and Park
+        pages: [symmetrical-components, fault-types, park-transform]
+      - id: synchronous-machine
+        title: The synchronous machine and the swing equation
+        pages: [synchronous-machine, swing-equation]
+      - id: power-stations
+        title: Power stations
+        pages: [thermal-power-plants, hydropower]
+      - id: machine-models
+        title: Models of machines and loads
+        pages: [synchronous-machine-model, model-order-reduction, machine-model-orders, induction-machine-model, load-models]
+      - id: stability
+        title: Stability
+        pages: [transient-stability, lyapunov-stability, small-signal-stability]
+      - id: modes-and-regulators
+        title: Modes and regulators
+        pages: [modal-analysis, excitation-and-governors]
+      - id: stability-classes
+        title: Voltage, frequency and the classes of stability
+        pages: [stability-classification, voltage-stability, frequency-stability]
+      - id: interconnection
+        title: Interconnected grids
+        pages: [interconnection]
+
+  - id: modern
+    chapters:
+      - id: grid-today
+        title: How a grid is built today
+        pages: [network-levels, transmission-network, distribution-network, system-operators, household-appliances]
+      - id: operator-studies
+        title: The operator's view
+        pages: [operator-studies, state-estimation, contingency-analysis]
+      - id: grid-simulation
+        title: Simulating the grid in time
+        pages: [time-domain-simulation, numerical-integration, dae-power-system-model, simulation-case-study]
+      - id: power-electronics
+        title: Power electronics and HVDC
+        pages: [power-semiconductors, converters, hvdc, facts, harmonics]
+      - id: generation
+        title: How electricity is generated
+        pages: [generation-technologies, nuclear-power, geothermal-power, marine-energy]
+      - id: renewables-storage
+        title: Wind, sun and storage
+        pages: [wind-power, offshore-grids, photovoltaics, concentrated-solar-power, battery-storage, flexibility]
+      - id: markets-and-new-loads
+        title: Markets, meters and new loads
+        pages: [electricity-markets, smart-meters-demand-response, ev-charging-v2g, electrolysers-power-to-x]
+      - id: grid-forming
+        title: Following the grid or forming it
+        pages: [grid-following-forming, grid-following, grid-forming, microgrids]
+      - id: low-inertia
+        title: Grids without inertia
+        pages: [low-inertia-grids, frequency-control, voltage-control, synchronous-condensers, inertia-allocation]
+      - id: distribution-planning
+        title: Planning the distribution grid
+        pages: [load-forecasting-scenarios, distribution-voltage-regulation, hosting-capacity]
+      - id: converter-stability
+        title: Instabilities of the converter age
+        pages: [converter-driven-stability, resonance-stability, impedance-based-stability]
+      - id: electromagnetic-transients
+        title: Electromagnetic transients
+        pages: [emt-vs-rms, dommel-emt-method, real-time-simulation]
+      - id: faults-and-earthing
+        title: Short circuits, earthing and lightning
+        pages: [short-circuit-calculation, neutral-earthing, earthing-systems, insulation-coordination]
+      - id: protection-digital
+        title: Protection and the digital substation
+        pages: [protection, earth-fault-protection, pmu-wams, digital-substation]
+      - id: blackouts
+        title: Major blackouts
+        pages: [major-blackouts, iberian-blackout-2025, black-start-restoration]
+
+  - id: future
+    chapters:
+      - id: converter-grids
+        title: Grids of converters
+        pages: [inverter-only-grids, wide-bandgap-semiconductors, solid-state-transformers]
+      - id: ai-and-cyber
+        title: Intelligence and security
+        pages: [ai-for-power-systems, digital-twins, grid-cybersecurity]
+      - id: superconductors-quantum
+        title: Superconductors and qubits
+        pages: [superconducting-grids, quantum-computing-grids]
+      - id: storing-and-sharing
+        title: Storing and sharing
+        pages: [long-duration-storage, supergrids, energy-communities]
+      - id: new-nuclear
+        title: Small reactors and fusion
+        pages: [small-modular-reactors, fusion-power]
+      - id: weather-and-storms
+        title: Heat, floods and solar storms
+        pages: [climate-resilient-grids, geomagnetic-storms]
+      - id: beyond-the-wire
+        title: Beyond the wire
+        pages: [wireless-power, space-solar-power]
+      - id: all-electric
+        title: An all-electric world
+        pages: [ai-electricity-demand, all-electric-world]
+
+# Where an equation is displayed first, when the page that introduces it in the encyclopedia
+# is not the right place in a linear reading. Chapter ids.
+equationHomes:
+  capacitor-def: measuring-a-force
+  capacitor-current: the-pile
+  electric-power: the-pile
+  laplace-force: oersted-ampere
+  rotational-power: dynamos-and-motors
+  rms-def: dynamos-and-motors
+  rms-sine: dynamos-and-motors
+  dc-armature: dynamos-and-motors
+# Equations with no introducing page in the encyclopedia (mechanics, energy, angular frequency)
+# live in Appendix A (appendices/A-toolbox.tex) and count as known from the first chapter.

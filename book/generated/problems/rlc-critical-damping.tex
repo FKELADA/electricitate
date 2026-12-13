@@ -1,0 +1,14 @@
+% Generated from content/problems/rlc-critical-damping.yaml. Do not edit.
+\begin{workedexample}{Choosing the resistor for critical damping}\label{pb:rlc-critical-damping}
+\figinline{fig-rlc-circuit}
+A series circuit has an inductance $L = 10\,\mathrm{mH}$ and a capacitance $C = 1\,\mu\mathrm{F}$. You want it to return to rest as fast as possible after a disturbance, without oscillating.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the natural angular frequency.
+\item[(b)] Find the series resistance that gives critical damping.
+\end{enumerate}
+\solution
+\pbstep{Natural angular frequency of the LC pair. (\eqr{rlc-natural-frequency})}{\omega_0 = \frac{1}{\sqrt{{L}\cdot{C}}}}{\omega_0 = \frac{1}{\sqrt{{10\,\mathrm{m}\mathrm{H}}\cdot{1\,\mu \mathrm{F}}}}}{\omega_0 = 10000\,\mathrm{rad}/\mathrm{s}}
+\pbstep{Critical damping means ζ = 1. Solve the damping ratio for R. (\eqr{rlc-damping-ratio})}{{R}_{\mathrm{c}} = 2\cdot1\cdot\sqrt{\frac{{L}}{{C}}}}{{R}_{\mathrm{c}} = 2\cdot1\cdot\sqrt{\frac{{10\,\mathrm{m}\mathrm{H}}}{{1\,\mu \mathrm{F}}}}}{{R}_{\mathrm{c}} = 200\,\Omega}
+\pbcheck{With R below this value the circuit rings at about ω₀; above it, the return is slower.}
+\pbcheck{√(L/C) has the dimension of a resistance: it is the characteristic impedance of the LC pair.}
+\end{workedexample}

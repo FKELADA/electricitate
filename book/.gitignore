@@ -1,0 +1,23 @@
+# Sorties LaTeX
+build/
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.bcf
+*.blg
+*.run.xml
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.xdv
+
+# Python (code compagnon)
+.venv/
+__pycache__/
+
+# Secrets et notes privées
+.env*
+!.env.example
+prive/

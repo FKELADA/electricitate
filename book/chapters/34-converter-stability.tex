@@ -1,0 +1,236 @@
+\chapter{Instabilities of the converter age}
+\label{chap:converter-stability}
+
+The previous chapter followed what happens to frequency and voltage when synchronous machines give way to converters: less inertia, and controls that must do the work the machines did for free. This chapter looks at a different danger. A grid can have enough inertia, enough reserve and a sound voltage, and still oscillate, because two stable pieces of equipment interact badly. The story begins with a capacitor and a turbine shaft in the Nevada desert, and goes on to the control loops of converters, whose faults of this kind are now counted as a class of stability of their own. It closes with the tool that engineers use to analyse both, the study of a source and a load through their impedances, which began with a filter that made a power supply oscillate.
+
+\section{Sub-synchronous resonance}
+
+\subsection{Why put a capacitor in a line}
+
+The power that a long alternating-current line can carry is limited by its reactance, which stands in the denominator of the power-angle relation met with transient stability in \cref{chap:stability}. A capacitor connected in series with the line cancels part of that reactance. The line then behaves as a shorter one, with a higher transfer limit and a smaller voltage drop. This is \emph{series compensation}, expressed as the percentage of the line's reactance that the capacitor cancels; 30 to 70 per cent is typical. \todo{check: typical series compensation levels (30 to 70 per cent)} It is often cheaper than building a new line.
+
+There is a catch. The capacitor, together with the inductance of the generators, the transformers and the line, forms a series resonant circuit, of the kind studied in \cref{chap:complex-numbers-phasors}. Its natural frequency lies \emph{below} the grid frequency. That does no harm until the shaft of a turbine-generator joins in.
+
+\subsection{Mohave, 1970 and 1971}
+
+\dated{1970}At the Mohave generating station in Nevada, a coal-fired plant connected to the grid through series-compensated lines, a shaft failure occurred in December 1970 and another in October 1971, with damage to the generator shaft. \todo{check: Mohave Generating Station (Nevada), shaft damage on 9 December 1970 and 26 October 1971, and the link to the series-compensated 500 kV lines (Hall and Farmer, IEEE Trans.\ PAS, 1971--1972)} The investigation that followed found the cause in an oscillation between the electrical resonance of the compensated line and a torsional mode of the shaft. The phenomenon was given the name \emph{sub-synchronous resonance} (SSR). \todo{check: that the Mohave events were the first to lead to the identification of SSR, and the date of the first IEEE definition of terms} It was a surprise: nobody had expected a problem of this kind from adding a capacitor.
+
+\subsection{The electrical resonance}
+
+The series circuit made of the machine, the transformer, the line and the capacitor has a natural frequency, given for any series circuit of inductance and capacitance by the formula met in \cref{chap:circuits}. Written with the reactances of the two elements at the nominal frequency, it becomes the following relation.
+
+\derive{series-compensation-resonance}
+
+Here \sym{inductiveReactance} is the total series reactance of generator, transformer and line, and \sym{capacitiveReactance} that of the capacitor. The ratio \sym{capacitiveReactance}$/$\sym{inductiveReactance} is the degree of compensation referred to the whole path to the generator, and not only to the line. This is why a given percentage of line compensation can give a higher value at the generator.
+
+At \qty{50}{\hertz} and a ratio of 0.3, the resonance falls at $50\sqrt{0.3} \approx \qty{27}{\hertz}$; at 0.7, at $50\sqrt{0.7} \approx \qty{42}{\hertz}$. At \qty{60}{\hertz} the corresponding values are 33 and \qty{50}{\hertz}. Since the ratio is below one, the resonance is always below the grid frequency, hence \emph{sub-synchronous}.
+
+\problem{ssr-series-compensation}
+
+\subsection{What the rotor sees}
+
+A current at the resonant frequency in the stator winding of a three-phase machine produces a magnetic field that turns at that frequency relative to the stator. Seen from the rotor, which turns at synchronous speed, the field has the frequency $f - f_\mathrm{er}$, where $f$ is the grid frequency and $f_\mathrm{er}$ the electrical resonance. This is a \emph{complementary} frequency: \qty{23}{\hertz} for $f_\mathrm{er} = \qty{27}{\hertz}$ on a \qty{50}{\hertz} grid. \todo{check: the complementary frequency and the corresponding torque pulsation, as in Anderson, Agrawal and Van Ness, 1990} The result is a pulsating electrical torque on the rotor at that frequency.
+
+\fig{fig-ssr-system}
+
+A turbine-generator is a long shaft carrying several masses (the high-pressure, intermediate-pressure and low-pressure turbine sections, the generator and the exciter), joined by elastic shaft sections. Such a chain of masses has \emph{torsional} modes, each with its own frequency, usually from about 10 to \qty{50}{\hertz} for large steam units. \todo{check: typical torsional mode frequencies of a large steam turbine-generator} The modes are lightly damped, since steel has little internal friction and the mechanical damping is small. If the torque pulsation has a frequency close to one of them, the shaft is excited like a swing pushed in rhythm.
+
+\subsection{Three mechanisms}
+
+The usual taxonomy distinguishes three mechanisms. \todo{check: taxonomy of the IEEE Subsynchronous Resonance Working Group, IEEE Trans.\ PAS 104(6), 1985}
+
+\begin{enumerate}
+  \item \emph{Induction-generator effect.} At the sub-synchronous frequency the slip of the rotor is negative and large, and so, seen from the network, is its apparent resistance, which is \emph{negative}. If this negative resistance is larger in magnitude than the resistance of the electrical network, the circuit is self-excited. Only the electrical side is involved, and no shaft dynamics: the oscillation grows without any mechanical mode.
+  \item \emph{Torsional interaction.} This is the mechanism of Mohave. The electrical resonance, through the complementary frequency, matches a torsional mode, and the oscillation of the shaft modulates the stator voltage in a way that sustains the current. It is a feedback loop between a mechanical oscillator and an electrical one, and it is unstable when the electrical damping at the torsional frequency is negative and larger than the mechanical damping. \todo{check: instability condition, net damping at the torsional frequency negative (Kundur, chapter 15)}
+  \item \emph{Transient torque amplification.} This is not an instability but a response. After a large disturbance, such as a line fault and its clearing, the transient current in a series-compensated circuit contains the sub-synchronous resonant frequency. The corresponding torque can be several times the usual short-circuit torque. If it coincides with a torsional mode, the shaft is strained beyond its fatigue limit, even if the oscillation then dies out, and repeated events accumulate fatigue.
+\end{enumerate}
+
+In all three the phasor model is not enough. The dynamics of the network's inductances and capacitances at sub-synchronous frequency must be kept, together with the chain of masses and springs of the shaft. The classical study is a frequency scan (the impedance seen from the generator against frequency, looking for resonances), then eigenvalue analysis with the detailed shaft (\cref{chap:modes-and-regulators}), and finally an electromagnetic-transient simulation as a check.
+
+\subsection{Countermeasures}
+
+The remedies, in rough order of simplicity, are the following.
+
+\begin{itemize}
+  \item \emph{Avoid the critical compensation levels.} The degree of compensation, and the number of capacitor segments in service, are chosen so that $f - f_\mathrm{er}$ falls away from the torsional modes, with a margin. This was the first response to Mohave, and it limits the size of the compensation.
+  \item \emph{Filters.} A blocking filter, a parallel resonant circuit in series with the generator and tuned to the torsional frequency, opposes the passage of the sub-synchronous current. Dynamic filters and bypass filters have been used. \todo{check: blocking and dynamic filters used for SSR at Mohave and other plants; types and dates}
+  \item \emph{Torsional relays and generator tripping.} Protection that detects the torsional oscillation of the shaft and trips the unit or bypasses the capacitor. It is a last resort, which protects the shaft but not the supply.
+  \item \emph{The NGH damper.} A damping circuit of Narain Hingorani, with a thyristor-controlled resistor connected across the series capacitor, which damps the oscillation of the capacitor voltage after a disturbance. \todo{check: NGH scheme, its principle and first applications (about 1980)}
+  \item \emph{FACTS devices} (\cref{chap:power-electronics}). A thyristor-controlled series capacitor (TCSC) or a STATCOM can be controlled, with a supplementary signal, to damp the sub-synchronous modes; a TCSC with a suitable control also offers a variable compensation that is passive to SSR in some ranges. \todo{check: TCSC and STATCOM supplementary damping; the property of the TCSC in inductive vernier mode (Kundur, Padiyar)}
+  \item \emph{Retuned converter control}, in the case described next.
+\end{itemize}
+
+\subsection{The problem returns: sub-synchronous control interaction}
+
+In the 2000s the problem came back with a different actor. A doubly-fed induction generator (DFIG) wind turbine has a converter on its rotor circuit and a controller that reacts to currents. A wind farm connected through a series-compensated line, with the compensation raised after a fault that isolates part of the network, can have its controller interact with the electrical resonance, with no torsional mode involved. This is \emph{sub-synchronous control interaction} (SSCI).
+
+\dated{2009}In Texas in October 2009, a wind farm connected to a series-compensated line that had become radial after a fault saw sub-synchronous oscillations that grew within a short time and damaged converter equipment and the crowbar circuits of the wind turbines. \todo{check: Texas (ERCOT) event of October 2009, the wind farm, the 345 kV series-compensated line and the damage; Adams, Carter and Huang, 2012} The mechanism is electrical. The converter's control acts as a negative resistance at the resonance frequency, the same effect as in the induction-generator case, but with the controller as the cause. The remedies are the retuning of the DFIG controller, with a damping loop or a lower bandwidth of the current loop, and planning studies that define the allowed combinations.
+
+The lesson of Mohave carries well beyond that plant. An interaction between a mechanical and an electrical oscillator can occur in a system where each part is stable, and it can be found only by modelling both. The same attitude, applied to controllers instead of shafts, is the one asked for in the next section.
+
+\section{Converter-driven stability}
+
+\subsection{A fifth class}
+
+The classification of power system stability, as set out in 2004, had three classes: rotor angle, voltage and frequency (\cref{chap:stability-classes}). \dated{2020}In 2020 an IEEE task force proposed to add two, \emph{resonance} and \emph{converter-driven} stability, and the revised paper of 2021 did so. \todo{check: Hatziargyriou et al., IEEE Trans.\ Power Systems 36(4), 2021, and the IEEE PES TR-77 report of 2020} The reason was in the field. Oscillations and trips that did not fit the old three classes were showing up in grids with many converters. The rotor angle was not the issue, nor a voltage collapse, nor the frequency. The cause was in the control loops of the converters themselves. Sub-synchronous resonance, as seen above, is the older member of the resonance class.
+
+A converter is a box of software acting on a fast power stage. Its control loops have their own dynamics, from tens of hertz for a phase-locked loop (PLL) to some hundreds of hertz for a current loop. The grid it connects to has its own: resonances of lines, cables and capacitors, and impedances that change with the topology. If the two interact badly, the whole may be unstable, even if each part would be perfectly stable with a different partner. There is no instability of a converter alone, or of a grid alone: it is a property of the pair.
+
+\subsection{Two families, by speed}
+
+The 2021 paper distinguishes the interactions by their time scale. \todo{check: the division into slow and fast interactions in Hatziargyriou et al.\ 2021, with the frequency ranges quoted below}
+
+\begin{itemize}
+  \item \emph{Slow interactions}, below about \qty{10}{\hertz}. The PLL and the outer loops (power, DC-link voltage, voltage control) of grid-following converters interact with the low strength of the network. The mechanism was seen in \cref{chap:grid-forming}: the converter's current moves the voltage that its PLL measures, and if the grid is weak the feedback is strong and the loop can become unstable. A variant sets plants against each other, or against the controls of synchronous machines, at sub-synchronous frequencies.
+  \item \emph{Fast interactions}, from hundreds of hertz to some kilohertz. The inner current loops, which are fast, meet the electromagnetic resonances of the network: cable and line capacitances against inductances, filters, transformers, the filters of other converters. The result is \emph{harmonic instability}, a growing oscillation at a frequency that is neither the fundamental nor an obvious harmonic. It appears in the voltage as a distortion that builds up in tens of milliseconds, often ending with a trip.
+\end{itemize}
+
+\subsection{The short-circuit ratio}
+
+The weakness of a grid, from the converter's point of view, is measured by the short-circuit ratio.
+
+\eqn{short-circuit-ratio}
+
+Here $S_\mathrm{sc}$ is the short-circuit power at the connection point, discussed in \cref{chap:low-inertia}, and $P_\mathrm{n}$ the rating of the plant. \todo{check: symbol id for short-circuit power in the registry} As rules of thumb, above 3 the grid is strong for the plant; below 2 the control loops of the converter begin to interact with the impedance of the grid and need care, or grid-forming control. Different sources draw the lines at slightly different places, and the ratio has variants, such as an \emph{effective} or \emph{composite} ratio for several plants in the same area. \todo{check: variants of the SCR (ESCR, CSCR, WSCR) and the thresholds in the CIGRE and IEEE literature}
+
+The ratio is a screening tool, not a stability criterion. A grid-following converter with a fast PLL and high power can fail at a ratio where another, tuned differently, would not.
+
+\problem{weak-grid-scr}
+
+\subsection{Impedance-based analysis}
+
+The best-known way to study these interactions is to split the system into two parts at the connection point, the converter and the grid, and to describe each by its impedance as a function of frequency. The converter's \emph{output impedance} is shaped by its control. At the frequencies where the control is active it can look like a negative resistance, a source that gives more current as the voltage rises, which is the opposite of passive behaviour. The grid has its own impedance, with peaks at the resonances.
+
+The rule, from Middlebrook's work on DC--DC converters, extended to alternating current by Sun in 2011, is that the interconnection is stable if the ratio of the two impedances satisfies a Nyquist-type condition. \todo{check: Middlebrook's input-impedance criterion (1976) and J.~Sun, IEEE Trans.\ Power Electronics 26(11), 2011} In plain terms: where the impedance of the converter is comparable to that of the grid, and their phases are about \qty{180}{\degree} apart, a small perturbation is amplified instead of damped. The advantage of the method is that the impedance of a converter can be \emph{measured} by injecting small disturbances, without knowing its internal control, which is often a manufacturer's secret.
+
+\fig{fig-impedance-view}
+
+\subsection{State-space analysis}
+
+The other way is to write everything as equations and compute eigenvalues, as in \cref{chap:modes-and-regulators}. Participation factors then tell which states (a PLL angle, the integrator of a current controller, a line current) drive each mode. The modes of a converter-rich grid sit in the same complex plane as the electromechanical ones, but at a much higher frequency and often with weak damping.
+
+\fig{fig-eigenvalue-plane}
+
+\subsection{Why phasor models are not enough}
+
+The fast interactions involve the network's own dynamics, its inductances and capacitances, which a phasor (RMS) simulation replaces by algebraic equations and thereby removes. The rule of consistency that governs model reduction (\cref{chap:machine-models}) shows what is lost. To see an interaction between a converter's current loop and a line resonance, the model must keep the fast states, the line currents and the capacitor voltages, and the simulation must be electromagnetic-transient (EMT), with a time step of microseconds. The slow interactions may be reproduced by a phasor model if it includes the PLL and the outer loops, but in a weak grid the quasi-stationary approximation of the network is itself doubtful. Tools that linearise EMT models, such as G2ELin (documentation at \url{https://fkelada-g2elin-docs.static.hf.space}), make eigenvalue analysis available on these models.
+
+\subsection{Cases in the field}
+
+In the West Murray zone of the Australian National Electricity Market, solar farms in a weak part of the grid had oscillations at sub-synchronous frequency in 2018 and 2019, and the operator reduced the output of the plants in the area until the controls were retuned. \todo{check: West Murray sub-synchronous oscillations, year, frequency, plants and remedy (AEMO reports)}
+
+Offshore wind farms connected through HVDC converters, in the German North Sea clusters for example, have shown oscillations in the range of some hundreds of hertz to kilohertz at commissioning. They involved the converters' control and the cables' resonances, and were cured by retuning. \todo{check: German offshore HVDC connections (BorWin1 and others), incidents from about 2013, frequency range and remedies} An early interaction of the same kind was seen in the Chinese region of Xinjiang, with direct-drive wind turbines on weak grids. \todo{check: Hami (Xinjiang) sub-synchronous oscillations with direct-drive wind farms, about 2015}
+
+\subsection{Mitigation}
+
+There is no single cure. The usual means are these.
+
+\begin{itemize}
+  \item \emph{Retune the controls}: lower the PLL bandwidth, slow the outer loop, add damping or active filtering, change the delays. This is a compromise with performance, and it may need to be redone as the grid changes.
+  \item \emph{Use grid-forming control}, for some or all converters, so that the converter provides a voltage reference instead of depending on one (\cref{chap:grid-forming}).
+  \item \emph{Add strength}: synchronous condensers, which raise the short-circuit power at the point, or reinforcement of the network.
+  \item \emph{Grid code requirements}: to supply impedance models or EMT models of each plant, and to demonstrate stability in weak-grid conditions. \todo{check: that recent codes (IEEE 2800-2022, GB, Australia) require EMT models and weak-grid performance}
+\end{itemize}
+
+\section{Impedance-based stability analysis}
+
+\subsection{A filter that made a converter unstable}
+
+The two sections above have a common thread. In sub-synchronous resonance and in converter-driven stability alike, two parts that are stable alone become unstable once joined, and the question is how to tell beforehand. The tool engineers use to analyse both the converter-driven instabilities and the resonances is older than the grid problems it now serves. It came from the power supplies of the 1970s.
+
+\dated{1976}Designers of switching power supplies found a surprise. A regulated converter, perfectly stable alone, started to oscillate once an input filter was put in front of it to keep its ripple off the supply. R.~D. Middlebrook explained it in 1976. A converter that regulates its output keeps its power constant, so that when its input voltage rises it draws \emph{less} current. Seen from the filter, it is a \emph{negative resistance}. A negative resistance gives energy back to a disturbance instead of absorbing it, and a filter has a resonance of its own to be fed.
+
+The idea that followed is to cut the system at the point where the two parts meet. On one side is the \emph{source}, with its output impedance $Z_\mathrm{s}$: the filter, the cable, the grid. On the other is the \emph{load}, with its input impedance $Z_\mathrm{l}$: the converter. Each can be stable by itself, with an ideal partner. Whether they are stable \emph{together} depends on the ratio of the two at every frequency. The method does not need the inside of either part, only its impedance as a function of frequency, which can be computed or measured.
+
+The criterion was written for direct-current systems. For three-phase alternating current the impedances must be taken in a rotating frame, as $2\times 2$ matrices on the d and q axes of \cref{chap:three-phase-tools}. The extension, with a Nyquist-type criterion for grid-connected inverters, is due to Jian Sun in 2011, as noted above. Since then it has become a standard tool for the interactions of the previous section, in wind farms, in HVDC links and in weak grids.
+
+\subsection{The minor loop gain}
+
+Connect the two parts. The voltage at the port is the source voltage multiplied by the divider of the two impedances. Written as a feedback loop, the response of the interconnection is the response of the source alone, multiplied by one over one plus the minor loop gain \sym{minorLoopGain}, which is the ratio of the two impedances.
+
+\eqn{middlebrook-minor-loop-gain}
+
+Because the two parts are stable alone, the only way the whole can be unstable is through this factor. By the Nyquist criterion, the interconnection is stable if the curve of \sym{minorLoopGain} in the complex plane, drawn for all frequencies, does not encircle the point $-1$. A simple and conservative consequence is that the magnitude of the source impedance stays below that of the load at every frequency: \sym{minorLoopGain} smaller than 1 in magnitude is enough, since a curve inside the unit circle cannot encircle $-1$.
+
+If this fails at some frequency, stability is not lost yet. The curve may leave the circle without reaching $-1$, and the \emph{phase} decides. The danger is a ratio of about one with the two impedances nearly opposite in phase.
+
+\subsection{The constant-power load}
+
+A converter whose controls are fast compared with the disturbance keeps its power \sym{activePower} at its terminals. The current then goes as the power over the voltage, and the incremental resistance, the slope of voltage against current, follows.
+
+\derive{constant-power-incremental-resistance}
+
+It is negative, with a magnitude equal to the square of the voltage over the power: \qty{3.6}{\ohm} for \qty{100}{\kilo\watt} on a \qty{600}{\volt} bus. A source whose impedance peaks above that value at a resonance, with a phase near zero (a parallel resonance is real), against a load at \qty{180}{\degree}, gives a loop gain with a real part below $-1$: the whole is unstable. In the case of the figure, the lightly damped filter and the \qty{100}{\kilo\watt} load cross. Damping the filter, or lowering the power, makes them miss.
+
+\fig{fig-middlebrook-impedances}
+
+\problem{middlebrook-constant-power-load}
+
+\subsection{Grids and the short-circuit ratio}
+
+On the alternating-current side the source is the grid. Its impedance seen at a bus is, at the fundamental frequency, the Thévenin impedance behind the short-circuit power, given by \eqr{short-circuit-power} of \cref{chap:low-inertia}. A weak grid, with a low short-circuit ratio \sym{shortCircuitRatio} (\eqr{short-circuit-ratio}), has a high impedance, and so it raises the loop gain for any given converter. This is why weak grids are the difficult case for grid-following converters (\cref{chap:grid-forming}): the grid's impedance grows toward the converter's own.
+
+At higher frequencies the grid's impedance has peaks and notches at the resonances of its cables and filters (\cref{chap:power-electronics}, \cref{chap:complex-numbers-phasors}). The interaction then becomes the problem of harmonic stability described earlier in this chapter.
+
+\subsection{Several ports and several converters}
+
+With the d and q axes the impedances are matrices, and the criterion applies to the eigenvalues of their product as functions of frequency. This is the \emph{generalised Nyquist criterion}. With many converters on a network, one can compute the impedance seen from any bus and ask which converter's impedance contributes most to a peak. This \emph{impedance participation} analysis is a cousin of the participation factors of \cref{chap:modes-and-regulators}.
+
+\subsection{Measurement}
+
+Because the criterion needs only the impedance at the terminals, the impedance can be found by experiment, real or simulated. A small perturbation is injected at the port, either a sine sweep or a broadband signal such as a pseudo-random binary sequence. The voltage and current responses are measured, and their ratio is taken frequency by frequency. This \emph{frequency scan} can be run on a hardware prototype, on a plant on site or on an electromagnetic-transient model, the kind of simulation that the next chapter takes up.
+
+The thesis of F.~Kelada places the method in a family. A physical model gives an averaged one, then a linearised one, which is analysed either as a black box, by transfer functions and impedances, or as a white box, by state space and eigenvalues (\cref{chap:modes-and-regulators}).
+
+\fig{thesis-stability-methods}
+
+\subsection{What the method can and cannot do}
+
+It is a \emph{small-signal} method. The impedances are those of the linearised system around one operating point, and they change when the point does, with the power, the voltage and the topology of the grid. The method gives a verdict, yes or no, at that point, and a margin given by how far the Nyquist curve passes from $-1$. It does not replace time-domain simulation (\cref{chap:grid-simulation}), which includes non-linearities and limits. The two check each other. The condition also needs the two parts to be stable alone, which for a grid is not always evident.
+
+The same picture suggests the remedies. If a peak of the source impedance is the problem, it is damped, with a damping branch in the filter, a different resonance frequency or more resistance. If the load is the problem, it is reshaped: a converter with a lower control bandwidth, a different PLL, or an active damping that makes its impedance look positive near the resonance. If the grid is weak, strength is added, with a synchronous condenser (\cref{chap:low-inertia}), or the converter is given grid-forming control, where it is a voltage source behind a small impedance and the ratio is small by construction.
+
+\begin{magnitudes}
+\begin{itemize}
+  \item Series compensation: typically 30 to 70 per cent of the line reactance.
+  \item Electrical resonance at \qty{50}{\hertz}: about \qty{27}{\hertz} for a ratio of 0.3 and \qty{42}{\hertz} for 0.7 (33 and \qty{50}{\hertz} at \qty{60}{\hertz}).
+  \item Torsional modes of large steam units: about 10 to \qty{50}{\hertz}.
+  \item PLL: tens of hertz; converter current loop: some hundreds of hertz.
+  \item Slow converter interactions: below about \qty{10}{\hertz}; fast interactions: hundreds of hertz to some kilohertz.
+  \item Short-circuit ratio: above 3, a strong grid for the plant; below 2, care or grid-forming control.
+  \item Constant-power load of \qty{100}{\kilo\watt} on a \qty{600}{\volt} DC bus: incremental resistance of $-\qty{3.6}{\ohm}$.
+  \item A \qty{20}{\kilo\volt} feeder with a short-circuit power of \qty{200}{\mega\volt\ampere}: Thévenin impedance of \qty{2}{\ohm}; at \qty{100}{\mega\volt\ampere}, \qty{4}{\ohm}.
+  \item A filter capacitor of \qty{1}{\milli\farad} with \qty{200}{\micro\henry}: resonance near \qty{356}{\hertz}; long cable networks and filters resonate in the kilohertz range, where converter current loops (some hundreds of hertz) overlap with the peaks.
+\end{itemize}
+\end{magnitudes}
+
+\begin{towardgrid}
+Converter-driven stability turns the grid into a multi-vendor control system. The impedance seen at a point depends on the controls of plants owned by different parties, and a new plant can create an interaction for an old one. The consequences for the study process are not small: more EMT studies, accurate manufacturer models that can be shared, and tools that scale to large networks.
+
+Series compensation remains in use where long lines carry large flows, for instance in North America, Brazil and India, and it is now often combined with wind farms and HVDC. Studies of sub-synchronous interactions have thus become a routine part of connection studies. \todo{check: that series compensation is widely used in North America, Brazil and India, and that SSR and SSCI studies are standard for new connections}
+
+In a network where several plants belong to different owners, the grid's impedance as seen by one plant includes the controls of all the others. Operators ask for impedance models or measured scans from each plant, so as to check the combination and so that a plant added today does not destabilise an old one. \todo{check: that recent grid codes and operators (for example in Great Britain, Germany, Australia and under IEEE 2800) ask for impedance or EMT models of converter plants}
+
+The first two sections of this chapter are one story told at two speeds: a capacitor and a shaft in 1970, controllers and cables today. The impedance view of the third is the common method. The relation to the inertia problem of \cref{chap:low-inertia} is that the two are sides of the same transition. The first is about how fast the frequency moves, the second about whether the control loops that replace the machines are stable together.
+
+The frequency scans, the fast interactions and the microsecond time steps met in this chapter all point to the same need: simulating the network with its own inductances and capacitances, instead of replacing them by algebraic equations. That is the subject of \cref{chap:electromagnetic-transients}, which follows.
+\end{towardgrid}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994, chapter 15.
+  \item P.~M. Anderson, B.~L. Agrawal and J.~E. Van Ness, \emph{Subsynchronous Resonance in Power Systems}, IEEE Press, 1990. \todo{check: title, year}
+  \item IEEE Subsynchronous Resonance Working Group, ``Terms, definitions and symbols for subsynchronous oscillations'', \emph{IEEE Transactions on Power Apparatus and Systems}, 104(6), 1985. \todo{check: title, volume, year}
+  \item IEEE SSR Working Group, ``Reader's guide to subsynchronous resonance'', \emph{IEEE Transactions on Power Systems}, 7(1), 1992. \todo{check: title, volume, year}
+  \item N. Hatziargyriou et al., ``Definition and classification of power system stability, revisited and extended'', \emph{IEEE Transactions on Power Systems}, 36(4), 2021.
+  \item IEEE PES, \emph{Stability definitions and characterization of dynamic behavior in systems with high penetration of power electronic interfaced technologies}, PES-TR77, 2020. \todo{check: title and number}
+  \item R.~D. Middlebrook, ``Input filter considerations in design and application of switching regulators'', \emph{Proceedings of the IEEE Industry Applications Society Annual Meeting}, 1976. \todo{check: venue and pages}
+  \item J. Sun, ``Impedance-based stability criterion for grid-connected inverters'', \emph{IEEE Transactions on Power Electronics}, 26(11), 2011.
+  \item L. Harnefors, X. Wang, A.~G. Yepes and F. Blaabjerg, ``Passivity-based stability assessment of grid-connected VSCs: an overview'', \emph{IEEE Journal of Emerging and Selected Topics in Power Electronics}, 4(1), 2016. \todo{check: title, volume, year}
+  \item B. Wen, D. Boroyevich, R. Burgos, P. Mattavelli and Z. Shen, ``Analysis of D-Q small-signal impedance of grid-tied inverters'', \emph{IEEE Transactions on Power Electronics}, 31(1), 2016. \todo{check: title, volume, year}
+  \item R.~W. Erickson and D. Maksimović, \emph{Fundamentals of Power Electronics}, 3rd ed., Springer, 2020 (input filter design and negative input resistance of regulated converters). \todo{check: edition and year}
+  \item F. Kelada, \emph{Study of dynamics and stability in low inertia power systems with high penetration of inverter-based resources}, PhD thesis, Université Grenoble Alpes, 2024, \url{https://theses.fr/2024GRALT065} (classification of the methods of stability analysis; the figure is reproduced from it).
+  \item J. Adams, C. Carter and S.-H. Huang, ``ERCOT experience with sub-synchronous control interaction and proposed remediation'', IEEE PES Transmission and Distribution Conference, 2012. \todo{check: title and year}
+  \item AEMO, reports on system strength and on oscillations in the West Murray zone, 2019--2020. \todo{check: titles and dates}
+\end{itemize}

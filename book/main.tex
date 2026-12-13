@@ -1,0 +1,34 @@
+% Build: latexmk (see .latexmkrc), PDF in build/main.pdf
+% Structure: book.yaml -> generated/chapters.tex (node tools/export.mjs)
+\documentclass[fontsize=10.5pt,paper=17cm:24cm,DIV=11,BCOR=8mm,twoside,open=right,
+  headings=small,bibliography=totoc,index=totoc]{scrbook}
+\usepackage{preamble/book}
+\input{generated/registry}
+\input{generated/figures}
+\addbibresource{bibliography.bib}
+%\finaltrue   % hides the \todo notes
+
+\title{Electricity}
+\subtitle{From amber to the modern grid}
+\author{Fadi Kelada}
+\date{Working draft, \today}
+
+\begin{document}
+\frontmatter
+\maketitle
+\tableofcontents
+\include{chapters/00-preface}
+
+\mainmatter
+\input{generated/chapters}
+
+\appendix
+\addpart{Appendices}
+\include{appendices/A-toolbox}
+\include{appendices/B-units-notation}
+\include{appendices/C-timeline}
+
+\backmatter
+\printbibliography
+\printtodos
+\end{document}

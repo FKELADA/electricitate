@@ -1,0 +1,16 @@
+% Generated from content/problems/transformer-short-circuit.yaml. Do not edit.
+\begin{workedexample}{The fault current behind a substation transformer}\label{pb:transformer-short-circuit}
+\figinline{fig-transformer-equivalent}
+A $S_\mathrm{b} = 36\,\mathrm{MVA}$ transformer feeds a $U_\mathrm{b} = 20.5\,\mathrm{kV}$ distribution network. Its nameplate gives a short-circuit voltage of $u_\mathrm{k} = 17\,\%$. Assuming the upstream network is infinitely strong, estimate the current of a three-phase fault on its secondary terminals.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the transformer's impedance per phase, seen from the secondary.
+\item[(b)] Find the phase voltage before the fault.
+\item[(c)] Find the fault current.
+\end{enumerate}
+\solution
+\pbstep{The short-circuit voltage is the impedance in per unit on the transformer's own rating. (\eqr{short-circuit-impedance})}{Z = \frac{{u_\mathrm{k}}\cdot{{U_\mathrm{b}}}^{2}}{{S_\mathrm{b}}}}{Z = \frac{{0.17}\cdot{{20.5\,\mathrm{k}\mathrm{V}}}^{2}}{{3.6\times10^{7}\,\mathrm{VA}}}}{Z = 1.98\,\Omega}
+\pbstep{Phase voltage. (\eqr{line-voltage-star})}{U = \frac{{U_\mathrm{b}}}{\sqrt{3}}}{U = \frac{{20.5\,\mathrm{k}\mathrm{V}}}{\sqrt{3}}}{U = 11.8\,\mathrm{k}\mathrm{V}}
+\pbstep{Ohm's law on one phase. (\eqr{phasor-ohm})}{{I}_{\mathrm{k}} = \frac{{U}}{{Z}}}{{I}_{\mathrm{k}} = \frac{{11.8\,\mathrm{k}\mathrm{V}}}{{1.98\,\Omega}}}{{I}_{\mathrm{k}} = 5.96\,\mathrm{k}\mathrm{A}}
+\pbcheck{About 2 Ω and 6 kA, roughly 1/u\_k ≈ 6 times the rated current of 1 kA.}
+\pbcheck{The upstream network adds its own impedance, so the real current is a little smaller. Substation transformers have a high u\_k on purpose: it keeps fault currents within what the switchgear can break.}
+\end{workedexample}

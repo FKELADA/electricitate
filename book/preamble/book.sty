@@ -1,0 +1,183 @@
+% Layout, fonts, registry macros and boxes of the book.
+% Notation comes from the encyclopedia registry (generated/registry.tex): never type a
+% registered quantity or law by hand, use \sym, \eqn, \eqi, \derive.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{preamble/book}
+
+% --- Language and fonts (LuaLaTeX) ---
+\RequirePackage[british]{babel}
+\RequirePackage{fontspec}
+\RequirePackage{amsmath,amsthm,mathtools}
+\RequirePackage{unicode-math}
+\setmainfont{Libertinus Serif}
+\setsansfont{Libertinus Sans}
+\setmathfont{Libertinus Math}
+\setmathfont{STIX Two Math}[range={frak,bffrak,bfscr,"2299}]  % missing in Libertinus
+\RequirePackage{newunicodechar}
+\newunicodechar{⊙}{\ensuremath{\odot}}
+\newunicodechar{⊗}{\ensuremath{\otimes}}
+\newunicodechar{𝔪}{\ensuremath{\mathfrak{m}}}
+\newunicodechar{𝓔}{\ensuremath{\symbfscr{E}}}
+% KaTeX syntax used in the registry
+\providecommand{\boldsymbol}[1]{\symbf{#1}}
+\renewcommand{\boldsymbol}[1]{\symbf{#1}}
+
+% --- Tools ---
+\RequirePackage[autostyle]{csquotes}
+\RequirePackage[locale=UK]{siunitx}
+\sisetup{range-units=single}  % \qtyrange{3}{10}{\second} -> "3 to 10 s"
+\DeclareSIUnit{\var}{var}
+\DeclareSIUnit{\rpm}{rpm}
+\RequirePackage{graphicx}
+\RequirePackage[export]{adjustbox}
+\RequirePackage{xcolor}
+\RequirePackage{enumitem}
+\RequirePackage{longtable}
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+% Tables fill the text width: \begin{tabularx}{\linewidth}{@{}lLL@{}}, L = ragged-right flexible column.
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\RequirePackage{etoolbox}
+\RequirePackage{tikz}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\RequirePackage[siunitx]{circuitikz}
+\RequirePackage{marginnote}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage[backend=biber,style=authoryear-comp,maxcitenames=2]{biblatex}
+\RequirePackage{xurl}% URLs may break at any character
+% Let a line stretch a little rather than run into the margin (hyphenated compounds, long names).
+\setlength{\emergencystretch}{1.5em}
+\RequirePackage[colorlinks,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+\RequirePackage[nameinlink,noabbrev]{cleveref}
+\AddToHook{cmd/appendix/after}{\crefalias{chapter}{appendix}}
+\crefname{workedexample}{worked example}{worked examples}
+\hyphenation{equation equations}  % no "equa-/tion" in cross-references
+\creflabelformat{equation}{#2(#1)#3}
+
+% --- Colours ---
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{story}{HTML}{8A5A00}
+\definecolor{derivc}{HTML}{1F4E79}
+\definecolor{grid}{HTML}{2E7D32}
+\definecolor{notebookc}{HTML}{6A1B9A}
+\definecolor{examplec}{HTML}{B34700}
+
+% --- Dates in the margin: \dated{1831} ---
+\newcommand{\dated}[1]{\marginnote{\sffamily\bfseries\color{story}#1}}
+
+% --- Writing notes: \todo{...} prints nothing in the text; every note is collected, with its
+% chapter and page, in "Notes to check" at the end of the book (\printtodos, hidden with \finaltrue).
+\newif\iffinal
+\newcounter{todonote}
+\newcommand{\todolist}{}
+\newcommand{\todochapter}{\ifnum\value{chapter}>0 \thechapter\else Preface\fi}
+\newcommand{\todo}[1]{\ifhmode\unskip\fi\stepcounter{todonote}%
+  \edef\@todolabel{todo:\arabic{todonote}}\expandafter\label\expandafter{\@todolabel}%
+  \xappto\todolist{\noexpand\todoentry{\todochapter}{\@todolabel}}\gappto\todolist{{#1}}}
+\newcommand{\todoentry}[3]{\item[\sffamily\footnotesize\color{accent}#1, p.~\pageref{#2}] #3}
+\newcommand{\printtodos}{\iffinal\else\ifnum\value{todonote}>0
+  \chapter*{Notes to check}\addcontentsline{toc}{chapter}{Notes to check}\markboth{Notes to check}{Notes to check}
+  Facts still to verify, passages to write and decisions to take, collected from the text
+  (\arabic{todonote} notes), with the chapter and page where each one belongs.
+  \begin{description}[style=sameline,leftmargin=1.5em,itemsep=1pt,parsep=0pt,font=\normalfont]\small\todolist\end{description}\fi\fi}
+
+% ======================================================================
+% Registry macros (definitions come from generated/registry.tex)
+% ======================================================================
+\newcommand{\defsym}[2]{\csdef{sym@#1}{#2}}
+\newcommand{\defeq}[3]{\csdef{eq@#1}{#2}\csdef{eqtitle@#1}{#3}}
+\newcommand{\defderiv}[2]{\csdef{deriv@#1}{#2}}
+\newcommand{\defeqnote}[2]{\csdef{eqnote@#1}{#2}}
+\newcommand{\registrycheck}[2]{\ifcsdef{#1@#2}{}{\PackageError{book}{Unknown registry id `#2' (#1)}{Check the id in the encyclopedia registry.}}}
+
+% \sym{id}: a registered symbol, in text or math
+\newcommand{\sym}[1]{\registrycheck{sym}{#1}\ensuremath{\csuse{sym@#1}}}
+% \eqi{id}: a registered equation, inline
+\newcommand{\eqi}[1]{\registrycheck{eq}{#1}\ensuremath{\csuse{eq@#1}}}
+% \eqtitle{id}: its name
+\newcommand{\eqtitle}[1]{\registrycheck{eq}{#1}\csuse{eqtitle@#1}}
+% \eqr{id}: reference to its number ("equation (6.3)")
+\newcommand{\eqr}[1]{\cref{eq:#1}}
+% \eqnum{id}: its number alone ("(6.3)"), for table cells
+\newcommand{\eqnum}[1]{\labelcref{eq:#1}}
+% \eqn{id}: displayed and numbered the first time; later displays repeat its number
+\newcommand{\eqn}[1]{\registrycheck{eq}{#1}%
+  \ifcsdef{eqshown@#1}%
+    {\begin{equation*}\csuse{eq@#1}\tag*{(\ref{eq:#1})}\end{equation*}}%
+    {\global\csdef{eqshown@#1}{}\begin{equation}\csuse{eq@#1}\label{eq:#1}\end{equation}}}
+% \derive{id}: the registry derivation in a box, ending on the numbered equation
+\newcommand{\derivstep}[2]{\par\smallskip\noindent#1\par\nopagebreak\fitdisplay{#2}}
+\newcommand{\derive}[1]{\registrycheck{eq}{#1}%
+  \begin{derivation}[\csuse{eqtitle@#1}]%
+    \ifcsdef{deriv@#1}{\csuse{deriv@#1}}{}%
+    \par\smallskip\noindent Hence:\eqn{#1}%
+  \end{derivation}}
+% \eqnote{id}: the registry note (why this formulation exists)
+\newcommand{\eqnote}[1]{\ifcsdef{eqnote@#1}{\csuse{eqnote@#1}}{}}
+
+% --- Worked examples (generated/problems/<id>.tex), \problem{id} ---
+\newcommand{\problem}[1]{\input{generated/problems/#1}}
+\newcommand{\solution}{\par\medskip\noindent{\sffamily\bfseries\color{examplec}Solution}\par}
+% A displayed formula that is shrunk to the line width when it would overflow (long numeric steps).
+\newcommand{\fitdisplay}[1]{\[\adjustbox{max width=\linewidth}{$\displaystyle #1$}\]}
+\newcommand{\pbstep}[4]{\par\smallskip\noindent#1\par\nopagebreak
+  \ifblank{#2}{}{\fitdisplay{\begin{gathered}#2\ifblank{#3}{}{\\ #3}\ifblank{#4}{}{\\ \boxed{#4}}\end{gathered}}}}
+\newcommand{\pbcheck}[1]{\par\smallskip\noindent\emph{Check.} #1}
+\newcommand{\pbwhatif}[1]{\par\smallskip\noindent\emph{What if?} #1}
+
+% --- Figures (generated/figures.tex): \fig{id} floats, \figinline{id} stays in place (in boxes) ---
+\RequirePackage{caption}
+\newcommand{\deffig}[5]{\csdef{figkind@#1}{#2}\csdef{figfile@#1}{#3}\csdef{figcap@#1}{#4}\csdef{figcredit@#1}{#5}}
+\newcommand{\figimage}[1]{%
+  \ifcsempty{figfile@#1}%
+    {\fbox{\parbox{0.8\linewidth}{\centering\sffamily\small\color{red!70!black}[Drawing #1: export pending]}}}%
+    {\ifcsstring{figkind@#1}{portrait}%
+      {\includegraphics[width=0.38\linewidth]{generated/img/\csuse{figfile@#1}}}%
+      {\includegraphics[width=0.85\linewidth,height=0.4\textheight,keepaspectratio]{generated/img/\csuse{figfile@#1}}}}}
+\captionsetup{format=plain,font=small,labelfont={sf,bf},labelsep=space}  % "Table 19.1. Text", not "19.1.:"
+\newcommand{\figcaption}[1]{\csuse{figcap@#1}\ifcsempty{figcredit@#1}{}{\par{\footnotesize\csuse{figcredit@#1}}}}
+% A figure shown again (e.g. in a worked example) is repeated without a second label.
+\newcommand{\figlabel}[1]{\ifcsdef{figshown@#1}{}{\global\csdef{figshown@#1}{}\label{fig:#1}}}
+\newcommand{\fig}[1]{\registrycheck{figkind}{#1}%
+  \begin{figure}[htbp]\centering\figimage{#1}\caption{\figcaption{#1}}\figlabel{#1}\end{figure}}
+\newcommand{\figinline}[1]{\registrycheck{figkind}{#1}%
+  \par\medskip{\centering\figimage{#1}\par\captionof{figure}{\figcaption{#1}}\figlabel{#1}}\medskip}
+
+% --- Theorems ---
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[chapter]
+
+% --- Boxes ---
+\tcbset{book/.style={enhanced,breakable,sharp corners,boxrule=0pt,leftrule=3pt,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,fonttitle=\sffamily\bfseries}}
+% A scientist's portrait: \begin{portrait}{Michael Faraday}{1791--1867} ... \end{portrait}
+\newtcolorbox{portrait}[2]{book,colback=story!6,colframe=story,coltitle=story,
+  title={#1 \normalfont(#2)},attach title to upper={\par\smallskip}}
+% Step-by-step derivation (hand-written, or generated by \derive)
+\newtcolorbox{derivation}[1][]{book,colback=derivc!5,colframe=derivc,coltitle=derivc,
+  title={Derivation\ifx&#1&\else: #1\fi},attach title to upper={\par\smallskip}}
+% What the law becomes in a grid today
+\newtcolorbox{towardgrid}{book,colback=grid!6,colframe=grid,coltitle=grid,
+  title={Toward the grid},attach title to upper={\par\smallskip}}
+% Personal experience: written by Fadi only
+\newtcolorbox{notebook}{book,colback=notebookc!5,colframe=notebookc,coltitle=notebookc,
+  title={Engineer's notebook},attach title to upper={\par\smallskip}}
+% Orders of magnitude
+\newtcolorbox{magnitudes}{book,colback=black!4,colframe=black!50,coltitle=black!70,
+  title={Orders of magnitude},attach title to upper={\par\smallskip}}
+% Worked example
+\newtcolorbox{workedexample}[1]{book,colback=examplec!4,colframe=examplec,coltitle=examplec,
+  title={Worked example: #1},attach title to upper={\par\smallskip}}
+% Try it online: the encyclopedia's labs, with a link and a QR code.
+% \encyclopediaurl is the site's address; each lab is at <address>#/lab/<id>.
+\RequirePackage{qrcode}
+\newcommand{\encyclopediaurl}{https://fkelada.github.io/Encyclopedia-electricitate/}
+{\catcode`\#=12 \gdef\@hashchar{#}}
+\newtcolorbox{labbox}{enhanced,sharp corners,boxrule=0pt,leftrule=3pt,colback=accent!5,colframe=accent,
+  left=8pt,right=8pt,top=6pt,bottom=6pt,sidebyside,lefthand width=1.75cm,sidebyside gap=10pt,
+  segmentation hidden,before skip=10pt,after skip=10pt}
+\newcommand{\lab}[2]{\edef\@laburl{\encyclopediaurl\@hashchar/lab/#1}%
+  \begin{labbox}\href{\@laburl}{\qrcode[height=1.75cm]{\@laburl}}\tcblower
+    {\sffamily\small\color{accent}\textbf{Try it online.}}~#2\par\smallskip
+    {\footnotesize\href{\@laburl}{\nolinkurl{\@laburl}}}\end{labbox}}

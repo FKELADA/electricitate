@@ -1,0 +1,19 @@
+% Generated from content/problems/hvdc-link-loss.yaml. Do not edit.
+\begin{workedexample}{Losses of a 2 GW, ±525 kV link over 1000 km}\label{pb:hvdc-link-loss}
+\figinline{fig-ac-dc-capability}
+A symmetric-monopole DC link at ±525 kV (so ${U}_{dc} = 1050\,\mathrm{kV}$ between its two conductors) carries $P = 2000\,\mathrm{MW}$ over $\ell = 1000\,\mathrm{km}$. Both conductors together have a resistance of $R' = 0.016\,\Omega/\mathrm{km}$ per kilometre. What current flows? How much power is lost in the line, and what is the line's efficiency? What would the loss be if the same power were sent at half the voltage?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the current in the conductors.
+\item[(b)] Find the power lost in the line.
+\item[(c)] Find the efficiency of the line.
+\item[(d)] Find the loss at half the voltage.
+\end{enumerate}
+\solution
+\pbstep{The power sent is the pole-to-pole voltage times the current. (\eqr{electric-power})}{i = \frac{{P}}{{{U}_{dc}}}}{i = \frac{{2\,\mathrm{G}\mathrm{W}}}{{1.05\,\mathrm{M}\mathrm{V}}}}{i = 1.9\,\mathrm{k}\mathrm{A}}
+\pbstep{The loop resistance of the whole link, both conductors.}{R = R = R'\,\ell}{R = {1.6\times10^{-5}\,\Omega/\mathrm{m}}\cdot{1\,\mathrm{M}\mathrm{m}}}{R = 16\,\Omega}
+\pbstep{Joule heating in that resistance. (\eqr{joule-power})}{{p}_{\mathrm{loss}} = {R}\cdot{{i}}^{2}}{{p}_{\mathrm{loss}} = {16\,\Omega}\cdot{{1.9\,\mathrm{k}\mathrm{A}}}^{2}}{{p}_{\mathrm{loss}} = 58\,\mathrm{M}\mathrm{W}}
+\pbstep{What reaches the far end, as a share of what was sent.}{\eta = \eta = 1 - P_\mathrm{loss}/P}{\eta = 1-\frac{{58\,\mathrm{M}\mathrm{W}}}{{2\,\mathrm{G}\mathrm{W}}}}{\eta = 0.971}
+\pbstep{Half the voltage.}{{U}_{h} = U_\mathrm{dc}/2}{{U}_{h} = \frac{{1.05\,\mathrm{M}\mathrm{V}}}{2}}{{U}_{h} = 525\,\mathrm{k}\mathrm{V}}
+\pbstep{The loss of a DC link, with the halved voltage. (\eqr{hvdc-line-loss})}{{P}_{\mathrm{loss,h}} = \frac{{R'}\cdot{\ell}\cdot{{P}}^{2}}{{{{U}_{h}}}^{2}}}{{P}_{\mathrm{loss,h}} = \frac{{1.6\times10^{-5}\,\Omega/\mathrm{m}}\cdot{1\,\mathrm{M}\mathrm{m}}\cdot{{2\,\mathrm{G}\mathrm{W}}}^{2}}{{{525\,\mathrm{k}\mathrm{V}}}^{2}}}{{P}_{\mathrm{loss,h}} = 232\,\mathrm{M}\mathrm{W}}
+\pbcheck{About 1.9 kA, 58 MW lost (2.9 \%, an efficiency of 97.1 \%) and 232 MW (11.6 \%) at half the voltage. Add about 1 \% for each converter station: some 5 \% end to end. The 0.016 ohm/km is an assumed value of roughly two 2500 mm² copper conductors, not that of a particular cable.}
+\end{workedexample}

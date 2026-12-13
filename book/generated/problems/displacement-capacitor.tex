@@ -1,0 +1,15 @@
+% Generated from content/problems/displacement-capacitor.yaml. Do not edit.
+\begin{workedexample}{The current that crosses the gap}\label{pb:displacement-capacitor}
+\figinline{fig-displacement-current}
+A capacitor with plates of area $A = 100\,\mathrm{cm}^2$, an air gap of $d = 1\,\mathrm{mm}$, is being charged: the voltage across it rises steadily at $\frac{\mathrm{d}u}{\mathrm{d}t} = 1\times10^{6}\,\mathrm{V}/\mathrm{s}$. Compare the current in the wires with Maxwell's displacement current in the gap.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the current in the wires.
+\item[(b)] Find the displacement current between the plates.
+\end{enumerate}
+\solution
+\pbstep{Capacitance of the plates. (\eqr{parallel-plate-capacitance})}{C = \frac{{\varepsilon_0}\cdot{A}}{{d}}}{C = \frac{{8.85\times10^{-12}\,\mathrm{F}/\mathrm{m}}\cdot{0.01\,\mathrm{m}^{2}}}{{1\,\mathrm{m}\mathrm{m}}}}{C = 8.85\times10^{-11}\,\mathrm{F}}
+\pbstep{Current needed to raise the voltage at this rate. (\eqr{capacitor-current})}{i = {C}\cdot{\frac{\mathrm{d}u}{\mathrm{d}t}}}{i = {8.85\times10^{-11}\,\mathrm{F}}\cdot{1\times10^{6}\,\mathrm{V}/\mathrm{s}}}{i = 88.5\,\mu \mathrm{A}}
+\pbstep{The field between the plates is E = u/d, so the flux through the gap, E A, changes at this rate.}{\frac{\mathrm{d}\Phi_E}{\mathrm{d}t} = A\,\frac{1}{d}\frac{\mathrm{d}u}{\mathrm{d}t}}{\frac{\mathrm{d}\Phi_E}{\mathrm{d}t} = \frac{{0.01\,\mathrm{m}^{2}}\cdot{1\times10^{6}\,\mathrm{V}/\mathrm{s}}}{{1\,\mathrm{m}\mathrm{m}}}}{\frac{\mathrm{d}\Phi_E}{\mathrm{d}t} = 1\times10^{7}\,\mathrm{V}\,\mathrm{m}/\mathrm{s}}
+\pbstep{Maxwell's displacement current through a surface between the plates. (\eqr{displacement-current-def})}{i_\mathrm{d} = {\varepsilon_0}\cdot{\frac{\mathrm{d}\Phi_E}{\mathrm{d}t}}}{i_\mathrm{d} = {8.85\times10^{-12}\,\mathrm{F}/\mathrm{m}}\cdot{1\times10^{7}\,\mathrm{V}\,\mathrm{m}/\mathrm{s}}}{i_\mathrm{d} = 88.5\,\mu \mathrm{A}}
+\pbcheck{The two are equal, whatever the values: ε₀ A (du/dt)/d = C du/dt. The displacement current carries the current across the gap, so Ampère–Maxwell gives the same magnetic field whichever surface you draw on the loop.}
+\end{workedexample}

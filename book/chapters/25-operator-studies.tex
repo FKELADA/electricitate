@@ -1,0 +1,259 @@
+\chapter{The operator's view}
+\label{chap:operator-studies}
+
+The previous chapter ended in the control centre, where the system operator receives measurements from the substations, estimates the state of the network and asks what would happen if each element were lost. Behind that short description lies a large body of calculation. This chapter looks at it from the operator's side of the desk.
+
+The chapter first draws a map of the studies an operator makes, ordered by how far ahead they look. It then takes the two calculations that run in every control centre, one after the other, as the practical core of real-time security: state estimation, which builds a complete picture of the grid from imperfect measurements, and contingency analysis, which asks what that picture would become after the loss of the next element. Both rest on the load flow of \cref{chap:lines-and-networks}.
+
+\section{Studies before decisions}
+
+Nobody can try a change on the real grid. A line cannot be added to see whether it helps, and a fault cannot be applied to see whether the protection copes. The operator therefore computes on a model and decides on the result. Each question has its own tool, its own accuracy and, above all, its own deadline: a seconds-long answer for a control room, a year-long study for a new connection, a decade for a development plan. The \emph{time horizon} is the best way to organise them.
+
+A transmission system operator and a distribution system operator (\cref{chap:grid-today}) ask similar questions. The transmission operator runs a meshed high-voltage grid whose main risks are stability, overloads after a loss, and cross-border exchanges. The distribution operator runs a radial medium- and low-voltage grid whose main risks are voltage and overloads from new loads and generation, and protection that must still see a fault. The tools overlap, since a load flow is a load flow, but the questions are not the same.
+
+\fig{fig-operator-horizons}
+
+\subsection{Years ahead: planning}
+
+What will the grid have to carry in ten or twenty years, and where should it be reinforced? The study starts from \emph{scenarios} of load and generation: electrification, heat pumps, electric vehicles, new wind and solar plants (\cref{chap:distribution-planning}). It solves load flows and security checks on the resulting networks, and compares the reinforcements by cost and benefit, in avoided congestion, losses and outages. Transmission operators publish a ten-year network development plan, coordinated at European level; a distribution operator plans its primary substations and feeders in the same way. \todo{check: ENTSO-E Ten-Year Network Development Plan (TYNDP), every two years} The calculations are repeated for many scenarios, so speed and approximate models matter (\cref{chap:lines-and-networks}, \cref{chap:power-electronics}, \cref{chap:renewables-storage}).
+
+\subsection{Months to years: connection studies}
+
+A generator, an industrial plant or a storage unit that asks to connect triggers a study of its effect on the grid, and of the grid's effect on it. The usual set has six parts.
+
+\begin{itemize}
+  \item \textbf{Short-circuit levels} before and after the connection. The new equipment adds fault current, and the existing breakers must still interrupt it (\cref{chap:three-phase-tools}, \cref{chap:faults-and-earthing}).
+  \item \textbf{Neutral earthing} and earth-fault protection, which decide how a single-phase fault behaves (\cref{chap:faults-and-earthing}, \cref{chap:protection-digital}).
+  \item \textbf{Steady-state voltage and loading} with the new injection. For the distribution operator this is the question of hosting capacity (\cref{chap:distribution-planning}).
+  \item \textbf{Dynamic behaviour}. A new plant, if it is converter-based, must be stable and meet the grid code (\cref{chap:stability}, \cref{chap:grid-forming}, \cref{chap:converter-stability}).
+  \item \textbf{Harmonic emission} against the planning levels (\cref{chap:power-electronics}).
+  \item \textbf{Insulation coordination} for new substations and cables, which fixes the withstand of equipment against lightning and switching surges (\cref{chap:faults-and-earthing}).
+\end{itemize}
+
+\subsection{Days to weeks: operational planning}
+
+The operator decides what to disconnect for maintenance, and when. It is a puzzle, since every outage weakens the network, and an outage plan is itself checked against the $N-1$ criterion described later in this chapter. The \emph{day-ahead congestion forecast} takes the market schedule and the forecasts of load, wind and sun, and finds the lines that would overload. The operator may then redispatch generation or change the topology, at a cost (\cref{chap:markets-and-new-loads}).
+
+The \emph{capacity calculation} tells the market how much power may cross each border or corridor without breaking $N-1$. \todo{check: coordinated capacity calculation in the EU, flow-based method (CACM Regulation 2015/1222)} The \emph{voltage plan} fixes set points for generators, transformers and shunt devices for the next day (\cref{chap:low-inertia}). All of these are load flows and $N-1$ studies repeated on forecast states, which is why a shared network model matters between neighbouring operators (\cref{chap:interconnection}).
+
+\subsection{Seconds to hours: real time}
+
+The control centre estimates the state of the network from its measurements, runs the contingency list from that state, and keeps the frequency and the voltages within their bands (\cref{chap:low-inertia}, \cref{chap:stability-classes}). Dynamic security assessment may be run on the critical cases. Protection acts on a faster scale again, without the operator: milliseconds, set by studies made long before (\cref{chap:protection-digital}). Wide-area monitoring adds a view of oscillations and angle stress. At distribution level the real-time tasks are voltage regulation (\cref{chap:distribution-planning}), the use of flexibility (\cref{chap:renewables-storage}), and fault location and supply restoration by reconfiguration.
+
+\subsection{After the event}
+
+After a disturbance the operator reconstructs what happened from the recordings of phasor measurement units and disturbance recorders, replays it in a simulation and compares the two. A model that cannot reproduce a real event is wrong somewhere, and this comparison is how models are validated (\cref{chap:electromagnetic-transients}, \cref{chap:grid-simulation}). Large events are analysed by inquiry committees, and the findings change the standards (\cref{chap:blackouts}). Part of this work is preparing for the worst: the restoration plan after a total blackout is itself studied and rehearsed in simulation (\cref{chap:blackouts}).
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}@{}}
+\hline
+\textbf{Horizon} & \textbf{Question} & \textbf{TSO} & \textbf{DSO} \\
+\hline
+\endhead
+Years ahead & What to build? & Scenarios, development plan, cost-benefit & Load and generation scenarios, reinforcement \\
+Months to years & May this connect? & Short circuit, stability, harmonics & Hosting capacity, short circuit, protection \\
+Day ahead to weeks & What to switch, what to limit? & Outage plan, congestion forecast, capacity calculation & Switching plan, local congestion forecast \\
+Real time & Is it safe now? & State estimation, $N-1$, control, protection & Voltage regulation, flexibility, reconfiguration \\
+After the event & What happened? & Event analysis, model validation & Outage statistics, reliability \\
+\hline
+\end{longtable}
+
+\subsection{Three calculations, many cases}
+
+The studies have no equation of their own, since their subject is how the equations of other chapters are used. Three calculations carry most of them. The load flow (\cref{chap:lines-and-networks}) gives the steady state. The short-circuit calculation (\cref{chap:faults-and-earthing}) gives the fault currents that equipment must withstand and protection must detect. The time-domain simulation (\cref{chap:grid-simulation}) gives the evolution after a disturbance, in RMS values or in electromagnetic transients depending on the question (\cref{chap:electromagnetic-transients}).
+
+A study is almost always one of these, repeated over a list of cases: scenarios, outages, faults, operating points. The art is in the list. The operator must choose which cases to compute, and which approximation can stand in for the full model when the list is long. The DC power flow screens $N-1$ cases, as shown below. A sequence-component network simplifies the faults (\cref{chap:three-phase-tools}). The phasor model replaces the transient one when the dynamics of interest are slow.
+
+\section{State estimation}
+
+\subsection{The missing picture}
+
+A control centre receives, every few seconds, thousands of numbers from substations: line flows, bus injections, some voltage magnitudes, breaker positions. They are measured with instrument transformers, converted, transmitted and sometimes wrong. A voltage reading may be off by a percent, a channel may be stuck, a breaker may be reported closed when it is open, and some points have no meter at all.
+
+Yet every other study of the operator, such as contingency analysis, optimal dispatch and voltage control, needs a \emph{complete and consistent} set of voltages and angles for the whole network, as if a load flow had been solved on its present state. State estimation produces it.
+
+\subsection{Schweppe's idea}
+
+The state of a network, its voltage magnitude and angle at every bus, determines every flow and injection. Measurements are more numerous than the unknowns, and each carries an error. Fred Schweppe, then at the Massachusetts Institute of Technology, proposed at the end of the 1960s to treat this as a statistical estimation problem: find the state that best explains all the measurements, weighting each by its accuracy. \todo{check: Schweppe's affiliation at MIT at the time; F. C. Schweppe and J. Wildes, ``Power system static-state estimation, Part I: Exact model'', IEEE Trans. Power Apparatus and Systems PAS-89(1), 120--125, January 1970, followed by Parts II and III (with D. B. Rom)}
+
+The first state estimators entered the energy management systems of control centres in the 1970s, alongside the security functions described later in this chapter. \todo{check: first operational state estimators in control centres in the early to mid 1970s} Today every transmission operator runs one, typically every minute or so, and some run it every few seconds. \todo{check: typical state-estimation cycle, a few seconds to a few minutes}
+
+\subsection{What is measured}
+
+SCADA, the supervisory control and data acquisition system met in \cref{chap:grid-today}, provides active and reactive power flows on lines and transformers, injections at buses, voltage magnitudes, and the position of every breaker and disconnector, each refreshed every few seconds. Phasor measurement units (\cref{chap:protection-digital}) add synchronised voltage and current phasors, with angles, at tens of samples per second. \todo{check: PMU reporting rates of 25 or 50 frames per second in Europe, 30 or 60 in North America}
+
+Because a phasor unit measures the state variables directly, a measurement function that contains only phasors, written in rectangular coordinates, is linear. Some control centres add \emph{pseudo-measurements}: a forecast of a load where no meter exists, given a large variance, to fill a gap.
+
+\fig{fig-se-chain}
+
+\subsection{The weighted least-squares estimate}
+
+Let $m$ be the number of measurements and $n$ the number of unknowns: one voltage magnitude and one angle per bus, less one angle taken as the reference, so $n = 2N - 1$ for $N$ buses. Each measurement \sym{measurement} is the value $h_i$ that the network equations compute from the state \sym{estimationState}, plus a random error of zero mean and standard deviation \sym{measurementUncertainty}. The function $h_i$ is the flow or injection as a function of the voltages, given by the power flow equations (\eqr{power-flow-equations}). A good measurement has a small standard deviation, a poor one a large one.
+
+The weighted least-squares estimate is the state that minimises the sum of squared residuals, each weighted by the inverse of its variance:
+
+\eqn{wls-objective}
+
+with the weight of each measurement given by
+
+\eqn{weight-from-sigma}
+
+A precise measurement weighs more, in proportion to the inverse square of its error. With independent Gaussian errors this is also the maximum-likelihood estimate.
+
+\subsection{The scalar case}
+
+When every measurement reads the same quantity, here one voltage, the minimum of the objective is the weighted mean:
+
+\derive{wls-weighted-mean}
+
+and the precisions add up:
+
+\derive{wls-estimate-uncertainty}
+
+so that the estimate is better than the best of the measurements. The curve below plots the result when all the measurements have the same weight: the error falls as $1/\sqrt{m}$. The problem works the case of three readings of one busbar voltage numerically.
+
+\fig{fig-estimate-vs-redundancy}
+
+\problem{weighted-voltage-estimate}
+
+\subsection{Several unknowns: the normal equations}
+
+The functions $h_i$ are nonlinear, since they contain sines and cosines of angles (\eqr{power-flow-equations}). The estimator therefore proceeds like Newton--Raphson, by linearising around the current estimate. At each iteration one solves
+
+\derive{wls-normal-equations}
+
+where \sym{measurementJacobian} is the Jacobian of the measurement functions (sparse, as the network is), \sym{weightMatrix} the diagonal matrix of the weights, \sym{measurementVector} the vector of the measurements, and \sym{stateCorrection} the correction to add to the state \sym{estimationState}. The matrix $\mathbf{H}^{\top}\mathbf{W}\mathbf{H}$ is the \emph{gain matrix}.
+
+The iteration is started from a flat profile, with all magnitudes at 1 per unit and all angles at 0, and normally converges in a few steps. If the measurement functions are linear, as in the DC approximation (\eqr{dc-power-flow}) or with a purely phasor-based measurement set, the first step is the answer, with no iteration. The estimate does not satisfy the measurements exactly. The differences between each measurement and the value computed from the final state are the \emph{residuals}, and they are the raw material of the next step.
+
+\subsection{Observability and redundancy}
+
+The gain matrix can be inverted only if the measurements are enough to determine every state variable, that is, if the network is \emph{observable}. That needs at least $n$ measurements, well placed: a bus with no flow or injection measurement near it is unobservable however many measurements are elsewhere.
+
+The ratio $m/n$ is the \emph{redundancy}, with a typical value of 1.5 to 3. \todo{check: usual redundancy ratio of state estimators, about 1.5 to 3} Redundancy is what lets the estimator filter noise and detect errors. A \emph{critical} measurement is one whose loss makes the network unobservable. Its error cannot be detected either, since it is matched exactly.
+
+\subsection{Bad data and topology errors}
+
+The value of the objective at the minimum, \sym{wlsCost}, is a random variable. If the errors are Gaussian and the model is right, it follows a chi-square distribution with $m-n$ degrees of freedom. \todo{check: chi-square test of the objective with m-n degrees of freedom (Wood and Wollenberg; Abur and Expósito)} If it exceeds a threshold, chosen for a small false-alarm probability (for 10 degrees of freedom, 18.3 at \qty{5}{\percent}), something is wrong.
+
+To find what, the residual of each measurement is \emph{normalised} by its own expected standard deviation. The largest one over a threshold, commonly 3, is declared bad, removed or corrected, and the estimator is run again. This is the \emph{largest normalised residual} test. \todo{check: largest normalised residual test and the usual threshold of 3} It works for isolated errors. Two bad measurements that agree with each other, or an error on a critical measurement, can pass unnoticed, which is why measurement redundancy and diversity matter.
+
+The network model is only as good as the breaker statuses used to build it. A breaker shown closed that is open produces residuals on every measurement around it, which look like many bad data at once. The \emph{topology processor} builds the bus-branch model from the statuses. \emph{Topology error} detection looks for the pattern of residuals that a wrong status would produce, and generalised state estimation includes some breaker states among the unknowns. \todo{check: generalised state estimation, breaker states as state variables (Monticelli and Garcia, 1990s)}
+
+\section{Contingency analysis}
+
+\subsection{One element may fail, and nobody should notice}
+
+A transmission grid is run so that the loss of any single line, transformer, generator or busbar section, at any moment, leaves every consumer supplied, every other element within its limits and the system stable. This is the \textbf{$N-1$ criterion}: $N$ is the number of elements, and the grid must survive with $N-1$ of them. It is why the transmission network is meshed (\cref{chap:grid-today}), why a plant is never loaded to the limit of the line that leaves it, and why a secure operating point is not the same as a feasible one.
+
+\subsection{Where the rule comes from}
+
+The idea of operating against the loss of the next element goes back to the early interconnected systems.
+
+\dated{1965}
+In North America the blackout of 9~November 1965 in the north-east of the United States and Ontario led to the creation of a reliability council, later the North American Electric Reliability Council (NERC), in 1968 (\cref{chap:blackouts}), and to planning and operating standards built on single-contingency criteria. Today these are the NERC reliability standards, the TPL series for planning. \todo{check: Northeast blackout 9 November 1965; NERC founded 1968 as the National Electric Reliability Council; NERC TPL-001 transmission planning standard and its contingency categories}
+
+In operations, the idea of a security function in the control centre, which classifies the system as normal, alert or emergency and checks the contingencies in real time, owes much to Tomás Dy Liacco, who described it in the late 1960s and 1970s. \todo{check: T. E. Dy Liacco, ``The adaptive reliability control system'', IEEE Trans. PAS-86, 1967 (fact-checked); the 1974 Proc. IEEE paper still to confirm}
+
+In Europe the rule is written in the System Operation Guideline, Commission Regulation (EU) 2017/1485, which asks each transmission operator to keep the system within its limits after any contingency of a list. \todo{check: Regulation (EU) 2017/1485 of 2 August 2017, System Operation Guideline}
+
+\subsection{The contingency list}
+
+The guideline distinguishes three classes. \emph{Ordinary} contingencies are the loss of one element: a line, a transformer, a generator, a reactive device. \emph{Exceptional} ones are rarer but credible, and each operator decides which to include: the simultaneous loss of two circuits on the same tower (a common-mode failure), the fault of a busbar that takes everything connected to it, or a breaker that fails to open and so trips its neighbours. \emph{Out-of-range} contingencies, such as several unrelated failures at once, are not covered by the rule. The list is the set of cases the operator commits to survive.
+
+\subsection{N$-$1$-$1, N$-$2 and N$-$k}
+
+After the first loss, the operator has time, some tens of minutes, to re-dispatch, switch or call on flexibility before a second element is lost. Planning standards therefore also study $N-1-1$: two outages one after the other, with adjustments between them. \todo{check: NERC TPL-001 category P6, two overlapping single contingencies}
+
+$N-2$ is two elements lost at the same time. For a double-circuit line the second circuit is lost with the first, and the remaining network sees both gone. $N-k$ is the general case. It matters because cascades start with a second failure: an overload from the first trip, a protection that misoperates, a hidden failure (\cref{chap:blackouts}).
+
+\fig{fig-n1-line-trip}
+
+\subsection{What is computed}
+
+For each contingency on the list, the study removes the element from the model of the network, solves the load flow from the current operating point (the estimated state of the previous section), and compares every current, voltage and angle with its limit. Limits after the contingency are often looser than in normal operation, since an overload can be tolerated for a limited time, a few minutes to tens of minutes for an overhead line. \todo{check: temporary admissible transmission loading allowed for a limited time, typically 10 to 20 minutes, in the SO GL and ENTSO-E practice} The answer for one case is a list of violations: overloaded branches, voltages outside the band, buses that do not converge.
+
+An AC load flow per case is too slow. A large transmission grid has thousands of buses and a contingency list with hundreds to thousands of entries. \todo{check: order of magnitude of contingency list size for a national TSO model} Solving each by Newton--Raphson every few minutes is possible with today's computers, but not for several operating points at once or for the day-ahead forecast. The lists are therefore first \emph{screened} with the DC power flow (\eqr{dc-power-flow}), which is linear: no iteration, no convergence failure. Its flows are good to a few percent, enough to rank the cases. Those near a limit are recomputed with the AC load flow, and a case that does not converge is itself a warning.
+
+\subsection{Sensitivity factors}
+
+Because the DC flow is linear, how a transfer divides among the lines does not depend on its size. The \textbf{power transfer distribution factor} is defined by
+
+\eqn{ptdf-definition}
+
+where \sym{ptdf} is the share of a transfer \sym{transferPower} between the two terminals of line $m$ that flows on line $\ell$. The share of $m$ on itself is \sym{ptdfSelf}, and the rest, one minus this, takes the other paths.
+
+If line $m$ is lost, it is as if a transfer had been injected at its terminals that makes $m$ carry exactly that transfer. The derivation replaces the outage by a fictitious transfer sized in this way, solves for the transfer, and uses linearity to add its effect to the pre-outage flow of line $\ell$. The only trick is the first step: with $m$ in place, its flow is its old flow plus its share of the transfer. The result is the \textbf{line outage distribution factor}:
+
+\derive{lodf-from-ptdf}
+
+One matrix factorisation gives all the PTDFs, so the post-outage flow of every line for every outage follows from a table, by one multiplication each:
+
+\derive{post-contingency-flow}
+
+where \sym{lineFlowPre} is the flow of line $\ell$ before, \sym{outagedFlowPre} the flow of the lost line $m$, and \sym{lineFlowPost} the flow afterwards. A factor of $+1$ means that the line takes all the flow of the lost one; a negative factor unloads it.
+
+A \emph{ranking} orders the contingencies by their worst overload, or by a performance index, a weighted sum of the loadings, so that the most severe are examined first. A line $m$ with \sym{ptdfSelf} equal to 1 is a \emph{bridge}: its loss splits the network, the formula breaks down, and the study turns to islanding.
+
+On two identical parallel circuits, the margin that $N-1$ imposes is easy to see: when one is lost, the other carries everything, so the pair may be loaded to at most the rating of one circuit, half of its combined capacity. With more circuits in the mesh the loss is shared, and the margin is smaller. The worked problem shows a case where it is not enough.
+
+\problem{lodf-three-bus}
+
+\fig{fig-security-loop}
+
+\subsection{Remedial actions}
+
+A violation is answered by an action. \emph{Preventive} actions are taken before the contingency, so that the post-contingency state is acceptable. They include re-dispatching generation, which has a cost paid in the market (\cref{chap:markets-and-new-loads}); changing the topology, by splitting a busbar or opening a line to push flow elsewhere; setting a phase-shifting transformer or an HVDC link (\cref{chap:power-electronics}); or reducing a cross-border exchange.
+
+\emph{Curative} actions are taken after the contingency, within the time the overloaded element tolerates. They use the same levers, with a fixed procedure, or an automatic \emph{special protection scheme} that trips generation or load, or runs a controllable device, on detecting the event. \todo{check: definition of special protection schemes (remedial action schemes in NERC usage)} Curative actions are cheaper than preventive ones when the contingency is unlikely, since they cost nothing unless it happens, but they are only acceptable if they are certain to work in time.
+
+\subsection{Beyond steady state}
+
+An outage that leaves every flow within its limit can still be unstable: the angles may swing apart (\cref{chap:stability}), the voltage may collapse, or the frequency may leave its band (\cref{chap:stability-classes}). \emph{Dynamic security assessment} runs time-domain simulations (\cref{chap:grid-simulation}) of the critical contingencies, off-line for stability limits that are then applied as flow or generation constraints, or on-line from the estimated state.
+
+\subsection{Risk rather than rule}
+
+The $N-1$ rule treats a \qty{0.1}{\percent} and a \qty{10}{\percent} event alike, once it is on the list. \emph{Probabilistic security} assigns to each contingency a probability, from the failure rate of the equipment and the weather, and to each violation a consequence, such as energy not supplied or cost. It then manages the risk, probability times consequence, or the expected cost of the preventive actions against the expected cost of the outages. \todo{check: probabilistic security assessment and risk-based approaches in the GARPUR project, an EU research project} It is used in research and planning more than in real time, where the deterministic rule is simple, auditable and what the regulation prescribes.
+
+\begin{magnitudes}
+\begin{itemize}
+  \item A European transmission operator's real-time chain, from measurement to a security verdict, runs every few minutes. \todo{check: typical cycle of EMS applications and of real-time contingency analysis, one to fifteen minutes}
+  \item A day-ahead study is done in the morning for the next day; a connection study takes months, mostly in waiting for data and agreeing the assumptions.
+  \item A long-term plan covers ten years or more, with a handful of scenarios and thousands of operating points per scenario. \todo{check: ten-year horizon of the network development plans}
+  \item A national transmission model has some thousands of buses, so $n$ is of the order of \num{1e4}, and the estimator solves a sparse system of that size in well under a second. \todo{check: typical size of a national TSO model, thousands of buses; solution time of the WLS estimator}
+  \item Instrument transformers and meters have accuracies of \qtyrange{0.2}{1}{\percent} of reading; a phasor measurement unit, of the order of \qty{0.1}{\percent} in magnitude and a fraction of a degree in angle, the timing error of the GPS clock setting the limit on the angle. \todo{check: typical accuracy classes of instrument transformers (0.2, 0.5, 1) and PMU total vector error limit of 1 \% in IEEE C37.118}
+  \item The contingency list has hundreds to thousands of entries.
+  \item In every case the cost of an error is asymmetric: a margin that is too large wastes money and curtails renewable energy, a margin that is too small risks a blackout.
+\end{itemize}
+\end{magnitudes}
+
+\begin{towardgrid}
+Each horizon feeds the next. Planning decides the network that operational planning has to work with, the connection studies fix the models that real-time analysis uses, and the post-event analysis corrects the models for all the others. The same models, the same assumptions and the same data have to hold from one to the next, including a \emph{common grid model} shared among transmission operators for the cross-border studies. \todo{check: ENTSO-E Common Grid Model methodology}
+
+The state estimate is the input of the control centre's applications. Contingency analysis takes it as the starting operating point; optimal power flow and redispatch adjust from it; voltage control reads it; and the network model shared between operators for day-ahead studies is built from archived estimates. Its quality therefore sets the margins that operators must keep. Contingency analysis is its biggest customer: the margin it reserves is the cost of the estimate's uncertainty. It also sets the capacity made available to markets, since the cross-border capacity calculation is an $N-1$ computation with the exchanges as variables.
+
+In distribution, the networks are radial and operated open, so $N-1$ is met by reconfiguration, closing the normally open switch after a fault, rather than by redundancy (\cref{chap:grid-today}).
+
+With a growing share of converter-connected equipment, the models of what to study are changing as fast as the grid. Electromagnetic-transient models capture the control interactions that RMS models miss, probabilistic scenarios take the place of a few deterministic ones, and a digital twin would keep a model synchronised with the real grid (\cref{chap:ai-and-cyber}); the Kalman filter used there is the dynamic version of the same weighted average. With less inertia, the same loss of generation moves the frequency faster (\cref{chap:low-inertia}), and the contingency list has to include the loss of converter-connected plant and its control.
+
+State estimation also raises a security question. An attacker who knows the network model can craft false measurements that satisfy the equations, and so pass the bad-data tests, an attack called false data injection (\cref{chap:ai-and-cyber}). Machine learning is being tried for fast or distribution-level estimation where measurements are sparse (\cref{chap:ai-and-cyber}).
+\end{towardgrid}
+
+The control centre can now say what the grid is doing and what it would survive. What it cannot yet say is how the grid moves, second by second, between one state and the next. That is the work of simulation in time, the subject of \cref{chap:grid-simulation}.
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item F.~C. Schweppe, J. Wildes, ``Power system static-state estimation, Part~I: Exact model'', \emph{IEEE Transactions on Power Apparatus and Systems} PAS-89(1), 1970.
+  \item F.~C. Schweppe, D.~B. Rom, ``Power system static-state estimation, Part~II: Approximate model'', \emph{IEEE Transactions on Power Apparatus and Systems} PAS-89(1), 1970.
+  \item T.~E. Dy Liacco, ``Real-time computer control of power systems'', \emph{Proceedings of the IEEE} 62(7), 1974.
+  \item A. Abur, A. Gómez Expósito, \emph{Power System State Estimation: Theory and Implementation}, Marcel Dekker, 2004.
+  \item A. Monticelli, \emph{State Estimation in Electric Power Systems: A Generalized Approach}, Kluwer, 1999.
+  \item A.~J. Wood, B.~F. Wollenberg, G.~B. Sheblé, \emph{Power Generation, Operation, and Control}, Wiley, 3rd ed., 2013 (security analysis, PTDF and LODF).
+  \item B. Stott, J. Jardim, O. Alsaç, ``DC power flow revisited'', \emph{IEEE Transactions on Power Systems} 24(3), 2009.
+  \item P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994 (security and stability assessment).
+  \item IEEE, \emph{IEEE Standard for Synchrophasor Measurements for Power Systems}, IEEE Std C37.118.1-2011.
+  \item Commission Regulation (EU) 2015/1222 establishing a guideline on capacity allocation and congestion management; Commission Regulation (EU) 2017/1485 of 2~August 2017 establishing a guideline on electricity transmission system operation, \emph{Official Journal of the European Union}.
+  \item NERC, \emph{TPL-001, Transmission System Planning Performance Requirements}, nerc.com.
+  \item ENTSO-E, \emph{Ten-Year Network Development Plan}, \emph{Operation Handbook} and \emph{Common Grid Model} documents, entsoe.eu.
+  \item UCTE, \emph{Final Report, System Disturbance on 4 November 2006}, 2007 (a European disturbance studied in terms of the $N-1$ rule).
+\end{itemize}

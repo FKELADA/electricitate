@@ -1,0 +1,13 @@
+% Generated from content/problems/inertia-turbine.yaml. Do not edit.
+\begin{workedexample}{The inertia of a large turbo-generator}\label{pb:inertia-turbine}
+A $S = 1500\,\mathrm{MVA}$ turbo-generator with two pole pairs turns at $f = 1500\,\mathrm{rpm}$ on a 50 Hz grid. The moment of inertia of its rotor and turbine together is $J = 6\times10^{5}\,\mathrm{kg}\mathrm{m}^{2}$. Find its angular speed and its inertia constant.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the angular speed of the shaft.
+\item[(b)] Find the inertia constant.
+\end{enumerate}
+\solution
+\pbstep{Turns per second to radians per second. (\eqr{angular-frequency})}{\omega = 2\cdot\pi\cdot{f}}{\omega = 2\cdot\pi\cdot{25\,\mathrm{Hz}}}{\omega = 157\,\mathrm{rad}/\mathrm{s}}
+\pbstep{Kinetic energy in seconds of rated power. (\eqr{inertia-constant})}{H = \frac{{J}\cdot{{\omega}}^{2}}{2\cdot{S}}}{H = \frac{{6\times10^{5}\,\mathrm{kg}\mathrm{m}^{2}}\cdot{{157\,\mathrm{rad}/\mathrm{s}}}^{2}}{2\cdot{1.5\times10^{9}\,\mathrm{VA}}}}{H = 4.93\,\mathrm{s}}
+\pbcheck{About 5 s: the stored kinetic energy, some 7 GJ, could supply the full rated power for five seconds.}
+\pbcheck{1500 rpm with two pole pairs gives 50 Hz, as in the large nuclear units of Europe.}
+\end{workedexample}

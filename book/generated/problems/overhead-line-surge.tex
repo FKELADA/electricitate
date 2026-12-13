@@ -1,0 +1,15 @@
+% Generated from content/problems/overhead-line-surge.yaml. Do not edit.
+\begin{workedexample}{How fast does a surge travel along a line?}\label{pb:overhead-line-surge}
+A lightning stroke hits a high-voltage overhead line. The line has an inductance of $L' = 1\,\mathrm{mH}/\mathrm{km}$ and a capacitance of $C' = 11\,\mathrm{nF/km}$. Treat it as lossless. How fast does the surge travel, what is the ratio of its voltage to its current, and how long does it take to reach a substation $\ell = 100\,\mathrm{km}$ away?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the speed of the surge.
+\item[(b)] Find the characteristic impedance (voltage over current of the travelling wave).
+\item[(c)] Find the time the surge takes to reach the substation.
+\end{enumerate}
+\solution
+\pbstep{Speed of a wave on a lossless line, from the telegrapher's equations. (\eqr{line-wave-speed})}{v = \frac{1}{\sqrt{{L'}\cdot{C'}}}}{v = \frac{1}{\sqrt{{1\times10^{-6}\,\mathrm{H}/\mathrm{m}}\cdot{1.1\times10^{-11}\,\mathrm{F}/\mathrm{m}}}}}{v = 3.02\times10^{8}\,\mathrm{m}/\mathrm{s}}
+\pbstep{Ratio of voltage to current of a single travelling wave. (\eqr{characteristic-impedance})}{Z_\mathrm{c} = \sqrt{\frac{{L'}}{{C'}}}}{Z_\mathrm{c} = \sqrt{\frac{{1\times10^{-6}\,\mathrm{H}/\mathrm{m}}}{{1.1\times10^{-11}\,\mathrm{F}/\mathrm{m}}}}}{Z_\mathrm{c} = 302\,\Omega}
+\pbstep{Distance over speed.}{\Delta t = \frac{\ell}{v}}{\Delta t = \frac{{100\,\mathrm{k}\mathrm{m}}}{{3.02\times10^{8}\,\mathrm{m}/\mathrm{s}}}}{\Delta t = 332\,\mu \mathrm{s}}
+\pbcheck{The speed is within a few per cent of the speed of light: on an overhead line the wave travels mostly through air, and L′C′ is close to μ0ε0.}
+\pbcheck{A surge current of 10 kA on a 300 Ω line means a voltage of 3 MV: this is why lines carry earth wires and substations have surge arresters.}
+\end{workedexample}

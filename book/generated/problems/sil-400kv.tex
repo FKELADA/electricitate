@@ -1,0 +1,12 @@
+% Generated from content/problems/sil-400kv.yaml. Do not edit.
+\begin{workedexample}{The natural load of a 400 kV line}\label{pb:sil-400kv}
+A 400 kV overhead line ($U_\mathrm{L} = 400\,\mathrm{kV}$ between phases) has an inductance of $L' = 1\,\mathrm{mH}/\mathrm{km}$ and a capacitance of $C' = 11\,\mathrm{nF/km}$. Find its characteristic impedance and its surge impedance loading.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the characteristic impedance.
+\item[(b)] Find the surge impedance loading.
+\end{enumerate}
+\solution
+\pbstep{Characteristic impedance of a lossless line. (\eqr{characteristic-impedance})}{Z_\mathrm{c} = \sqrt{\frac{{L'}}{{C'}}}}{Z_\mathrm{c} = \sqrt{\frac{{1\times10^{-6}\,\mathrm{H}/\mathrm{m}}}{{1.1\times10^{-11}\,\mathrm{F}/\mathrm{m}}}}}{Z_\mathrm{c} = 302\,\Omega}
+\pbstep{Natural load, at which the line neither produces nor absorbs reactive power. (\eqr{surge-impedance-loading})}{{P}_{\mathrm{SIL}} = \frac{{{U_\mathrm{L}}}^{2}}{{Z_\mathrm{c}}}}{{P}_{\mathrm{SIL}} = \frac{{{400\,\mathrm{k}\mathrm{V}}}^{2}}{{302\,\Omega}}}{{P}_{\mathrm{SIL}} = 531\,\mathrm{M}\mathrm{W}}
+\pbcheck{About 530 MW. A 400 kV line can carry well above its SIL on short distances (thermal limit), but much less on very long ones (voltage and stability limits).}
+\end{workedexample}

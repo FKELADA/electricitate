@@ -1,0 +1,19 @@
+% Generated from content/problems/ev-charge-time.yaml. Do not edit.
+\begin{workedexample}{Charging a 60 kWh battery at home and on the motorway}\label{pb:ev-charge-time}
+\figinline{fig-charging-time-power}
+An electric car has a usable battery of ${W}_{\mathrm{cap}} = 60\,\mathrm{kWh}$. The driver charges it from ${\mathrm{SoC}}_{0} = 20\,\%$ to ${\mathrm{SoC}}_{1} = 80\,\%$. At a home charger of ${p}_{1} = 11\,\mathrm{kW}$ the energy that reaches the battery is ${\eta}_{1} = 90\,\%$ of what the meter records; at a motorway charger of ${p}_{2} = 150\,\mathrm{kW}$ it is ${\eta}_{2} = 95\,\%$. How much energy does the battery take in, how much does the grid deliver, and how long does it take in each case? (Take the power as constant; real chargers taper it near the top.)
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the energy the battery takes in.
+\item[(b)] Find the energy the grid delivers at the home charger.
+\item[(c)] Find the charging time at home.
+\item[(d)] Find the charging time at the motorway charger.
+\end{enumerate}
+\solution
+\pbstep{Energy added to the battery, as a fraction of its capacity.}{{W}_{\mathrm{bat}} = W_\mathrm{cap}\,(\mathrm{SoC}_1 - \mathrm{SoC}_0)}{{W}_{\mathrm{bat}} = {216\,\mathrm{M}\mathrm{J}}\cdot\left({0.8}-{0.2}\right)}{{W}_{\mathrm{bat}} = 130\,\mathrm{M}\mathrm{J}}
+\pbstep{Energy drawn from the grid at the home charger. (\eqr{round-trip-efficiency})}{{W}_{\mathrm{in},1} = \frac{{{W}_{\mathrm{bat}}}}{{{\eta}_{1}}}}{{W}_{\mathrm{in},1} = \frac{{130\,\mathrm{M}\mathrm{J}}}{{0.9}}}{{W}_{\mathrm{in},1} = 144\,\mathrm{M}\mathrm{J}}
+\pbstep{Time at constant power, home. (\eqr{energy-constant-power})}{{t}_{1} = \frac{{{W}_{\mathrm{in},1}}}{{{p}_{1}}}}{{t}_{1} = \frac{{144\,\mathrm{M}\mathrm{J}}}{{11\,\mathrm{k}\mathrm{W}}}}{{t}_{1} = 13.1\,\mathrm{k}\mathrm{s}}
+\pbstep{Energy drawn from the grid at the motorway charger. (\eqr{round-trip-efficiency})}{{W}_{\mathrm{in},2} = \frac{{{W}_{\mathrm{bat}}}}{{{\eta}_{2}}}}{{W}_{\mathrm{in},2} = \frac{{130\,\mathrm{M}\mathrm{J}}}{{0.95}}}{{W}_{\mathrm{in},2} = 136\,\mathrm{M}\mathrm{J}}
+\pbstep{Time at constant power, motorway. (\eqr{energy-constant-power})}{{t}_{2} = \frac{{{W}_{\mathrm{in},2}}}{{{p}_{2}}}}{{t}_{2} = \frac{{136\,\mathrm{M}\mathrm{J}}}{{150\,\mathrm{k}\mathrm{W}}}}{{t}_{2} = 909\,\mathrm{s}}
+\pbcheck{The battery takes in 36 kWh. At home the grid delivers 40 kWh and the charge takes 3.64 h (3 h 38 min); on the motorway the grid delivers 37.9 kWh and, at a constant 150 kW, the charge would take 0.253 h, about 15 min.}
+\pbcheck{A real battery cannot accept 150 kW all the way from 20 to 80 \%: the power tapers as the cells fill, so the real time is longer. The home charge is flat-out for 3.6 hours, which at the evening peak is the grid's concern, not the car's.}
+\end{workedexample}

@@ -1,0 +1,18 @@
+% Generated from content/problems/classical-model-power.yaml. Do not edit.
+\begin{workedexample}{A generator in the classical model}\label{pb:classical-model-power}
+\figinline{fig-model-orders}
+For a stability study, a generator connected to a $U_\mathrm{L} = 400\,\mathrm{kV}$ grid is represented by a constant EMF $E' = 254\,\mathrm{kV}$ (phase value) behind its transient reactance $X'_\mathrm{d} = 48\,\Omega$, referred to 400 kV. The step-up transformer and the line to a strong grid add $X = 40\,\Omega$. Find the power it sends at a rotor angle of $\delta = 40\,^\circ$, the most it could send, and the angle at which it sends $P = 800\,\mathrm{MW}$.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the grid's phase voltage.
+\item[(b)] Find the power at the given angle.
+\item[(c)] Find the maximum power in this model.
+\item[(d)] Find the angle for the given power.
+\end{enumerate}
+\solution
+\pbstep{Phase voltage of the grid. (\eqr{line-voltage-star})}{U = \frac{{U_\mathrm{L}}}{\sqrt{3}}}{U = \frac{{400\,\mathrm{k}\mathrm{V}}}{\sqrt{3}}}{U = 231\,\mathrm{k}\mathrm{V}}
+\pbstep{A constant source behind X′\_d + X. (\eqr{classical-model})}{P = \frac{3\cdot{E'}\cdot{U}\cdot\sin\left({\delta}\right)}{{X'_\mathrm{d}}+{X}}}{P = \frac{3\cdot{254\,\mathrm{k}\mathrm{V}}\cdot{231\,\mathrm{k}\mathrm{V}}\cdot\sin\left({0.698\,\mathrm{rad}}\right)}{{48\,\Omega}+{40\,\Omega}}}{P = 1.29\,\mathrm{G}\mathrm{W}}
+\pbstep{The top of the power–angle curve. (\eqr{classical-model})}{{P}_{\mathrm{max}} = \frac{3\cdot{E'}\cdot{U}\cdot\sin\left({{\delta}_{90}}\right)}{{X'_\mathrm{d}}+{X}}}{{P}_{\mathrm{max}} = \frac{3\cdot{254\,\mathrm{k}\mathrm{V}}\cdot{231\,\mathrm{k}\mathrm{V}}\cdot\sin\left({1.57\,\mathrm{rad}}\right)}{{48\,\Omega}+{40\,\Omega}}}{{P}_{\mathrm{max}} = 2\,\mathrm{G}\mathrm{W}}
+\pbstep{The angle for a given output. (\eqr{classical-model})}{{\delta}_{P} = \sin^{-1}\left(\frac{{P}\cdot\left({X'_\mathrm{d}}+{X}\right)}{3\cdot{E'}\cdot{U}}\right)}{{\delta}_{P} = \sin^{-1}\left(\frac{{800\,\mathrm{M}\mathrm{W}}\cdot\left({48\,\Omega}+{40\,\Omega}\right)}{3\cdot{254\,\mathrm{k}\mathrm{V}}\cdot{231\,\mathrm{k}\mathrm{V}}}\right)}{{\delta}_{P} = 0.412\,\mathrm{rad}}
+\pbcheck{About 1.29 GW at 40°, 2.0 GW at most, and 24° for 800 MW. These angles are those of E′, behind X′\_d: the rotor angle proper, behind X\_q, is larger.}
+\pbcheck{The model holds for about the first second. Over several seconds the field flux, and so E′, moves, and only a higher-order model with the voltage regulator follows it.}
+\end{workedexample}

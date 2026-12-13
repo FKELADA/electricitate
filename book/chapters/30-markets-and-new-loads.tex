@@ -1,0 +1,255 @@
+\chapter{Markets, meters and new loads}
+\label{chap:markets-and-new-loads}
+
+The previous chapter ended on flexibility: the capacity of a system to adjust generation or consumption so that supply and demand stay in balance. A capacity to adjust is of no use until something asks for it, and flexibility needs two things that this chapter supplies. The first is a price that tells every producer and consumer what one more megawatt-hour is worth at a given hour: the electricity market. The second is a set of loads that can answer the price. The chapter follows that thread. It starts with the market and the rule that sets its price, then turns to the meter that makes finer prices possible and to the demand response built on it. Two loads that are new in size and in kind follow: the electric vehicle, whose battery is plugged in for most of the day, and the electrolyser, which turns electricity into hydrogen and the fuels made from it.
+
+\section{Electricity markets}
+
+\subsection{A market for something that cannot wait}
+
+Until the 1980s, electricity in most countries was supplied by a single utility that planned, built and ran everything, and charged a regulated tariff. Then came the idea that generation, unlike the wires, could be opened to competition: Chile in 1982, England and Wales in 1990, Norway in 1991, then much of Europe, Australia and parts of the United States. \todo{check: Chile 1982 (first), England and Wales 1990 (electricity pool), Norway 1991 (Energy Act), Nord Pool 1993} The theoretical groundwork, \emph{spot pricing}, was laid by Fred Schweppe and his colleagues at MIT in the 1980s. \todo{check: Schweppe, Caramanis, Tabors, Bohn, Spot Pricing of Electricity, 1988}
+
+Electricity is an awkward good to trade. It cannot be stored cheaply (\cref{chap:renewables-storage}), supply must equal demand at every instant (\cref{chap:low-inertia}), and it travels along a network with limits and losses (\cref{chap:lines-and-networks}). An electricity market is therefore not one market but a sequence of them, closer and closer to real time, run by or alongside the system operators (\cref{chap:grid-today}), with the physics always having the last word.
+
+The lesson was brought home in 2021 and 2022. When gas prices soared, wholesale electricity prices in Europe rose with them, even in countries where most power came from nuclear, hydro or wind. \todo{check: European wholesale electricity price crisis 2021--2022, driven by gas prices after the Russian invasion of Ukraine} The public was surprised, but the rule described next explains it: the price is set by the most expensive unit needed, not by the average one.
+
+\subsection{The merit order and marginal pricing}
+
+Each generator offers its energy at a price that, in a competitive market, equals its \emph{marginal cost} \sym{marginalCost}: the cost of one more megawatt-hour from a plant already running. That is fuel, carbon allowances and variable maintenance. The construction cost of the plant is \emph{sunk} for this decision. Wind and solar, with no fuel, offer near zero; nuclear a little above, since its fuel is cheap; then combined-cycle gas, coal, and last the gas turbines that run a few hours a year. Sorting the offers from cheapest to dearest gives the \emph{merit order}, a staircase of marginal cost against cumulative capacity.
+
+\fig{fig-merit-order}
+
+The market operator accepts offers from the bottom of the staircase until the demand is covered. The last unit accepted, the \emph{marginal unit}, sets the \emph{clearing price} \sym{marketPrice}, and every accepted unit is paid that price:
+
+\eqn{clearing-price}
+
+This is a \emph{uniform-price} auction (pay-as-clear). Cheap units earn the difference between the price and their own cost, the \emph{inframarginal rent}, which is what pays for their fixed costs. With this rule the best strategy of a competitive bidder is to offer its true marginal cost: a lower bid risks selling at a loss, a higher one risks not being used, and the price paid does not depend on its own bid. The same price signals what one more megawatt-hour costs the system, and so what a consumer who reduces demand saves it.
+
+In many European hours the marginal unit is a gas plant, so the price follows the gas price and the carbon price, even when gas supplies a minor share of the energy. The dispatchable units must cover the residual load, \eqr{residual-load} of \cref{chap:renewables-storage}. When wind and solar cover the whole demand, the marginal unit is a renewable and the price drops to near zero.
+
+\subsection{The sequence of markets}
+
+\begin{itemize}
+  \item \emph{Forward markets}, years to days ahead, let producers and suppliers fix prices and hedge risk.
+  \item \emph{Day-ahead.} An auction closes around midday on the day before and gives a price for each period of the next day. In Europe it is run jointly across countries. \todo{check: SDAC gate closure 12:00 CET, results about 12:45; 15-minute market time unit from 1 October 2025}
+  \item \emph{Intraday.} Continuous trading, close to delivery, lets participants correct forecast errors of wind, solar and demand. \todo{check: XBID cross-border continuous intraday trading launched in June 2018}
+  \item \emph{Balancing.} The transmission operator buys the reserves (FCR, aFRR and mFRR, \cref{chap:low-inertia}) and pays for the energy that restores the balance. Those who deviated from their schedule pay the \emph{imbalance price}. European platforms now exchange balancing energy across borders. \todo{check: PICASSO (aFRR) and MARI (mFRR) platforms under the EU electricity balancing guideline, Regulation (EU) 2017/2195}
+\end{itemize}
+
+\subsection{Why prices go negative}
+
+A price below zero means that producers pay to inject. This happens when many units prefer to produce rather than stop, even at a negative price, for three reasons.
+
+\begin{enumerate}
+  \item \emph{Support per megawatt-hour.} A producer paid a fixed premium per produced megawatt-hour, through a feed-in premium or a certificate, loses it by stopping, so it offers down to minus the premium. Wind and solar with such support can then bid below zero. \todo{check: support schemes paying per MWh produced lead to negative bids; many schemes now suspend support during negative prices, e.g.\ German EEG rules for new plants}
+  \item \emph{Inflexible plants.} A thermal plant has a minimum stable output and costs to stop and restart; a combined heat and power plant must run for the heat. It may be cheaper to pay for a few hours than to shut down.
+  \item \emph{Aggregate inflexibility.} When the flexibility of the rest of the system (storage, exports, demand) is used up, the surplus can only be cut. The price falls until enough units curtail. Hence a floor to the price in the rules of each market: \qty{-500}{\euro\per\mega\watt\hour} in the European day-ahead coupling until May 2026, \qty{-600}{\euro\per\mega\watt\hour} since, with limits that move automatically after extreme prices. \todo{check: SDAC harmonised minimum $-500$ EUR/MWh, $-600$ EUR/MWh from trading day 28 May 2026 (NEMO Committee); maximum raised from 3000 to 4000 EUR/MWh in May 2022, current maximum to confirm in ACER decision}
+\end{enumerate}
+
+Negative prices were first seen in Germany in 2008 and have become more frequent with solar power: Germany had 457 hours of negative day-ahead prices in 2024. \todo{check: first negative price on the EEX day-ahead market, October 2008; 457 hours in Germany in 2024 (Bundesnetzagentur/SMARD)} They are a signal to build storage, flexible loads and exports, and to stop support when prices are negative. The residual load of a sunny day, and the midday hours where it falls to the lowest values, are shown in \cref{fig:fig-residual-load-day}.
+
+\subsection{Capacity, zones and market coupling}
+
+A price capped at some thousands of euros may be too low to pay a plant that runs only a few hours a year. This is the \emph{missing money} problem. Some countries add a \emph{capacity mechanism}, which pays for availability, in euros per kilowatt per year, in exchange for a duty to be available at times of scarcity: Great Britain's capacity market since 2014 and France's mechanism since 2017 are examples. Others, such as Germany, keep an energy-only market with a strategic reserve. \todo{check: GB Capacity Market first auction 2014; French capacity mechanism in force from the 2016--2017 delivery year; Germany: energy-only market with a capacity reserve and strategic reserves}
+
+The simple price above holds where the network is not congested. When a line is full, prices differ on either side. North American markets (PJM, CAISO, ERCOT) compute a price at each bus, the \emph{locational marginal price} (nodal pricing), which includes the cost of losses and congestion. \todo{check: nodal pricing in PJM, CAISO, ERCOT, NYISO, ISO-NE, MISO} Europe uses \emph{bidding zones}, large areas with one price, and manages congestion inside a zone by \emph{redispatch}, paid separately. Germany and Austria were split into two zones in 2018. \todo{check: Germany--Austria bidding zone border introduced on 1 October 2018}
+
+The day-ahead markets of most European countries are solved together by a single algorithm, EUPHEMIA (Pan-European Hybrid Electricity Market Integration Algorithm). It takes all the bids of every market operator and the capacity of every border, and finds the prices and flows that maximise the total \emph{social welfare}, the value to buyers minus the cost to sellers, including complex orders such as blocks and linked bids. \todo{check: EUPHEMIA, maximises social welfare, handles block, linked block and PUN orders; named in the CACM regulation} Coupling started in North-West Europe in 2014 and now spans most of the Union. Since 2022 the Core region allocates the cross-border capacity by \emph{flow-based} calculation, with a model of the network instead of fixed capacities per border. \todo{check: NWE price coupling launched 4 February 2014; SDAC covers about 27 countries; flow-based market coupling in the Core region live since 8 June 2022} When the cross-border capacity is not binding, two zones get the same price. When it is, the cheaper one is exporting and the dearer one importing.
+
+\section{Smart meters and demand response}
+
+\subsection{From the dial to the data}
+
+For a century, a household meter was an induction disc driven by the voltage and current coils, with a counter of kilowatt-hours that a person read once or twice a year. The principle is that of \cref{chap:three-phase}: a rotating field drags a disc. The utility knew how much a customer used in total, never \emph{when}. Large customers already had interval meters; households did not, because the equipment cost more than the information was worth.
+
+The first large roll-out was that of Enel in Italy, which replaced about 32 million meters with remotely read ones from 2001 on, the first mass deployment in Europe. The European Union's third energy package of 2009 asked member states to equip at least 80 per cent of consumers by 2020 wherever a cost--benefit analysis was positive. In France, Enedis installed the Linky meter from 2015 and completed the programme at the end of 2021, at about 35 million meters. Sweden, Finland, Spain and the United Kingdom followed their own paths.
+
+The first reasons were operational: remote reading and connection without a visit, fewer estimated bills, detection of theft and of outages. The reasons that matter for the grid came later. With interval data, a tariff can follow the price of electricity, as described above; the operator can see the voltage at the end of a feeder (\cref{chap:distribution-planning}); and a customer can be paid to move load.
+
+\subsection{What the meter measures and communicates}
+
+A smart meter digitises the voltage and current of each phase many times per cycle and computes, in a chip, the quantities of \cref{chap:complex-numbers-phasors} and \cref{chap:three-phase}: active energy and, usually, reactive energy, RMS voltage and current, and sometimes power-quality events. It integrates the instantaneous power to give the energy over an interval, as in \eqr{energy-power} of Appendix~A. The meter stores one value per interval, typically 15 or 30 minutes, in some systems 10. \todo{check: Linky stores a load curve with a 30-minute default step and can be configured for 10 minutes; European meters 15 or 30 minutes} Fifteen-minute readings make 96 a day and 35\,040 a year per customer: a small volume of data, but one that tells a great deal.
+
+Meters send their data, and receive commands such as a tariff change or the opening of a contactor, through a communication chain with several hops. In the Linky system the meter talks over the low-voltage lines themselves (power-line communication, G3-PLC) to a concentrator in the secondary substation, which forwards through the mobile network to the operator. Others use radio mesh networks or mobile networks directly. Metering protocols follow the IEC 62056 series (DLMS/COSEM). \todo{check: Linky uses G3-PLC between meter and concentrator, then GPRS/3G/4G to the information system; IEC 62056 DLMS/COSEM is the standard for meter data exchange} A local output on the meter feeds a display or a home energy manager in the house.
+
+\subsection{Tariffs that move load}
+
+The tariff is the lever, and the meter is what makes finer tariffs possible.
+
+\begin{itemize}
+  \item \emph{Time-of-use} (ToU): a fixed price per time band, for example cheaper at night. France has had peak and off-peak rates for decades, with the water heater switched to the off-peak hours by a relay. \todo{check: French heures creuses tariff, since the 1960s, off-peak switching of water heaters}
+  \item \emph{Critical peak pricing}: a high price on a few announced days, which gets a strong response when the system is tight. EDF's Tempo tariff, with colour-coded days, is one example. \todo{check: EDF Tempo tariff, since the 1990s, blue/white/red days}
+  \item \emph{Dynamic or real-time tariffs}: the retail price follows the day-ahead wholesale price hour by hour or quarter-hour. Spain's regulated tariff does so, and suppliers in the Nordic countries, the Netherlands and Great Britain offer it. \todo{check: dynamic tariffs in Spain (PVPC), Nordics, Netherlands, GB (Octopus Agile)} It rewards charging a car or heating water when wind and solar are plentiful and the price is low.
+\end{itemize}
+
+\fig{fig-tariff-load-shift}
+
+\subsection{Demand response and aggregators}
+
+Demand response is the ability of a customer to change consumption in response to a price or a signal. It comes in two forms. In \emph{implicit} demand response, the customer reacts to a tariff as above. In \emph{explicit} demand response, the customer, directly or through an aggregator, offers a reduction on the market and is paid for it as a generator would be. \todo{check: explicit vs implicit demand response as defined by ACER and the European Commission} The resources are those listed in \cref{chap:renewables-storage}: heating and cooling, thanks to the thermal inertia of buildings; water heaters; industrial processes; electric-vehicle charging, taken up below; and the control of household appliances by timer (\cref{chap:grid-today}). The load is \emph{shifted} (moved to another hour, with the energy unchanged) or \emph{curtailed} (reduced and not recovered). Shifting needs a store: a thermal one such as a hot-water tank, a battery, or a process that can wait.
+
+A single household offers a few kilowatts, below the minimum size of a market. An \emph{aggregator} pools thousands of them and bids the total on the energy, balancing or capacity market. The European electricity directive of 2019 gives customers the right to contract an independent aggregator. In France, load reductions have been sold on the wholesale market since the NEBEF mechanism of 2014, and the capacity mechanism accepts demand response. \todo{check: NEBEF (Notification d'Échange de Blocs d'Effacement), 2014; participation of demand response in the French capacity mechanism} In the United States, FERC orders 745 (2011) and 2222 (2020) opened the wholesale markets to demand response and aggregated resources. The difficulty is the \emph{baseline}: to pay for a reduction, one must estimate what the consumption would have been without it. That figure is estimated, not measured, and open to gaming.
+
+\subsection{Privacy and security}
+
+An interval curve reveals when people are at home, asleep or away, and, with a little signal processing, which appliances are running. Non-intrusive load monitoring was proposed by George Hart in 1992. \todo{check: G. W. Hart, ``Nonintrusive appliance load monitoring'', Proceedings of the IEEE, 80(12), 1992} This is why the data of a person is protected in Europe by the GDPR, and why the granularity collected for the operator's needs, rather than for a supplier's, is regulated and often depends on the customer's consent. \todo{check: in France the CNIL framework for Linky load-curve collection (consent for the 30-minute curve, daily index by default)}
+
+A meter is also a computer connected to a network, with a contactor that can cut the supply, millions of copies, and a long life. Compromising the head-end system would allow someone to switch off a region's households at once, or to falsify billing. The defences are authenticated and encrypted communications, signed firmware updates, hardware security modules in the meter, and monitoring (\cref{chap:ai-and-cyber}). A fleet of controllable loads, whether meters, chargers or heat pumps, raises the same concern. If an attacker could switch them together, the swing would be a power imbalance that the grid must be able to absorb (\cref{chap:low-inertia}).
+
+\section{Electric vehicles and the grid}
+
+\subsection{An old idea, a new battery}
+
+Electric cars are as old as petrol ones. Around 1900 they were common in some cities, and they lost to the combustion engine as range and the cost of fuel decided the contest. \todo{check: electric cars held a large share of US car sales around 1900} They returned when lithium-ion cells made a car with a range of a hundred kilometres or more affordable. The Nissan Leaf and the Mitsubishi i-MiEV were the first mass-produced models, in 2010. \todo{check: Nissan Leaf and Mitsubishi i-MiEV mass production 2010--2011} Fast charging came in the same year with the Japanese CHAdeMO connector, and the 2010s brought the European Combined Charging System (CCS) and the Chinese GB/T standard. \todo{check: CHAdeMO standard 2010, founded by TEPCO, Nissan, Mitsubishi, Fuji Heavy Industries, Toyota} By the 2020s, battery-electric cars were a significant share of new sales in several countries. \todo{check: share of battery-electric cars in new-car sales in Norway, China and the EU in 2023--2024 (IEA Global EV Outlook)}
+
+One car is small: a few kilowatts over a few hours. A million cars are not. With a 50 kWh battery each, they hold \qty{50}{\giga\watt\hour}, about two days of the output of a \qty{1}{\giga\watt} power plant, and if they all charge at \qty{7}{\kilo\watt} at the same time, \qty{7}{\giga\watt}. Whether they are a problem or a resource depends on \emph{when} they charge, not on how much they need in a year.
+
+\subsection{AC and DC charging}
+
+A battery stores direct current, so something must convert. With \emph{AC charging} the converter, a rectifier with power-factor correction followed by a DC--DC stage (\cref{chap:power-electronics}), is \emph{inside} the car (the onboard charger), and the charge point is little more than a protected, communicating socket. With \emph{DC charging} the converter is in the charging station, which can be much bigger than anything the car could carry, and connects directly to the battery. The charging modes of the standard IEC 61851 formalise this: modes 2 and 3 are AC, mode 4 is DC. \todo{check: IEC 61851-1 charging modes 1--4; mode 4 is DC fast charging}
+
+The power of AC charging follows from \eqr{three-phase-power} of \cref{chap:three-phase}. On a single phase at \qty{230}{\volt} and \qty{16}{\ampere} it is about \qty{3.7}{\kilo\watt}, at \qty{32}{\ampere} \qty{7.4}{\kilo\watt}. On three phases at \qty{400}{\volt} and \qty{16}{\ampere} it is about \qty{11}{\kilo\watt}, at \qty{32}{\ampere} about \qty{22}{\kilo\watt}. Home and workplace chargers are generally 3.7 to \qty{11}{\kilo\watt}, public AC points up to \qty{22}{\kilo\watt}. DC stations come in several classes: about \qty{50}{\kilo\watt} for the first generation, \qty{150}{\kilo\watt} as a common standard, and \qty{350}{\kilo\watt} or more for ultra-fast chargers. \todo{check: Ionity 350 kW network from 2017--2018; typical DC charger classes 50, 150, 350 kW; megawatt charging for trucks (MCS) up to 3.75 MW} The connectors in Europe are Type 2 for AC (IEC 62196-2) and CCS Combo 2 for DC (IEC 62196-3). Tesla's connector was standardised in North America as SAE J3400. \todo{check: IEC 62196-2 Type 2, IEC 62196-3 CCS Combo 2; SAE J3400 (NACS), standardised in 2024}
+
+\subsection{Time to charge}
+
+At constant power the time to add an energy \sym{energy} follows from \eqr{energy-constant-power} of Appendix~A, solved for time. Charging from 20 to 80 per cent of a \qty{60}{\kilo\watt\hour} battery means \qty{36}{\kilo\watt\hour}, so 3.3 hours at \qty{11}{\kilo\watt} and 14 minutes at \qty{150}{\kilo\watt}, without losses.
+
+\fig{fig-charging-time-power}
+
+Two corrections apply. The energy drawn from the grid exceeds the energy stored, by the efficiency of the chain, defined in \eqr{round-trip-efficiency} of \cref{chap:renewables-storage}. It is usually 85 to 95 per cent, lower at low power when the fixed losses weigh more. \todo{check: AC charging efficiency typically 85--90 per cent, DC 90--95 per cent} And the power is not constant. A lithium-ion battery is charged at constant current until the voltage reaches its limit, then at constant voltage with a falling current, so the charging power tapers above roughly 80 per cent, and fast chargers are quoted for 10 to 80 per cent. The ratio of the power to the capacity, the C-rate, is 2.5\,C for \qty{150}{\kilo\watt} on \qty{60}{\kilo\watt\hour}, which the cells tolerate only when warm and not too full. The problem below puts numbers on this.
+
+\problem{ev-charge-time}
+
+\subsection{Charging as a load profile}
+
+For the network, a charger is a load of a given power, and what counts is how loads \emph{coincide}. The \emph{coincidence factor} is the ratio of the largest simultaneous demand of a group to the sum of their individual maxima. Cars plugged in on arrival at home in the evening charge at the same time as cooking, lighting and heating, so the coincidence is high. Ten \qty{7.4}{\kilo\watt} chargers can add around 50 to \qty{70}{\kilo\watt} to a street transformer already near its evening peak (\cref{chap:grid-today}).
+
+\fig{fig-ev-charging-profiles}
+
+\subsection{Smart charging}
+
+A car is parked for much longer than it takes to charge, usually 10 to 14 hours against 2 to 5, so the charging can wait. \todo{check: typical parking time of private cars (about 95 per cent of the day parked) and home-charging duration} \emph{Uncontrolled} charging starts at once. \emph{Delayed} charging starts at a fixed hour, for example when the off-peak tariff begins. \emph{Smart charging}, or V1G, adjusts the power in real time to a price, a local transformer limit, a share of renewable power, or a command from an aggregator. The charger and the operator talk through a protocol such as OCPP (Open Charge Point Protocol), and the car and the charger through ISO 15118, which adds authentication (the ``plug and charge'' of the contract certificate) and the exchange of the driver's departure time and energy need. \todo{check: OCPP, Open Charge Alliance, versions 1.6 and 2.0.1; ISO 15118-2 (2014), ISO 15118-20 (2022) with bidirectional power transfer}
+
+\subsection{Vehicle-to-grid}
+
+When the converter is bidirectional, the battery can also feed power back. There are several variants. \emph{Vehicle-to-home} (V2H) supplies a house in an outage, \emph{vehicle-to-load} (V2L) supplies a tool or an appliance, and \emph{vehicle-to-grid} (V2G) exports to the network and takes part in the markets. A V2G fleet can sell energy at peak hours, supply frequency reserve with a response of a fraction of a second, and absorb the midday solar surplus. The pioneering demonstrations used CHAdeMO chargers, and the Utrecht project with a V2G car-sharing fleet is one of the first commercial offers in Europe. ISO 15118-20 standardises bidirectional power transfer. \todo{check: Utrecht V2G with Renault/Mobilize, We Drive Solar, 2019; first commercial V2G offers in France (Renault 5, Mobilize, 2024--2025); ISO 15118-20 covers bidirectional power transfer (BPT)} The obstacles are not mainly technical. The bidirectional charger costs more, the grid codes for an AC-side inverter in the car are new, and the car's warranty and the price of a kilowatt-hour must make it worthwhile for its owner.
+
+The usable energy of a lithium-ion battery fades with \emph{calendar} ageing (time, temperature and high state of charge) and \emph{cycle} ageing (the energy cycled, depth and rate of discharge), as seen in \cref{chap:renewables-storage}. Each kilowatt-hour sent to the grid adds to the throughput and so to the wear, in proportion to the cycled energy: a V2G service must pay at least the cost of this wear. Studies disagree. Some find that well-managed V2G, with shallow cycles and a mid-range state of charge, can add little wear, and sometimes less than driving, since a car parked at 100 per cent ages from calendar effects. \todo{check: Uddin et al., Energy 133, 2017 and Wang et al., 2016 on V2G and battery lifetime; results depend on the model and the cell chemistry} The conclusions depend on the cell chemistry, and the calculation of the compensation is the economic core of V2G.
+
+\section{Electrolysers and power-to-X}
+
+\subsection{A pile splits water}
+
+In 1800, weeks after Volta announced his pile (\cref{chap:the-pile}), William Nicholson and Anthony Carlisle used one to decompose water into hydrogen and oxygen. \todo{check: Nicholson and Carlisle, London, May 1800, electrolysis of water with a voltaic pile} Michael Faraday (\cref{chap:faraday-induction}) measured it in 1833 and 1834: the mass released at an electrode is proportional to the charge that has passed. \todo{check: Faraday's laws of electrolysis, 1833--1834, Experimental Researches in Electricity, 7th and 8th series} Industrial electrolysis followed with chlorine, aluminium and, from the early twentieth century, hydrogen for ammonia, close to hydropower stations. Cheap natural gas later took over most of that market, and today most hydrogen is made from it. \todo{check: large alkaline electrolysis plants for fertiliser ammonia in the 1920s--1960s, e.g.\ Rjukan in Norway, Aswan in Egypt}
+
+The new reason is that wind and sun make electricity at times when nobody needs it, and some uses cannot take electricity at all: steel from iron ore, fertiliser, ships, aircraft (\cref{chap:all-electric}). Electrolysis converts surplus electricity into a chemical, which can be stored for months and carried by pipe or ship. Plants of tens of megawatts are now common, and several of a few hundred megawatts have been announced or built. \todo{check: largest operating electrolyser plants, China (Sinopec Kuqa 260 MW, 2023) and others; status of gigawatt-scale projects}
+
+\subsection{Faraday's law and the cell voltage}
+
+The electrode reaction at the cathode is $2\,\mathrm{H^+} + 2\,\mathrm{e^-} \to \mathrm{H_2}$. Each hydrogen molecule takes \sym{chargeNumber}${}= 2$ electrons. A mole of electrons carries the Faraday constant \sym{faradayConstant} of charge, so the mass of hydrogen released by the charge \sym{charge} is:
+
+\eqn{faraday-electrolysis}
+
+With \sym{molarMass}${}= \qty{2.016}{\gram\per\mole}$, \qty{1}{\ampere\hour} makes \qty{0.0376}{\gram} of hydrogen, and a kilogram takes about \qty{26.6}{\kilo\ampere\hour}.
+
+Splitting liquid water at \qty{25}{\celsius} takes \qty{285.8}{\kilo\joule} per mole of hydrogen as heat of reaction (the enthalpy, which gives the \emph{higher heating value} of hydrogen). Of this, \qty{237.1}{\kilo\joule} must come as electricity at the least (the Gibbs energy), the rest being heat that the surroundings can supply. \todo{check: $\Delta H = 285.8$ kJ/mol and $\Delta G = 237.1$ kJ/mol for H$_2$O(l) $\to$ H$_2$ + $\frac12$O$_2$ at 25 °C, 1 bar} Dividing each by the charge per mole, \sym{chargeNumber} times \sym{faradayConstant}, gives a voltage:
+
+\derive{electrolysis-cell-voltage}
+
+For the Gibbs energy it is the \emph{reversible voltage}, \qty{1.23}{\volt}. For the enthalpy it is the \emph{thermoneutral voltage}, \qty{1.48}{\volt}, at which the electricity supplies all the energy and the cell stays at its temperature. A real cell works above both, because the electrode reactions need an overvoltage to go at a useful speed and the membrane and plates have resistance. The extra voltage is heat.
+
+\fig{fig-polarisation-curve}
+
+\subsection{Energy per kilogram and efficiency}
+
+All the cells of a stack are in series and carry the same current. The electricity for a mass of hydrogen is the charge it needs times the cell voltage:
+
+\derive{electrolysis-energy}
+
+At \qty{1.48}{\volt} this is \qty{39.4}{\kilo\watt\hour\per\kilo\gram}, which is the higher heating value of hydrogen. Every extra tenth of a volt adds \qty{2.7}{\kilo\watt\hour\per\kilo\gram}. Systems are quoted at 50 to \qty{55}{\kilo\watt\hour\per\kilo\gram}, including rectifier, pumps, gas drying and cooling. \todo{check: system consumption of commercial alkaline and PEM electrolysers about 50--55 kWh/kg H$_2$ (IEA Global Hydrogen Review)} The efficiency of the cell on the heating-value basis is then the thermoneutral voltage over the working voltage, a case of the efficiency defined in \eqr{round-trip-efficiency}:
+
+\derive{electrolyser-efficiency}
+
+Often the \emph{lower} heating value, \qty{33.3}{\kilo\watt\hour\per\kilo\gram}, is used instead, which gives numbers about 15 per cent smaller: a cell at \qty{1.8}{\volt} is 82 per cent efficient on the higher value and 70 per cent on the lower. \todo{check: LHV of hydrogen 33.3 kWh/kg, HHV 39.4 kWh/kg} A quoted figure must be read with its basis in mind.
+
+\problem{electrolyser-hydrogen-hour}
+
+\subsection{Three technologies}
+
+\begin{itemize}
+  \item \emph{Alkaline.} Two electrodes in a hot solution of potassium hydroxide at 60 to \qty{80}{\celsius}, separated by a porous diaphragm. It is the oldest and the cheapest, without precious metals, but slower to change load and with a minimum load of some tens of per cent. \todo{check: alkaline electrolysers minimum load about 10--40 per cent}
+  \item \emph{PEM} (proton-exchange membrane). A thin solid acid membrane, at 50 to \qty{80}{\celsius}, with platinum-group catalysts (iridium at the anode). It is compact and able to change its power in seconds, which suits variable sources. \todo{check: PEM load change within seconds; iridium supply concern}
+  \item \emph{Solid oxide} (SOEC). A ceramic cell at 700 to \qty{850}{\celsius} that splits steam instead of liquid water. Part of the energy then comes as heat rather than electricity, so the electricity needed can be well below \qty{39.4}{\kilo\watt\hour\per\kilo\gram} if a heat source is available, since the thermoneutral voltage counts both. It is still at an early commercial stage. \todo{check: SOEC electricity consumption about 40--45 kWh/kg with steam supplied; stage of commercialisation}
+\end{itemize}
+
+\subsection{Power-to-X}
+
+Hydrogen is the first step, and three families follow from it.
+
+\begin{itemize}
+  \item \emph{Back to power}, by a fuel cell or a gas turbine.
+  \item \emph{Ammonia} (N$_2$ + 3\,H$_2$ $\to$ 2\,NH$_3$, the Haber--Bosch process, with nitrogen from air). It takes about \qty{0.18}{\kilo\gram} of hydrogen per kilogram, so some 9 to \qty{10}{\mega\watt\hour} of electricity per tonne for the hydrogen alone, at 50 to \qty{55}{\kilo\watt\hour\per\kilo\gram}.
+  \item \emph{Methanol} (CO$_2$ + 3\,H$_2$ $\to$ CH$_3$OH + H$_2$O). It takes \qty{0.19}{\kilo\gram} per kilogram and a source of carbon dioxide. Fischer--Tropsch synthesis gives longer hydrocarbons, the \emph{e-fuels} for aircraft.
+\end{itemize}
+
+The stoichiometric numbers are exact; the rest depends on the plant.
+
+\fig{fig-power-to-x-chain}
+
+Energy is lost at every step. Electricity to hydrogen takes about two thirds of the energy to arrive, compression or storage takes a little more, and a fuel cell or turbine turns back about half of what is left. \todo{check: electrolysis 65--70 per cent LHV, compression and storage 90 per cent, reconversion 50--60 per cent, round trip 30--40 per cent} The round-trip efficiency of \eqr{round-trip-efficiency} is then 30 to 40 per cent, against 85 to 90 per cent for a lithium-ion system. Hydrogen is therefore worth its cost where the alternative is no storage at all, in duration (\cref{chap:storing-and-sharing}) or in kind, as molecules for industry.
+
+\begin{magnitudes}
+\begin{itemize}
+  \item A large system uses several tens of gigawatts. A combined-cycle gas plant at \qty{40}{\euro\per\mega\watt\hour} gas and \qty{80}{\euro} per tonne of CO$_2$ has a marginal cost around \qty{100}{\euro\per\mega\watt\hour} (fuel $40/0.55 \approx 73$, carbon $0.37 \times 80 \approx 30$), a coal plant around 140 ($25/0.38 + 0.9 \times 80$).
+  \item Wholesale prices of 30 to \qty{100}{\euro\per\mega\watt\hour} were normal in the 2010s, and above \qty{400}{\euro\per\mega\watt\hour} on average in some months of 2022. A household pays three to five times the wholesale price, because the rest is networks, taxes and supply costs. \todo{check: order of magnitude of European wholesale prices in the 2010s (30--60 EUR/MWh) and in 2022 (monthly averages above 400 EUR/MWh in some countries)}
+  \item A European household uses roughly 3\,000 to \qty{5000}{\kilo\watt\hour} a year, about 0.35 to \qty{0.6}{\kilo\watt} on average. A heat pump of 2 to \qty{3}{\kilo\watt} or a car charger of 3.7 to \qty{11}{\kilo\watt} are the loads that make a difference. One million households each moving \qty{0.6}{\kilo\watt} take \qty{600}{\mega\watt} off an evening peak, as much as a large power plant. \todo{check: typical household consumption in the EU, around 3\,500--4\,000 kWh a year; much higher with electric heating}
+  \item A smart meter draws about 1 to \qty{2}{\watt} itself, and stores a few years of 30-minute data in a few hundred kilobytes. \todo{check: meter consumption on the order of 1--2 W (about 10--15 kWh a year)}
+  \item A car uses 15 to \qty{20}{\kilo\watt\hour} per \qty{100}{\kilo\metre}, so one hour of charging adds about \qty{65}{\kilo\metre} at \qty{11}{\kilo\watt} and 10 minutes at \qty{150}{\kilo\watt} about \qty{150}{\kilo\metre}. A household uses about \qty{10}{\kilo\watt\hour} a day on average, a car driven \qty{40}{\kilo\metre} a day about \qty{7}{\kilo\watt\hour}: the car adds 70 per cent to the household's daily use, but takes a much larger share of its peak power.
+  \item One million cars charging at \qty{7}{\kilo\watt} at the same time ask for \qty{7}{\giga\watt}, less than a tenth of the peak of a country like France, while spreading the \qty{7}{\kilo\watt\hour} of an average day over an eight-hour night gives about \qty{1}{\giga\watt}. A \qty{60}{\kilo\watt\hour} battery at 90 per cent efficiency brings \qty{54}{\kilo\watt\hour} back to the grid, at most, during a V2G event. \todo{check: French peak demand around 85--100 GW (record 102 GW in February 2012)}
+  \item A \qty{100}{\mega\watt} electrolyser makes about 2 tonnes of hydrogen an hour (\cref{pb:electrolyser-hydrogen-hour}), some 48 tonnes a day if it runs flat out. Its stacks work at 1 to \qty{2}{\ampere\per\centi\metre\squared} and carry tens of kiloamperes at a DC voltage of several hundred to a few thousand volts. One kilogram of hydrogen also needs about 9 litres of water. \todo{check: typical DC bus of a large electrolyser, hundreds to a few thousand volts, current tens of kA}
+\end{itemize}
+\end{magnitudes}
+
+\begin{towardgrid}
+\emph{The market sees the network only through limits.} A market makes a schedule; the physics decides whether the network can carry it. The operator checks the result, corrects it by redispatch, and pays for it. A market that ignores voltage and reactive power can reach an operating point nobody has planned, one of the questions raised after the Iberian blackout of 2025 (\cref{chap:blackouts}).
+
+\emph{What it means for the converters.} Wind and solar sell energy at a marginal cost of zero but supply no inertia, frequency or voltage control by themselves, services that the market must now price separately (\cref{chap:low-inertia}, \cref{chap:grid-forming}). The more variable the production, the more the price signal for flexibility matters. Batteries, flexible demand, electric vehicles and communities (\cref{chap:storing-and-sharing}) all live on price differences between hours.
+
+\emph{Limits of the rule.} Marginal pricing leaves fixed costs to the rents of the hours when the price is high. In a system with a large share of wind and solar, those hours are fewer, and long-term investment needs contracts, auctions for renewable plants or capacity payments on top. Designing them is the main business of market reform today.
+
+\emph{Visibility and demand at the edge.} Meters measure the voltage at the end of the feeder, where it is highest with solar panels in the afternoon and lowest at the evening peak. That data tells the operator where the hosting capacity is reached, which feeders to reinforce, and where flexibility is worth buying (\cref{chap:distribution-planning}). It makes the low-voltage network observable for the first time. A flexible load is also a source of reserve without a turbine: heat pumps, boilers and chargers can follow the residual load and, being fast, provide frequency reserve. This depends on the communication, the aggregation and the market rules rather than on the equipment, and on customers who accept to let someone else control part of their consumption, which they do for money or comfort. Shifting load costs comfort or convenience, so what each household saves is small, and the benefit comes from the large number. If everyone moves to the same cheap hour, a new peak appears at the cheap hour, an effect called \emph{rebound}: the price signals must be differentiated, by time and place.
+
+\emph{The feeder first, the system next.} The constraints of charging fall first on the low-voltage network: the cable, the transformer and the voltage drop at the evening peak. Smart charging that follows a local limit is a cheaper answer than a bigger transformer, and can combine with solar panels that charge the car at noon. Charging that follows the price and the residual load moves energy to the hours of surplus, and ISO 15118 and market rules make it automatic. Millions of connected chargers, with a power of several gigawatts, are a possible target: an attacker who could switch them together would make a power step of the size of a power plant (\cref{chap:ai-and-cyber}, \cref{chap:low-inertia}).
+
+\emph{The electrolyser as a converter load.} An electrolyser is a DC load fed by a rectifier. A thyristor rectifier is cheap and robust, at the cost of a lagging power factor that worsens as it reduces the voltage, and of the characteristic harmonics of \eqr{characteristic-harmonics} (a 12 or 24-pulse arrangement cancels the lowest). A diode rectifier with a DC--DC chopper, or an IGBT front end, gives a better power factor and a controllable reactive power (\cref{chap:power-electronics}). A grid connection study for hundreds of megawatts has to check harmonics, flicker and reactive power as for any large converter, and resonances with nearby capacitor banks.
+
+\emph{A load that can follow the grid.} The stack's power is set by its current, which a rectifier changes in milliseconds, so the load can follow the residual load: absorbing the midday surplus and reducing in the evening. It can also contribute to frequency control by dropping or rising in proportion to the frequency deviation. PEM units have been shown to respond within a second or so, alkaline units more slowly. \todo{check: demonstrated fast frequency response by PEM electrolysers; alkaline ramp rates and minimum load} The limits are those of the process: a minimum load, gas purity at low load, stack ageing from frequent cycling, and the economics of a plant that runs only when electricity is cheap. Near the wind or solar plant, an electrolyser avoids building a line and lets a congested area export molecules instead of megawatts. Near the consumer, it uses the grid but lowers the cost of pipes. Which one wins depends on the cost of the line against that of the pipe (\cref{chap:power-electronics}, \cref{chap:all-electric}).
+\end{towardgrid}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item D.~S. Kirschen and G. Strbac, \emph{Fundamentals of Power System Economics}, Wiley, 2nd ed., 2019.
+  \item S. Stoft, \emph{Power System Economics: Designing Markets for Electricity}, Wiley-IEEE Press, 2002.
+  \item F.~C. Schweppe, M.~C. Caramanis, R.~D. Tabors and R.~E. Bohn, \emph{Spot Pricing of Electricity}, Kluwer, 1988.
+  \item NEMO Committee, \emph{EUPHEMIA Public Description}, regularly updated. \todo{check: title and current version}
+  \item Commission Regulation (EU) 2015/1222 on capacity allocation and congestion management (CACM), 2015, and Regulation (EU) 2019/943 on the internal market for electricity, 2019.
+  \item ACER, \emph{Market Monitoring Report} on wholesale electricity markets, annual editions. \todo{check: title}
+  \item M. Faraday, ``Experimental researches in electricity, 7th series'', \emph{Philosophical Transactions of the Royal Society}, 1834.
+  \item IEC 62056 series, \emph{Electricity metering data exchange: the DLMS/COSEM suite}.
+  \item G.~W. Hart, ``Nonintrusive appliance load monitoring'', \emph{Proceedings of the IEEE} 80(12), 1992.
+  \item Enedis, \emph{Le compteur Linky: documentation technique}, public documentation. \todo{check: title and where Enedis publishes the Linky technical specifications (Enedis-NOI-CPT)}
+  \item Directive 2009/72/EC and Directive (EU) 2019/944 on common rules for the internal market for electricity.
+  \item J. Torriti, \emph{Peak Energy Demand and Demand Side Response}, Routledge, 2015.
+  \item P. Palensky and D. Dietrich, ``Demand side management: demand response, intelligent energy systems, and smart loads'', \emph{IEEE Transactions on Industrial Informatics} 7(3), 2011.
+  \item International Energy Agency (IEA), \emph{Global EV Outlook}, annual editions, Paris.
+  \item IEC 61851-1, \emph{Electric vehicle conductive charging system: general requirements}; IEC 62196 series, \emph{Plugs, socket-outlets, vehicle connectors and vehicle inlets: conductive charging of electric vehicles}.
+  \item ISO 15118 series, \emph{Road vehicles: vehicle to grid communication interface} (parts 2 and 20).
+  \item W. Kempton and J. Tomić, ``Vehicle-to-grid power fundamentals: calculating capacity and net revenue'', \emph{Journal of Power Sources} 144(1), 2005.
+  \item C. Guille and G. Gross, ``A conceptual framework for the vehicle-to-grid (V2G) implementation'', \emph{Energy Policy} 37(11), 2009.
+  \item J. Vetter et al., ``Ageing mechanisms in lithium-ion batteries'', \emph{Journal of Power Sources} 147, 2005.
+  \item A. Godula-Jopek, \emph{Hydrogen Production by Electrolysis}, Wiley-VCH, 2015.
+  \item International Energy Agency, \emph{Global Hydrogen Review}, annual (2023 and later editions).
+  \item IRENA, \emph{Green Hydrogen Cost Reduction: Scaling up Electrolysers to Meet the 1.5\,°C Climate Goal}, 2020.
+  \item K. Zeng and D. Zhang, ``Recent progress in alkaline water electrolysis for hydrogen production and applications'', \emph{Progress in Energy and Combustion Science} 36(3), 2010.
+\end{itemize}

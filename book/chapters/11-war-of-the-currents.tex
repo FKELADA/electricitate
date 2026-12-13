@@ -1,0 +1,148 @@
+\chapter{The war of the currents}
+\label{chap:war-of-the-currents}
+
+The dynamos and motors of \cref{chap:dynamos-and-motors} could make electricity and use it. What remained open was how to sell it and how to move it. This chapter follows the first central station, Pearl Street in New York, and the limit that its low voltage set on its reach. It then turns to the transformer, the device that removed that limit for alternating current, and to the commercial and political quarrel that followed. It ends with what the first power systems were actually like: islands of different voltages and frequencies, which took about fifty years to join.
+
+\section{Pearl Street}
+
+Thomas Edison's incandescent lamp, demonstrated in 1879, was only half the project. Lighting a city needed generators, cables, meters and a business that sold electricity like gas. His company chose a district of lower Manhattan, near the newspapers and financial offices, and built the station at 255--257 Pearl Street. \todo{check: address of the station, 255--257 Pearl Street.}
+
+\dated{1882}The station began supplying current to customers on 4 September 1882. \todo{check: start of service, 4 September 1882.} It housed steam boilers and engines driving six large dynamos, nicknamed \enquote{Jumbo} after the circus elephant. Each machine weighed about \qty{27}{\tonne} and could supply about \num{1200} lamps, some \qty{100}{\kilo\watt}. They were built on the dynamo principle, with a field winding fed by the machine itself (\cref{chap:dynamos-and-motors}). The service ran at about \qty{110}{\volt}, the voltage suited to Edison's carbon-filament lamps. \todo{check: nominal 110 V (and not 100 V).} The network was underground: copper conductors in iron pipes, laid under the streets. On the first day some 80 to 85 customers were connected, with about 400 lamps; by 1884 there were over 500 customers and more than \num{10000} lamps. \todo{check: sources differ slightly (82--85 customers; 508--513 customers in 1884).}
+
+The system was not the first power station in the world. Edison had opened a smaller station at Holborn Viaduct in London in January 1882, and the Pearl Street one was bigger and more lasting, with steady commercial service. It was damaged by a fire in 1890. \todo{check: Holborn Viaduct, January 1882; Pearl Street fire, 1890.}
+
+\subsection{Why only a mile}
+
+The station supplies lamps at about \qty{110}{\volt}. A lamp of a given power draws a fixed current, by \eqr{ohm-law} applied to its filament. The same current has to flow along a long feeder, whose resistance is proportional to its length. The voltage drop along the feeder subtracts from the voltage at the customer, and the Joule loss, \eqr{joule-power}, is the price paid at the plant.
+
+To keep the drop acceptable, a few per cent, at larger distances, the copper cross-section has to grow in proportion, and so does the cost. Beyond about a mile, the copper becomes too expensive for the service to pay. The same power at ten times the voltage would need a tenth of the current, so a hundred times less copper for the same loss. The numbers are worked out in \cref{pb:edison-feeder} below.
+
+The partial answer was the \emph{three-wire system}, which Edison patented in 1882--83. Two \qty{110}{\volt} sides share a common neutral wire, giving \qty{220}{\volt} between the outer conductors while each lamp still sees \qty{110}{\volt}. For balanced loads the neutral carries almost nothing, and the copper needed for a given power falls to about three-eighths. \todo{check: Edison three-wire patent date (1882 or 1883) and copper saving of about 62.5 per cent.} Even so, it only extended the reach, and generating stations were set a short distance from their customers.
+
+\section{The transformer}
+
+The first transformer is Faraday's iron ring of 1831 (\cref{chap:faraday-induction}): two windings on one core, a battery on one and a galvanometer on the other. Faraday saw it as a physics experiment. In the following decades, induction coils (Ruhmkorff's, for instance) used the same principle to make high-voltage sparks from a battery and a vibrating contact, but nobody thought of them as a way to distribute power.
+
+\dated{1882--84}The Frenchman Lucien Gaulard and the Englishman John Dixon Gibbs developed a \enquote{secondary generator}: an open iron core, with the primaries of several units connected in series on a line and each secondary feeding lamps. They showed it at Turin in 1884, with a line some \qty{40}{\kilo\metre} long. The system worked, but its units were hard to regulate: the open core leaked flux and the series connection made each load affect all the others. \todo{check: dates (1882 patent, Turin exhibition 1884), line length of about 40 km, series connection.}
+
+\dated{1884--85}At the Ganz works in Budapest, three engineers, Károly Zipernowsky, Ottó Bláthy and Miksa Déri, redesigned it. They used a closed iron core, so that nearly all the flux links both windings, and connected the primaries in \emph{parallel} across a constant voltage, so that each load is independent of the others. The patent dates from 1885, and a system lit more than a thousand lamps at the Budapest national exhibition of that year. The word \enquote{transformer} is credited to Bláthy. \todo{check: patent of 1885; approximately 1000 lamps at the 1885 Budapest exhibition; the credit for the word \enquote{transformer} to Bláthy.}
+
+\dated{1886}George Westinghouse had bought the American rights to the Gaulard--Gibbs system. His engineer William Stanley improved it into a parallel-connected, closed-core design, and in 1886 installed a small AC system at Great Barrington, Massachusetts, in which a transformer stepped the line voltage down to feed shops and offices. It is usually taken as the first AC distribution in the United States. \todo{check: Stanley, Great Barrington, 1886 (March?); first practical AC system in the US; voltage of the line.}
+
+\subsection{The ideal transformer}
+
+Wind \sym{turns} $= N_1$ turns on one leg of a closed iron core, and $N_2$ turns on another, or on top of the first. An ideal core carries a single flux \sym{flux}, the same through every turn of both windings. Each turn therefore sees the same EMF, and Faraday's law for a coil, \eqr{faraday-coil}, applied to each winding gives the ratio of the voltages:
+
+\derive{transformer-voltage-ratio}
+
+The primary voltage is imposed by the source; the secondary voltage follows from the turns. Nothing here needs a current.
+
+For the current ratio, take Ampère's circuital law, \eqr{ampere-integral}, along a path inside the core. With an ideal core, of infinite permeability, the field needed to carry the flux is zero, so the total current enclosed by the path must be zero. That current is $N_1 i_1 - N_2 i_2$, with $i_2$ counted as leaving the secondary, as in \cref{fig:transformer-core}. The \emph{ampere-turns} of the two windings cancel:
+
+\derive{transformer-current-ratio}
+
+Combine the two ratios and the power follows. With \eqr{electric-power} on each side,
+\[
+  \sym{voltage}_1\,\sym{current}_1 = \sym{voltage}_2\,\sym{current}_2 ,
+\]
+the power drawn from the source equals the power delivered to the load. An ideal transformer neither makes nor loses energy; it trades voltage for current. A real one loses a few per cent, a fraction of a per cent in the largest units, in the winding resistance, the iron and the leakage flux. \todo{check: typical efficiency of large power transformers, above 99 per cent.}
+
+\subsection{The 4.44 formula}
+
+The engineer wants to know how much iron and copper a given voltage needs. For a sinusoidal flux of peak density $\hat{\sym{B}}$ in a core section \sym{area}, the winding EMF is a sine wave, like that of the rotating coil of the dynamo, with a peak of $2\pi\,\sym{frequency}\,\sym{turns}\,\hat{\sym{B}}\,\sym{area}$. The RMS value is the peak divided by $\sqrt{2}$, by \eqr{rms-sine}:
+
+\derive{transformer-emf}
+
+This is the \enquote{4.44 formula}, since $2\pi/\sqrt{2} \approx 4.44$. It sets the design rule: for a given voltage, a bigger section or a higher frequency allows fewer turns. Core flux density is limited by iron saturation, about \qtyrange{1.5}{1.7}{\tesla} for silicon steel, so the section is dictated by voltage and frequency. \todo{check: saturation flux density of silicon steel, 1.5--1.7 T.}
+
+\problem{distribution-transformer}
+
+\section{Two systems}
+
+By 1885, Edison's company supplied direct current at about \qty{110}{\volt} from central stations, as at Pearl Street. The voltage was dictated by the lamps and the generators ran at that voltage, so the stations could serve only a district of about a mile. George Westinghouse, an inventor-industrialist from Pittsburgh, backed the other approach: alternating current, which the transformer could step up for transmission and down for use. He bought the American rights to the Gaulard--Gibbs system in 1885 and set up the first Westinghouse AC systems from 1886. \todo{check: Westinghouse acquisition of the Gaulard--Gibbs US rights, 1885.}
+
+The transformer works only on a changing flux. With a steady current in the primary, the flux is constant and the secondary voltage is zero, exactly as in Faraday's ring. A DC system of the 1880s could not use transformers, and had to generate at the voltage the customer used. That asymmetry is the heart of the quarrel.
+
+\subsection{The physics in one line}
+
+A line of resistance \sym{resistance} carrying a power \sym{power} at a voltage \sym{voltage} has a current $\sym{current} = \sym{power}/\sym{voltage}$, so the Joule loss \eqr{joule-power} becomes, as shown in \cref{chap:ohm-and-joule}, the loss of \eqr{line-loss}. For the same power and the same wire, doubling the voltage divides the loss by four; multiplying it by ten divides it by one hundred. A DC station, whose voltage is fixed by the lamps, either accepts large losses or uses very thick copper, and in both cases stays local. AC, passed through a transformer at each end, could carry the same power at a voltage ten or a hundred times higher.
+
+\fig{dc-vs-ac}
+
+\problem{edison-feeder}
+
+\subsection{Tesla's motor and the campaign}
+
+AC lacked a motor. \dated{1888}In 1888 Nikola Tesla presented his polyphase induction motor (\cref{chap:three-phase}) and Westinghouse licensed his patents the same year. \todo{check: Tesla's AIEE lecture of May 1888 and the Westinghouse licence, 1888.}
+
+Edison had commercial reasons, a large DC business, to resist. In 1888 Harold P. Brown, an electrical engineer who had links with Edison's company, publicly attacked AC as dangerous, and staged public demonstrations in which animals were killed with alternating current. \todo{check: Brown's 1888 campaign, the demonstrations, and his link with Edison (funding, laboratory access); keep the wording factual.} New York State, looking for a more humane method of execution, adopted the electric chair, and the first person executed by it, William Kemmler, died at Auburn Prison in August 1890. The execution was botched. Westinghouse would not supply generators for it; Brown obtained three second-hand Westinghouse machines, with help from Edison's laboratory and the Thomson-Houston company. \todo{check: Kemmler execution date (6 August 1890) and place; the account of how the generators were obtained; whether the execution was botched, to be stated neutrally.} Whether the electric chair was designed to discredit AC is debated. What is certain is that the opponents of AC and the press made the association.
+
+\subsection{The turning point}
+
+Two events settled the matter. \dated{1893}The 1893 World's Columbian Exposition in Chicago was lit by Westinghouse AC. And in 1893 the Niagara Falls Power Company chose polyphase AC for its first station, after an international commission: the power started to flow in 1895 and reached Buffalo, some 20 to 25 miles away, in November 1896. Edison's own company, merged in 1892 into General Electric, was by then building AC equipment too. \todo{check: Westinghouse won the Chicago 1893 lighting contract; Niagara: choice of AC in 1893, first generation 1895, Buffalo transmission 16 November 1896, distance about 20 miles; the 1892 merger forming General Electric.}
+
+AC won for a technical reason, not because it was \enquote{safer}. High voltage is dangerous, in AC as in DC. It won because only AC could change voltage with a passive, efficient, maintenance-free device, with no moving parts. Rotating machines for DC-to-DC conversion existed but were costly and lossy.
+
+\section{What the first power systems looked like}
+
+The first central stations, such as Pearl Street in New York and the Holborn Viaduct station in London (1882), were built to light the streets and buildings around them. Edison's Holborn Viaduct is sometimes called the first public supply of its kind, and the small hydro-powered supply at Godalming, England, started in 1881. \todo{check: Godalming 1881 (Siemens water-wheel, street lighting) and Holborn Viaduct, January 1882.} Each station had its own generators, its own cables and its own customers. Nothing connected it to the next.
+
+\subsection{Direct current in the city centre}
+
+The early networks were low-voltage direct current, about \qty{110}{\volt} for lamps, with copper limiting the reach to roughly a mile. In several large cities, DC supply survived in the central districts for decades. Some stations had batteries of lead-acid cells that took over at night and during light load, so that the engines could be stopped. \todo{check: use of storage batteries in early DC stations, and survival of DC supply in some city centres into the 1950s--1960s (London, New York).}
+
+\subsection{Alternating-current islands}
+
+After the transformer made high voltage practical, alternating current spread through the 1890s. But each AC station was again its own island, with its own voltage and frequency. Frequencies in use around 1900 included 25, 40, 50, 60, 100, 125 and \qty{133}{\hertz} and others. \todo{check: list of frequencies in use in the 1890s--1900s; \qty{133}{\hertz} (or 133\textonehalf?) at some early Ganz or Westinghouse systems.} A lamp load does not care, a motor does. Voltages ranged widely, and one city could hold several incompatible systems.
+
+To connect these worlds, engineers used the \emph{rotary converter}, a machine that turns AC into DC, or the reverse, on a single rotor with both a commutator and slip rings. It fed DC tramways and DC networks from AC stations, and linked \qty{25}{\hertz} and \qty{60}{\hertz} systems in North America. \todo{check: rotary converters for tramway supply and for frequency coupling between 25 Hz and 60 Hz systems.} A motor-generator set did the same job, at lower efficiency.
+
+\subsection{Who owned the network}
+
+In many countries, both private companies and municipalities ran stations, often competing in the same streets. In Britain, many towns ran municipal undertakings next to private companies, with different voltages and frequencies. In the United States, investor-owned utilities came to dominate, with regulation by states from about 1907. \todo{check: US state regulation of utilities from c. 1907 (New York, Wisconsin).} Tramways and railways frequently had their own power stations and their own supply, sometimes at \qty{600}{\volt} DC or at a special low frequency such as $16\tfrac{2}{3}$\,\unit{\hertz} in parts of Europe. \todo{check: \qty{600}{\volt} DC tramways and $16\tfrac{2}{3}$\,\unit{\hertz} railway electrification in Germany, Austria, Switzerland, Sweden, Norway.}
+
+\subsection{The first connections}
+
+Joining stations has clear advantages: a plant can be shut for maintenance, reserve is shared, and the peaks of different districts do not coincide, so less capacity is needed overall. Regional interconnections appeared in the 1910s and 1920s, with high-voltage lines at \qty{100}{\kilo\volt} and above. The first \qty{110}{\kilo\volt} line, Lauchhammer--Riesa in Saxony, went into service in 1912; \qty{220}{\kilo\volt} lines followed in the second half of the 1920s. \todo{check: first US 150 kV and 220 kV lines (1910s--1920s).}
+
+Interconnecting meant agreeing on a frequency: \qty{50}{\hertz} became the standard in most of Europe, and \qty{60}{\hertz} in North America, although old islands at other frequencies lasted a long time. Japan still has both, \qty{50}{\hertz} in the east and \qty{60}{\hertz} in the west, a legacy of equipment bought from two different suppliers in the 1890s. \todo{check: Japan 50/60 Hz split and its origin (AEG for Tokyo, GE for Osaka).}
+
+\subsection{Britain and France}
+
+In Britain, the Electricity (Supply) Act of 1926 created the Central Electricity Board, which built the \emph{National Grid} of \qty{132}{\kilo\volt} lines linking selected stations. Construction began in 1927, the first sections ran in 1930, the grid operated as a whole from 1933 and was fully integrated by 1938. \todo{check: 1926 Act, CEB, 132 kV grid, construction years 1928--1933/1935 and full operation dates.} In France, a 1919 law and later decrees encouraged regional networks, and a large number of private companies built and operated them. The supply was nationalised in 1946, with the creation of Électricité de France (EDF). \todo{check: French law of 8 April 1946 nationalising electricity and gas, creation of EDF; 1919 law (loi Cordelier) on concessions.}
+
+\begin{magnitudes}
+\begin{itemize}
+  \item Pearl Street, 1882: six dynamos of about \qty{100}{\kilo\watt} and \qty{27}{\tonne} each, about \num{1200} lamps per machine, supplied at about \qty{110}{\volt}.
+  \item Reach of a DC station at that voltage: about a mile.
+  \item The Gaulard--Gibbs line shown at Turin in 1884: some \qty{40}{\kilo\metre}.
+  \item Flux density in the core of a transformer: limited by saturation to about \qtyrange{1.5}{1.7}{\tesla} for silicon steel.
+  \item Lauffen to Frankfurt, 1891: about \qty{175}{\kilo\metre}.
+\end{itemize}
+\end{magnitudes}
+
+\begin{towardgrid}
+The district station is a model that has not disappeared: generation near consumption, and a network as a business. Today's microgrids and DC buildings are, in a way, Pearl Street rebuilt with power electronics.
+
+The irony of the war is that its main argument no longer holds. Power electronics can now convert DC voltage efficiently, and for very long lines and undersea cables, high-voltage DC has again become the better choice: there is no cable capacitance current, no need for synchronism between the two ends, and fewer lines (\cref{chap:power-electronics}). The war is not over; the two currents now share the grid.
+
+The proof of the transformer's case on a large scale came in 1891, with the line of about \qty{175}{\kilo\metre} from Lauffen to Frankfurt, and the three-phase systems that followed (\cref{chap:three-phase}). \todo{check: Lauffen--Frankfurt distance, about 175 km.}
+
+The islands of 1890 became, step by step, today's interconnected grids (\cref{chap:interconnection}): one frequency, one set of voltage levels (\cref{chap:grid-today}) and three-phase everywhere. The reasons were economic, not technical: a larger network needs less reserve per customer. The consequence, that a fault can now propagate from one region to another, is a theme of the rest of the story.
+\end{towardgrid}
+
+The transformer's equivalent circuit, the nameplate data that feed network studies and its losses come back in \cref{chap:network-models}, together with the per-unit values in which it is described.
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item M. Faraday, \enquote{Experimental Researches in Electricity, First Series}, \emph{Philosophical Transactions of the Royal Society} 122 (1832).
+  \item Ganz Company, Zipernowsky--Bláthy--Déri patent, 1885, and the account in F. Uppenborn, \emph{Geschichte der Transformatoren}, Munich, 1888.
+  \item T. P. Hughes, \emph{Networks of Power: Electrification in Western Society, 1880--1930}, Johns Hopkins University Press, 1983.
+  \item H. C. Passer, \emph{The Electrical Manufacturers, 1875--1900}, Harvard University Press, 1953.
+  \item J. Jonnes, \emph{Empires of Light: Edison, Tesla, Westinghouse, and the Race to Electrify the World}, Random House, 2003.
+  \item R. Moran, \emph{Executioner's Current: Thomas Edison, George Westinghouse, and the Invention of the Electric Chair}, Knopf, 2002.
+  \item W. B. Carlson, \emph{Tesla: Inventor of the Electrical Age}, Princeton University Press, 2013.
+  \item L. Hannah, \emph{Electricity before Nationalisation: A Study of the Development of the Electricity Supply Industry in Britain to 1948}, Macmillan, 1979.
+  \item A. Beltran and P. Carré, \emph{La fée et la servante: la société française face à l'électricité, XIXe--XXe siècle}, Belin, 1991.
+\end{itemize}

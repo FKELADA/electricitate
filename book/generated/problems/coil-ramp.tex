@@ -1,0 +1,23 @@
+% Generated from content/problems/coil-ramp.yaml. Do not edit.
+\begin{workedexample}{A coil in a rising field}\label{pb:coil-ramp}
+\figinline{fig-flux-through-surface}
+A flat circular coil of $N = 200$ turns and radius $a = 3\,\mathrm{cm}$ lies perpendicular to a uniform magnetic field. The field rises steadily from ${B}_{0} = 0\,\mathrm{T}$ to ${B}_{1} = 500\,\mathrm{m}\mathrm{T}$ in $\Delta t = 100\,\mathrm{m}\mathrm{s}$. The coil's ends are joined, and its total resistance is $R = 4\,\Omega$.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the size of the EMF induced in the coil.
+\item[(b)] Find the size of the current.
+\item[(c)] Find the energy turned into heat during the ramp.
+\end{enumerate}
+\solution
+\pbstep{The coil is a circle, and every turn has the same area.}{A = \pi a^2}{A = \pi\cdot{{30\,\mathrm{m}\mathrm{m}}}^{2}}{A = 0.00283\,\mathrm{m}^{2}}
+\pbstep{Flux through one turn before the ramp. The field is perpendicular to the coil, so θ = 0. (\eqr{flux-uniform})}{{\Phi}_{0} = {{B}_{0}}\cdot{A}\cdot\cos\left(0\right)}{{\Phi}_{0} = {0\,\mathrm{T}}\cdot{0.00283\,\mathrm{m}^{2}}\cdot\cos\left(0\right)}{{\Phi}_{0} = 0\,\mathrm{Wb}}
+\pbstep{Flux through one turn after the ramp. (\eqr{flux-uniform})}{{\Phi}_{1} = {{B}_{1}}\cdot{A}\cdot\cos\left(0\right)}{{\Phi}_{1} = {500\,\mathrm{m}\mathrm{T}}\cdot{0.00283\,\mathrm{m}^{2}}\cdot\cos\left(0\right)}{{\Phi}_{1} = 1.41\,\mathrm{m}\mathrm{Wb}}
+\pbstep{The field rises steadily, so the flux changes at a constant rate.}{\frac{\mathrm{d}\Phi}{\mathrm{d}t} = \frac{\Phi_1 - \Phi_0}{\Delta t}}{\frac{\mathrm{d}\Phi}{\mathrm{d}t} = \frac{{1.41\,\mathrm{m}\mathrm{Wb}}-{0\,\mathrm{Wb}}}{{100\,\mathrm{m}\mathrm{s}}}}{\frac{\mathrm{d}\Phi}{\mathrm{d}t} = 14.1\,\mathrm{m}\mathrm{Wb/s}}
+\pbstep{Faraday's law for the N turns in series. (\eqr{faraday-coil})}{\mathcal{E} = -{N}\cdot{\frac{\mathrm{d}\Phi}{\mathrm{d}t}}}{\mathcal{E} = -{200}\cdot{14.1\,\mathrm{m}\mathrm{Wb/s}}}{\mathcal{E} = -2.83\,\mathrm{V}}
+\pbstep{The EMF drives the current around the coil through its own resistance. (\eqr{ohm-law})}{i = \frac{{\mathcal{E}}}{{R}}}{i = \frac{\left(-2.83\,\mathrm{V}\right)}{{4\,\Omega}}}{i = -707\,\mathrm{m}\mathrm{A}}
+\pbstep{Power turned into heat in the coil. (\eqr{joule-power})}{p = {R}\cdot{{i}}^{2}}{p = {4\,\Omega}\cdot{\left(-707\,\mathrm{m}\mathrm{A}\right)}^{2}}{p = 2\,\mathrm{W}}
+\pbstep{The power is constant during the ramp. (\eqr{energy-constant-power})}{W = {p}\cdot{\Delta t}}{W = {2\,\mathrm{W}}\cdot{100\,\mathrm{m}\mathrm{s}}}{W = 200\,\mathrm{m}\mathrm{J}}
+\pbcheck{Sign: the EMF and the current come out negative. By Lenz, the current flows so that its own field opposes the rise of B.}
+\pbcheck{Units: T·m²/s = Wb/s = V, and V/Ω = A.}
+\pbcheck{Order of magnitude: a few volts from a hand-sized coil and a field of the order of a strong magnet, which is plausible.}
+\pbwhatif{Tilt the coil by an angle θ: the flux becomes BA cos θ, so the EMF scales with cos θ and vanishes when the field lies in the plane of the coil.}
+\end{workedexample}

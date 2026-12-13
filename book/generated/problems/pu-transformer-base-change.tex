@@ -1,0 +1,16 @@
+% Generated from content/problems/pu-transformer-base-change.yaml. Do not edit.
+\begin{workedexample}{A transformer on the network's base}\label{pb:pu-transformer-base-change}
+\figinline{fig-transformer-equivalent}
+A $S_{\mathrm{b},\mathrm{old}} = 250\,\mathrm{MVA}$ step-up transformer has a short-circuit impedance of $Z_{\mathrm{pu},\mathrm{old}} = 12\,\%$ on its own rating. The study of the $U_\mathrm{b} = 400\,\mathrm{kV}$ network it feeds uses a base power of $S_{\mathrm{b},\mathrm{new}} = 100\,\mathrm{MVA}$. Put the impedance on the network's base, then find it in ohms on the 400 kV side.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the impedance in per unit on the 100 MVA base.
+\item[(b)] Find the base impedance of the 400 kV network.
+\item[(c)] Find the impedance in ohms.
+\end{enumerate}
+\solution
+\pbstep{Same voltage base, new power base. (\eqr{per-unit-base-change})}{Z_{\mathrm{pu},\mathrm{new}} = \frac{{Z_{\mathrm{pu},\mathrm{old}}}\cdot\left({\frac{{U_\mathrm{b}}}{{U_\mathrm{b}}}}\right)^{2}\cdot{S_{\mathrm{b},\mathrm{new}}}}{{S_{\mathrm{b},\mathrm{old}}}}}{Z_{\mathrm{pu},\mathrm{new}} = \frac{{0.12}\cdot\left({\frac{{400\,\mathrm{k}\mathrm{V}}}{{400\,\mathrm{k}\mathrm{V}}}}\right)^{2}\cdot{1\times10^{8}\,\mathrm{VA}}}{{2.5\times10^{8}\,\mathrm{VA}}}}{Z_{\mathrm{pu},\mathrm{new}} = 0.048}
+\pbstep{Base impedance of the 400 kV zone. (\eqr{base-impedance})}{Z_\mathrm{b} = \frac{{{U_\mathrm{b}}}^{2}}{{S_{\mathrm{b},\mathrm{new}}}}}{Z_\mathrm{b} = \frac{{{400\,\mathrm{k}\mathrm{V}}}^{2}}{{1\times10^{8}\,\mathrm{VA}}}}{Z_\mathrm{b} = 1.6\,\mathrm{k}\Omega}
+\pbstep{Back to ohms. (\eqr{per-unit-impedance})}{Z = {Z_{\mathrm{pu},\mathrm{new}}}\cdot{Z_\mathrm{b}}}{Z = {0.048}\cdot{1.6\,\mathrm{k}\Omega}}{Z = 76.8\,\Omega}
+\pbcheck{4.8 \% on 100 MVA, 1600 Ω of base impedance, so about 77 Ω. The same 77 Ω comes out of 12 \% times the transformer's own base impedance, (400 kV)² / 250 MVA = 640 Ω.}
+\pbcheck{A 400 kV line of 0.3 Ω/km has about 0.019 \% per km on this base: the transformer weighs as much as 250 km of line.}
+\end{workedexample}

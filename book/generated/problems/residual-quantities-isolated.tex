@@ -1,0 +1,20 @@
+% Generated from content/problems/residual-quantities-isolated.yaml. Do not edit.
+\begin{workedexample}{The residual current and voltage of a resistive earth fault in an isolated network}\label{pb:residual-quantities-isolated}
+\figinline{fig-holmgreen-core-balance}
+A $U_\mathrm{L} = 20\,\mathrm{kV}$ network has an isolated neutral and a capacitance of ${C}_{0} = 15\,\mu\mathrm{F}$ per phase to earth, all lines and cables together. Seen from the fault, the positive- and negative-sequence reactances are ${X}_{1} = 1.2\,\Omega$ each. A tree touches phase a, with a fault resistance of ${R}_{\mathrm{f}} = 500\,\Omega$. Find the residual voltage 3U\_0 that an open-delta winding would give, and the residual current 3I\_0 at the fault.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the phase-to-neutral voltage before the fault.
+\item[(b)] Find the residual voltage U\_0 (one third of the open-delta voltage).
+\item[(c)] Find the open-delta voltage 3U\_0.
+\item[(d)] Find the residual current 3I\_0 at the fault, equal to the fault current.
+\end{enumerate}
+\solution
+\pbstep{Phase voltage from the line voltage. (\eqr{line-voltage-star})}{U = \frac{{U_\mathrm{L}}}{\sqrt{3}}}{U = \frac{{20\,\mathrm{k}\mathrm{V}}}{\sqrt{3}}}{U = 11.5\,\mathrm{k}\mathrm{V}}
+\pbstep{The residual voltage with the fault resistance, from the voltage divider of the zero-sequence network. (\eqr{isolated-neutral-residual-voltage})}{{U}_{0} = \frac{{U}\cdot\frac{1}{{\omega}\cdot{{C}_{0}}}}{\sqrt{\left({\frac{1}{{\omega}\cdot{{C}_{0}}}}\right)^{2}+{\left(3\cdot{{R}_{\mathrm{f}}}\right)}^{2}}}}{{U}_{0} = \frac{{11.5\,\mathrm{k}\mathrm{V}}\cdot\frac{1}{{314\,\mathrm{rad}/\mathrm{s}}\cdot{15\,\mu \mathrm{F}}}}{\sqrt{\left({\frac{1}{{314\,\mathrm{rad}/\mathrm{s}}\cdot{15\,\mu \mathrm{F}}}}\right)^{2}+{\left(3\cdot{500\,\Omega}\right)}^{2}}}}{{U}_{0} = 1.62\,\mathrm{k}\mathrm{V}}
+\pbstep{The open-delta winding adds the three phase voltages, that is, three times the zero-sequence voltage (the definition of the residual voltage).}{{U}_{\mathrm{res}} = 3U_0 = U_a + U_b + U_c}{{U}_{\mathrm{res}} = 3\cdot{1.62\,\mathrm{k}\mathrm{V}}}{{U}_{\mathrm{res}} = 4.85\,\mathrm{k}\mathrm{V}}
+\pbstep{The capacitive reactance of one phase to earth. (\eqr{capacitive-reactance})}{X_C = \frac{1}{{\omega}\cdot{{C}_{0}}}}{X_C = \frac{1}{{314\,\mathrm{rad}/\mathrm{s}}\cdot{15\,\mu \mathrm{F}}}}{X_C = 212\,\Omega}
+\pbstep{In the zero-sequence network the capacitance is a negative reactance.}{{X}_{0} = X_0 = -X_C}{{X}_{0} = -{212\,\Omega}}{{X}_{0} = -212\,\Omega}
+\pbstep{The three sequence networks in series, with 3 R\_f; the residual current is the fault current. (\eqr{slg-fault-current-rf})}{{I}_{\mathrm{f}} = \frac{3\cdot{U}}{\sqrt{{\left({{X}_{1}}+{{X}_{1}}+{{X}_{0}}\right)}^{2}+{\left(3\cdot{{R}_{\mathrm{f}}}\right)}^{2}}}}{{I}_{\mathrm{f}} = \frac{3\cdot{11.5\,\mathrm{k}\mathrm{V}}}{\sqrt{{\left({1.2\,\Omega}+{1.2\,\Omega}+\left(-212\,\Omega\right)\right)}^{2}+{\left(3\cdot{500\,\Omega}\right)}^{2}}}}{{I}_{\mathrm{f}} = 22.9\,\mathrm{A}}
+\pbcheck{About 11.5 kV, 1.62 kV, 4.85 kV and 22.9 A. The residual voltage is 14 \% of the phase voltage, against 100 \% for a solid fault, and the residual current is 14 \% of the 163 A of the solid fault.}
+\pbcheck{Both fall in the same proportion with the fault resistance, which is why a residual-voltage threshold and a residual-current threshold set the largest fault resistance that the protection can detect.}
+\end{workedexample}

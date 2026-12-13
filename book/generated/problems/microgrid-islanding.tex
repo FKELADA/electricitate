@@ -1,0 +1,19 @@
+% Generated from content/problems/microgrid-islanding.yaml. Do not edit.
+\begin{workedexample}{The first second of an island}\label{pb:microgrid-islanding}
+\figinline{fig-microgrid-oneline}
+A microgrid imports ${\Delta P}_{\mathrm{imp}} = 200\,\mathrm{kW}$ from the main grid when its point of common coupling (PCC) opens. The grid-forming units that remain have a total rating of $S = 1.2\,\mathrm{MVA}$ and share a droop of $R_\mathrm{p} = 4\,\%$, with a power-measurement filter of ${\omega}_{\mathrm{f}} = 5\,\mathrm{rad}/\mathrm{s}$. On a $f = 50\,\mathrm{Hz}$ system, what inertia constant does that filter amount to? How fast does the frequency fall in the first instants? Where does it settle once the droop has taken the missing power? How long before it has fallen by ${\Delta f}_{\mathrm{lim}} = -1\,\mathrm{Hz}$ if nothing acted?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the equivalent inertia constant of the filtered droop.
+\item[(b)] Find the initial rate of change of frequency.
+\item[(c)] Find the settled frequency deviation.
+\item[(d)] Find the time to fall by the given amount at the initial rate.
+\end{enumerate}
+\solution
+\pbstep{The filter of the droop is its inertia. (\eqr{virtual-inertia-droop})}{H = \frac{1}{2\cdot{R_\mathrm{p}}\cdot{{\omega}_{\mathrm{f}}}}}{H = \frac{1}{2\cdot{0.04}\cdot{5\,\mathrm{rad}/\mathrm{s}}}}{H = 2.5\,\mathrm{s}}
+\pbstep{Opening the PCC removes the imported power from the supply, a deficit.}{\Delta P = \Delta P = -P_\mathrm{imp}}{\Delta P = -{200\,\mathrm{k}\mathrm{W}}}{\Delta P = -200\,\mathrm{k}\mathrm{W}}
+\pbstep{The swing equation of the island, in the first instants. (\eqr{rocof})}{\frac{\mathrm{d}f}{\mathrm{d}t} = \frac{{f}\cdot{\Delta P}}{2\cdot{H}\cdot{S}}}{\frac{\mathrm{d}f}{\mathrm{d}t} = \frac{{50\,\mathrm{Hz}}\cdot\left(-200\,\mathrm{k}\mathrm{W}\right)}{2\cdot{2.5\,\mathrm{s}}\cdot{1.2\times10^{6}\,\mathrm{VA}}}}{\frac{\mathrm{d}f}{\mathrm{d}t} = -1.67\,\mathrm{Hz}/\mathrm{s}}
+\pbstep{The units must raise their output by the imported power; the rating is the same number in watts.}{{P}_{\mathrm{n}} = P_\mathrm{n} = S}{{P}_{\mathrm{n}} = {1.2\times10^{6}\,\mathrm{VA}}}{{P}_{\mathrm{n}} = 1.2\,\mathrm{M}\mathrm{W}}
+\pbstep{Once the droop has acted, the frequency has moved by the share of the rating that the units took over. (\eqr{governor-droop})}{{\Delta f}_{\mathrm{ss}} = \frac{-{R_\mathrm{p}}\cdot{f}\cdot{{\Delta P}_{\mathrm{imp}}}}{{{P}_{\mathrm{n}}}}}{{\Delta f}_{\mathrm{ss}} = \frac{-{0.04}\cdot{50\,\mathrm{Hz}}\cdot{200\,\mathrm{k}\mathrm{W}}}{{1.2\,\mathrm{M}\mathrm{W}}}}{{\Delta f}_{\mathrm{ss}} = -333\,\mathrm{m}\mathrm{Hz}}
+\pbstep{A uniform ramp at the initial rate.}{{t}_{\mathrm{lim}} = \Delta t = \Delta f_\mathrm{lim} / (\mathrm{d}f/\mathrm{d}t)}{{t}_{\mathrm{lim}} = \frac{\left(-1\,\mathrm{Hz}\right)}{\left(-1.67\,\mathrm{Hz}/\mathrm{s}\right)}}{{t}_{\mathrm{lim}} = 600\,\mathrm{m}\mathrm{s}}
+\pbcheck{H = 2.5 s, about -1.7 Hz/s, a settled deviation of about -0.33 Hz, and 0.6 s to reach -1 Hz at the initial rate. A fall of 1.7 Hz/s is above the 1 to 2 Hz/s that many RoCoF relays tolerate: the units must take over in a few tenths of a second, or the island will trip. The settled value, a third of a hertz, is gentle by comparison; the first second is the hard part.}
+\end{workedexample}

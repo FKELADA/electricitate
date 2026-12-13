@@ -1,0 +1,12 @@
+% Generated from content/problems/data-centre-energy.yaml. Do not edit.
+\begin{workedexample}{The energy of an AI campus}\label{pb:data-centre-energy}
+A data-centre campus is planned with ${P}_{\mathrm{IT}} = 300\,\mathrm{MW}$ of IT equipment (servers, accelerators, storage and network), and its designers expect a power usage effectiveness of $\mathrm{PUE} = 1.2$. What power must the grid deliver, and how much energy does the campus use in a year of $t = 8760\,\mathrm{h}$ if it runs at that power all the time?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the power drawn from the grid.
+\item[(b)] Find the energy used in a year.
+\end{enumerate}
+\solution
+\pbstep{The PUE is the ratio of the facility's power to the IT power. (\eqr{power-usage-effectiveness})}{{P}_{\mathrm{fac}} = {\mathrm{PUE}}\cdot{{P}_{\mathrm{IT}}}}{{P}_{\mathrm{fac}} = {1.2}\cdot{300\,\mathrm{M}\mathrm{W}}}{{P}_{\mathrm{fac}} = 360\,\mathrm{M}\mathrm{W}}
+\pbstep{At constant power the energy is the power times the time. (\eqr{energy-constant-power})}{W = {{P}_{\mathrm{fac}}}\cdot{t}}{W = {360\,\mathrm{M}\mathrm{W}}\cdot{31.5\,\mathrm{M}\mathrm{s}}}{W = 11400000\,\mathrm{G}\mathrm{J}}
+\pbcheck{About 360 MW and 3.2 TW h, some 3 \% of a country using 30 TW h a year: one campus is the size of a large power plant. Real campuses run below full power on average, so the yearly energy is lower; the grid connection must still be sized for the peak.}
+\end{workedexample}

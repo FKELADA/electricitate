@@ -1,0 +1,17 @@
+% Generated from content/problems/kettle-joule.yaml. Do not edit.
+\begin{workedexample}{Boiling water with Joule heating}\label{pb:kettle-joule}
+An electric kettle rated $p = 2\,\mathrm{k}\mathrm{W}$ on a $u = 230\,\mathrm{V}$ supply (an RMS value, which heats a resistor exactly as a DC voltage of the same value would) holds $m = 1\,\mathrm{kg}$ of water with a specific heat capacity of $c_p = 4190\,\mathrm{J}/\mathrm{(kg}\mathrm{K)}$. How much energy and time does it take to raise the water by $\Delta T = 80\,\mathrm{K}$, ignoring losses? What current does the kettle draw, and what is the resistance of its element?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the energy needed.
+\item[(b)] Find the heating time.
+\item[(c)] Find the current drawn.
+\item[(d)] Find the resistance of the heating element.
+\end{enumerate}
+\solution
+\pbstep{Heat needed to warm the water. (\eqr{sensible-heat})}{W = {m}\cdot{c_p}\cdot{\Delta T}}{W = {1\,\mathrm{kg}}\cdot{4190\,\mathrm{J}/\mathrm{(kg}\mathrm{K)}}\cdot{80\,\mathrm{K}}}{W = 335\,\mathrm{k}\mathrm{J}}
+\pbstep{At constant power, energy is power times time. (\eqr{energy-constant-power})}{t = \frac{{W}}{{p}}}{t = \frac{{335\,\mathrm{k}\mathrm{J}}}{{2\,\mathrm{k}\mathrm{W}}}}{t = 167\,\mathrm{s}}
+\pbstep{The power of a component is voltage times current. (\eqr{electric-power})}{i = \frac{{p}}{{u}}}{i = \frac{{2\,\mathrm{k}\mathrm{W}}}{{230\,\mathrm{V}}}}{i = 8.7\,\mathrm{A}}
+\pbstep{Ohm's law for the element. (\eqr{ohm-law})}{R = \frac{{u}}{{i}}}{R = \frac{{230\,\mathrm{V}}}{{8.7\,\mathrm{A}}}}{R = 26.5\,\Omega}
+\pbcheck{About three minutes for a litre: what kettles actually do. A real kettle also heats itself and loses a little heat, so it takes slightly longer.}
+\pbcheck{The same heat could come from lifting 1 kg by 34 km and letting it fall: the mechanical equivalent of heat that Joule measured.}
+\end{workedexample}

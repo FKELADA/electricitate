@@ -1,0 +1,19 @@
+% Generated from content/problems/wscc9-line-flow.yaml. Do not edit.
+\begin{workedexample}{Checking a line of the WSCC 9-bus system by hand}\label{pb:wscc9-line-flow}
+Solve the WSCC 9-bus system in the lab with each algorithm, then check line 7–8 by hand. The network is at $U_\mathrm{b} = 230\,\mathrm{kV}$ on a base of $S_\mathrm{b} = 100\,\mathrm{MVA}$; the line has a reactance of $Z_\mathrm{pu} = 7.2\,\%$ (its resistance and charging are small). The AC power flow gives phase voltages of ${U}_{7} = 136.2\,\mathrm{kV}$ at bus 7 and ${U}_{8} = 134.9\,\mathrm{kV}$ at bus 8, with bus 7 leading by $\delta = 2.992\,^\circ$. The DC power flow puts the same angle difference at ${\delta}_{\mathrm{DC}} = 3.135\,^\circ$. Compute the line's flow from the AC solution, then with the DC approximation on each set of angles, and compare with the 76.4 MW of the full AC calculation.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the line's reactance in ohms.
+\item[(b)] Find the flow from the AC voltages, resistance neglected.
+\item[(c)] Find the DC estimate with the AC angle difference and nominal voltages.
+\item[(d)] Find the DC estimate with the DC power flow's own angles.
+\end{enumerate}
+\solution
+\pbstep{Base impedance of the 230 kV network. (\eqr{base-impedance})}{Z_\mathrm{b} = \frac{{{U_\mathrm{b}}}^{2}}{{S_\mathrm{b}}}}{Z_\mathrm{b} = \frac{{{230\,\mathrm{k}\mathrm{V}}}^{2}}{{1\times10^{8}\,\mathrm{VA}}}}{Z_\mathrm{b} = 529\,\Omega}
+\pbstep{The reactance in ohms. (\eqr{per-unit-impedance})}{Z = {Z_\mathrm{pu}}\cdot{Z_\mathrm{b}}}{Z = {0.072}\cdot{529\,\Omega}}{Z = 38.1\,\Omega}
+\pbstep{The flow through the reactance with the actual magnitudes and angle. (\eqr{power-transfer})}{{P}_{\mathrm{AC}} = \frac{3\cdot{{U}_{7}}\cdot{{U}_{8}}\cdot\sin\left({\delta}\right)}{{Z}}}{{P}_{\mathrm{AC}} = \frac{3\cdot{136\,\mathrm{k}\mathrm{V}}\cdot{135\,\mathrm{k}\mathrm{V}}\cdot\sin\left({0.0522\,\mathrm{rad}}\right)}{{38.1\,\Omega}}}{{P}_{\mathrm{AC}} = 75.5\,\mathrm{M}\mathrm{W}}
+\pbstep{The nominal phase voltage that the DC approximation assumes everywhere. (\eqr{line-voltage-star})}{{U}_{\mathrm{n}} = \frac{{U_\mathrm{b}}}{\sqrt{3}}}{{U}_{\mathrm{n}} = \frac{{230\,\mathrm{k}\mathrm{V}}}{\sqrt{3}}}{{U}_{\mathrm{n}} = 133\,\mathrm{k}\mathrm{V}}
+\pbstep{The DC formula on the AC angle difference. (\eqr{dc-power-flow})}{{P}_{\mathrm{DC1}} = \frac{3\cdot{{{U}_{\mathrm{n}}}}^{2}\cdot{\delta}}{{Z}}}{{P}_{\mathrm{DC1}} = \frac{3\cdot{{133\,\mathrm{k}\mathrm{V}}}^{2}\cdot{0.0522\,\mathrm{rad}}}{{38.1\,\Omega}}}{{P}_{\mathrm{DC1}} = 72.5\,\mathrm{M}\mathrm{W}}
+\pbstep{The DC formula on the DC power flow's angles. (\eqr{dc-power-flow})}{{P}_{\mathrm{DC2}} = \frac{3\cdot{{{U}_{\mathrm{n}}}}^{2}\cdot{{\delta}_{\mathrm{DC}}}}{{Z}}}{{P}_{\mathrm{DC2}} = \frac{3\cdot{{133\,\mathrm{k}\mathrm{V}}}^{2}\cdot{0.0547\,\mathrm{rad}}}{{38.1\,\Omega}}}{{P}_{\mathrm{DC2}} = 76\,\mathrm{M}\mathrm{W}}
+\pbcheck{About 38.1 Ω, then 75.6 MW, 72.5 MW and 76.0 MW, against 76.4 MW for the full AC calculation (which also counts the resistance and the line charging).}
+\pbcheck{The DC approximation errs twice, and the errors partly cancel: it ignores the voltages above 1 per unit (−4 \%), and its own angles come out a little larger because it ignores the losses and reactive power. That is why its flows are good to a few percent, and why it is trusted for flows but never for voltages.}
+\end{workedexample}

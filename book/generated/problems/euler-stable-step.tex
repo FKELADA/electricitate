@@ -1,0 +1,14 @@
+% Generated from content/problems/euler-stable-step.yaml. Do not edit.
+\begin{workedexample}{How long a step can forward Euler take?}\label{pb:euler-stable-step}
+\figinline{fig-euler-vs-trapezoid}
+A reactor of inductance $L = 200\,\mathrm{m}\mathrm{H}$ and resistance $R = 10\,\Omega$ carries a current, then is disconnected from its source and closed on itself, so that its current decays freely. You simulate the decay with forward Euler. What is the time constant of the circuit, and what is the largest time step for which the numerical current also decays?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the time constant of the circuit.
+\item[(b)] Find the largest stable step of forward Euler.
+\end{enumerate}
+\solution
+\pbstep{Time constant of the series RL circuit. (\eqr{rl-time-constant})}{\tau = \frac{{L}}{{R}}}{\tau = \frac{{200\,\mathrm{m}\mathrm{H}}}{{10\,\Omega}}}{\tau = 20\,\mathrm{m}\mathrm{s}}
+\pbstep{Stability limit of forward Euler on a first-order decay. (\eqr{euler-stability-limit})}{h_\mathrm{max} = 2\cdot{\tau}}{h_\mathrm{max} = 2\cdot{20\,\mathrm{m}\mathrm{s}}}{h_\mathrm{max} = 40\,\mathrm{m}\mathrm{s}}
+\pbcheck{With L = 0.2 H and R = 10 Ω: τ = 20 ms and h\_max = 40 ms. A trapezoidal step of 40 ms would still be stable; in practice, though, one chooses a step of a fraction of the shortest time constant for accuracy, not only for stability.}
+\pbcheck{Units: H/Ω = s.}
+\end{workedexample}

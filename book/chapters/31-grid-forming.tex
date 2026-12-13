@@ -1,0 +1,296 @@
+\chapter{Following the grid or forming it}
+\label{chap:grid-forming}
+
+The previous chapter connected wind turbines, solar plants and batteries to the grid through converters, and left one question aside: what does a converter do, electrically, once it is connected? Its answer decides whether it leans on the grid or helps to hold it up. There are two answers. A converter can follow a voltage that someone else provides, or it can make the voltage itself. This chapter describes both, starts with the one that is nearly everywhere, and then turns to the one that a grid with few synchronous machines will need. It ends with microgrids, the small networks where grid-forming converters and batteries already run a whole system.
+
+\section{Two ways to connect a converter}
+
+A converter that links a solar farm, a battery or a wind turbine to the grid has to decide what it is, seen from the grid. There are two possibilities.
+
+A \emph{grid-following} converter behaves as a controlled current source. It measures the voltage at its terminals, finds its phase with a phase-locked loop, and injects a current at the right angle to that voltage. It needs a voltage to follow.
+
+A \emph{grid-forming} converter behaves as a voltage source behind an impedance. It makes its own voltage, with its own frequency and angle, and lets the current be whatever the network demands. This is what a synchronous generator does (\cref{chap:synchronous-machine}), and it is why the old grid worked without anyone having to write the idea down.
+
+\fig{fig-gfl-gfm}
+
+Almost every converter on the grid today is grid-following. It was the simpler choice, and when converters were a few percent of the generation it was a sound one: the synchronous machines supplied the voltage, the frequency and the strength, and the converters injected their power on top. When converters supply most of the energy at some hours, someone has to provide the voltage reference, and a current source cannot. Grid-forming control is the answer studied since the 2000s and written into grid codes since the early 2020s.
+
+\subsection{Two equivalent circuits}
+
+During a transient, a grid-following converter keeps its current phasor: seen from the grid it is a Norton equivalent. A grid-forming converter keeps its voltage phasor: a Thévenin equivalent. In steady state, with the controls settled, both can be drawn either way.
+
+\fig{thesis-gfl-gfm-sources}
+
+The comparison below comes from the thesis of F.~Kelada. It puts the difference in one line: the grid-following converter assumes a stiff AC side, a voltage to follow; the grid-forming one assumes a stiff DC side, energy to draw on. Each mode is only as good as the assumption it rests on.
+
+\fig{thesis-gfl-vs-gfm-table}
+
+The table below sets the two side by side.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.4cm}LL@{}}
+\toprule
+ & Grid-following & Grid-forming \\
+\midrule
+Seen from the grid & Current source (Norton) & Voltage source (Thévenin) \\
+Angle from & A PLL measuring the grid voltage & A power or energy balance (droop, VSM, dVOC, matching) \\
+First reaction to a frequency change & None until measured, then by control (tens to hundreds of milliseconds) & Immediate, through the angle, as a rotor \\
+Weak grid (low \sym{shortCircuitRatio}) & Loops interact with the grid impedance; studies needed below about 3 & Supports the voltage; works at lower ratios, with its own slow interactions \\
+Fault current & Clipped near rated current, easy to control & Limited by a virtual impedance or a current limiter; resynchronisation to manage \\
+Inertia & Only synthetic, after measurement & Emulated, with an inertia set by the control law (derived later in this chapter), if energy is available behind the DC link \\
+Black start, islands & No & Yes \\
+Maturity & Decades, everywhere & Growing quickly; first large plants since about 2020 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Strength and inertia}
+
+The short-circuit ratio, \sym{shortCircuitRatio}, summarises how stiff the grid is at the point of connection: it compares the short-circuit power available there with the rated power of the plant. It is defined formally in \cref{chap:converter-stability}. A grid-following converter connected where the ratio is low can be driven into instability by its own phase-locked loop. A grid-forming one contributes to the stiffness instead of drawing on it.
+
+Inertia is the second difference. After a loss of generation, the first seconds are governed by the rate-of-change-of-frequency relation, \eqr{rocof}. A grid-forming converter responds in its first milliseconds to the change of its angle, and gives or takes power in proportion to the rate of change. A grid-following converter with a \emph{synthetic inertia} function measures the frequency first, then reacts. Both need energy: a battery has plenty, a solar plant only the margin it keeps below its available power.
+
+\section{The grid-following converter}
+
+\subsection{A current source with a borrowed clock}
+
+A grid-following (GFL) converter decides how much current to inject and at what angle to the grid voltage, and lets the grid decide the voltage. To place its current it needs to know, at every instant, where the grid's voltage is in its cycle. It reads that from the grid itself, with a \emph{phase-locked loop} (PLL), and follows it. Hence the name.
+
+When the first wind farms and solar plants were connected, in the 1990s and 2000s, they were a few percent of the generation. The synchronous machines held the voltage and the frequency, and what the grid wanted from the newcomers was simple: inject the available power, stay connected, do not disturb. A current-controlled converter does exactly that, with precise and fast control of its active and reactive power and a natural protection of its own semiconductors, since it limits its current by construction. The technique came from motor drives, where vector control had already been perfected. \todo{check: vector (field-oriented) control of drives, Blaschke 1971--1972, widespread in the 1980s} Today the overwhelming majority of the converters on the grid, by number and by power, are grid-following. \todo{check: share of grid-following among installed inverter-based resources, ESIG 2022 / NERC}
+
+The question came with scale. A converter that follows needs something to follow. When converters supply most of the power at some hours, or sit at the end of a long line where the grid is weak, the voltage they follow starts to move under their own current, and the loop that tracks it can become unstable. That is the origin of the weak-grid problems described below and in \cref{chap:converter-stability}, and the reason for grid-forming control.
+
+\subsection{Three blocks}
+
+The control of a GFL converter, drawn below from the thesis, has three parts working in the rotating frame of the Park transform (\cref{chap:three-phase-tools}): a synchronisation unit (the PLL) that gives the angle $\theta$ of the frame, a fast inner current loop, and slower outer loops that produce the current references.
+
+\fig{thesis-gfl-control}
+
+\subsection{Power in the dq frame}
+
+In a frame turning with the grid voltage, the three phase quantities become constants in steady state. The active power is then a simple sum of products:
+
+\derive{dq-active-power}
+
+and the reactive power is the cross term:
+
+\derive{dq-reactive-power}
+
+If the d axis is aligned with the voltage, so that $u_q = 0$, the active power depends only on $i_d$ and the reactive power only on $i_q$. These are two independent knobs. Keeping $u_q$ at zero is the PLL's job.
+
+\fig{dq-frame}
+
+\problem{gfl-current-references}
+
+\subsection{The phase-locked loop}
+
+The PLL transforms the measured voltage into the dq frame at its own angle. If its angle lags the grid's, the voltage appears with a positive q component. A PI controller (the \emph{loop filter}) turns that into a frequency correction, and an integrator (the \emph{oscillator}) turns the frequency into the angle. At lock, $u_q = 0$, the PLL turns at the grid's frequency and its angle is the grid's phase. The PLL also gives the frequency measurement used by the plant's frequency functions.
+
+\fig{thesis-srf-pll}
+
+\begin{derivation}[The PLL as a second-order loop]
+For small angle errors, $u_q \approx \hat{u}\,(\theta_\mathrm{g} - \theta_\mathrm{PLL})$, where $\hat{u}$ is the voltage amplitude. With a PI loop filter $K_\mathrm{p} + K_\mathrm{i}/s$ and the integrator $1/s$, the closed loop from the grid's angle to the PLL's is
+\[
+  \frac{\theta_\mathrm{PLL}}{\theta_\mathrm{g}} = \frac{\hat{u}K_\mathrm{p}\,s + \hat{u}K_\mathrm{i}}{s^2 + \hat{u}K_\mathrm{p}\,s + \hat{u}K_\mathrm{i}},
+\]
+a second-order system with natural frequency $\omega_\mathrm{n} = \sqrt{\hat{u}K_\mathrm{i}}$ and damping ratio $\zeta = \tfrac{1}{2}K_\mathrm{p}\sqrt{\hat{u}/K_\mathrm{i}}$, as for the RLC circuit of \cref{chap:circuits}. The gains are chosen for a bandwidth of a few hertz to a few tens of hertz and $\zeta \approx 0.7$. The amplitude $\hat{u}$ appears in the gains: when the voltage sags, the PLL slows down.
+\end{derivation}
+
+\subsection{The inner current loop and the outer loops}
+
+The current through the converter's filter inductance obeys, in the dq frame, two first-order equations coupled by terms $\omega L_\mathrm{f} i$, which come from the rotation of the frame. The current controller cancels the coupling, feeds the measured grid voltage forward, and leaves a PI controller on each axis. Its bandwidth is high, typically several hundred hertz to a kilohertz, limited by the switching frequency and by the filter's resonance. \todo{check: typical inner current loop bandwidths of grid-connected VSCs, a few hundred Hz to about 1 kHz}
+
+\fig{thesis-gfl-current-loop}
+
+Above the current loop, the d-axis reference usually comes from a controller of the DC-link voltage. If the source (solar modules behind a boost stage, see \cref{chap:power-electronics}, or a wind turbine's generator-side converter) pushes more power into the DC link, its voltage rises and the controller raises $i_d$ to export it. The q-axis reference comes from a reactive-power set point, a power factor, or a voltage law $Q(U)$. Both references are clipped to keep the total current within the converter's rating; during a fault, grid codes usually ask for reactive current first. \todo{check: grid codes prioritise reactive current during faults (e.g. German VDE-AR-N 4120/4130, ENTSO-E RfG)}
+
+The design relies on a separation of time scales: each loop is much faster than the one above it, the current loop about ten times faster than the outer loops, with the PLL in between. As long as this holds, each loop can be tuned as if the faster ones were perfect. Many of the troubles described below are cases where the separation breaks down, usually because the grid itself adds a dynamic in the same range.
+
+\fig{thesis-dynamics-timescales}
+
+\subsection{Weak grids}
+
+Seen from the converter, the grid is a voltage source behind its Thévenin impedance, and its strength at the point of connection is measured by the short-circuit ratio. When the ratio is high, the converter's current hardly moves the voltage, and the PLL measures a steady phase. When it is low, the voltage at the terminals is in part the converter's own current times the grid impedance. The PLL then follows a phase that its own action moves, the outer loops see a plant whose gain depends on the operating point, and above a certain power the loops become unstable, often as an oscillation of a few hertz to a few tens of hertz.
+
+A slower PLL helps, at the price of slower tracking. Design rules typically ask for special studies below a short-circuit ratio of about 3, and many grid-following controls struggle below 1.5 to 2. \todo{check: SCR thresholds for grid-following stability, about 3 for ``weak'' and 1.5--2 as a practical limit, NERC Integrating IBRs into Low Short Circuit Strength Systems (2017)} \Cref{chap:converter-stability} returns to these instabilities.
+
+\subsection{Frequency support without inertia}
+
+A GFL plant does not react to a frequency change by itself: its current is set by its references. It can be made to help, as in the thesis's scheme below: read the frequency from the PLL, filter it, and outside a dead band add a reserve to the power set point. This is \emph{fast frequency response}, or, with a derivative term, \emph{synthetic inertia}. It can be fast, a few hundred milliseconds, but it always comes after a measurement, and a solar or wind plant can raise its output only if it was running below its available power. \todo{check: fast frequency response delivery times of a few hundred ms (e.g. Hornsdale, AEMO; ERCOT FFR within 0.5 s)}
+
+\fig{thesis-gfl-frequency-support}
+
+\section{The grid-forming converter}
+
+\subsection{A voltage source again}
+
+Seen from the grid, a grid-forming (GFM) converter sets the amplitude, frequency and angle of its own voltage and lets the network take the current it needs. That is what a synchronous machine does, and why for a century nobody needed a word for it. The word was needed when converters, which are grid-following by default, began to replace the machines.
+
+The idea first matured where there was no grid to follow: uninterruptible power supplies running in parallel, and microgrids. In the 1990s, droop control let several inverters share a load without communicating, as governors do. \todo{check: Chandorkar, Divan, Adapa, ``Control of parallel connected inverters in standalone AC supply systems'', IEEE Trans. Industry Applications, 1993} Around 2007 came the \emph{virtual synchronous machines} (the VISMA and the European VSYNC project) \todo{check: VISMA (Beck, Hesse, 2007) and VSYNC (EU FP6, 2007)}, and in 2011 Zhong and Weiss's \emph{synchronverter}, which runs a full machine model in the controller. Virtual oscillator control, and its dispatchable version (dVOC) with a rigorous stability proof, followed in the late 2010s, and so did \emph{matching control}, which ties the frequency to the DC-link voltage. \todo{check: dVOC (Colombino, Groß, Brouillon, Dörfler, IEEE TAC 2019; Seo et al. 2019); matching control (Arghir, Jouini, Dörfler, Automatica 2018)}
+
+Since the early 2020s grid operators have written grid-forming requirements: the Great Britain grid code (GC0137) and its stability market, Australian specifications, and ENTSO-E's work on a European requirement. \todo{check: GB GC0137 approved 2022; AEMO Voluntary Specification for Grid-forming Inverters (2023); ENTSO-E grid-forming capability report and the revision of the RfG network code} Large batteries in grid-forming mode were among the first to show it at scale, in Australia and Great Britain. \todo{check: Hornsdale Power Reserve grid-forming upgrade and its inertia services (AEMO, 2022--2023); Blackhillock (GB) 2024--2025}
+
+\subsection{The structure}
+
+The power stage is the same as that of a grid-following converter, and so are most of the control blocks. What changes is where the angle comes from. The figure, from the thesis, shows the usual cascade: an outer \emph{power controller} that produces the angle and the voltage magnitude, an inner \emph{voltage loop} that holds the voltage across the filter capacitor at that reference, and an inner \emph{current loop}, identical to the grid-following one, under it. A grid-angle measurement is optional; the converter can start and run without it.
+
+\fig{thesis-gfm-control}
+
+\subsection{Droop}
+
+The simplest law, and the oldest, lowers the frequency as the delivered power rises, exactly like a governor, \eqr{governor-droop}, with the roles reversed: the converter chooses its frequency from its power instead of measuring a speed. The voltage magnitude falls with the reactive power in the same way. The power measurement passes a low-pass filter, which gives:
+
+\derive{droop-low-pass}
+
+\fig{thesis-gfm-droop}
+
+\subsection{The virtual synchronous machine}
+
+Here the controller integrates a swing equation (\cref{chap:synchronous-machine}) with a chosen inertia $J$ and damping $D_\mathrm{p}$, and an excitation law for the voltage. In the synchronverter the internal EMF is computed as in a round-rotor machine; in the dq frame it reduces to a d-axis voltage reference. The converter then swings against the grid like a machine, with an inertia that is a parameter, not a mass.
+
+\fig{thesis-synchronverter}
+
+\subsection{Dispatchable virtual oscillator control}
+
+dVOC makes each converter a nonlinear oscillator that synchronises with the others through the network, much as coupled pendulum clocks do. Its stability can be proved for networks of such oscillators without assuming that the loops are separated in time. Written for inductive lines and near the operating point, its frequency follows the power error normalised by the squared voltage: a droop again, with a gain $\eta$.
+
+\fig{thesis-dvoc}
+
+\subsection{Matching control}
+
+In a machine, a shortage of mechanical power slows the rotor, and the speed is the signal. In a converter, a shortage of power on the DC side makes the DC-link voltage sag. Matching control takes that voltage as the signal: the frequency is set in proportion to the DC voltage. The DC capacitor plays the role of the rotor, and the energy balance is respected by construction.
+
+\fig{thesis-matching-control}
+
+\subsection{One form for all four}
+
+The four laws look different, but once a measurement filter is placed where needed each can be rearranged into the form of a swing equation with damping: a coefficient times the rate of change of the frequency equals the power error minus a coefficient times the frequency deviation. This is the tuning framework proposed in the thesis and published by Kelada, Buire and HadjSaid (2023). Identifying the coefficients gives each law's equivalent inertia and damping. For the droop:
+
+\fig{thesis-gfm-equivalence}
+
+\derive{virtual-inertia-droop}
+
+\problem{gfm-droop-filter}
+
+The consequence is practical. A system operator can specify a \emph{response} (an inertia constant, a damping, a droop) and each manufacturer can meet it with its own control law: the droop's filter cut-off, the VSM's $J$, dVOC's $\eta$ and filter, matching control's gain $K_\theta$ are all fixed by the same two numbers. Simulated side by side in the thesis, the four controllers tuned this way gave nearly identical frequency and voltage responses to a load step. It also gives the droop a physical reading: its filter \emph{is} its inertia.
+
+\fig{fig-gfm-inertia-response}
+
+\subsection{The inner loops}
+
+The voltage loop holds the voltage across the filter capacitor; its references come from the outer law. The current loop under it is the same as in a grid-following converter. For the cascade to work, each loop must be about ten times faster than the one above, which is a design constraint, not a law of nature. The thesis shows that when the current loop of a grid-forming unit is made too slow, it can interact with the fast dynamics of the network and of the stator flux of nearby synchronous machines, producing high-frequency oscillations that a classic phasor (RMS) model cannot see. \Cref{chap:converter-stability} comes back to them.
+
+\subsection{Current limits}
+
+A semiconductor tolerates only a little over its rated current, typically 1.1 to 1.5 times and for a short time \todo{check: short-term overcurrent capability of grid converters about 1.1--1.5 pu}, where a machine gives five to ten times in a short circuit. A voltage source, by nature, lets the current be what the network demands, so something must give when a fault comes. The common solutions are a \emph{virtual impedance} that lowers the internal voltage as the current rises, a current limiter in the dq frame, or a temporary switch to current control.
+
+Each one breaks the pure voltage-source picture for the duration, and the unit must then resynchronise without losing its angle. As the thesis's comparison table notes, a grid-forming converter at its current or energy limit falls back to a grid-following behaviour.
+
+\subsection{Where does the energy come from?}
+
+A converter only passes on the energy at hand. Its own DC capacitor holds very little: its energy time constant, \eqr{dc-link-time-constant} of \cref{chap:power-electronics}, is a few milliseconds of rated power, against several seconds for a machine's rotor. Any inertia a grid-forming unit shows for longer than that must come from the source behind it: a battery (plenty), a wind turbine's rotor, a supercapacitor, or a solar plant run below its available power. Inertia from a converter is real, but not free.
+
+\section{Microgrids: grid-forming control running a whole system}
+
+\subsection{A grid in miniature}
+
+An island has always been a place where the large grid does not reach: a village in the mountains, an island in the sea, a mine, a ship, a hospital that must not go dark. Their power came from diesel sets, and the diesel sets set the frequency, as any synchronous machine does (\cref{chap:synchronous-machine}). What changed in the 2000s is the idea of a small network that is \emph{connected} most of the time and is able to \emph{leave}: a microgrid.
+
+The US Department of Energy's Microgrid Exchange Group describes a microgrid as a group of interconnected loads and distributed energy resources within clearly defined electrical boundaries, acting as a single controllable entity with respect to the grid, and able to connect to it and disconnect from it. \todo{check: DOE Microgrid Exchange Group definition, 2011 (and its 2012 update); paraphrased, wording to be checked} Two things are in the definition. The first is the \emph{boundary}: a point of common coupling (PCC), where the microgrid meets the main grid. The second is the \emph{control}: one entity. The IEEE has standardised the second. Its standard 2030.7 specifies the functions of a microgrid controller and 2030.8 how to test it, and 1547.4 is its guide for intentional islands. \todo{check: IEEE 2030.7-2017 (specification of microgrid controllers), IEEE 2030.8-2018 (testing), IEEE 1547.4-2011 (guide for distributed resource island systems)}
+
+The CERTS microgrid concept, from the Consortium for Electric Reliability Technology Solutions in the United States, proposed in the early 2000s that sources with fast inverter interfaces could share load by droop without a communication link, as generators do. \todo{check: CERTS microgrid concept, R. Lasseter, ``MicroGrids'', IEEE PES Winter Meeting, 2002} The control of parallel inverters had been worked out for uninterruptible power supplies a decade earlier, as described above. Field systems followed. The Greek island of Kythnos and the Danish island of Bornholm were early European test beds. \todo{check: Kythnos (EU MicroGrids project, 2000s), Bornholm (EcoGrid) as microgrid or island test beds} On Ta'u, in American Samoa, a solar-and-battery system with diesel as a reserve took over in 2016--2017: about \qty{1.4}{\mega\watt} of solar panels with about \qty{6}{\mega\watt\hour} of batteries. In Japan, the Sendai microgrid of a university campus is often cited for having kept supplying its loads in the 2011 earthquake. \todo{check: Sendai microgrid (Tohoku Fukushi University), 2011 Great East Japan earthquake}
+
+\fig{fig-microgrid-oneline}
+
+\subsection{Two modes and a transition}
+
+Grid-connected, the microgrid is a customer of the main grid. Voltage and frequency come from outside, and the units inside follow the grid and inject the power they are told to. Islanded, it is alone.
+
+If the transition to the island is \emph{planned} (maintenance, a storm warning), the controller ramps the import to zero and opens the PCC at nearly no power. If it is \emph{unplanned}, the PCC opens on a disturbance, the import disappears at once, and the first second decides whether the island survives. The reverse step, reconnection, must resynchronise: the island's frequency, voltage and angle have to match the grid's before the PCC closes.
+
+\subsection{The first second of an island}
+
+When the PCC opens, the island loses, or gains, whatever the PCC was carrying: a power $\Delta P$ that can be a large share of its rating. As in any grid, the first instants are governed by the rate-of-change-of-frequency relation, \eqr{rocof}. A small island has a small rated power and, if it is made of converters, a small inertia constant. Take a microgrid of \qty{1.2}{\mega\volt\ampere} that was importing \qty{200}{\kilo\watt}. The problem below finds a fall of about \qty{1.7}{\hertz\per\second} if the units show \qty{2.5}{\second} of inertia through their control.
+
+Anti-islanding and rate-of-change protection of the connected units sees such a rate as a sign that the grid is gone, and may then trip them. \todo{check: RoCoF relay settings of the order of 0.5 to 2 Hz/s in several grid codes} There are two cures. One is units that react to the angle at once, which is grid-forming control. The other is an energy store able to cover the missing power within milliseconds, which is a battery (\cref{chap:renewables-storage}).
+
+\problem{microgrid-islanding}
+
+\subsection{Who sets the frequency}
+
+In the island, one or several grid-forming units, usually batteries or diesel sets, set the voltage and the frequency, and the others follow. When there are several, they share the load without communicating, by droop, the law of a governor (\eqr{governor-droop}). Every unit sees the same frequency, so each one delivers a share given by its rating divided by its droop: the stiffer the unit, the larger the share. The converter version uses the same law with a filter on the measured power, \eqr{droop-low-pass}.
+
+\fig{fig-microgrid-droop}
+
+As shown earlier in this chapter, that filter is an inertia, \eqr{virtual-inertia-droop}. Droop leaves the frequency below nominal once the load has changed, so a slower \emph{secondary control} restores it, and a \emph{tertiary control} decides the economic dispatch and the exchange with the main grid. This three-level hierarchy is that of frequency control (\cref{chap:low-inertia}), applied to a small system. \todo{check: hierarchical control of microgrids in primary, secondary and tertiary levels (Guerrero, Vasquez, Matas, de Vicuña, Castilla, IEEE Trans. Industrial Electronics, 2011)}
+
+For the voltage, a droop on reactive power plays the same role. It works well where the lines are inductive. In low-voltage networks, where the lines are resistive, it needs a \emph{virtual impedance} so that active and reactive power decouple. \todo{check: virtual impedance in resistive low-voltage microgrids (Guerrero et al.; Rocabert et al., IEEE Trans. Power Electronics, 2012)}
+
+\subsection{Protection with small currents}
+
+Connected to the main grid, a microgrid sees faults fed by a current of many kiloamperes, and its overcurrent relays are set for it. In the island, the sources are inverters, which give about 1.1 to 1.5 times their rated current and then limit it, or small synchronous machines. The short-circuit power of the island is then only a few times the load (the short-circuit power itself is defined in \cref{chap:low-inertia}). A fault may not even raise the current above the load current, and the relays set for the connected mode do not see it.
+
+The remedies are \emph{adaptive} settings that change with the mode, relays that use voltage or directional elements instead of current alone, differential protection of feeders, and a source able to give fault current for a short time: a diesel set, a synchronous condenser, or an oversized inverter. \todo{check: protection approaches for inverter-dominated microgrids (adaptive, differential, voltage-based, fault-current boosting)} Protection is the subject of \cref{chap:protection-digital}, and the calculation of fault currents that of \cref{chap:faults-and-earthing}.
+
+\begin{magnitudes}
+\begin{itemize}
+  \item A \qty{2}{\mega\watt} solar inverter on a \qty{690}{\volt} bus injects about \qty{1700}{\ampere} per phase at full power. Its current loop settles in a few milliseconds, its PLL in tens of milliseconds, its DC-voltage loop in about a hundred. \todo{check: figures of the pack's orders of magnitude for a 2 MW inverter, derived by the encyclopedia}
+  \item During a fault the current of a grid-following inverter stays near 1.0 to 1.2 per unit, against 5 to 10 per unit for a synchronous machine. \todo{check: typical fault current contribution of GFL inverters, about 1.1--1.5 pu}
+  \item Grid-forming droops: 2 to 5\,\%, like governors.
+  \item An emulated inertia constant of a few seconds needs, through \eqr{virtual-inertia-droop}, a power filter of a fraction of a hertz: with a 5\,\% droop, $H = \qty{5}{\second}$ means $\omega_\mathrm{f} = \qty{2}{\radian\per\second}$.
+  \item Grid-forming voltage loops: tens to a hundred hertz; current loops: hundreds of hertz to a kilohertz.
+  \item Microgrids range from tens of kilowatts (a farm, a clinic) to tens of megawatts (a campus, a military base, an island): the same control, at different scale.
+  \item Fault current of the inverter units of a microgrid: 1.1 to 1.5 times their rating.
+  \item In a \qty{1}{\mega\volt\ampere} island that loses 15\,\% of its power, with 2 to 3 seconds of inertia, the rate of change of frequency is about \qtyrange{1.2}{1.9}{\hertz\per\second} (from \eqr{rocof}, $50 \times 0.15 / (2H)$), against a few hundredths of a hertz per second in a continental grid.
+  \item Time to take over after the PCC opens: tens to hundreds of milliseconds for a grid-forming battery, seconds for a diesel set.
+\end{itemize}
+\end{magnitudes}
+
+\section{Toward the grid}
+
+\begin{towardgrid}
+\emph{What each gives.} A grid-following plant gives precise, fast, controllable power. It does not give a voltage reference, inertia in its own right, or large fault currents. As long as enough synchronous machines or grid-forming converters provide those, grid-following plants are an excellent way to connect solar plants, wind turbines and batteries (\cref{chap:renewables-storage}). Grid codes now ask more of them: ride-through of faults and frequency excursions, reactive current during faults, active-power reduction above \qty{50.2}{\hertz}, and fast frequency response where needed.
+
+A grid-forming unit reacts to the change in its angle from the first milliseconds, before any measurement of frequency is possible, and so slows the fall of frequency like a rotor does. At a weak point of the grid it supports the voltage instead of following it, and works at short-circuit ratios where a grid-following unit fails. It can also start a dead grid (black start) and hold an island.
+
+\emph{Lessons from incidents.} Several disturbances showed what happens when many grid-following plants react in the same way to the same event. In the 2016 South Australian blackout, wind farms' protection settings tripped them after repeated faults; in the 2016 Blue Cut fire event in California, about \qty{1.2}{\giga\watt} of solar inverters ceased injecting because they misread the frequency during a fault. \todo{check: AEMO final report on the 28 September 2016 South Australia blackout; NERC 1,200 MW Fault Induced Solar Photovoltaic Resource Interruption Disturbance Report (Blue Cut fire, 16 August 2016)} The fixes were in the settings and in the codes, not in the principle; but they show that the control of thousands of small units is now a matter of system security (\cref{chap:blackouts}).
+
+\emph{What grid-forming control does not change.} It does not remove the need for studies; it changes the interactions. The thesis found two kinds worth knowing.
+\begin{itemize}
+  \item Slow interactions between grid-forming units. High active-power droops in several grid-forming units close to one another can produce slow, poorly damped oscillations between them, and the risk grows with their number and proximity. At low short-circuit ratios, grid-forming units can produce such oscillations too, and retuning the voltage regulators of nearby machines helps.
+  \item Where the inertia sits matters. In an optimisation of where to place emulated inertia and damping, the best allocation depended strongly on the topology: spread evenly in a meshed, symmetric grid, but uneven and counter-intuitive in a radial one, so that it is better computed than guessed.
+\end{itemize}
+
+\emph{A shared parameter space, and hybrid grids.} Since the units interact, their parameters are no longer a private matter of each owner. Grid codes therefore specify behaviour (response to phase jumps, to frequency ramps, to voltage steps, the equivalent inertia and damping) rather than a control structure, which is exactly what an equivalence between control laws makes possible. Grids will be hybrid for decades: synchronous machines, grid-following plants and grid-forming plants side by side. How much grid-forming capability is needed, where it should be placed, and how its parameters should be set so that the units do not interact badly, are the questions planners now ask.
+
+\emph{Microgrids and islands.} Seen from the main grid, a microgrid is a flexible customer that can shave its peak, supply services, or disappear when asked (\cref{chap:renewables-storage}). Seen by its owner, it is insurance against outages, and a way to host more solar than the local network alone would take (\cref{chap:distribution-planning}). Groups of neighbours that share local production lead to energy communities (\cref{chap:storing-and-sharing}). The same questions return, larger, in island grids of tens to hundreds of megawatts, such as King Island in Tasmania or Kauai in Hawaii. \todo{check: King Island (Tasmania, Hydro Tasmania) and Kauai (KIUC, Hawaii) as island grids with high renewable shares; their sizes in MW} How much of the supply can be inverter-based, which unit forms the grid, and how to start it after a blackout are taken up in \cref{chap:converter-grids} and \cref{chap:blackouts}. A microgrid is also the first place where grid-forming control is tested in real conditions, before it enters the low-inertia grids of continental systems.
+
+A microgrid that islands in an emergency must have been designed, tested and rehearsed for it. An island that cannot hold its voltage, or a mixed island where a grid-following plant has no grid-forming neighbour, will collapse a second after it forms.
+
+Grid-following remains the right choice for most solar and wind plants on a strong grid, where it is cheap, precise and well understood. Grid-forming is first required of storage and HVDC converters, then of plants at weak points, and of any system that must run with few or no synchronous machines: islands, microgrids, and large grids at their sunniest and windiest hours. \Cref{chap:low-inertia} takes up such grids.
+\end{towardgrid}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item F. Kelada, \emph{Study of dynamics and stability in low inertia power systems with high penetration of inverter-based resources}, PhD thesis, Université Grenoble Alpes, 2024. \texttt{https://theses.fr/2024GRALT065} (figures and comparison table reproduced from it).
+  \item F. Kelada, J. Buire, N. HadjSaid, ``Comparative study of decentralized grid-forming converter controls for inverter-based microgrids'', \emph{IEEE PES General Meeting}, 2023. doi:10.1109/PESGM52003.2023.10252590.
+  \item Q.-C. Zhong, G. Weiss, ``Synchronverters: inverters that mimic synchronous generators'', \emph{IEEE Transactions on Industrial Electronics}, 58(4), 2011.
+  \item M. Colombino, D. Groß, J.-S. Brouillon, F. Dörfler, ``Global phase and magnitude synchronization of coupled oscillators with application to the control of grid-forming power inverters'', \emph{IEEE Transactions on Automatic Control}, 64(11), 2019.
+  \item C. Arghir, T. Jouini, F. Dörfler, ``Grid-forming control for power converters based on matching of synchronous machines'', \emph{Automatica}, 95, 2018.
+  \item J. Rocabert, A. Luna, F. Blaabjerg, P. Rodríguez, ``Control of power converters in AC microgrids'', \emph{IEEE Transactions on Power Electronics}, 27(11), 2012.
+  \item US Department of Energy, Office of Electricity, \emph{Microgrid Exchange Group} and its microgrid definition, 2011--2012. \todo{check: title, year and wording}
+  \item IEEE Std 2030.7-2017, \emph{Specification of Microgrid Controllers}; IEEE Std 2030.8-2018, \emph{Testing of Microgrid Controllers}; IEEE Std 1547.4-2011, \emph{Guide for Design, Operation, and Integration of Distributed Resource Island Systems with Electric Power Systems}.
+  \item R. H. Lasseter, ``MicroGrids'', \emph{IEEE Power Engineering Society Winter Meeting}, 2002. \todo{check: title and year}
+  \item J. M. Guerrero, J. C. Vasquez, J. Matas, L. G. de Vicuña, M. Castilla, ``Hierarchical control of droop-controlled AC and DC microgrids: a general approach toward standardization'', \emph{IEEE Transactions on Industrial Electronics}, 58(1), 2011.
+  \item M. C. Chandorkar, D. M. Divan, R. Adapa, ``Control of parallel connected inverters in standalone AC supply systems'', \emph{IEEE Transactions on Industry Applications}, 29(1), 1993.
+  \item R. Rosso, X. Wang, M. Liserre, X. Lu, S. Engelken, ``Grid-forming converters: control approaches, grid-synchronization, and future trends: a review'', \emph{IEEE Open Journal of Industry Applications}, 2, 2021.
+  \item A. Yazdani, R. Iravani, \emph{Voltage-Sourced Converters in Power Systems: Modeling, Control, and Applications}, Wiley-IEEE Press, 2010.
+  \item F. Milano, F. Dörfler, G. Hug, D.~J. Hill, G. Verbič, ``Foundations and challenges of low-inertia systems'', \emph{Power Systems Computation Conference (PSCC)}, 2018.
+  \item NERC, \emph{Integrating Inverter-Based Resources into Low Short Circuit Strength Systems}, Reliability Guideline, 2017.
+  \item Energy Systems Integration Group (ESIG), \emph{Grid-Forming Technology in Energy Systems Integration}, 2022.
+  \item N. Hatziargyriou et al., ``Definition and classification of power system stability, revisited and extended'', \emph{IEEE Transactions on Power Systems}, 36(4), 2021.
+  \item National Grid ESO, \emph{GC0137: Minimum specification required for provision of GB grid forming (GBGF) capability}, 2022. \todo{check: title and date}
+  \item G2ELin, an open-access power-system linearisation and EMT simulation tool that implements the four grid-forming laws above: \url{https://github.com/FKELADA/G2ELin}.
+\end{itemize}

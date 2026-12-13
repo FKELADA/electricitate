@@ -1,0 +1,235 @@
+\chapter{Maxwell's synthesis}
+\label{chap:maxwell}
+
+The six chapters so far have followed experiments. Charges attract and repel; a current deflects a needle; a moving magnet drives a current in a coil. Each result came with its own law, and the laws were found by different people, in different countries and by different means. They fit together only loosely. Faraday had a picture of lines of force, Ampère had a theory of currents, Coulomb had a force between charges, and nobody had shown that these made a single subject.
+
+This chapter closes Part~I by doing that. It begins with the man who gave Faraday's pictures a mathematical form, and with the one gap he found in Ampère's law. Filling the gap gives four equations. Those four equations predict that light is a wave of electric and magnetic fields, and they explain where the energy of a circuit travels. They also reproduce, as consequences, laws that earlier chapters had to state as experimental facts.
+
+\section{A professor of natural philosophy}
+
+\fig{portrait-james-clerk-maxwell}
+
+\begin{portrait}{James Clerk Maxwell}{1831--1879}
+James Clerk Maxwell was born in Edinburgh on 13 June 1831 and grew up at Glenlair, his family's estate in Galloway, in the south-west of Scotland. He went to the Edinburgh Academy, then to the University of Edinburgh at sixteen, then to Cambridge (Peterhouse, then Trinity), where he graduated in 1854 as Second Wrangler. He died in Cambridge on 5 November 1879, at 48.
+\end{portrait}
+
+His first electrical work came straight out of Cambridge. In ``On Faraday's Lines of Force'' (read in 1855 and 1856), Maxwell took the lines of force that Faraday had described in words (\cref{chap:faraday-induction}) and gave them a mathematical form, by analogy with the flow of an incompressible fluid. The paper does not claim that the lines are real. It shows that Faraday's pictures can be calculated with.
+
+In 1856 Maxwell became professor of natural philosophy at Marischal College, Aberdeen. There he worked on the rings of Saturn. His essay, which won the Adams Prize (awarded in 1859), showed that a solid ring or a fluid one would be unstable, so that the rings must be a swarm of separate small bodies. He also began his work on the kinetic theory of gases, where in 1860 he introduced the distribution of molecular speeds that carries his name.
+
+From 1860 to 1865 he held the chair at King's College London. These were the years of the field papers. In ``On Physical Lines of Force'' (1861--1862) he built a mechanical model of the field out of rotating vortices and idle wheels. In doing so he added a new term to Ampère's law, the displacement current, which occupies the next section. The same model gave the speed of transverse waves in the medium, and that speed matched the measured speed of light.
+
+\dated{1865}In 1865 ``A Dynamical Theory of the Electromagnetic Field'' dropped the model and presented the theory in terms of the field alone, in twenty equations, with light as an electromagnetic wave. Those equations became what we now call Maxwell's equations once others had rewritten them.
+
+London in 1861 also saw the first colour photograph. At the Royal Institution Maxwell showed three black-and-white plates of a tartan ribbon, taken through red, green and blue filters and projected through the same three colours; the photographer was Thomas Sutton. \todo{check: date and details of the 1861 demonstration, Sutton as photographer}
+
+In 1865 Maxwell resigned and withdrew to Glenlair, where he wrote his \emph{Treatise on Electricity and Magnetism} (1873). In 1871 he returned to Cambridge as the first Cavendish Professor of Physics and planned the Cavendish Laboratory, which opened in 1874. He then edited the unpublished electrical papers of Henry Cavendish. \todo{check: Cavendish Laboratory opening year, edition of Cavendish's papers}
+
+Few of his contemporaries accepted at once that the field was more than a calculating device. The proof came after his death, when Heinrich Hertz produced the waves in the laboratory in 1887.
+
+\section{The gap in Ampère's law}
+
+\dated{1861}Consider a capacitor being charged through a wire. A current \sym{current} flows in the wire, and by Ampère's law (\cref{chap:oersted-ampere}) it is encircled by a magnetic field. Draw a loop around the wire and ask for the current ``enclosed'' by the loop. Ampère's law says that the answer does not depend on which surface is stretched across the loop.
+
+Take a flat disc: the wire crosses it, so the enclosed current is \sym{current}. Take instead a bag-shaped surface, bounded by the same loop, that passes between the capacitor plates. No wire crosses it, because the gap is empty, so the enclosed current is zero. The same loop and the same magnetic field give two different answers.
+
+\fig{fig-displacement-current}
+
+Charge is piling up on the plates, and that is the clue. Between the plates there is an electric field, and it grows as the plates charge. Maxwell saw that Ampère's law was incomplete: a changing electric field has to count as a current too.
+
+He reached this in ``On Physical Lines of Force'' (1861--1862), where the magnetic field is a set of rotating vortices in a medium and the electric field is an elastic deformation of that medium. In this picture a changing electric field is a movement of the medium, which Maxwell called a displacement, and he added its rate of change to the current as a new term. Neither the vortices nor the medium survived. In his paper of 1865 the equations stand on their own, and the term remains.
+
+The corrected law, in its local form, is the Ampère--Maxwell equation:
+\eqn{ampere-maxwell}
+The first term on the right is the current density \sym{currentDensity}. The second is the displacement current density, proportional to the rate of change of the electric field \sym{Evec}, with the factor \sym{eps0}. Integrating over a surface bounded by a closed contour $C$ and applying Stokes' theorem gives the integral form.
+\derive{ampere-maxwell-integral}
+The second term inside the bracket has the dimension of a current. It is called the displacement current:
+\eqn{displacement-current-def}
+It is not a flow of charge, but it creates a magnetic field exactly as a current does. In the capacitor of the figure the magnetic field is the same on both surfaces. On the disc, the wire current is \sym{current} and the displacement current is zero, since the field is in the gap and not at the wire. On the bag, the wire current is zero and the displacement current equals \sym{current}. Both give the same circulation of the field around the loop.
+
+\problem{displacement-capacitor}
+
+Two consequences matter. First, the equations become consistent with the conservation of charge, a point taken up in the last section of this chapter. Second, an electric field that changes creates a magnetic field, and a magnetic field that changes creates an electric field (Faraday's law, \cref{chap:faraday-induction}). The two can sustain each other far from any charge or wire, and travel as an electromagnetic wave. Maxwell computed its speed in the same paper from electrical measurements and found the speed of light.
+
+\section{Four equations}
+
+Maxwell's 1865 paper collected what was known about electricity and magnetism into twenty equations in twenty unknowns. They were written in components, with no vector notation, and mixed the fields with potentials. The \emph{Treatise} of 1873 gave them again in a similar form. \todo{check: 20 equations and 20 variables in 1865; same count in the Treatise of 1873}
+
+The four short equations used today are the work of the following generation. In the 1880s Oliver Heaviside in England (\cref{chap:heaviside-telegraph}) and Heinrich Hertz in Germany rewrote the theory in terms of the electric and magnetic fields only, using vector notation that Gibbs and Heaviside had made practical, and arrived at four equations. \todo{check: Heaviside 1884--1885 and Hertz 1890 as the origin of the four-equation form; Gibbs' role} They removed the potentials as essential ingredients and made the structure visible: two equations for divergence, two for curl, and a symmetry between electricity and magnetism that is broken only by the absence of magnetic charges.
+
+In this book the four local equations, written for vacuum with explicit sources, and the Lorentz force of \cref{chap:oersted-ampere} (\eqr{lorentz-force}) are taken as roots. Each equation was a law on its own, with its own history. Historically Coulomb came first and Maxwell last; logically, it is the other way round.
+
+\textbf{Gauss's law.} The electric field \sym{Evec} starts on charges. Its divergence at a point is the charge density \sym{chargeDensity} divided by \sym{eps0}. We met it in \cref{chap:measuring-a-force}, and repeat it here so that the four stand together:
+\eqn{gauss-law-local}
+
+\textbf{Gauss's law for magnetism.} There are no magnetic charges: the magnetic field \sym{Bvec} has no sources and no sinks, and its lines close on themselves. This is why the flux through a circuit does not depend on the surface chosen.
+\eqn{gauss-magnetism}
+
+\textbf{Maxwell--Faraday law.} A magnetic field that changes in time creates an electric field that circulates, whether or not there is a conductor to carry a current. The equation is that of \cref{chap:faraday-induction}:
+\eqn{maxwell-faraday}
+
+\textbf{Ampère--Maxwell law.} A magnetic field circulates around a current and around a changing electric field. The second term, the displacement current, is Maxwell's addition and is what allows waves.
+\eqn{ampere-maxwell}
+
+The equations say where the fields come from. What the fields do to a particle is given by the Lorentz force on a charge \sym{charge} moving at velocity \sym{velocity}, stated in \cref{chap:oersted-ampere} as \eqr{lorentz-force}. The four equations together with this force describe the behaviour of all classical charges and fields.
+
+Written like this, the equations hold in vacuum, where the only sources are the charges and currents that are counted explicitly. In matter, two more fields, the electric displacement $\mathbf{D}$ and the magnetic field strength $\mathbf{H}$, account for the polarisation and magnetisation of materials. They are not needed here.
+
+\fig{fig-em-wave}
+
+Remove the sources from the equations and what is left describes fields that carry on without charges and currents: an electromagnetic wave.
+
+\section{Light as a wave}
+
+In 1861 and 1862, working out his mechanical model of the field, Maxwell found that the medium he had imagined should carry transverse waves. Their speed depended only on two numbers that electrical experiments had measured: the ratio between the electromagnetic and the electrostatic unit of charge. In the 1856 measurement of Wilhelm Weber and Rudolf Kohlrausch, this ratio came out near \qty{3.1e8}{\metre\per\second}. \todo{check: Weber--Kohlrausch 1856, value about 3.107e8 m/s}
+
+The speed of light had been measured independently, by Hippolyte Fizeau with a toothed wheel in 1849, at about \qty{3.15e8}{\metre\per\second}. \todo{check: Fizeau 1849, 3.15e8 m/s}
+
+The two numbers, one from charges and currents in the laboratory, the other from light travelling over a few kilometres, agreed to within a few per cent. Maxwell concluded that light is itself an electromagnetic wave. In 1865 he reached the same result from the field equations alone, with no model of vortices.
+
+In empty space there is no charge and no current. Take the curl of the Maxwell--Faraday equation, substitute the Ampère--Maxwell law, and use Gauss's law for the divergence of \sym{Evec}. Each component of the electric field then obeys the wave equation.
+\derive{wave-equation}
+This is the equation of a wave moving at a speed \sym{speedOfLight} whose square is the inverse of the coefficient. Comparing coefficients gives the speed in terms of the two constants \sym{mu0} and \sym{eps0}:
+\derive{speed-of-light}
+Numerically, with $\varepsilon_0 \approx \qty{8.854e-12}{\farad\per\metre}$ and $\mu_0 \approx \qty{1.2566e-6}{\henry\per\metre}$, this is about \qty{2.998e8}{\metre\per\second}, the speed of light in vacuum. Without the displacement current, the wave equation could not be obtained: the factor \sym{eps0} comes from it.
+
+A sinusoidal plane wave has a frequency \sym{frequency} and a wavelength \sym{wavelength}, tied by one relation:
+\derive{wave-relation}
+
+\problem{speed-of-light-1856}
+
+In such a wave the electric and magnetic fields are in phase, perpendicular to each other and to the direction of travel. Their amplitudes are related by:
+\derive{plane-wave-ratio}
+The electric field is therefore \sym{speedOfLight} times the magnetic field in SI units: a magnetic field of \qty{1}{\micro\tesla} goes with an electric field of about \qty{300}{\volt\per\metre}.
+
+\subsection{Hertz's waves}
+
+\dated{1887}The prediction stayed a theory for twenty years. Between 1886 and 1888, at the Technische Hochschule in Karlsruhe, Heinrich Hertz built the first deliberate transmitter and receiver. \todo{check: Karlsruhe 1886--1888, first spark experiments in 1886, waves in 1887} The transmitter was an induction coil that made sparks jump across a gap between two metal rods; each spark set the circuit oscillating at a very high frequency and radiated. The receiver was a plain loop of wire with a small gap, placed some metres away. Tiny sparks appeared across it in step with the transmitter, with no wire between them.
+
+Hertz then showed that these waves behave like light. They are reflected by a metal sheet. The incoming and reflected waves add into a standing pattern, with nodes and antinodes in the receiver's sparks, from which he measured the wavelength. Together with the frequency of his circuit, this gave the speed of the waves, which he found to be comparable to that of light. \todo{check: Hertz's speed measurement and how it was obtained; avoid overstating accuracy} He also showed that they can be refracted and polarised. Hertz saw no practical use for them: he died in 1894, aged 36.
+
+Others took the idea to signalling within a few years. In the 1890s several inventors in different countries built wireless telegraphs on this principle, and by 1901 signals crossed the Atlantic. \todo{check: transatlantic signal 1901, wording without priority claims} Radio broadcasting, radar and mobile telephony followed, all on the same equations.
+
+\section{Where the energy travels}
+
+When a battery lights a lamp, the natural answer to where the energy goes is that it runs along the wire, pushed by the current, and arrives in the filament. That answer is wrong, or at least incomplete. The correction was published in 1884 by John Henry Poynting, then professor of physics at Mason College in Birmingham. \todo{check: Poynting's post at Mason College in 1884; paper read to the Royal Society in December 1884 and printed in Phil. Trans. 1885 (vol. 175)}
+
+\dated{1884}Poynting's starting point was Maxwell's idea that energy is stored in the field itself, in the electric and magnetic fields filling space. If energy lives in the field, then it moves with the field, and the question of where it travels has an answer in space, not just in the metal. Working from Maxwell's equations he found a vector that gives, at each point, the direction and rate of the flow of energy.
+
+The result is surprising. In a circuit, the energy that heats a resistor does not come in through the ends of the wire. It enters from the side, through the space around it, carried by the electric field along the wire and the magnetic field circling it. The wire is a guide. The battery makes fields, the fields carry the energy, and the resistor is where it is converted into heat.
+
+Oliver Heaviside reached the same result independently in 1884--85 and made much use of it, writing the energy flow in the vector form used today. The vector is nevertheless named after Poynting, who got there first. \todo{check: Heaviside's independent derivation dated 1884--85 (The Electrician) and the attribution of the modern vector form to him} Heaviside's wider work is the subject of \cref{chap:heaviside-telegraph}.
+
+The Poynting vector is built from the electric field \sym{Evec} and the magnetic flux density \sym{Bvec}:
+\eqn{poynting-def}
+It points where the energy goes, perpendicular to both fields, and its magnitude is the power crossing a unit area perpendicular to it. Its unit is \unit{\watt\per\metre\squared}. The vector \sym{poyntingVec} (bold) must not be confused with the apparent power \sym{apparentPower} of an AC circuit, which has a similar letter and is a different quantity.
+
+The two vectors, the one of flow and the one of stored energy, are related by an energy balance, Poynting's theorem, which follows from the Maxwell--Faraday and Ampère--Maxwell equations. Its left-hand side involves the energy stored in the field per unit volume, \sym{energyDensity}, given just after.
+\derive{poynting-theorem}
+Read term by term, the left-hand side is the rate at which the energy stored in the field changes in a volume. The first term on the right is the flux of \sym{poyntingVec} out of its surface: energy leaving. The last term is the work done by the field on the moving charges, per unit volume, with \sym{currentDensity} the current density. In a resistive conductor this is the Joule heating of \cref{chap:ohm-and-joule}. Energy stored changes, energy flows out, energy goes to charges: it is the conservation of energy, written locally.
+
+The energy density of the field is:
+\derive{em-energy-density}
+
+\fig{poynting-wire}
+
+The wire of the figure can now be treated explicitly.
+
+\begin{derivation}[Energy enters a resistor wire through its side]
+Take a straight wire of length \sym{length} and radius \sym{radius}, carrying a steady current \sym{current}, with a voltage \sym{voltage} between its ends. Let the axis be $z$, with the current along $+z$.
+
+Inside the wire, and just outside it, the electric field along the wire is uniform: $E = \sym{voltage}/\sym{length}$, directed along $+z$. At the surface, the magnetic field circles the wire. By \eqi{wire-field} with $r=\sym{radius}$, its magnitude is $B = \mu_0 \sym{current}/(2\pi \sym{radius})$, in the azimuthal direction.
+
+The vector product of an axial and an azimuthal vector is radial. With $\hat z\times\hat\varphi=-\hat r$, it points \emph{inward}. Its magnitude, from \eqi{poynting-def}, is
+\[
+S=\frac{EB}{\mu_0}=\frac{1}{\mu_0}\cdot\frac{\sym{voltage}}{\sym{length}}\cdot\frac{\mu_0 \sym{current}}{2\pi \sym{radius}}=\frac{\sym{voltage}\,\sym{current}}{2\pi \sym{radius}\,\sym{length}}.
+\]
+The side surface of the wire has area $2\pi \sym{radius}\,\sym{length}$. The power flowing in through it is
+\[
+P_\mathrm{in}=S\cdot 2\pi \sym{radius}\,\sym{length} = \sym{voltage}\,\sym{current}.
+\]
+This is exactly the electric power \eqi{electric-power} dissipated in the wire, and with Ohm's law it equals $\sym{resistance}\,\sym{current}^2$. The energy that the wire turns into heat does not come down its length from the battery: it comes in through its surface, from the space around.
+
+The calculation neglects the ends and the small radial component of the electric field that the charges on the surface of a real circuit create. That component tilts the Poynting vector so that part of the energy flows along the wire's neighbourhood to reach the resistor. The total power is unchanged.
+\end{derivation}
+
+For an electromagnetic wave in vacuum, the fields satisfy \eqi{plane-wave-ratio}, and the average power per unit area, the intensity \sym{powerFluxDensity}, is given by
+\derive{plane-wave-intensity}
+with \sym{electricField} the RMS value of the electric field. Light carries energy and, as the formula shows, the energy is in the field.
+
+\problem{sunlight-field}
+
+\begin{towardgrid}
+In a power system the displacement current is not a curiosity. Every cable is a long, thin capacitor: its insulation carries a displacement current, which is the charging current that a long underground cable draws even when it supplies no load. Even for an overhead line, the capacitance between the conductors and the ground sets how much reactive power the line produces and where its voltage rises (the Ferranti effect).
+
+At \qty{50}{\hertz} the wavelength is $c/f = 3\times10^{8}/50 = \qty{6000}{\kilo\metre}$ (\qty{5000}{\kilo\metre} at \qty{60}{\hertz}). A transmission line of a few hundred kilometres is therefore short compared with the wavelength: at any instant, the voltage and the current are nearly the same along the whole line, and it can be handled with lumped resistances, inductances and capacitances, as in the circuits of \cref{chap:circuits}. In a real line the waves travel a little slower than \sym{speedOfLight}, but the order of magnitude holds.
+
+The wave aspect is still there. For very long lines, for cables, and for fast transients such as lightning or switching, the line behaves as a wave guide: voltage and current travel as waves, are reflected at the ends and can add up to overvoltages. This is the subject of the telegrapher's equations (\cref{chap:heaviside-telegraph}) and of transmission lines (\cref{chap:lines-and-networks}). And the energy that a line carries does not flow inside the wires but in the fields around them, as the Poynting vector shows.
+\end{towardgrid}
+
+\begin{magnitudes}
+\begin{itemize}
+  \item Sunlight above the atmosphere: about \qty{1.36}{\kilo\watt\per\metre\squared}. The RMS electric field that goes with it is about \qty{0.7}{\kilo\volt\per\metre}, and the magnetic flux density about \qty{2.4}{\micro\tesla}. These are the fields of a wave, and are not dangerous. \todo{check: arithmetic $E_\mathrm{rms}=\sqrt{\mu_0 c S}$ with $S=\qty{1361}{\watt\per\metre\squared}$, $B=E/c$}
+  \item A resistor wire: the same flux as the circuit's power, here through the lateral surface. A thin wire of a few millimetres with several watts gives an intensity of the order of \qty{e4}{\watt\per\metre\squared} at its surface. \todo{check: order of magnitude, e.g.\ \qty{10}{\watt} through $2\pi a\ell$ with $a=\qty{1}{\milli\metre}$, $\ell=\qty{0.2}{\metre}$ gives about \qty{8e3}{\watt\per\metre\squared}}
+  \item Wavelength at mains frequency: \qty{6000}{\kilo\metre} at \qty{50}{\hertz}.
+\end{itemize}
+\end{magnitudes}
+
+\section{Everything earlier follows}
+
+Part~I began with amber and ended, so far, with a theory of light. Maxwell's equations also give back, as consequences, three laws that earlier chapters stated as results of experiment. Chronologically each came first; logically each now follows from the equations displayed in this chapter.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Equation & Historical law it contains \\
+\midrule
+Gauss's law & Coulomb's law (1785) and Gauss's theorem \\
+Gauss's law for magnetism & the absence of isolated magnetic poles \\
+Maxwell--Faraday & Faraday's induction (1831) with Lenz's sign \\
+Ampère--Maxwell & Ampère's circuital law (1826), plus the displacement current (1861--1865) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Conservation of charge}
+
+\cref{chap:the-pile} stated that charge is conserved: the charge leaving a small volume is the current through its surface. It is a law of experience. Maxwell's equations show that it could not be otherwise.
+
+The key observation is that the divergence of any curl is zero. Take the divergence of the Ampère--Maxwell equation. Without the displacement current, the divergence of the current density would vanish at every instant, and no charge could ever accumulate anywhere. That is false in a charging capacitor, where charge builds up on the plates. With the displacement current, the divergence of the electric field appears instead, and Gauss's law turns it into the rate of change of charge density. The displacement current is exactly what the conservation of charge requires. (Maxwell's own route was the vortex model, not this argument, which is the modern way to see it.)
+\derive{continuity}
+
+\subsection{Ampère's circuital law}
+
+\cref{chap:oersted-ampere} presented the circulation of the magnetic field around a current as a law of experiment, the result of Ampère's work. It is the Ampère--Maxwell equation in the case where nothing changes in time, so that the displacement current drops out.
+\derive{ampere-integral}
+
+\subsection{The Biot--Savart law}
+
+The field of a current element, also met in \cref{chap:oersted-ampere}, was likewise a result of measurement. It follows from the two equations that concern the magnetic field alone: Gauss's law for magnetism, which makes the field the curl of a potential, and the Ampère--Maxwell equation for steady currents.
+\derive{biot-savart}
+
+With these three derivations the picture is complete. Coulomb's law follows from Gauss's law, Faraday's induction is the Maxwell--Faraday equation, and the laws of Ørsted, Ampère, and Biot and Savart come from the Ampère--Maxwell equation and Gauss's law for magnetism. Four equations and the Lorentz force replace what had needed a chapter each. Part~II turns to circuits, beginning with Kirchhoff (\cref{chap:circuits}), where these field laws become the voltage and current relations that engineers use, and then to Heaviside's telegrapher's equations (\cref{chap:heaviside-telegraph}).
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item J. C. Maxwell, ``On Faraday's Lines of Force'', \emph{Transactions of the Cambridge Philosophical Society} 10 (1856).
+  \item J. C. Maxwell, ``On Physical Lines of Force'', \emph{Philosophical Magazine}, Parts I--IV (1861--1862); the displacement current appears in Part III (1862). \todo{check: Part III, January--February 1862}
+  \item J. C. Maxwell, ``A Dynamical Theory of the Electromagnetic Field'', \emph{Philosophical Transactions of the Royal Society} 155 (1865).
+  \item J. C. Maxwell, \emph{A Treatise on Electricity and Magnetism}, 2 vols., Oxford, 1873.
+  \item O. Heaviside, \emph{Electromagnetic Theory}, 3 vols., London, 1893--1912.
+  \item H. Hertz, ``Über die Grundgleichungen der Elektrodynamik für ruhende Körper'', \emph{Annalen der Physik} 40 (1890). \todo{check: title and year}
+  \item H. Hertz, \emph{Untersuchungen über die Ausbreitung der elektrischen Kraft}, Leipzig, 1892 (collected papers of 1887--1890); English translation \emph{Electric Waves}, 1893.
+  \item W. Weber and R. Kohlrausch, ``Ueber die Elektricitätsmenge, welche bei galvanischen Strömen durch den Querschnitt der Kette fliesst'', \emph{Annalen der Physik} 99 (1856), 10--25.
+  \item H. Fizeau, ``Sur une expérience relative à la vitesse de propagation de la lumière'', \emph{Comptes rendus} 29 (1849), 90--92.
+  \item J. H. Poynting, ``On the transfer of energy in the electromagnetic field'', \emph{Philosophical Transactions of the Royal Society} 175 (1884, published 1885).
+  \item O. Heaviside, ``Electromagnetic induction and its propagation'', \emph{The Electrician} (1885), in \emph{Electrical Papers}, 1892.
+  \item L. Campbell and W. Garnett, \emph{The Life of James Clerk Maxwell}, London, 1882.
+  \item B. Mahon, \emph{The Man Who Changed Everything: The Life of James Clerk Maxwell}, Wiley, 2003.
+  \item B. J. Hunt, \emph{The Maxwellians}, Cornell University Press, 1991.
+  \item J. Buchwald, \emph{From Maxwell to Microphysics}, University of Chicago Press, 1985.
+  \item J. Buchwald, \emph{The Creation of Scientific Effects: Heinrich Hertz and Electric Waves}, University of Chicago Press, 1994.
+  \item D. J. Griffiths, \emph{Introduction to Electrodynamics}, 4th ed., Cambridge, 2017, sections 7.3 and 8.1.
+  \item R. P. Feynman, R. B. Leighton and M. Sands, \emph{The Feynman Lectures on Physics}, vol.~II, chapters 18 and 27.
+\end{itemize}

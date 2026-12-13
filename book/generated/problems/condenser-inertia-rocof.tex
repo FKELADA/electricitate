@@ -1,0 +1,19 @@
+% Generated from content/problems/condenser-inertia-rocof.yaml. Do not edit.
+\begin{workedexample}{How much inertia do ten condensers add?}\label{pb:condenser-inertia-rocof}
+\figinline{thesis-sm-cross-section}
+A synchronous condenser has a rotor of moment of inertia $J = 12000\,\mathrm{kg}\mathrm{m}^{2}$ turning at $\omega = 157\,\mathrm{rad}/\mathrm{s}$ and a rating of ${S}_{\mathrm{c}} = 100\,\mathrm{MVA}$. Ten of them, ${S}_{2} = 1\,\mathrm{GVA}$ in all, are added to an area of ${S}_{1} = 20\,\mathrm{GVA}$ of generation with an average inertia constant of ${H}_{1} = 2\,\mathrm{s}$. What is the inertia constant of one condenser, and of the area after the addition? What is the initial rate of change of frequency when the area loses $\Delta P = -1000\,\mathrm{MW}$, before and after?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the inertia constant of one condenser.
+\item[(b)] Find the inertia constant of the area after the addition.
+\item[(c)] Find the RoCoF before.
+\item[(d)] Find the RoCoF after.
+\end{enumerate}
+\solution
+\pbstep{Kinetic energy of the rotor in seconds of rated power. (\eqr{inertia-constant})}{{H}_{\mathrm{c}} = \frac{{J}\cdot{{\omega}}^{2}}{2\cdot{{S}_{\mathrm{c}}}}}{{H}_{\mathrm{c}} = \frac{{12000\,\mathrm{kg}\mathrm{m}^{2}}\cdot{{157\,\mathrm{rad}/\mathrm{s}}}^{2}}{2\cdot{1\times10^{8}\,\mathrm{VA}}}}{{H}_{\mathrm{c}} = 1.48\,\mathrm{s}}
+\pbstep{The stored energies add and so do the ratings; the condensers have the inertia of Hc. (\eqr{system-inertia})}{H = \frac{{{H}_{1}}\cdot{{S}_{1}}+{{H}_{\mathrm{c}}}\cdot{{S}_{2}}}{{{S}_{1}}+{{S}_{2}}}}{H = \frac{{2\,\mathrm{s}}\cdot{2\times10^{10}\,\mathrm{VA}}+{1.48\,\mathrm{s}}\cdot{1\times10^{9}\,\mathrm{VA}}}{{2\times10^{10}\,\mathrm{VA}}+{1\times10^{9}\,\mathrm{VA}}}}{H = 1.98\,\mathrm{s}}
+\pbstep{Total rating after the addition.}{S = S = S_1 + S_2}{S = {2\times10^{10}\,\mathrm{VA}}+{1\times10^{9}\,\mathrm{VA}}}{S = 2.1\times10^{10}\,\mathrm{VA}}
+\pbstep{RoCoF of the original area. (\eqr{rocof})}{{\frac{\mathrm{d}f}{\mathrm{d}t}}_{0} = \frac{{f}\cdot{\Delta P}}{2\cdot{{H}_{1}}\cdot{{S}_{1}}}}{{\frac{\mathrm{d}f}{\mathrm{d}t}}_{0} = \frac{{50\,\mathrm{Hz}}\cdot\left(-1\,\mathrm{G}\mathrm{W}\right)}{2\cdot{2\,\mathrm{s}}\cdot{2\times10^{10}\,\mathrm{VA}}}}{{\frac{\mathrm{d}f}{\mathrm{d}t}}_{0} = -0.625\,\mathrm{Hz}/\mathrm{s}}
+\pbstep{RoCoF with the condensers. (\eqr{rocof})}{{\frac{\mathrm{d}f}{\mathrm{d}t}}_{1} = \frac{{f}\cdot{\Delta P}}{2\cdot{H}\cdot{S}}}{{\frac{\mathrm{d}f}{\mathrm{d}t}}_{1} = \frac{{50\,\mathrm{Hz}}\cdot\left(-1\,\mathrm{G}\mathrm{W}\right)}{2\cdot{1.98\,\mathrm{s}}\cdot{2.1\times10^{10}\,\mathrm{VA}}}}{{\frac{\mathrm{d}f}{\mathrm{d}t}}_{1} = -0.603\,\mathrm{Hz}/\mathrm{s}}
+\pbcheck{About 1.48 s for one condenser, 1.98 s for the area, and −0.625 Hz/s before and −0.603 Hz/s after. One thousand MVA of condensers, ten machines, lower the initial RoCoF by less than 4 \% in a 20 GVA area.}
+\pbcheck{The inertia of a condenser is real but small: its H, 1 to 2 s, is at the low end of that of large generators, and it carries no generation. Condensers are bought first for voltage and fault current; the inertia is a bonus, or is raised with a flywheel.}
+\end{workedexample}

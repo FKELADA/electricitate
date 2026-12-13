@@ -1,0 +1,16 @@
+% Generated from content/problems/hts-cable-cooling.yaml. Do not edit.
+\begin{workedexample}{The price of cold}\label{pb:hts-cable-cooling}
+A 1 km superconducting cable is kept at ${\Theta}_{\mathrm{c}} = 77\,\mathrm{K}$ by liquid nitrogen; the heat that leaks through its cryostat and its AC losses together amount to ${P}_{\mathrm{th}} = 3\,\mathrm{kW}$, rejected at an ambient ${\Theta}_{\mathrm{h}} = 300\,\mathrm{K}$. Its cryogenic plant reaches ${\eta}_{\mathrm{C}} = 15\,\%$ of the Carnot limit. What electrical power does the cooling need? Compare with the Joule losses of a copper cable carrying the same $I = 2.3\,\mathrm{kA}$ per phase, with a resistance of $R = 18\,\mathrm{m}\Omega$ per phase.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the Carnot limit of the refrigerator.
+\item[(b)] Find the electrical power of the cooling plant.
+\item[(c)] Find the Joule losses of the copper cable (three phases).
+\end{enumerate}
+\solution
+\pbstep{The best any refrigerator can do between these temperatures. (\eqr{carnot-refrigerator})}{{\mathrm{COP}}_{\mathrm{c}} = \frac{{{\Theta}_{\mathrm{c}}}}{{{\Theta}_{\mathrm{h}}}-{{\Theta}_{\mathrm{c}}}}}{{\mathrm{COP}}_{\mathrm{c}} = \frac{{77\,\mathrm{K}}}{{300\,\mathrm{K}}-{77\,\mathrm{K}}}}{{\mathrm{COP}}_{\mathrm{c}} = 0.345}
+\pbstep{The real plant reaches a fraction of the limit.}{\mathrm{COP} = \mathrm{COP} = \eta_\mathrm{C}\,\mathrm{COP}_\mathrm{c}}{\mathrm{COP} = {0.15}\cdot{0.345}}{\mathrm{COP} = 0.0518}
+\pbstep{Electrical power to remove the heat. (\eqr{cop-definition})}{{P}_{\mathrm{el}} = \frac{{{P}_{\mathrm{th}}}}{{\mathrm{COP}}}}{{P}_{\mathrm{el}} = \frac{{3\,\mathrm{k}\mathrm{W}}}{{0.0518}}}{{P}_{\mathrm{el}} = 57.9\,\mathrm{k}\mathrm{W}}
+\pbstep{Joule losses in one copper conductor. (\eqr{joule-power})}{{p}_{1} = {R}\cdot{{I}}^{2}}{{p}_{1} = {18\,\mathrm{m}\Omega}\cdot{{2.3\,\mathrm{k}\mathrm{A}}}^{2}}{{p}_{1} = 95.2\,\mathrm{k}\mathrm{W}}
+\pbstep{Three phases.}{{p}_{3} = P_3 = 3\,p_1}{{p}_{3} = 3\cdot{95.2\,\mathrm{k}\mathrm{W}}}{{p}_{3} = 286\,\mathrm{k}\mathrm{W}}
+\pbcheck{COP\_c ≈ 0.35; about 58 kW for the cooling, against some 290 kW of Joule losses in copper. The superconductor wins at high current, but only if the cryostat is good: the heat leak, not the current, sets the cost.}
+\end{workedexample}

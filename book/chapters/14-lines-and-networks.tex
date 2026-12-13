@@ -1,0 +1,296 @@
+\chapter{Lines and networks}
+\label{chap:lines-and-networks}
+
+The previous chapters gave the grid its machinery: a generator, a transformer, three phases and the phasor method for a single phase. They left two things open. The first is the line itself, the long conductor that carries power from one place to another, which Heaviside's equations describe exactly but which engineers need in a few usable numbers. The second is the grid as a whole, thousands of lines and substations joined together, where the question is no longer what happens along one conductor but what every voltage in the network is. This chapter takes the line, then the network as a graph with its matrix equations, and ends with the calculation that operators run all day: the power flow.
+
+\section{The line as a circuit}
+
+The first long-distance lines of the 1880s and 1890s were short by today's standards, and engineers could treat them as a resistance. As voltages rose and lines stretched to hundreds of kilometres, something unexpected happened: at no load, the voltage at the far end could be higher than at the source. The effect is named after Sebastian Ziani de Ferranti, who ran into it on the cables of his Deptford power station in London in the 1880s and 1890s. \todo{check: Ferranti effect attributed to Ferranti's 1887--1890 Deptford system; check date and exact attribution}
+
+The reason lies in the capacitance between the conductors and ground. It charges and discharges every cycle and draws a current even when nothing is connected at the end. A line is therefore not only a conductor but also an inductor and a capacitor spread along its length. The mathematics of that distributed picture was worked out by Heaviside (\cref{chap:heaviside-telegraph}), and engineers learned to reduce it to a handful of numbers.
+
+\subsection{Per-kilometre parameters and the \texorpdfstring{π}{pi} model}
+
+A line is described per unit length by four quantities: the series resistance \sym{resistancePerLength} and inductance \sym{inductancePerLength}, and the shunt capacitance \sym{capacitancePerLength} and conductance \sym{conductancePerLength}. The shunt conductance, which represents leakage through insulators and corona, is small and is generally neglected. For a high-voltage overhead line, typical values are of the order of \qtyrange{0.02}{0.05}{\ohm\per\kilo\metre} for the resistance, \qtyrange{0.3}{0.4}{\ohm\per\kilo\metre} for the series reactance $\sym{angularSpeed}\,\sym{inductancePerLength}$ at \qty{50}{\hertz}, and \qtyrange{9}{14}{\nano\farad\per\kilo\metre} for the capacitance. \todo{check: typical 400 kV overhead line parameters (R' about 0.02--0.05 ohm/km, X' about 0.3--0.4 ohm/km, C' about 9--14 nF/km)} The inductance is set by the geometry of the conductors: bundling several sub-conductors per phase lowers it and raises the capacitance.
+
+In steady state, a line of length $\ell$ is represented between its two ends by the total series impedance $Z = (\sym{resistancePerLength} + \sym{imaginaryUnit}\,\sym{angularSpeed}\,\sym{inductancePerLength})\,\ell$ and half of the total shunt capacitance placed at each end, with admittance $\sym{imaginaryUnit}\,\sym{angularSpeed}\,\sym{capacitancePerLength}\,\ell/2$. This is the $\pi$ model, named after its shape, and it is the branch element used in the network model of the next section. It is accurate for short lines (below about \qty{80}{\kilo\metre}, where the shunt capacitance is often dropped altogether) and for medium lines (up to about \qty{250}{\kilo\metre}). \todo{check: usual length limits for the short/medium/long classification (about 80 km and 250 km)}
+
+\fig{pi-line-model}
+
+\subsection{Voltage drop}
+
+For a short line carrying active power \sym{activePower} and reactive power \sym{reactivePower} at line voltage \sym{lineVoltage}, the difference of voltage magnitudes between the ends is approximately
+
+\eqn{voltage-drop-approx}
+
+On a high-voltage line the reactance is several times larger than the resistance, so the voltage drop is governed mostly by the reactive power flowing through the line. Drawing reactive power from the far end, as an inductive load does, makes the voltage sag; supplying it raises the voltage. This is why voltage control is so closely tied to reactive power (\cref{chap:low-inertia}).
+
+\problem{line-voltage-drop}
+
+\subsection{Long lines and the Ferranti effect}
+
+For lines of several hundred kilometres the lumped $\pi$ model is no longer accurate, and the distributed solution of the telegrapher's equations is used instead: the voltage and current along the line are waves that travel at a speed close to that of light. For a lossless line open at the receiving end, the solution is short enough to give directly.
+
+\begin{derivation}[The receiving-end voltage of an open line]
+With $\sym{resistancePerLength} = \sym{conductancePerLength} = 0$, the phase constant is $\beta = \sym{angularSpeed}\sqrt{\sym{inductancePerLength}\,\sym{capacitancePerLength}}$, which is $\sym{angularSpeed}$ divided by the wave speed of the line. The voltage along an open line, whose current at the far end is zero, is a standing wave, and the receiving-end voltage is related to the sending-end voltage by
+\[
+U_r = \frac{U_s}{\cos(\beta\ell)}.
+\]
+At \qty{50}{\hertz} and a wave speed close to $3\times10^{5}$ km/s, $\beta \approx \qty{0.001}{\radian\per\kilo\metre}$. For a \qty{300}{\kilo\metre} line, $\beta\ell \approx \qty{0.31}{\radian}$, $\cos(\beta\ell) \approx 0.95$, and the voltage at the open end is about \qty{5}{\percent} higher than at the source. The effect grows with the square of the length and becomes severe for lines longer than \qty{500}{\kilo\metre}. (The exact figures depend on the line.)
+\end{derivation}
+
+Operators control the rise with shunt reactors connected to the line, which absorb the reactive power that the capacitance generates.
+
+\subsection{Characteristic impedance and natural load}
+
+The ratio of voltage to current of a wave travelling on a lossless line is the characteristic impedance, met in \cref{chap:heaviside-telegraph} (\eqr{characteristic-impedance}). Its value \sym{characteristicImpedance} is typically \qtyrange{250}{400}{\ohm} for an overhead line, and much less (about \qtyrange{30}{60}{\ohm}) for a cable, which has more capacitance and less inductance. \todo{check: typical characteristic impedance ranges for overhead lines (250--400 ohm) and cables (30--60 ohm)} If a line is terminated by a resistance equal to \sym{characteristicImpedance}, no wave is reflected and the voltage has the same magnitude along the whole line. The power delivered to this load is the surge impedance loading, or SIL:
+
+\eqn{surge-impedance-loading}
+
+At this load, the reactive power generated by the shunt capacitance equals the reactive power absorbed by the series inductance, so the line neither produces nor consumes reactive power on balance, and the voltage profile is flat. Below the SIL the capacitance wins: the line produces reactive power, and the voltage rises along it. Above the SIL the inductance wins: the line consumes reactive power, and the voltage drops. For a \qty{400}{\kilo\volt} line, the SIL is of the order of \qtyrange{400}{600}{\mega\watt}, so a line is regularly operated above or below it. As a rule, short lines are limited by their thermal rating, which can be well above the SIL, and long lines by voltage drop or stability, at a few times the SIL or less. \todo{check: that SIL of a 400 kV line is about 400--600 MW, and the rule of thumb on thermal vs stability limits as a function of length (the ``St Clair curve'')}
+
+\problem{sil-400kv}
+
+\section{The network as a graph}
+
+A power grid is a drawing of lines and substations, but for a computer it is a table of who is connected to whom. The idea of reducing a circuit to its connections, and of ignoring its geometry, is old. \dated{1847} Kirchhoff's paper of 1847 on the ``linear distribution of galvanic currents'' already treated a network by its topology, and graph theory grew in part out of that work. \todo{check: that Kirchhoff's 1847 paper is usually cited as a founding text of the graph-theoretic view of circuits (spanning trees)}
+
+For power systems the method mattered when networks became too large to solve by hand. In the late 1920s and the 1930s, engineers built analogue ``network analysers'', scale models of a grid made of adjustable resistors, inductors and capacitors, to study load sharing. From the 1950s digital computers took over, and the natural way to feed them a network was a matrix. The bus admittance matrix described below is still the first object created by every load-flow, short-circuit and stability program. \todo{check: period of network analysers (first AC network analyser at MIT around 1929) and the move to digital computers in the 1950s}
+
+\subsection{Buses, branches and the incidence matrix}
+
+A power system is a set of $n$ nodes, called buses: a bus is a substation busbar, a generator terminal or a load point. They are joined by $b$ branches, the lines and transformers. Each branch goes from one bus to another and has a direction chosen arbitrarily, only to fix the sign of its current.
+
+The topology is stored in the node-branch incidence matrix $A$, with $n$ rows and $b$ columns. Entry $A_{kl}$ is $+1$ if branch $l$ leaves bus $k$, $-1$ if it enters it, and $0$ otherwise. Each column has exactly one $+1$ and one $-1$. This matrix holds the whole drawing, and nothing else.
+
+\subsection{Kirchhoff's laws as matrix statements}
+
+Let $\mathbf{i}_b$ be the vector of branch currents and \sym{nodeCurrents} the vector of currents injected into the buses by generators and loads. The current law (\eqr{kcl}) at every bus is a single product:
+\[
+A\,\mathbf{i}_b = \sym{nodeCurrents}.
+\]
+For voltages, let \sym{nodeVoltages} be the vector of bus voltage phasors, measured against a reference (the ground). The voltage across each branch is the difference of the two bus voltages at its ends, which is exactly what the transpose of $A$ computes:
+\[
+\mathbf{u}_b = A^{\mathsf T}\,\sym{nodeVoltages}.
+\]
+Defined this way, the voltage law (\eqr{kvl}) holds automatically around every loop. This is the whole content of the voltage law in the node formulation: potentials are single-valued, so there is nothing more to impose.
+
+In steady state each branch has an impedance (\cref{chap:complex-numbers-phasors}), and it is convenient to work with its inverse, the admittance $y_l = 1/Z_l$, in siemens. Ohm's law for the phasors gives $\mathbf{i}_b = \mathrm{diag}(y_l)\,\mathbf{u}_b$. Putting the three relations together:
+\[
+\sym{nodeCurrents} = A\,\mathrm{diag}(y_l)\,A^{\mathsf T}\,\sym{nodeVoltages}.
+\]
+The product in the middle is the bus admittance matrix \sym{admittanceMatrix}, and the result is the nodal equations:
+
+\eqn{nodal-equations}
+
+\subsection{Building the matrix branch by branch}
+
+In practice nobody multiplies these matrices. The same result comes from a simple recipe, which is also how a program assembles it. Start from a matrix of zeros and, for each branch of admittance $y_{ik}$ between buses $i$ and $k$:
+\begin{itemize}
+  \item add $y_{ik}$ to the diagonal entries $Y_{ii}$ and $Y_{kk}$;
+  \item subtract $y_{ik}$ from the off-diagonal entries $Y_{ik}$ and $Y_{ki}$.
+\end{itemize}
+The diagonal entry of a bus is thus the sum of the admittances of all branches attached to it (plus any shunt admittance to ground, such as the capacitance of a line), and the off-diagonal entry between two buses is minus the admittance of the branch joining them, or zero if there is none. A branch connected between two buses leaves its signature in four places, and the matrix is symmetric when there are no phase-shifting transformers.
+
+\fig{network-graph-fig}
+
+\subsection{Sparsity}
+
+A bus in a transmission grid is connected to a handful of neighbours, typically two to five, however large the grid is. Row $k$ of \sym{admittanceMatrix} therefore has only a few non-zero entries, and a matrix for thousands of buses is almost entirely zeros: the number of non-zero entries grows roughly in proportion to the number of buses, not to its square. Sparse storage and sparse factorisation make the equations of a continental grid solvable in a fraction of a second. This property is the technical reason that grid computations scale at all.
+
+The nodal equations are linear in the voltages, if the injected currents are known. The matrix \sym{admittanceMatrix} is singular if no bus is tied to ground, which reflects the fact that only voltage differences matter: one bus must be chosen as reference. The inverse, the impedance matrix, is full, which is why \sym{admittanceMatrix} is the matrix that is stored. For the actual operation of a grid there is a catch: generators and loads are specified in power, not in current, which makes the problem nonlinear. That is the subject of the next section.
+
+\section{Power flow}
+
+Before computers, an operator or a planner who wanted to know how a new line would load the grid used a network analyser, a room-sized physical model of the grid. When digital computers appeared, the first thing engineers asked of them was the same question: given the load at every substation and the output of every power station, what are the voltages, and therefore the flows?
+
+\dated{1956} The first successful digital solutions are usually credited to J.~B. Ward and H.~W. Hale, whose paper ``Digital computer solution of power-flow problems'' appeared in 1956. \todo{check: Ward and Hale, AIEE Transactions (Power Apparatus and Systems), vol. 75, 1956; that this is the standard first-digital-load-flow reference} Their iterative method was slow to converge on large networks. Through the 1960s, faster formulations followed, and \dated{1967} in 1967 W.~F. Tinney and C.~E. Hart published a Newton--Raphson load flow that used the sparsity of the network matrix to converge in a few iterations. Variants of that method are still what commercial software runs today.
+
+The story did not stop there. \dated{1974} In 1974 B.~Stott and O.~Alsaç showed that the Newton matrix could be replaced by two constant, simpler ones, giving the fast decoupled method. Linear ``DC'' approximations took over the market and planning tools, and distribution networks, whose lines behave differently from transmission lines, got methods of their own. This section follows that family: what is solved, then how each algorithm solves it, and which one to pick.
+
+\subsection{The problem and its three kinds of bus}
+
+The unknowns are the voltage magnitude and the phase angle at every bus. Each bus is of one of three kinds, depending on what is specified there:
+\begin{itemize}
+  \item \emph{PQ bus} (load bus): the active power $P$ and the reactive power $Q$ are given. The magnitude and the angle of the voltage are unknown. Most buses are of this type.
+  \item \emph{PV bus} (generator bus): the active power $P$ and the voltage magnitude $|U|$ are given, because the generator's automatic voltage regulator holds the voltage. The reactive power and the angle are unknown.
+  \item \emph{Slack bus}: one bus is chosen to give the angle reference (zero) and the voltage magnitude. It also absorbs the difference between total generation and total load plus losses, which cannot be known before the solution is found. In practice a large generator or the connection to a neighbouring grid plays this role.
+\end{itemize}
+
+The count of unknowns shows that the problem is well posed. A network with $n$ buses has $2n$ real unknowns, a magnitude and an angle each. The slack bus fixes two of them, a PV bus fixes one, a PQ bus none. Each bus gives two real equations, the balance of active and of reactive power, but the slack bus's equations only define its output afterwards, and a PV bus's reactive equation only defines the generator's reactive power afterwards. What remains is one equation per unknown angle and one per unknown magnitude: two equations at each PQ bus, one at each PV bus. The system is square.
+
+The power injected at bus $k$ is the product of its voltage with the conjugate of the current it injects, and that current is given by the nodal equations (\eqr{nodal-equations}). Putting the two together gives the power flow equations:
+
+\derive{power-flow-equations}
+
+The matrix \sym{admittanceMatrix} is built as described above, bus by bus, from the branch data. Besides the series admittances, its diagonal terms carry the shunt admittance at each bus (capacitor banks, reactors, a load modelled as constant impedance) and half the line-charging susceptance of every attached line, from the $\pi$ model. A transformer is a branch with its leakage admittance referred to one side. When its ratio is not the nominal one (a tap changer, or a phase shifter with a complex ratio), the branch is no longer symmetric: the tap enters the diagonal term on one side as its square, and the off-diagonal term as the tap itself. Everything is in per unit, so that an ordinary ratio simply disappears (\cref{chap:network-models}).
+
+\subsection{Why the problem is nonlinear}
+
+The nodal equations are linear. If every bus injected a known current, they would be solved with one matrix inversion. But a load is characterised by the power it consumes, not by its current, and the injected current at bus $k$ is $\underline{I}_k = (P_k - \sym{imaginaryUnit}Q_k)/\underline{U}_k^{*}$, where the star marks the complex conjugate. The power at each bus is then the product of the voltage and the conjugate of a current that is itself a combination of all the other voltages. The equations are quadratic in the unknowns, they have no closed solution in general, and they must be solved by iteration. There may be no solution at all (the grid is asked for more than it can deliver), or several, of which only one is physically normal: the high-voltage one.
+
+Several iterative methods exist, and they are taken in turn below. Two of them rest on a physical picture of the flow of power, which comes first.
+
+\subsection{Active power follows angles, reactive power follows magnitudes}
+
+Consider the simplest network: two buses with voltages $U_1$ and $U_2$, separated by a reactance \sym{reactance} (a line with negligible resistance), with phase difference $\delta$ between them. The power transferred is
+
+\eqn{power-transfer}
+
+The voltages here are per phase, hence the factor 3 for the three phases. The result carries a physical picture that explains much of power-system behaviour. The active power depends on the sine of the angle difference: to push more active power through a line, the angle at the sending end must be advanced with respect to the receiving end, which the generators do by turning the rotor slightly ahead (\cref{chap:synchronous-machine}). The reactive power, by contrast, flows from the bus of higher voltage magnitude towards the one of lower magnitude. So, to a good approximation, $P$ is controlled by angles and $Q$ by magnitudes. This decoupling holds well in high-voltage grids, where the reactance is much larger than the resistance. Two of the algorithms below are built on it.
+
+The same picture gives the voltage drop along a line of resistance \sym{resistance} and reactance \sym{reactance}, as the difference between the magnitudes at the two ends, already met as \eqr{voltage-drop-approx}.
+
+\fig{power-angle-curve}
+
+The sine in \eqr{power-transfer} has a maximum at $\delta = \qty{90}{\degree}$. No more than that can pass through the line, and beyond it an increase of the angle reduces the power. This is the steady-state stability limit; in practice lines are operated well below it, and the dynamic behaviour near the limit is the subject of \cref{chap:stability}.
+
+\problem{power-transfer-limit}
+
+\subsection{Gauss--Seidel}
+
+The idea is to solve the equation of bus $k$ for its own voltage, treating the voltages of the other buses as known. That gives a formula for a new $\underline{U}_k$. The buses are swept one after the other, and the sweep is repeated. Each bus is updated from the newest values of its neighbours:
+
+\derive{gauss-seidel-power-flow}
+
+Plain Gauss updates every bus from the values of the previous sweep only; Jacobi is the same idea with all buses updated at once. Gauss--Seidel, which reuses a fresh value as soon as it exists, converges about twice as fast and needs no extra memory.
+
+The iteration runs as follows. It starts from a flat start: every voltage magnitude is 1 per unit and every angle is 0, except at PV buses, where the magnitude is the set point. The buses are swept in order, skipping the slack bus. At a PQ bus the update above is applied. At a PV bus the reactive power is first estimated from the power equation with the current voltages, the update is applied, and the magnitude is then reset to the set point while the new angle is kept. Each correction may be multiplied by an acceleration factor, typically between 1.4 and 1.6, which over-relaxes the step. The sweeps stop when the largest change of any voltage between two sweeps is below a tolerance, for instance $10^{-6}$ per unit.
+
+A generator cannot supply any reactive power. If the estimate at a PV bus leaves its limits, the bus is switched from PV to PQ with the limit as its reactive power, and the voltage is no longer held. If the voltage later returns inside the range, the bus can be switched back.
+
+Convergence is linear: the error shrinks by a roughly constant factor per sweep. A sweep is very cheap, a handful of multiplications per branch, but each bus only ``hears'' its neighbours, so information crosses a large network slowly. A small grid needs tens of sweeps, a large one hundreds or thousands, and the count grows with the number of buses. This is the method of the first digital programs, and it is still sometimes used for its simplicity and its tiny memory use. It struggles with heavy loading, with long radial chains, with a very small series impedance next to large ones, and with a bus connected to the slack by a branch of low impedance. Convergence is then very slow or fails, and a failure is hard to tell from a grid that has no solution.
+
+\subsection{Newton--Raphson}
+
+Newton--Raphson linearises all the power equations at once around the current estimate, solves the linear system for a correction to every angle and magnitude, and repeats. In the polar form the unknowns are the angles at all non-slack buses and the magnitudes at the PQ buses:
+
+\derive{newton-raphson-power-flow}
+
+The matrix of derivatives is the Jacobian. It has four blocks: the sensitivity of active power to angles (the largest in magnitude), of active power to magnitudes, of reactive power to angles, and of reactive power to magnitudes. Its structure is that of the network: a non-zero where two buses are connected, a zero elsewhere. Its entries are cheap to compute from the values already needed for the mismatches.
+
+The iteration starts from a flat start, as above, with the PV set points imposed. The injected active power at every non-slack bus and the reactive power at every PQ bus are computed from the power flow equations and subtracted from the specified values: these are the mismatches. If the largest mismatch is below the tolerance, for instance $10^{-6}$ per unit (about \qty{0.1}{\mega\watt} on a \qty{100}{\mega\volt\ampere} base), the iteration stops. Otherwise the Jacobian is built, the linear system is solved for the corrections, and they are added to the angles and magnitudes. The reactive power of every PV bus is then checked. If one is beyond its limit, the bus becomes a PQ bus at that limit, which adds one unknown and one equation, and the iteration resumes.
+
+The linear system is solved by LU factorisation: the matrix is written as the product of a lower and an upper triangular matrix, and the correction follows from two cheap triangular solves. Factorising a sparse matrix creates new non-zeros (fill-in), and how many depends on the order in which the buses are eliminated. \dated{1967} In 1967, Tinney and Walker proposed ordering schemes that eliminate first the buses with the fewest connections, which keeps fill-in small. This is the reason Newton's method became practical on large grids, and the approach is still in use in modern solvers, with more refined orderings. \todo{check: W. F. Tinney and J. W. Walker, ``Direct solutions of sparse network equations by optimally ordered triangular factorization'', Proc.\ IEEE 55(11), 1967 (authors, title, volume and year)}
+
+Convergence is quadratic: close to the solution, the number of correct digits roughly doubles at each step. From a flat start, 3 to 6 iterations reach $10^{-8}$ per unit on almost any network that has a solution, and the number hardly changes with the size of the grid. Each iteration costs a factorisation, which is much more than a Gauss--Seidel sweep, but the total is far lower on anything but the smallest cases. For a grid of thousands of buses the factorisation takes milliseconds to tens of milliseconds on a modern computer.
+
+Newton--Raphson converges well when it starts near the solution and badly when it does not: a poor starting point, very high R/X ratios, or a network with very few voltage-controlling buses may lead to oscillation or divergence. The most instructive failure is physical. As the load increases, the solution approaches the nose of the P--V curve (\cref{chap:stability-classes}), where the maximum loadability is reached. At the nose the Jacobian becomes singular: no small change of voltage can supply a small change of load, and the linear system has no usable solution. Near it the iteration is slow, and beyond it there is no solution at all. A power flow that fails to converge on a stressed case therefore often carries a message: the case is infeasible. To follow the solution through the nose and measure the distance to it, the load is increased in steps while the solution is predicted and then corrected, with the loading itself added as one more unknown. This is the continuation power flow, and it makes the Jacobian regular again at the nose.
+
+\subsection{Fast decoupled}
+
+In a high-voltage grid, active power depends mainly on angles and reactive power mainly on magnitudes, as seen above. In the Jacobian, the two off-diagonal blocks are then small and can be dropped. The two remaining blocks can be simplified with the assumptions of small angles and magnitudes near 1 per unit, until they no longer depend on the state. The result is two constant matrices:
+
+\derive{fast-decoupled-power-flow}
+
+$\mathbf{B}^\prime$ is built from the branch reactances alone (resistances, shunts and taps are ignored); $\mathbf{B}^{\prime\prime}$ from the branch susceptances, with the shunts but ignoring the angle shifters. Two variants exist, called XB and BX after the decisions made on resistance in each matrix. They differ in the details and, on common networks, both converge; the choice depends on the case. \todo{check: XB and BX versions, Van Amerongen 1989 (compare with Stott and Alsaç 1974 original)}
+
+Both matrices are built once and factorised once, using the same ordering ideas as above. From a flat start, the active-power mismatches are computed, divided by the voltage magnitudes, and solved for the angle corrections, which update the angles: this is the P--$\theta$ half-iteration. With the new angles, the reactive-power mismatches are computed, divided by the magnitudes and solved for the magnitude corrections: this is the Q--V half-iteration. The cycle stops when the largest P and Q mismatch is below the tolerance (for instance $10^{-6}$ per unit). PV buses and reactive limits are handled as in Newton--Raphson, by changing the set of buses in the Q--V half-iteration, which means refactorising the matrix when a switch occurs.
+
+The mismatches are still computed exactly, so the result is the same as Newton--Raphson's: only the road changes. The convergence is linear but fast: typically 6 to 10 full iterations for the same tolerance, with each half-iteration costing only two triangular solves with factors that already exist. It became the usual method when thousands of cases must be solved quickly. \todo{check: that fast decoupled is still the standard choice for contingency screening on high-voltage grids}
+
+The approximations are those of the assumption: reactance much larger than resistance. In networks where branch resistance is comparable to the reactance (subtransmission, distribution, cables), the dropped terms are no longer small, and the method converges slowly or not at all. It is also not suited to heavily loaded cases, where angle differences are large.
+
+\subsection{The DC power flow}
+
+Going further than the previous method, the DC power flow assumes that every voltage magnitude is 1 per unit, every resistance zero and every angle difference small, so that $\sin\delta \approx \delta$. For a branch, the active power becomes proportional to the angle difference:
+
+\derive{dc-power-flow}
+
+This looks like Ohm's law with angle as ``voltage'' and active power as ``current''. The name ``DC'' is a misnomer, since it has nothing to do with direct current; it only describes this analogy. Written for every branch and combined with the power balance at every bus, the relation gives a system that is linear in the angles.
+
+The solution takes four steps. The susceptance matrix of the network is built from the branch reactances only (the same as $\mathbf{B}^\prime$ above, up to details), and the row and column of the slack bus are removed. The specified active power at every bus, generation minus load, forms the right-hand side. The linear system is solved once, which gives all the angles: there is no iteration, no tolerance, no initial guess and no failure to converge. Each branch flow is then the angle difference divided by the reactance.
+
+Because the problem is linear, the flow on a branch is a weighted sum of the injections. The weight of a bus for a branch is the power transfer distribution factor (PTDF): the share of an extra megawatt injected at that bus, and taken out at the slack, that flows over the branch. Taking out a line is also a linear operation (line outage distribution factors), so a whole N$-$1 screening is a few matrix products. PTDFs are the basis of flow-based market coupling in Europe, where the exchange capacity between zones is described by the sensitivities of the critical branches to the zonal positions. \todo{check: flow-based market coupling in Central Western Europe went live in 2015; PTDF-based}
+
+There is no reactive power, no voltage and no loss in the result, and the flows are typically wrong by a few percent, more on lightly loaded lines (where reactive flows are the larger part) and when resistance is high. The method is nevertheless the basis of market clearing, of transmission expansion planning, of N$-$1 screening of thousands of cases, and of the linear constraints in the optimal power flow. It is also often used to give a good starting point to the full methods.
+
+\subsection{Distribution feeders: the backward--forward sweep}
+
+A distribution feeder is a tree: one source at the substation and no loops, or very few. The resistance of its lines is of the same order as the reactance (R/X around 1, and larger on small cables), so the decoupling of the fast decoupled method does not hold. Rather than build a matrix, the backward--forward sweep exploits the tree. Given an estimate of the voltages, each load is converted into a current. Then:
+
+\derive{backward-forward-sweep}
+
+The iteration starts with every voltage set to the substation voltage. In the backward sweep, from the ends of the feeder towards the substation, the load current at each bus is computed from its power and its present voltage, and the currents of the branches below it are added. In the forward sweep, from the substation outwards, the voltage drop of each branch is subtracted from the voltage of its upstream bus. The iteration stops when the largest voltage change between two iterations is below the tolerance (for instance $10^{-6}$ per unit).
+
+Each sweep touches every branch once, with no matrix, and a few iterations suffice for a normal feeder. Loops can be handled by cutting them at a few points and treating the cut currents as extra unknowns. The method becomes slow near the loading limit of the feeder, and unbalanced three-phase feeders need the phases handled separately.
+
+\subsection{Newer methods, and which method for which study}
+
+Several other approaches are active. The holomorphic embedding method, proposed by A.~Trias in 2012, writes the voltages as a power series in an auxiliary parameter and sums it, with a guarantee of finding the normal solution if one exists and of signalling clearly when none does. \todo{check: Trias, ``The holomorphic embedding load flow method'', IEEE PES General Meeting, 2012; claims of the guarantee and its practical status} Optimisation-based formulations replace the equations by a minimisation of the mismatch, which gives the closest feasible point when there is no exact solution. Probabilistic power flow carries distributions of the loads and of wind and solar production, instead of single values, and returns distributions of flows and voltages. Finally, neural networks and other learned surrogates predict the solution directly, at a cost of a few matrix products (\cref{chap:ai-and-cyber}).
+
+Each method suits a different network and a different question, as the following comparison shows.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2cm}LL@{}}
+\toprule
+Method & Iterations, typical & Cost per iteration & Typical use \\
+\midrule
+Gauss--Seidel & tens to hundreds & very low, no matrix & teaching, small cases \\
+Newton--Raphson & 3 to 6 & factorise a sparse matrix & the reference: operation, planning, initial state of stability studies \\
+Fast decoupled & 6 to 10 & two triangular solves (factors reused) & many cases: contingency analysis \\
+DC power flow & 1 (linear) & one solve & markets, N$-$1 screening, flow-based coupling \\
+Backward--forward sweep & 3 to 10 & one pass over the branches & radial distribution feeders \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+All the methods give reactive power and voltage magnitudes, except the DC power flow, which does not. Gauss--Seidel is slow when R/X is near 1, the fast decoupled method does not suit that case, the DC power flow ignores resistance, and Newton--Raphson and the sweep handle it. The rule of thumb that follows: Newton--Raphson when the question is exact and the grid is meshed, fast decoupled when thousands of nearly identical cases must be run on a high-voltage grid, DC when only active flows matter, and the sweep when the grid is a tree with high resistance.
+
+\subsection{A real network: the WSCC 9-bus system}
+
+The WSCC 9-bus system is the standard small test case: three generators, nine buses and three loads of $125 + \sym{imaginaryUnit}50$, $90 + \sym{imaginaryUnit}30$ and $100 + \sym{imaginaryUnit}35$~MVA. It was published by P.~M. Anderson and A.~A. Fouad in 1977, \todo{check: Anderson and Fouad, \emph{Power System Control and Stability}, Iowa State University Press, 1977, as the original source of the 9-bus case; the system is named after the Western Systems Coordinating Council} and became the reference case of the Western Systems Coordinating Council (WSCC), the regional reliability council for western North America of the time. It is small enough to follow by hand and meshed enough to show the differences between the methods.
+
+\fig{fig-wscc9}
+
+\lab{power-flow-9bus}{Solve the WSCC 9-bus system with Gauss--Seidel, Newton--Raphson, fast decoupled and DC, and plot the largest mismatch against the iteration number.}
+
+On this network, Newton--Raphson reaches $10^{-6}$ per unit in 3 iterations from a flat start, with mismatches of about 1.6, 0.19, 0.002 and $3\times10^{-7}$: each step roughly squares the previous error, so the curve on a logarithmic scale falls faster and faster. Fast decoupled needs 5 iterations, and its curve is a straight line on the logarithmic scale: a constant factor per iteration. Gauss--Seidel takes 136 sweeps without acceleration and 63 with a factor of 1.6. A factor that is too small is slow, and one that is too large oscillates or diverges. The DC power flow gives its answer in one step, but its flows differ from the others by a few percent, and there is no voltage, no reactive power and no loss to read.
+
+All three AC methods land on the same solution, the one published by Anderson and Fouad: bus 2 at \qty{9.3}{\degree} and bus 3 at \qty{4.7}{\degree} ahead of the slack, the lowest voltage 0.996 per unit at load bus 5, and the slack generator producing \qty{71.6}{\mega\watt} and \num{27.0}~Mvar to cover the rest of the load and the losses (\qty{4.6}{\mega\watt}). Line 7--8 carries \qty{76.4}{\mega\watt}. The DC power flow puts it at \qty{76.0}{\mega\watt} and the slack at \qty{67.0}{\mega\watt}: a few percent off on every flow, and the losses missing altogether. The hand check of this line, with the exact formula and then with the DC approximation, needs the per-unit system and is carried out in \cref{chap:network-models}.
+
+\lab{power-flow-notebook}{The same Newton--Raphson written in Python that can be edited: change the loads, the tolerance or the starting point, and see when it stops converging.}
+
+\begin{towardgrid}
+The parameters of this chapter are what the transmission-network model contains for every overhead line and cable. The limits of AC lines are also the reason why very long or submarine connections use direct current (\cref{chap:power-electronics}): a long AC cable has so much capacitance that its charging current takes up a large part of its capacity, and the length at which it takes all of it is only some tens to a hundred or so kilometres. \todo{check: critical length of AC submarine cables} The strength of the electrical link between two areas, a line's reactance in \eqr{power-transfer}, decides how much power can be exchanged between them (\cref{chap:interconnection}).
+
+Every study of the high-voltage grid starts from the nodal model. Connecting two areas by a tie line adds one branch to the graph and changes four entries of \sym{admittanceMatrix}. Outages are handled the same way: removing a line subtracts its contribution, which is the starting point of the N$-$1 security checks done by every operator. The weights of the graph also matter for structure: the strongly connected parts, the weak ties between them and the radial feeders all appear in the pattern of the matrix.
+
+Operators run power flows constantly, on a model of the grid that is updated from measurements. A state estimator first turns the redundant, noisy measurements of the control room into the most likely voltages of the whole grid, and the power flow then takes over from that state to answer what-if questions: what if this line trips, what if this plant is replaced by another, what if the wind blows more here and less there. The estimator and the power flow share the same network model and the same admittance matrix, which is why the quality of one depends on the other.
+
+The most common use is security analysis, called contingency analysis: after finding the present state, the program takes out each line, transformer or generator in turn (the N$-$1 criterion) and checks whether any line is overloaded or any voltage out of limits. A grid of a few thousand elements means a few thousand power flows; the fast decoupled and DC methods exist largely because of this volume, and a full Newton--Raphson study is then run only on the worst cases. If a violation is found, the operator must act in advance, by redispatching generation for example. In real time, the whole loop (state estimation, contingencies, remedial actions) runs every few minutes, as the security tool of the control room.
+
+Adding an objective to the power flow, such as minimum cost of generation, and constraints on every flow and voltage, gives the optimal power flow. A version of it, with a DC network model, determines electricity prices in many markets, and in Europe the market coupling of national zones relies on network constraints of this kind. The full AC version is solved when the voltages and the reactive power matter.
+
+The power flow is also the point from which other studies start: the initial operating state of a stability study comes from one (\cref{chap:stability}), and the reactive-power side is the subject of voltage control (\cref{chap:low-inertia}). Researchers now train machine-learning surrogates that give approximate solutions much faster than the iterative methods (\cref{chap:ai-and-cyber}), with the difficulty that the full problem must still be respected near its limits. As converter-connected generation and active distribution networks multiply, the sweep and the Newton method meet in the same studies, with feeders and transmission grids calculated together.
+\end{towardgrid}
+
+\begin{magnitudes}
+\begin{itemize}
+  \item Overhead line at high voltage: resistance \qtyrange{0.02}{0.05}{\ohm\per\kilo\metre}, series reactance \qtyrange{0.3}{0.4}{\ohm\per\kilo\metre} at \qty{50}{\hertz}, capacitance \qtyrange{9}{14}{\nano\farad\per\kilo\metre}.
+  \item Characteristic impedance: \qtyrange{250}{400}{\ohm} for an overhead line, about \qtyrange{30}{60}{\ohm} for a cable.
+  \item Surge impedance loading of a \qty{400}{\kilo\volt} line: of the order of \qtyrange{400}{600}{\mega\watt}.
+  \item Voltage rise of an open \qty{300}{\kilo\metre} line at \qty{50}{\hertz}: about \qty{5}{\percent}.
+  \item Neighbours of a bus in a transmission grid: typically two to five, however large the grid.
+  \item Newton--Raphson power flow: 3 to 6 iterations from a flat start, hardly changing with the size of the grid; fast decoupled, 6 to 10; Gauss--Seidel, tens of sweeps on a small grid and hundreds or thousands on a large one.
+  \item WSCC 9-bus system: Newton--Raphson converges in 3 iterations, fast decoupled in 5, Gauss--Seidel in 136 sweeps (63 with acceleration).
+\end{itemize}
+\end{magnitudes}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item O. Heaviside, \emph{Electrical Papers}, Macmillan, 1892 (the distributed-line theory).
+  \item G. Kirchhoff, ``Ueber die Auflösung der Gleichungen, auf welche man bei der Untersuchung der linearen Vertheilung galvanischer Ströme geführt wird'', \emph{Annalen der Physik und Chemie}, 72, 1847.
+  \item J. B. Ward and H. W. Hale, ``Digital computer solution of power-flow problems'', \emph{AIEE Transactions (Power Apparatus and Systems)}, 75, 1956.
+  \item W. F. Tinney and C. E. Hart, ``Power flow solution by Newton's method'', \emph{IEEE Transactions on Power Apparatus and Systems}, PAS-86, 1967.
+  \item W. F. Tinney and J. W. Walker, ``Direct solutions of sparse network equations by optimally ordered triangular factorization'', \emph{Proceedings of the IEEE}, 55(11), 1967. \todo{check: authors, title, volume and year}
+  \item B. Stott and O. Alsaç, ``Fast decoupled load flow'', \emph{IEEE Transactions on Power Apparatus and Systems}, PAS-93, 1974. \todo{check: year and volume}
+  \item B. Stott, ``Review of load-flow calculation methods'', \emph{Proceedings of the IEEE}, 62(7), 1974. \todo{check: volume, issue and year}
+  \item A. Trias, ``The holomorphic embedding load flow method'', \emph{IEEE Power and Energy Society General Meeting}, 2012. \todo{check: title, venue and year}
+  \item P. M. Anderson and A. A. Fouad, \emph{Power System Control and Stability}, Iowa State University Press, 1977.
+  \item J. J. Grainger and W. D. Stevenson, \emph{Power System Analysis}, McGraw-Hill, 1994.
+  \item P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994.
+  \item A. J. Wood, B. F. Wollenberg and G. B. Sheblé, \emph{Power Generation, Operation, and Control}, 3rd ed., Wiley, 2013.
+\end{itemize}

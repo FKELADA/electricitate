@@ -1,0 +1,18 @@
+% Generated from content/problems/capacitor-plates.yaml. Do not edit.
+\begin{workedexample}{A parallel-plate capacitor}\label{pb:capacitor-plates}
+\figinline{fig-parallel-plate}
+Two metal plates of area $A = 100\,\mathrm{cm}^2$ face each other across an air gap of $d = 1\,\mathrm{mm}$. They are connected to a DC supply of $u = 100\,\mathrm{V}$.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the capacitance.
+\item[(b)] Find the charge on the positive plate.
+\item[(c)] Find the electric field between the plates.
+\item[(d)] Find the energy stored.
+\end{enumerate}
+\solution
+\pbstep{Capacitance of two parallel plates, edges neglected. (\eqr{parallel-plate-capacitance})}{C = \frac{{\varepsilon_0}\cdot{A}}{{d}}}{C = \frac{{8.85\times10^{-12}\,\mathrm{F}/\mathrm{m}}\cdot{0.01\,\mathrm{m}^{2}}}{{1\,\mathrm{m}\mathrm{m}}}}{C = 8.85\times10^{-11}\,\mathrm{F}}
+\pbstep{Charge on the plates. (\eqr{capacitor-def})}{q = {C}\cdot{u}}{q = {8.85\times10^{-11}\,\mathrm{F}}\cdot{100\,\mathrm{V}}}{q = 8.85\,\mathrm{n}\mathrm{C}}
+\pbstep{The field is uniform between the plates. (\eqr{uniform-field-voltage})}{E = \frac{{u}}{{d}}}{E = \frac{{100\,\mathrm{V}}}{{1\,\mathrm{m}\mathrm{m}}}}{E = 1\times10^{5}\,\mathrm{V}/\mathrm{m}}
+\pbstep{Energy stored in the field. (\eqr{capacitor-energy})}{W = \frac{1}{2}\cdot{C}\cdot{{u}}^{2}}{W = \frac{1}{2}\cdot{8.85\times10^{-11}\,\mathrm{F}}\cdot{{100\,\mathrm{V}}}^{2}}{W = 443\,\mathrm{n}\mathrm{J}}
+\pbcheck{A capacitor the size of a hand with a millimetre gap holds less than a tenth of a nanofarad: a farad is enormous.}
+\pbcheck{Dry air breaks down at about 3 MV/m. Here the field is 0.1 MV/m, well below.}
+\end{workedexample}

@@ -1,0 +1,13 @@
+% Generated from content/problems/rocof-loss-of-plant.yaml. Do not edit.
+\begin{workedexample}{How fast does the frequency fall?}\label{pb:rocof-loss-of-plant}
+A synchronous area runs at $f = 50\,\mathrm{Hz}$ with $S = 300\,\mathrm{GW}$ of generation online and an inertia constant of $H = 5\,\mathrm{s}$ on average. Suddenly $\Delta P = -3\,\mathrm{GW}$ of generation trips. How fast does the frequency start to fall? And if the inertia constant were only ${H}_{2} = 2\,\mathrm{s}$, with many converters instead of turbines?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the initial rate of change of frequency.
+\item[(b)] Find the rate of change with the lower inertia.
+\end{enumerate}
+\solution
+\pbstep{Rate of change of frequency of the whole area. (\eqr{rocof})}{\frac{\mathrm{d}f}{\mathrm{d}t} = \frac{{f}\cdot{\Delta P}}{2\cdot{H}\cdot{S}}}{\frac{\mathrm{d}f}{\mathrm{d}t} = \frac{{50\,\mathrm{Hz}}\cdot\left(-3\,\mathrm{G}\mathrm{W}\right)}{2\cdot{5\,\mathrm{s}}\cdot{3\times10^{11}\,\mathrm{VA}}}}{\frac{\mathrm{d}f}{\mathrm{d}t} = -0.05\,\mathrm{Hz}/\mathrm{s}}
+\pbstep{The same with less inertia. (\eqr{rocof})}{{\frac{\mathrm{d}f}{\mathrm{d}t}}_{2} = \frac{{f}\cdot{\Delta P}}{2\cdot{{H}_{2}}\cdot{S}}}{{\frac{\mathrm{d}f}{\mathrm{d}t}}_{2} = \frac{{50\,\mathrm{Hz}}\cdot\left(-3\,\mathrm{G}\mathrm{W}\right)}{2\cdot{2\,\mathrm{s}}\cdot{3\times10^{11}\,\mathrm{VA}}}}{{\frac{\mathrm{d}f}{\mathrm{d}t}}_{2} = -0.125\,\mathrm{Hz}/\mathrm{s}}
+\pbcheck{About −0.05 Hz/s: the frequency falls 0.5 Hz in ten seconds if nothing acts. Reserves start within seconds and stop the fall well before.}
+\pbcheck{With H = 2 s the fall is two and a half times faster: the time available for reserves shrinks as inertia is replaced by converters.}
+\end{workedexample}

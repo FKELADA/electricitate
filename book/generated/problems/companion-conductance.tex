@@ -1,0 +1,14 @@
+% Generated from content/problems/companion-conductance.yaml. Do not edit.
+\begin{workedexample}{An inductor and a capacitor at 50 microseconds}\label{pb:companion-conductance}
+\figinline{fig-companion-models}
+An EMT program uses the trapezoidal rule with a time step of $h_\mathrm{s} = 50\,\mu\mathrm{s}$. A reactor of inductance $L = 100\,\mathrm{mH}$ and a capacitor of capacitance $C = 10\,\mu\mathrm{F}$ are each replaced by their companion model. What is the conductance of the resistor that replaces each of them?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the conductance that replaces the inductor.
+\item[(b)] Find the conductance that replaces the capacitor.
+\end{enumerate}
+\solution
+\pbstep{Companion conductance of the inductor. (\eqr{companion-inductor})}{G_{\mathrm{eq},\mathrm{L}} = \frac{{h_\mathrm{s}}}{2\cdot{L}}}{G_{\mathrm{eq},\mathrm{L}} = \frac{{50\,\mu \mathrm{s}}}{2\cdot{100\,\mathrm{m}\mathrm{H}}}}{G_{\mathrm{eq},\mathrm{L}} = 250\,\mu \mathrm{S}}
+\pbstep{Companion conductance of the capacitor. (\eqr{companion-capacitor})}{G_{\mathrm{eq},\mathrm{C}} = \frac{2\cdot{C}}{{h_\mathrm{s}}}}{G_{\mathrm{eq},\mathrm{C}} = \frac{2\cdot{10\,\mu \mathrm{F}}}{{50\,\mu \mathrm{s}}}}{G_{\mathrm{eq},\mathrm{C}} = 400\,\mathrm{m}\mathrm{S}}
+\pbcheck{G\_L = 0.25 mS, a resistance of 4 kΩ; G\_C = 0.4 S, a resistance of 2.5 Ω. The two differ by a factor of 1600: the inductor looks almost open for such a short step, the capacitor almost a short circuit, because over 50 µs a reactor can hardly change its current, whereas a capacitor can absorb a large current with a small change in voltage.}
+\pbcheck{Halving the step halves G\_L and doubles G\_C; this is why G must be rebuilt when the step changes.}
+\end{workedexample}

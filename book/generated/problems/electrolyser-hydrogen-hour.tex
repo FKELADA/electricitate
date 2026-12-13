@@ -1,0 +1,17 @@
+% Generated from content/problems/electrolyser-hydrogen-hour.yaml. Do not edit.
+\begin{workedexample}{Hydrogen from a 100 MW electrolyser in one hour}\label{pb:electrolyser-hydrogen-hour}
+An electrolysis plant draws $P = 100\,\mathrm{MW}$ from the grid for $t = 1\,\mathrm{h}$. Its rectifier and auxiliaries pass the share ${\eta}_{\mathrm{conv}} = 97\,\%$ of that energy to the cell stacks, where each cell works at ${u}_{\mathrm{cell}} = 1.8\,\mathrm{V}$. Each hydrogen molecule takes $z_\mathrm{e} = 2$ electrons, and the molar mass of hydrogen gas is $M_{\mathrm{m},\mathrm{H_2}} = 0.00202\,\mathrm{kg}/\mathrm{mol}$; splitting water takes $\Delta H_\mathrm{m} = 2.86\times10^{5}\,\mathrm{J}/\mathrm{mol}$ per mole of hydrogen (higher heating value). How much energy does the plant buy, how much hydrogen does it make, and how efficient are the cells on the higher-heating-value basis?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the energy bought from the grid.
+\item[(b)] Find the mass of hydrogen produced.
+\item[(c)] Find the efficiency of the cells, higher-heating-value basis.
+\end{enumerate}
+\solution
+\pbstep{Energy bought at constant power. (\eqr{energy-constant-power})}{{W}_{\mathrm{grid}} = {P}\cdot{t}}{{W}_{\mathrm{grid}} = {100\,\mathrm{M}\mathrm{W}}\cdot{3.6\,\mathrm{k}\mathrm{s}}}{{W}_{\mathrm{grid}} = 360\,\mathrm{G}\mathrm{J}}
+\pbstep{Only the share eta of it reaches the stacks (rectifier, pumps and cooling take the rest). (\eqr{round-trip-efficiency})}{{W}_{\mathrm{stack}} = {{\eta}_{\mathrm{conv}}}\cdot{{W}_{\mathrm{grid}}}}{{W}_{\mathrm{stack}} = {0.97}\cdot{360\,\mathrm{G}\mathrm{J}}}{{W}_{\mathrm{stack}} = 349\,\mathrm{G}\mathrm{J}}
+\pbstep{Faraday's law turns the energy at the cell voltage into a mass of hydrogen. (\eqr{electrolysis-energy})}{{m}_{\mathrm{H_2}} = \frac{{{W}_{\mathrm{stack}}}\cdot{M_{\mathrm{m},\mathrm{H_2}}}}{{z_\mathrm{e}}\cdot{\mathcal{F}}\cdot{{u}_{\mathrm{cell}}}}}{{m}_{\mathrm{H_2}} = \frac{{349\,\mathrm{G}\mathrm{J}}\cdot{0.00202\,\mathrm{kg}/\mathrm{mol}}}{{2}\cdot{96500\,\mathrm{C}/\mathrm{mol}}\cdot{1.8\,\mathrm{V}}}}{{m}_{\mathrm{H_2}} = 2030\,\mathrm{kg}}
+\pbstep{The thermoneutral voltage, at which the electricity alone supplies the heating value of the hydrogen. (\eqr{electrolysis-cell-voltage})}{{u}_{\mathrm{tn}} = \frac{{\Delta H_\mathrm{m}}}{{z_\mathrm{e}}\cdot{\mathcal{F}}}}{{u}_{\mathrm{tn}} = \frac{{2.86\times10^{5}\,\mathrm{J}/\mathrm{mol}}}{{2}\cdot{96500\,\mathrm{C}/\mathrm{mol}}}}{{u}_{\mathrm{tn}} = 1.48\,\mathrm{V}}
+\pbstep{The thermoneutral voltage over the working voltage. (\eqr{electrolyser-efficiency})}{{\eta}_{\mathrm{cell}} = \frac{{{u}_{\mathrm{tn}}}}{{{u}_{\mathrm{cell}}}}}{{\eta}_{\mathrm{cell}} = \frac{{1.48\,\mathrm{V}}}{{1.8\,\mathrm{V}}}}{{\eta}_{\mathrm{cell}} = 0.823}
+\pbcheck{The plant buys 100 MW h and the stacks receive 97 MW h; with the cells at 1.8 V that makes about 2.03 t of hydrogen, so 2 t per hour is the order of magnitude of 100 MW. The thermoneutral voltage is 1.481 V and the cells are 82 \% efficient on the higher heating value (70 \% on the lower).}
+\pbcheck{Per kilogram the grid supplies about 49 kW h here. Real plants quote 50 to 55 kW h/kg for the system because cells age (the voltage rises), and drying and compression add to it.}
+\end{workedexample}

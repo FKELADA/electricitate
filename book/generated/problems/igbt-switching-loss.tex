@@ -1,0 +1,12 @@
+% Generated from content/problems/igbt-switching-loss.yaml. Do not edit.
+\begin{workedexample}{Why switching frequency costs energy}\label{pb:igbt-switching-loss}
+An IGBT in a converter switches $I = 300\,\mathrm{A}$ on a DC link of $U = 800\,\mathrm{V}$. Its turn-on and turn-off together last ${t}_{\mathrm{sw}} = 1\,\mu\mathrm{s}$, and it switches at ${f}_{\mathrm{sw}} = 10\,\mathrm{kHz}$. Estimate its switching losses, and the switching frequency that would halve them.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the switching losses.
+\item[(b)] Find the switching frequency for 600 W of switching losses.
+\end{enumerate}
+\solution
+\pbstep{Energy lost in each on–off cycle, times the number of cycles per second. (\eqr{switching-loss})}{{P}_{\mathrm{sw}} = 0.5\cdot{U}\cdot{I}\cdot{{t}_{\mathrm{sw}}}\cdot{{f}_{\mathrm{sw}}}}{{P}_{\mathrm{sw}} = 0.5\cdot{800\,\mathrm{V}}\cdot{300\,\mathrm{A}}\cdot{1\,\mu \mathrm{s}}\cdot{10\,\mathrm{k}\mathrm{Hz}}}{{P}_{\mathrm{sw}} = 1.2\,\mathrm{k}\mathrm{W}}
+\pbstep{The same relation solved for the frequency. (\eqr{switching-loss})}{{f}_{\mathrm{sw},2} = \frac{2\cdot{{P}_{\mathrm{target}}}}{{U}\cdot{I}\cdot{{t}_{\mathrm{sw}}}}}{{f}_{\mathrm{sw},2} = \frac{2\cdot{600\,\mathrm{W}}}{{800\,\mathrm{V}}\cdot{300\,\mathrm{A}}\cdot{1\,\mu \mathrm{s}}}}{{f}_{\mathrm{sw},2} = 5\,\mathrm{k}\mathrm{Hz}}
+\pbcheck{About 1.2 kW, and 5 kHz for half of it. Add the conduction losses (about 1.5 to 2 V across the device times the current) for the total the heat sink must remove.}
+\end{workedexample}

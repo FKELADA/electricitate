@@ -1,0 +1,184 @@
+\chapter{Complex numbers and phasors}
+\label{chap:complex-numbers-phasors}
+
+The dynamos and transformers of the previous chapters left engineers with a practical difficulty. Alternating voltages and currents oscillate, and every coil and capacitor in a circuit turns them into differential equations. Solving one such equation for one circuit is possible; solving them for a whole network is not. This chapter follows the mathematical device that removed the difficulty: a number that rotates. It begins with Euler's formula, moves to Steinmetz's phasors and the impedance of a circuit, then to the way power is counted in alternating current, and ends with resonance.
+
+\section{A number that rotates}
+
+\dated{1572}
+The square root of a negative number first appeared in print as a nuisance. In the sixteenth century Girolamo Cardano and then Rafael Bombelli found that the formula for cubic equations, applied to certain cubics with three perfectly good real solutions, passes through square roots of negative numbers on the way. Bombelli showed in 1572 that one could calculate with these “impossible” quantities by following simple rules, and that the strange intermediate steps cancelled to give the real answer.
+
+For two centuries they remained suspect. Leonhard Euler used them freely, and in his \emph{Introductio in analysin infinitorum} of 1748 he set out the relation that links the exponential function to sine and cosine. It turns a rotation into an exponential.
+
+\fig{portrait-leonhard-euler}
+
+\begin{portrait}{Leonhard Euler}{1707--1783}
+Leonhard Euler was born on 15 April 1707 in Basel, the son of a pastor. He studied at the university there and received lessons in mathematics from Johann Bernoulli, and became a friend of Johann's sons Daniel and Nicolaus. In 1727 he went to the new Academy of Sciences in St Petersburg. He stayed until 1741, then moved to Berlin at the invitation of Frederick the Great and worked at the Academy there for twenty-five years. In 1766 he returned to St Petersburg, where he died on 18 September 1783.
+
+His eyesight failed along the way. He lost the sight of one eye in the late 1730s and became almost completely blind around 1771, but he kept working, dictating to assistants and relying on a remarkable memory. His output is enormous: hundreds of papers and many books, still being published decades after his death. An early result is the solution of the Basel problem (1735), the exact sum of the inverse squares, which is $\pi^2/6$.
+
+He also shaped the way mathematics is written. The notations $f(x)$ for a function, $e$ for the base of natural logarithms, $\pi$ for the ratio of a circle's circumference to its diameter, $\Sigma$ for sums and $i$ for the square root of $-1$ all spread largely through his books, though he did not invent every one of them.
+
+His own contributions to electricity are small. He wrote on optics, mechanics, the motion of fluids and the strength of columns, and his century had no theory of circuits; the first usable current sources came after his death. His place in this book is owed to the formula of 1748, which engineers took up a century and a half later.
+\end{portrait}
+
+\dated{1748}
+The formula appears in the \emph{Introductio}, with the imaginary unit written $\sqrt{-1}$ (engineers write \sym{imaginaryUnit} for it, as explained below). Roger Cotes had found a closely related logarithmic form in 1714, but Euler's exponential statement is the one that stuck.
+
+What was missing was a picture. Caspar Wessel, a Norwegian surveyor, published in 1799 the idea that these numbers can be drawn as points of a plane, and Jean-Robert Argand did the same in 1806. Carl Friedrich Gauss used the plane in his own work and, in 1831, put the name “complex number” into circulation.
+
+\subsection{The complex plane}
+
+Mathematicians write $i$ for the imaginary unit. Electrical engineers write \sym{imaginaryUnit}, because $i$ is already the current \sym{current}. It is defined by $\sym{imaginaryUnit}^2 = -1$. A complex number is $z = a + \sym{imaginaryUnit}\,b$, with real part $a$ and imaginary part $b$.
+
+Draw $a$ along a horizontal axis and $b$ along a vertical one: $z$ is a point, or an arrow from the origin. Its length $|z| = \sqrt{a^2+b^2}$ is the modulus; the angle from the real axis is the argument. Adding two numbers adds the arrows. Multiplying two numbers multiplies the moduli and adds the arguments, so that a product scales and rotates. In particular, multiplying by \sym{imaginaryUnit} rotates by a quarter of a turn ($90^\circ$), and doing it twice gives a half turn, which is the multiplication by $-1$.
+
+For a real angle \sym{angle}, Euler's formula reads:
+
+\eqn{euler-formula}
+
+\fig{complex-plane}
+
+The right side is the point of the unit circle at that angle, so the left side is a unit-length number that rotates as the angle grows. Its real part is the cosine and its imaginary part the sine.
+
+\subsection{A rotating arrow}
+
+Let the angle grow with time, $\sym{angle} = \sym{angularSpeed}\sym{time}$, with \sym{angularSpeed} the angular speed and \sym{time} the time. Then $\mathrm{e}^{\sym{imaginaryUnit}\sym{angularSpeed}\sym{time}}$ is an arrow of length one turning at a steady rate, once per period. Its projection on the real axis is $\cos\sym{angularSpeed}\sym{time}$: a point going round a circle casts a shadow that oscillates as a cosine. That is the picture of an alternating quantity.
+
+Differentiating the rotating arrow shows why it is useful.
+
+\derive{complex-exp-derivative}
+
+The derivative is the same arrow, multiplied by $\sym{imaginaryUnit}\sym{angularSpeed}$. The factor \sym{angularSpeed} scales it; the factor \sym{imaginaryUnit} rotates it by a quarter of a turn, forwards. So the rate of change of a sinusoid is the same sinusoid, scaled by \sym{angularSpeed} and ahead by a quarter of a period. This is the statement that $\frac{\mathrm{d}}{\mathrm{d}t}\cos\sym{angularSpeed}\sym{time} = \sym{angularSpeed}\cos(\sym{angularSpeed}\sym{time} + \pi/2)$ in disguise, but without the trigonometry. Integrating divides by $\sym{imaginaryUnit}\sym{angularSpeed}$.
+
+\section{Steinmetz and the phasor}
+
+\dated{1893}
+By the 1880s alternating current was in use, and engineers who wanted to predict how a coil or a line would behave had to solve differential equations, one circuit at a time. The way out came from realising that, once a circuit has settled, every voltage and current in it oscillates at the same frequency, and only their sizes and timing differ. Two numbers per quantity are enough, and two numbers make a complex number.
+
+Charles Proteus Steinmetz, a German-born engineer working at General Electric, laid out the method in a paper read at the International Electrical Congress in Chicago in 1893, “Complex quantities and their use in electrical engineering”. Arthur Kennelly worked in the same direction on impedance, the complex ratio of voltage to current, a term that Oliver Heaviside had coined earlier.\todo{check: whether Kennelly's paper was read at the Chicago congress or at an AIEE meeting, and the date of Heaviside's introduction of ``impedance''.} The result was a practical tool that put AC engineering within reach of anyone who could handle complex numbers, and it remains the basis of how steady-state power systems are analysed.
+
+\subsection{RMS values and the phasor}
+
+A sinusoid has a peak value, but heating depends on its square. The root-mean-square (RMS) value, defined in \eqr{rms-def} when the dynamos produced alternating voltage, is the DC value that would produce the same average heating in a resistor, and for a sine wave it is the peak \sym{voltagePeak} divided by the square root of two (\eqr{rms-sine}). Lowercase \sym{voltage} and \sym{current} denote instantaneous values and uppercase \sym{voltageRms} and \sym{currentRms} RMS values. A \qty{230}{\volt} socket is an RMS rating; its peak is about \qty{325}{\volt}.
+
+A sinusoidal voltage of RMS value \sym{voltageRms} and phase \sym{phaseAngle} is written as the real part of a complex number times the rotating arrow:
+
+\eqn{phasor-def}
+
+The complex number $\underline{\sym{voltageRms}}$, of modulus \sym{voltageRms} and argument \sym{phaseAngle}, is the phasor. The factor $\sqrt{2}$ converts the RMS value back to the peak. The rotating factor is the same for every quantity in a linear circuit at steady state, so it is dropped and the phasors are handled alone. A derivative with respect to time becomes a multiplication by $\sym{imaginaryUnit}\sym{angularSpeed}$ (\eqr{complex-exp-derivative}) and an integral a division by it.
+
+\subsection{Reactance and impedance}
+
+For an inductor, the voltage is proportional to the rate of change of the current (\cref{chap:faraday-induction}). Write the current as the real part of $\sqrt{2}\,\underline{\sym{currentRms}}\,\mathrm{e}^{\sym{imaginaryUnit}\sym{angularSpeed}\sym{time}}$. Differentiating multiplies by $\sym{imaginaryUnit}\sym{angularSpeed}$, so the voltage phasor is $\sym{imaginaryUnit}\sym{angularSpeed}\sym{inductance}$ times the current phasor. The differential equation has become a product, and its modulus is the reactance of the inductor:
+
+\derive{inductive-reactance}
+
+The factor \sym{imaginaryUnit} says that the voltage leads the current by a quarter of a period. The same steps for a capacitor give its reactance:
+
+\derive{capacitive-reactance}
+
+An inductor opposes a change of current, so its reactance grows with frequency; a capacitor opposes a change of voltage, so its reactance falls with frequency. For a coil the current lags the voltage by a quarter of a period, for a capacitor it leads.
+
+Take now the series circuit of \cref{chap:circuits}, driven by a sinusoidal voltage.
+
+\begin{derivation}[From the differential equation to the impedance]
+Kirchhoff's voltage law applied to the resistor, inductor and capacitor in series gives, for the phasors,
+\[
+\underline{\sym{voltageRms}} = \sym{resistance}\,\underline{\sym{currentRms}} + \sym{imaginaryUnit}\sym{angularSpeed}\sym{inductance}\,\underline{\sym{currentRms}} + \frac{1}{\sym{imaginaryUnit}\sym{angularSpeed}\sym{capacitance}}\,\underline{\sym{currentRms}} = \left[\sym{resistance} + \sym{imaginaryUnit}\left(\sym{angularSpeed}\sym{inductance} - \frac{1}{\sym{angularSpeed}\sym{capacitance}}\right)\right]\underline{\sym{currentRms}}.
+\]
+The bracket is the complex impedance. The differential equation of the series circuit has become a single algebraic equation, and the two terms inside the parenthesis are the reactances found above.
+\end{derivation}
+
+The size of the impedance and the phase between voltage and current follow from the bracket:
+
+\derive{series-impedance}
+
+\derive{phase-angle}
+
+The circuit law for alternating current is Ohm's law with the impedance in place of the resistance:
+
+\eqn{phasor-ohm}
+
+\fig{phasor-diagram}
+
+\subsection{Power}
+
+The instantaneous power (\eqr{electric-power}) of a sinusoidal circuit oscillates at twice the supply frequency, and its average depends on the phase angle \sym{phaseAngle} between voltage and current. Three quantities are used. The apparent power is the product of the RMS values, expressed in volt-amperes (VA):
+
+\eqn{apparent-power}
+
+The active power, in watts, is what is actually converted into heat, light or mechanical work:
+
+\derive{active-power}
+
+The reactive power, in vars (volt-amperes reactive), is the other component:
+
+\eqn{reactive-power}
+
+In an inductor or a capacitor, energy goes in during one part of the cycle and comes back during the next. It sloshes back and forth between the source and the component's magnetic or electric field, twice per period. It does no work on average, so a meter measuring energy does not count it. But the current that carries it flows in the same lines and heats them like any other: the lines, the transformers and the generators have to be sized for the apparent power, not just the active power. The symbol \sym{reactivePower} is the usual power-system notation for it.
+
+The three powers form a right triangle with \sym{apparentPower} as the hypotenuse, and $\cos\sym{phaseAngle}$ is the power factor.
+
+\problem{rl-load-phasor}
+
+\begin{magnitudes}
+\begin{itemize}
+\item A \qty{230}{\volt} socket is an RMS rating; the peak voltage is about \qty{325}{\volt}.
+\item Two loads delivering the same active power, one at power factor 1 and one at 0.7, differ by about 43\,\% in the current drawn and by about a factor two in the line losses (\eqr{line-loss}).
+\end{itemize}
+\end{magnitudes}
+
+\section{Resonance}
+
+Push a child on a swing at the right rhythm and small pushes build up a large motion; push at the wrong rhythm and nothing much happens. Any system that can store energy in two forms and pass it back and forth has such a preferred rhythm. In the series circuit the two forms are the magnetic field of the inductor and the electric field of the capacitor.
+
+\dated{1897}
+Radio is the most famous application. A receiving circuit with an adjustable capacitor (or inductor) can be tuned so that its natural frequency matches that of the station wanted: that station then drives a large response, while the others, at other frequencies, barely make a mark. Tuned circuits were used in the first radio systems at the turn of the twentieth century; Oliver Lodge's “syntonic” tuning patents of 1897 are an early example.\todo{check: Lodge's patent number and details, and the dates and attribution of the first tuned radio circuits.}
+
+Take the series circuit under a sinusoidal supply of angular frequency \sym{angularSpeed}, with the impedance of \eqr{series-impedance}. The two reactances have opposite signs and depend on frequency in opposite ways: the inductive one grows with \sym{angularSpeed}, the capacitive one falls. There is one frequency where they are equal and cancel,
+\[
+\sym{angularSpeed}\sym{inductance} = \frac{1}{\sym{angularSpeed}\sym{capacitance}},
+\]
+and it is the natural frequency already found for free oscillations (\eqr{rlc-natural-frequency}). At that frequency the bracket in the impedance vanishes and the impedance reduces to the resistance \sym{resistance} alone: it is at its minimum. For a given voltage, the current is then at its maximum, $\sym{currentRms} = \sym{voltageRms}/\sym{resistance}$, and in phase with the voltage. The inductor and capacitor voltages are each equal in size to the product of the current and the reactance, and opposite in sign, so they cancel in the loop, yet each can be much larger than the source voltage.
+
+How sharp is the peak? That is measured by the quality factor, which compares the reactance at resonance with the resistance:
+
+\derive{series-quality-factor}
+
+It is linked to the damping ratio of the free oscillation (\eqr{rlc-damping-ratio}), so a high quality factor means light damping, and also a narrow resonance peak: the width of the peak, between the frequencies where the response falls by a factor of $\sqrt{2}$ in power, is the natural angular frequency divided by \sym{qualityFactor}. A radio receiver needs a high \sym{qualityFactor} to separate neighbouring stations; a circuit that needs to respond to everything equally wants a low one. Many texts write the quality factor as $Q$; here \sym{reactivePower} is the reactive power, so the quality factor carries a subscript.
+
+\fig{resonance-curve}
+
+\problem{radio-tuning}
+
+\begin{towardgrid}
+Every AC calculation on a power system is done in complex numbers. Impedances of lines, transformers and loads are complex; voltages and currents at each node are phasors; the apparent power is a complex number whose real part is the active power and whose imaginary part is the reactive power. \Cref{chap:lines-and-networks} solves for the complex voltage at each bus of a network, and protection settings are expressed in impedances.
+
+Almost every load on a grid has a lagging power factor: motors and transformers need magnetising current, which is inductive. Utilities therefore charge large industrial customers for reactive power or for a poor power factor, and capacitor banks are installed near large loads to supply the reactive power locally. Modern measurement units estimate phasors in real time directly from waveforms.
+
+In a power system resonance is usually unwanted.
+\begin{itemize}
+\item \emph{Harmonic resonance.} Power-electronic loads inject currents at multiples of \qty{50}{\hertz} or \qty{60}{\hertz}. A capacitor bank installed to correct the power factor forms, with the inductance of the network behind it, a resonant circuit; if its natural frequency falls near a harmonic, the harmonic voltage is amplified and equipment overheats or fails.
+\item \emph{Ferroresonance.} The inductance of a transformer core is not constant, since the iron saturates. A capacitance in series with it, for example from a long cable, can then produce a resonance that jumps between states and causes severe overvoltages.
+\item \emph{Subsynchronous resonance.} Series capacitors are used to make long lines carry more power. The line then has a natural electrical frequency below the \qty{50}{\hertz} or \qty{60}{\hertz} supply, which can couple to the torsional vibration of a turbine-generator shaft and, in documented cases, damaged shafts.\todo{check: the usual cited case is the Mohave plant shaft failures of 1970 and 1971; confirm before naming it.}
+\end{itemize}
+The same mathematics, in the form of lightly damped eigenvalues, reappears in the study of small-signal stability (\cref{chap:stability}). In the opposite spirit, resonance is also used on purpose, to transfer energy through a gap between two coils in wireless power (\cref{chap:beyond-the-wire}).
+\end{towardgrid}
+
+\section*{Further reading}
+\begin{itemize}
+\item L. Euler, \emph{Introductio in analysin infinitorum}, 2 vols., Lausanne, 1748.
+\item R. Bombelli, \emph{L'Algebra}, Bologna, 1572.
+\item R. Cotes, “Logometria”, \emph{Philosophical Transactions of the Royal Society}, 1714.
+\item C. Wessel, “Om directionens analytiske betegning”, \emph{Nye Samling af det Kongelige Danske Videnskabernes Selskabs Skrifter}, 1799.
+\item C. P. Steinmetz, “Complex quantities and their use in electrical engineering”, \emph{Proceedings of the International Electrical Congress, Chicago, 1893}, AIEE, 1894.
+\item A. E. Kennelly, “Impedance”, \emph{Transactions of the American Institute of Electrical Engineers}, 10, 1893.
+\item O. J. Lodge, patent on syntonic wireless telegraphy, 1897.
+\item R. R. Kline, \emph{Steinmetz: Engineer and Socialist}, Johns Hopkins University Press, 1992.
+\item P. J. Nahin, \emph{An Imaginary Tale: The Story of $\sqrt{-1}$}, Princeton University Press, 1998.
+\item C. B. Boyer and U. C. Merzbach, \emph{A History of Mathematics}, Wiley, 3rd ed., 2011.
+\item W. Dunham, \emph{Euler: The Master of Us All}, Mathematical Association of America, 1999.
+\item W. H. Hayt, J. E. Kemmerly and S. M. Durbin, \emph{Engineering Circuit Analysis}, McGraw-Hill (series resonance and quality factor).
+\item IEEE Subsynchronous Resonance Working Group, “Terms, definitions and symbols for subsynchronous oscillations”, \emph{IEEE Transactions on Power Apparatus and Systems}, PAS-104, 1985.
+\end{itemize}

@@ -1,0 +1,377 @@
+\chapter{Grids without inertia}
+\label{chap:low-inertia}
+
+The previous chapter described how a converter can follow the grid or form it. This chapter looks at what happens to a grid when converters take the place of synchronous machines, and at the controls that keep frequency and voltage where they should be. Five subjects follow one another. First, the loss of inertia and what it does to the speed of a frequency fall. Then the layers of reserve that hold the frequency, and the way voltage is controlled, which is a local matter and not a global one. Next, some real experiences: Ireland, South Australia and Great Britain. The last two subjects are the two answers to the missing inertia and strength: the synchronous condenser, which brings back a machine, and the allocation of virtual inertia among grid-forming converters, which asks where in the network that inertia should sit.
+
+\section{Where inertia went}
+
+The rotor of every large generator, together with its turbine, weighs tens to hundreds of tonnes and turns at synchronous speed. It holds kinetic energy, and it gives it back, without any decision by anyone, the instant the grid asks for more power than the plant produces. This is the first line of defence of frequency, as described in \cref{chap:stability-classes}. Nobody designed it as a service; it came with the machines.
+
+A wind turbine, a solar plant and a battery connect to the grid through power converters (\cref{chap:power-electronics}). The electrical frequency at their terminals is whatever the converter's control decides, and it is not tied to the speed of any rotating mass. A wind turbine has a heavy rotor, but a converter between it and the grid hides it. Nothing in the grid's physics makes these plants give energy when the frequency drops, unless their control is made to do it. So as they take the place of synchronous machines, the stored energy of the area shrinks even if the power supplied is the same.
+
+The share of power from converters changes hour by hour with wind and sun, and it is not the whole story. Which synchronous units are running matters too: a grid can have much synchronous capacity installed and few units on. What counts is the kinetic energy actually spinning at that moment.
+
+\subsection{The inertia of an area}
+
+Take the energy stored in the rotors of the units online. In the notation of \cref{chap:synchronous-machine}, a unit with inertia constant \sym{inertiaConstant} and rating \sym{apparentPower} stores $\sym{inertiaConstant}\,\sym{apparentPower}$ joules. For several groups the area's value is the energy-weighted average:
+
+\derive{system-inertia}
+
+A converter-connected plant adds to the rating in the denominator but nothing to the numerator, since its \sym{inertiaConstant} is zero unless its control emulates it. As an illustration with assumed numbers, take \qty{40}{\giga\volt\ampere} of synchronous machines with $\sym{inertiaConstant} = \qty{5}{\second}$, and \qty{60}{\giga\volt\ampere} of converter-connected plants. The area's constant is $(5 \times 40 + 0 \times 60)/100 = \qty{2}{\second}$, less than half of the \qty{5}{\second} of the machines alone, although every megawatt is still supplied.
+
+\subsection{The rate of change of frequency}
+
+The rate of change of frequency, RoCoF, after a loss of power $\Delta P$ follows from the swing equation of the whole area: \eqr{rocof} of \cref{chap:synchronous-machine}, that is, $\eqi{rocof}$. The inertia constant appears in the denominator, so the rate is inversely proportional to it. With the same loss, a fall of \sym{inertiaConstant} from \qty{5}{\second} to \qty{2}{\second} multiplies the initial rate by 2.5. In the example above and for a loss of \qty{1}{\percent} of the rating, the initial rate is $50 \times 0.01 / (2 \times 2) = \qty{0.125}{\hertz\per\second}$, instead of \qty{0.05}{\hertz\per\second}. The numbers are illustrative.
+
+\problem{system-inertia-rocof}
+
+\fig{fig-inertia-share}
+
+\subsection{What a faster RoCoF costs}
+
+There are three consequences.
+
+\begin{enumerate}
+  \item \emph{Less time.} The frequency reaches its limits sooner. The governors of \cref{chap:modes-and-regulators} need seconds to deliver their power, since the steam or water has to move, and the drop continues until they catch up. With less inertia the same governors catch up later, relative to the fall, and the \emph{nadir} (the lowest frequency) is lower.
+  \item \emph{RoCoF relays.} Some generators, especially small distributed ones, are fitted with protection that trips them when the rate of change exceeds a threshold, as a way to detect islanding (the unit finds itself alone with a local load, and the frequency drifts). In a grid with little inertia, a large loss can exceed that threshold in the whole area, and the relays then disconnect generation that was not at fault, which makes the imbalance worse. This was a concern in Great Britain and Ireland, and led to revised settings. \todo{check: that RoCoF is used as anti-islanding (loss-of-mains) protection on distributed generation, with historical thresholds of about 0.125 to 1 Hz/s depending on country; and the GB and Ireland revision of relay settings (for example the 2019--2022 Accelerated Loss of Mains Change Programme in GB), name and dates}
+  \item \emph{Measurement.} RoCoF is not a number read at an instant: the frequency has to be estimated over a window, usually of \qty{100}{\milli\second} to \qty{500}{\milli\second}. A short window gives noise; a long one gives delay. So the converter's own control or the relay deals with a number that is partly a measurement artefact.
+\end{enumerate}
+
+\lab{frequency-event}{Reduce the inertia constant of an area after the loss of a plant and watch the nadir of the frequency fall.}
+
+\section{Putting the inertia back}
+
+Two different ideas are in use, and it is worth keeping them apart.
+
+\emph{Synthetic (virtual) inertia} reacts to the rate of change of frequency: the plant injects power in proportion to $\mathrm{d}f/\mathrm{d}t$, so that it adds an equivalent of stored energy. Its effect is on the first seconds, and it needs a measurement of the rate. \emph{Fast frequency response} (FFR) reacts to the deviation of frequency, or to a threshold: the plant delivers a block of power within a fraction of a second to a few seconds, much faster than the primary reserve. \todo{check: FFR products and their speed in Great Britain (Dynamic Containment), Ireland (FFR) and the Nordic area; delivery times}
+
+Batteries are well placed for both. In a grid-following converter both rely on measuring the frequency, with the delay that this implies; in a grid-forming one the response happens as the angle moves, as described in \cref{chap:grid-forming}. Wind turbines can borrow kinetic energy from their rotors for some seconds, and pay it back afterwards, which produces a dip in power after the support. Solar plants need to be curtailed beforehand to have anything to give.
+
+A third answer is a machine. A synchronous machine can be run with no turbine at all, just to spin, produce or absorb reactive power, and provide inertia and short-circuit current. These are \emph{synchronous condensers}. Several operators have installed them, or converted retiring generators, for exactly these reasons. \todo{check: synchronous condensers installed or converted for inertia and short-circuit power (for example in Great Britain, Ireland, South Australia, Germany); examples} They are heavy and not cheap, but they provide inertia and strength in the form that the rest of the grid was designed for.
+
+\section{Frequency control and reserves}
+
+\subsection{Three layers}
+
+After a plant trips, three things must happen, in this order, and each by a different mechanism. First the frequency must stop falling. Then it must return to \qty{50}{\hertz} (or \qty{60}{\hertz}). Then the reserves that were used must be replaced, so that the grid is ready for the next event. Operators call these \emph{primary}, \emph{secondary} and \emph{tertiary} control, and each has a different job. \todo{check: ENTSO-E product names and timing: FCR (primary, full within 30 s), aFRR (secondary, minutes), mFRR and RR (tertiary, about 12.5 to 15 minutes for mFRR); System Operation Guideline (EU) 2017/1485}
+
+\fig{fig-reserve-timeline}
+
+Primary control is local and automatic: each unit reacts to the frequency it sees. Secondary control is central and automatic: one controller per area reads the area's exchanges and the frequency, and sends set points. Tertiary control is human or market-driven: the operator or a platform activates offers of generation or demand, minutes ahead. The speed falls and the scope widens from one layer to the next.
+
+\subsection{Primary control}
+
+The \emph{frequency containment reserve} (FCR) is the droop response of the governors, defined by \eqr{governor-droop} of \cref{chap:modes-and-regulators}. Units share a change of load in proportion to rating over droop, without communication. The sum over the whole area gives the characteristic of \eqr{power-frequency-characteristic}, and, once the frequency stops moving, the quasi-steady deviation of \eqr{steady-state-frequency-deviation}, both from \cref{chap:stability-classes}.
+
+Primary control contains the deviation but does not remove it: a deviation of \qty{150}{\milli\hertz} remains, for example, after the reference incident described below. The inertia of the first seconds (\eqr{rocof}) decides how fast the frequency falls; primary control, with the load's damping, decides where it stops. In Continental Europe the reserve must be fully deployed within \qty{30}{\second}, and every unit that provides it must keep the response up for a stated period. \todo{check: FCR full activation within 30 s and the 15 minutes endurance requirement; SOGL and the 2023 changes}
+
+\subsection{Secondary control: restoring the frequency and the exchanges}
+
+An interconnected area is made of control areas, each run by an operator and exchanging power with its neighbours along tie-lines. After a loss, every area's generation rises by droop. The area where the plant tripped imports more than scheduled; the others export more than scheduled. Frequency is low everywhere. Who should restore the balance? The area that has the problem.
+
+The controller of each area reads the \emph{area control error}:
+
+\eqn{area-control-error}
+
+with the exchanges measured against schedule, the characteristic \sym{powerFrequencyCharacteristic} of that area, and the frequency deviation \sym{frequencyDeviation}. The idea is \emph{tie-line bias control}, attributed to Nathan Cohn in the 1950s. \todo{check: Nathan Cohn and the origin of tie-line bias control (1950s)}
+
+The sign matters. An area that lost a plant has extra imports, so its exchange deviation is negative and, because the frequency is low, the term $\sym{powerFrequencyCharacteristic}\,\sym{frequencyDeviation}$ is negative too: the two add and the ACE is large and negative. An area elsewhere has extra exports, positive, but the frequency term, negative, cancels it: its ACE is close to zero. So only the area at fault corrects. This is the \emph{non-intervention rule}: the other areas must not use their own secondary reserves to help in a case that is not theirs. They have already helped through primary control, and if they also helped through secondary, the area at fault would not be pushed to restore its own balance, and the reserves would be spent in the wrong place. Their ACE tells them they need not act.
+
+For this to work, each area's \sym{powerFrequencyCharacteristic} in its ACE should be close to its true share of the characteristic. If it is set too low, the area under-reacts; too high, and it over-reacts to a frequency deviation that originates elsewhere. \todo{check: that the ACE bias in practice is set near the area's share of the network characteristic (K-factor in ENTSO-E terminology)}
+
+\problem{ace-neighbour-trip}
+
+The controller is typically an integrator that sends out a request to units in the area in proportion to their participation factors. It is slow by design, with a time constant of minutes, because it must not interact with primary control. The product is \emph{aFRR}, automatic frequency restoration reserve, and it should restore the frequency and the exchanges within about 15 minutes. \todo{check: aFRR full activation time (within 5 minutes) and restoration of frequency within 15 minutes in the SOGL}
+
+\subsection{Tertiary control, time and markets}
+
+After the first minutes the units that provided FCR and aFRR have moved off their set points. Tertiary control, \emph{mFRR} (manual frequency restoration reserve) and \emph{replacement reserve}, brings other units to take over, so that the first two layers recover their margins. In most markets these are offers sent to a platform; the operator accepts them as needed. The timescale of mFRR activation in Europe is about 12.5 to 15 minutes. \todo{check: mFRR activation time of 12.5 to 15 min (12.5 min under the MARI platform design), RR about 30 minutes or more}
+
+A frequency kept at \qty{50}{\hertz} on average is not enough for clocks that count cycles. If the frequency has stayed a little low for a day, an electric clock based on the grid has lost some seconds. Continental Europe therefore tracks the accumulated \emph{time deviation} against the true time and, beyond a threshold, asks for a small offset of the frequency target in the opposite direction (a few millihertz) for a while. \todo{check: time deviation thresholds and offsets (limits of 20 s, targets 49.99 and 50.01 Hz) in the ENTSO-E rules} It is a small control, usually invisible, that shows how a shared frequency becomes a shared clock.
+
+Reserves are paid for being available (capacity) and for the energy they deliver. Operators buy FCR, aFRR and mFRR in auctions and, in the European single market, exchange balancing energy through platforms, so that a cheap offer in one country serves another. The consequence is that the reserve is no longer simply the margin of large power stations; batteries, wind farms and demand can provide it, if they can respond fast enough and keep it up. \todo{check: European balancing platforms (PICASSO for aFRR, MARI for mFRR, TERRE for RR), names and states}
+
+The frequency is not flat even without incidents. Markets trade by the hour, or by 15 minutes, and generation schedules change in steps at the hour while demand moves smoothly. A scheduled power step of the order of a few gigawatts leaves a deviation at each change of hour, in the morning and evening in particular, which the reserves then correct. \todo{check: deterministic frequency deviations at the hourly schedule changes in Continental Europe (ENTSO-E studies, about 2018 onwards), with sizes and mitigation measures such as shorter ramps and 15-minute products}
+
+\subsection{Dimensioning, and the effect of less inertia}
+
+The amount of FCR is set by the largest incident the system must survive without load shedding. In Continental Europe this is \qty{3000}{\mega\watt}, two large units, giving a quasi-steady deviation of \qty{200}{\milli\hertz} at most and a dynamic one of \qty{800}{\milli\hertz}. \todo{check: reference incident 3000 MW; limits 800 mHz and 200 mHz; FCR dimensioning for the whole synchronous area, shared among countries in proportion to production and consumption} With a characteristic of about \qty{19.5}{\giga\watt\per\hertz}, the settled deviation is $3000/19\,500 = \qty{0.15}{\hertz}$. \todo{check: network characteristic of about 19.5 GW/Hz in planning} The inertia sets how fast; it is the reserve that sets how far.
+
+The sequence of layers does not change when inertia falls, but the first layer is under more pressure: lower \sym{inertiaConstant} means a faster fall and a lower nadir for the same reserve. So some operators have introduced faster products, delivered in a second or less, and require the providers to measure frequency fast, with the response time as part of the contract.
+
+\lab{frequency-event}{Trip a plant in a simulated area and follow how the three layers of reserve bring the frequency back.}
+
+\section{Voltage and reactive power control}
+
+\subsection{Frequency is global, voltage is local}
+
+In a synchronous area the frequency is the same at every point and is set by the balance of active power of the whole area; one reserve anywhere helps everywhere. Voltage is not like that. It varies from bus to bus, it follows the flow of \emph{reactive} power, and reactive power does not travel well: sending it far means a large voltage change along the way. So voltage has to be controlled where it is measured, by sources placed close to it, and each region more or less controls its own.
+
+The network consumes and produces reactive power by its very nature. A loaded line, being inductive, absorbs it. A lightly loaded line or a cable, being capacitive, produces it. Motors and transformers absorb it. If at some bus there is a surplus of reactive power, the voltage rises, and if a deficit, it falls.
+
+\subsection{The voltage drop and the strength of a bus}
+
+The rule that links them is the voltage-drop relation, \eqr{voltage-drop-approx} of \cref{chap:lines-and-networks}, in which reactive power changes the voltage across a mostly inductive line. In transmission networks the reactance is several times larger than the resistance, so the term in $Q$ dominates: reactive power sets the voltage, as active power sets the angle. In low-voltage distribution networks the resistance is comparable to the reactance or larger, so active power also moves the voltage, a fact with consequences for solar plants below. The formula is for small angles and short lines. For the full picture, the P--V curve of \eqr{nose-curve} shows how the voltage at the end of a line falls as the load grows, up to a maximum power beyond which no operating point exists (\cref{chap:stability-classes}).
+
+\lab{pv-curve}{Raise the load on a line and follow the voltage down the nose curve to the maximum power.}
+
+A bus where a small change of reactive power gives a small change of voltage is a \emph{strong} bus. The measure is the short-circuit power:
+
+\derive{short-circuit-power}
+
+A large short-circuit power is a small Thévenin impedance. At \qty{400}{\kilo\volt} the short-circuit power in Europe is typically tens of gigavolt-amperes; at \qty{20}{\kilo\volt} it is a few hundred megavolt-amperes. \todo{check: typical short-circuit power at 400 kV (10 to 60 GVA) and at 20 kV (a few hundred MVA)} Connect a source or a load of reactive power $Q$ and the voltage moves by a fraction that is the ratio of the two:
+
+\derive{shunt-voltage-step}
+
+The assumption is a grid whose impedance is mostly reactive and a change of $Q$ alone. A \qty{100}{\mega var} capacitor bank switched on a \qty{5}{\giga\volt\ampere} bus raises the voltage by $100/5000 = \qty{2}{\percent}$. Grid codes limit this step, to a few percent for planned switching, so a bank of that size is sometimes split in two or more steps. \todo{check: typical grid-code or utility limit on voltage step at capacitor switching (about 2 to 3 percent)}
+
+\problem{capacitor-bank-step}
+
+The short-circuit power has a second use. A capacitor bank on a bus also forms a resonant circuit with the inductance of the grid behind it. The resonance of \cref{chap:power-electronics}, stated there for harmonics, can now be derived from the grid's short-circuit power:
+
+\derive{harmonic-resonance-order}
+
+\subsection{The reactive power balance and the means of control}
+
+At the scale of a region, the balance is made of sources and sinks of reactive power.
+
+\begin{itemize}
+  \item \emph{Overhead lines} absorb reactive power as the square of the current and produce some by their capacitance as the square of the voltage. At a load equal to the \emph{surge impedance loading}, the two cancel; above, the line is a net consumer, below, a net producer (\cref{chap:lines-and-networks}).
+  \item \emph{Cables} produce a lot, because their capacitance is some twenty to forty times that of an overhead line (\cref{chap:grid-today}).
+  \item \emph{Loads}, especially induction motors, absorb; and transformers absorb their leakage losses.
+  \item \emph{Generators} can produce or absorb within their capability curve, limited by the field current when overexcited, the stator current, and the stability limit when underexcited (\cref{chap:synchronous-machine}).
+\end{itemize}
+
+Each means of control has its speed, its range and its cost.
+
+\begin{itemize}
+  \item \emph{The generators' automatic voltage regulator} (AVR) is the fastest and the biggest source, acting in a fraction of a second and with a range of the order of 0.3 to 0.5 per unit of the rated power on each unit. It holds the generator's terminal (or a compounded) voltage (\cref{chap:modes-and-regulators}). \todo{check: typical reactive range of a synchronous generator, about $\pm0.3$ to 0.5 pu of rated MVA}
+  \item \emph{On-load tap changers} (OLTC) on transformers change the ratio in steps of about \qty{1}{\percent} or less, in seconds to tens of seconds, within a range of $\pm\qty{10}{\percent}$ or so. They move voltage between levels but do not create reactive power; they shift it from one side to the other, and a long chain of them can hasten a collapse (\cref{chap:stability-classes}). \todo{check: typical OLTC step (about 1.25 percent, 17 to 33 positions) and range ($\pm10$ to 15 percent)}
+  \item \emph{Capacitor banks and shunt reactors} are switched in blocks, by breakers, in seconds or minutes. A bank gives $Q$ proportional to the square of the voltage, so it gives less just when the voltage is low, which is a weakness. Reactors do the opposite: they absorb at high voltage, a use common on long lines and cables.
+  \item \emph{Static var compensators} (SVC) and \emph{STATCOMs.} An SVC uses thyristor-switched capacitors and reactors, from the 1970s; a STATCOM uses a voltage-source converter, from the 1990s (\cref{chap:power-electronics}). Both act in tens of milliseconds, and a STATCOM can hold its current at low voltage, so that it gives its full reactive current when the grid needs it most. \todo{check: dates of first SVC (1970s) and STATCOM (1990s) installations}
+  \item \emph{Converters of wind, solar, batteries and HVDC} have a reactive capability within their current limit, and give it without the active power being involved if the control allows. Grid codes require them to take part in voltage control and, since the capability depends on the active power operating point, specify the shape of the allowed area (\cref{chap:grid-forming}).
+\end{itemize}
+
+\subsection{The hierarchy}
+
+Dozens of generators, hundreds of capacitors and many tap changers cannot be set by hand each minute, and they must not fight one another. The answer is a hierarchy of three levels, with the same logic as for frequency but without a global variable. \todo{check: that the three-level structure of voltage control is the standard description, as in the CIGRE and IEEE literature}
+
+\begin{enumerate}
+  \item \emph{Primary:} each generator's AVR and each local device hold a local set point, within seconds.
+  \item \emph{Secondary:} the network is divided into zones. In each, a \emph{pilot bus}, a node representative of the zone's voltage, is held at its target by a regulator, which sends reactive power set points to the generators of the zone in proportion to their margins, over minutes. This is the scheme that EDF introduced in France, following studies of the late 1970s and after the voltage-collapse incident of 19 December 1978, and now run by RTE. The time constant of the secondary level is chosen to be larger than that of the primary one, so that the two do not interact. \todo{check: EDF/RTE secondary voltage control (réglage secondaire de tension), its introduction in the early 1980s, the study period of the late 1970s, relation to the incidents of 1978 and 1987, and the term pilot bus (n\oe ud pilote)}
+  \item \emph{Tertiary:} the operator, or an optimal-power-flow program, computes the best targets for the pilot buses and for the discrete devices (banks, reactors, taps), taking into account losses and security, every few minutes to every hour.
+\end{enumerate}
+
+\fig{fig-voltage-hierarchy}
+
+The operator sets, in advance, the voltage targets at the main buses for each season and load condition, within the operating limits. The aim is to keep voltages in a band of about $\pm\qty{5}{\percent}$ at \qty{400}{\kilo\volt}, high enough to limit losses and low enough to keep margin before equipment limits. The target moves with the season: lower at night and in summer when the lines are lightly loaded and produce reactive power, higher at peak load. \todo{check: typical operating band at 400 kV (e.g.\ 380 to 420 kV); for France, the RTE ranges}
+
+\subsection{Overvoltages and solar plants}
+
+The problem of the last decades is the opposite of the classical one. A lightly loaded, meshed network with many cables produces reactive power, and the voltage rises; generators that were absorbing it in the past may be offline, replaced by converters that are not asked to do so, and reactors are limited in number. The risks are of equipment damage and of generators tripping on overvoltage protection, which removes their reactive contribution and makes the next step worse. This pattern was central in the sequence of 28 April 2025 on the Iberian peninsula, described in \cref{chap:blackouts}. \todo{check: that overvoltage was central in the Iberian sequence (Spanish government report, June 2025; ENTSO-E expert panel factual report, October 2025)}
+
+In a low-voltage feeder, a solar installation that injects active power \emph{raises} the voltage at its connection point, because the resistance is not small compared with the reactance in \eqi{voltage-drop-approx}. At midday, with high production and low load, the voltage can exceed the limit (the European standard EN 50160 allows $\pm\qty{10}{\percent}$ on the supply voltage at the customer). \todo{check: EN 50160 limit of $\pm10$ percent of nominal voltage (95 percent of 10-minute means over a week)} The inverter can counter this by absorbing reactive power as the voltage rises: a \emph{Volt-VAr} curve, in which the reactive power set point is a function of the local voltage, with a dead band in the middle. A second curve, \emph{Volt-Watt}, curtails the active power if needed. Both need no communication, which is an advantage for a large number of small installations; they take a share of the inverter's current, however, and the settings must be coordinated along the feeder so that they do not oscillate. \todo{check: Volt-VAr and Volt-Watt curves as in IEEE 1547-2018 and in the European network code RfG and national rules} The networks concerned are described in \cref{chap:grid-today}.
+
+\section{Operating at high converter shares}
+
+\subsection{Ireland}
+
+Ireland is a synchronous island with little interconnection and a lot of wind, so it met the problem early. EirGrid, the operator, limits the \emph{system non-synchronous penetration} (SNSP), the share of instantaneous demand plus exports supplied by non-synchronous sources. The limit was raised in steps over several years, from \qty{50}{\percent} towards \qty{75}{\percent}, as studies and the performance of the fleet allowed it, alongside a revision of the RoCoF standard that generators must withstand, to \qty{1}{\hertz\per\second}. \todo{check: EirGrid SNSP limit history (50 to 55, 60, 65, 70 and 75 percent) with dates, and RoCoF standard of 1 Hz/s measured over 500 ms; DS3 programme documents} This is a typical response: instead of a fixed rule of ``no more than so much'', the operator identifies which services (inertia, fast response, short-circuit level, voltage control) limit the share, and procures them.
+
+\subsection{South Australia, 28 September 2016}
+
+A severe storm took down several transmission lines and the state's wind farms disconnected after a series of voltage dips, and the interconnector to the neighbouring state tripped on overload; the resulting islanded system could not hold its frequency, and supply was lost across the state. \todo{check: South Australia 28 September 2016 sequence (storm, tower collapses, multiple faults, wind farm protection settings reducing output after repeated voltage dips, Heywood interconnector trip, high RoCoF and loss of the islanded system); AEMO final report of March 2017} The operator's report found that the high RoCoF after the loss of the interconnector was too fast for the system to recover, and that the wind farms' protection settings, which reduced their output after repeated voltage dips, were an important cause. \todo{check: AEMO's findings on RoCoF and on the wind farm settings} The event is a lesson about converters, not only inertia: how they ride through faults is as important as the stored energy.
+
+\subsection{Great Britain, 9 August 2019}
+
+This event, described in \cref{chap:stability-classes}, showed the same theme with a different mix: the loss of two sources in a few seconds, with less inertia than in the past, took the frequency down faster than the largest single loss for which the reserves were sized.
+
+\subsection{A grid with only converters}
+
+Consider the extreme, where at some hours every source is a converter. There are no machines to supply inertia, strength or a voltage reference. The system still needs:
+
+\begin{itemize}
+  \item \emph{A voltage reference.} At least some converters must be grid-forming (\cref{chap:grid-forming}).
+  \item \emph{Inertia-like behaviour}, from grid-forming control with an energy source behind it, from fast frequency response, or from synchronous condensers.
+  \item \emph{Fault current}, enough for protection to see faults (\cref{chap:protection-digital}); converters give it, but only up to their current limit.
+  \item \emph{Voltage control}, which becomes the converters' job too, as discussed above.
+  \item \emph{Black-start and restoration} from sources that do not depend on the grid being alive.
+\end{itemize}
+
+Real grids have not reached this and may not: the likely path is a mix. Some operating periods, notably in South Australia and Ireland, have already run at very high instantaneous shares of converter-connected generation. \todo{check: instantaneous non-synchronous shares reached (South Australia and Ireland, values and dates); AEMO and EirGrid reports}
+
+\section{Synchronous condensers}
+
+The list above asks for inertia-like behaviour, for fault current and for voltage control. A grid-forming converter can supply each of them within the limits of its current and its energy source. The first answer, and the older one, is a machine that supplies all three by its physics and not by its control: the synchronous condenser.
+
+\subsection{An idle machine that is still useful}
+
+Take a synchronous machine and remove its turbine. Connected to the grid, it runs as a motor with no load: it draws a little active power to cover its losses, turns at exactly the synchronous speed, and does nothing mechanical. Yet two things survive. The field current still sets the machine's internal voltage, and with it the reactive power that the machine exchanges with the grid (\cref{chap:synchronous-machine}). And the rotor, a heavy mass of steel turning at 3000 or 1500 revolutions per minute, still holds kinetic energy. The machine is a \emph{synchronous condenser}, an old name for a compensator, because to a power engineer it behaves like a variable capacitor or reactor that never wears out its contacts.
+
+\subsection{Decline, then return}
+
+Synchronous machines were used from early in the twentieth century to correct the power factor of industrial loads and to hold the voltage at the end of long lines. \todo{check: synchronous condensers used for power-factor correction and voltage support from the early 20th century, widely installed between the 1920s and the 1960s} Large units also stood at the converter stations of classic (line-commutated) HVDC links, because a thyristor converter consumes reactive power and needs an AC voltage to commutate against (\cref{chap:power-electronics}). \todo{check: synchronous condensers at line-commutated HVDC inverter stations, for example on Nelson River (Manitoba)}
+
+From the 1970s the static var compensators of \cref{chap:power-electronics} took most of the voltage-support market: no rotating parts, faster, less maintenance. \todo{check: SVC displacing synchronous condensers from the 1970s} Nobody missed the other services, because every synchronous power plant supplied them without being asked. That changed when those plants began to close. Operators found that a grid with plenty of reactive compensation but few machines has little inertia and little short-circuit power, and that the instabilities of converters, the subject of \cref{chap:converter-stability}, appear where the grid is weak. New synchronous condensers were then ordered for exactly those two services.
+
+In Great Britain the system operator's stability pathfinder procured them in Scotland and England. \todo{check: National Grid ESO Stability Pathfinder, phases 1 (contracts announced about 2020) and later, with new synchronous condensers and conversions of retiring plants} In South Australia the transmission company installed four units after the state-wide blackout of September 2016. \todo{check: ElectraNet synchronous condensers at Davenport and Robertstown, commissioned about 2021, four units of about 100 MVA, after the 28 September 2016 blackout} German operators have tendered and built several, some by converting retired generators. \todo{check: German TSOs' synchronous condensers, including conversions of decommissioned generators by decoupling the turbine}
+
+\fig{thesis-generation-technologies}
+
+\subsection{Reactive power by excitation}
+
+In steady state the machine is a voltage source behind its synchronous reactance, \eqr{synchronous-machine-phasor} of \cref{chap:machine-models}, that is, $\eqi{synchronous-machine-phasor}$. With no turbine the load angle is close to zero, so the internal EMF \sym{internalEmf} and the grid voltage \sym{voltageRms} lie on the same axis and only their difference drives a current, \qty{90}{\degree} out of phase with the voltage:
+
+\derive{condenser-reactive-power}
+
+Raise the field current and \sym{internalEmf} exceeds the grid voltage: the machine is \emph{over-excited} and delivers \sym{reactivePower}. Lower it and the machine is \emph{under-excited} and absorbs it. The stator current is proportional to the difference $|\sym{internalEmf} - \sym{voltageRms}|$, so plotted against the field current it has a V shape, with its minimum where nothing is exchanged: the \emph{V-curve}. The drawing uses a synchronous reactance of 1.8 per unit.
+
+\fig{fig-condenser-vcurve}
+
+The limits are real. Over-excited, the stator current (and the field current) reach their rating. Under-excited, the machine approaches its stability limit, where the load angle would grow, and the rating there is smaller, often a third to a half of the over-excited one. \todo{check: under-excited capability of synchronous machines smaller than over-excited, about a third to a half} The voltage regulator (\cref{chap:modes-and-regulators}) closes the loop: it raises the field when the grid voltage sags. And there is a free first reaction. The flux in the rotor cannot change at once, so in the first cycles the machine delivers reactive current without any control action.
+
+\problem{condenser-excitation}
+
+\subsection{Short-circuit power}
+
+After a fault the machine does not wait for its regulator. The current starts at the subtransient level and decays through the transient to the synchronous one, as in \eqr{sudden-short-circuit} of \cref{chap:machine-models}. At the first instant it is the phase voltage over the subtransient reactance \sym{subtransientReactance}, which is 0.15 to 0.25 per unit (\cref{chap:machine-models}), so four to seven times the rated current.
+
+\fig{fig-sm-short-circuit}
+
+A converter gives 1.1 to 1.5 times its rating, because its semiconductors cannot take more (\cref{chap:grid-forming}). The contribution of the condenser is what keeps the voltage up during the fault and lets protection see it (\cref{chap:protection-digital}, \cref{chap:faults-and-earthing}). In the language of \cref{chap:converter-stability}, it raises the short-circuit power at the point, and so the ratio \sym{shortCircuitRatio} of the plants nearby.
+
+\subsection{Inertia}
+
+The kinetic energy of the rotor is half its moment of inertia \sym{momentOfInertia} times the square of its speed, and the inertia constant \sym{inertiaConstant} expresses it in seconds of rated power, as in \eqr{inertia-constant} of \cref{chap:synchronous-machine}. For a condenser \sym{inertiaConstant} is about \qty{1}{\second} to \qty{2}{\second}, a little less than for a large generator, because there is no turbine on the shaft. \todo{check: inertia constant of synchronous condensers about 1 to 2 s without a flywheel, in line with the range quoted by manufacturers and operators} A flywheel on the shaft raises it several times, at the price of more losses and a heavier machine. \todo{check: flywheels added to synchronous condensers in recent projects, for example in Great Britain, to raise inertia}
+
+What matters for frequency is the energy, the inertia constant times the rating. A \qty{100}{\mega\volt\ampere} unit with $\sym{inertiaConstant} = \qty{1.5}{\second}$ stores \qty{150}{\mega\joule}, which would cover \qty{1}{\giga\watt} of lost generation for \qty{0.15}{\second}. Several units add to an area through \eqr{system-inertia}, and the worked example puts ten of them in one.
+
+\problem{condenser-inertia-rocof}
+
+\subsection{In practice}
+
+A condenser is started like a large motor, with a small pony motor or a static frequency converter, since it cannot start across the line without a heavy inrush. \todo{check: start-up of synchronous condensers by a static frequency converter or pony motor} Its losses, in windings, bearings and cooling, are of the order of one to two per cent of its rating. \todo{check: condenser losses about 1 to 2 percent of rating} It needs maintenance and a place in the substation. It supplies only reactive power, so a \qty{100}{\mega var} machine is dispatched for what it adds to the strength of the grid and not for energy. Ratings of tens to a few hundred megavolt-amperes are typical. \todo{check: rating range of recent synchronous condensers, about 50 to 300 MVA}
+
+Against a STATCOM (\cref{chap:power-electronics}), the condenser is slower in voltage control, and it has rotating parts and needs a building. In return it gives the grid what a machine gives by physics and not by control: a voltage source, a high fault current and stored energy. Many projects pair the two, the condenser for strength and the STATCOM for speed. Against a grid-forming converter, which imitates the same three behaviours with an energy source behind it, the condenser is the reference by which those controls are judged. The next section asks how much of such inertia a network needs from converters, and where it should be.
+
+\section{Where to put the inertia}
+
+\subsection{A located resource}
+
+A synchronous machine brings its inertia where it stands. A rotor of a few seconds of inertia sits in a power plant, which sits where a plant was built, near a river, a coast or a mine. Nobody chose its location for the frequency of the grid. A grid-forming converter (\cref{chap:grid-forming}) is different: its inertia and damping are numbers in its control, set at the operator's request, and they can be placed at any bus that has a converter and an energy source behind it. The question has become a design question: given a budget of virtual inertia and damping, to which units should it go?
+
+After the loss of a plant the frequency does not move at one speed everywhere. The machines nearest the loss swing first, and the disturbance spreads as a wave through the network. So the distribution of inertia, and not only its total, shapes the first seconds. This is a common argument in the literature. \todo{check: Milano et al. 2018, ``Foundations and challenges of low-inertia systems'', PSCC, as cited in the thesis} Several works have set up optimisations of the placement of virtual inertia and damping, with objectives such as the $\mathcal{H}_2$ norm of the response, or time-domain constraints on the RoCoF and the overshoot. Nearly all of them reduce the network to a single equivalent machine plus converters, which hides where things are: the electrical distance between units disappears from the model. The thesis of F.~Kelada, chapter 5, takes the opposite course and keeps the full network.
+
+It uses the linearised model of the whole network developed earlier in the thesis, with detailed models of the synchronous machines and of the grid-forming and grid-following converters, as the engine that evaluates each candidate allocation, and a general-purpose optimiser to search. The test network is a modified CIGRE medium-voltage benchmark with two synchronous generators, two grid-forming and two grid-following converters. The grid-following units are the source of the disturbance.
+
+\fig{thesis-inertia-cigre-topology}
+
+\subsection{Inertia and damping of a node}
+
+Every bus with an active source, machine or converter, obeys a swing-like law for its phase angle: a coefficient times its second derivative plus another times its first derivative equals the power injected minus the power measured. In per unit and for the speed deviation it is
+
+\derive{swing-equation-damped}
+
+with the inertia constant \sym{inertiaConstant} and a damping \sym{loadDamping}. For a machine, \sym{inertiaConstant} is the physical constant of \cref{chap:synchronous-machine}. For a grid-forming converter the same two coefficients are read off its control law. For the droop, for example, the filter cut-off gives the inertia and the droop gives the damping, by \eqr{virtual-inertia-droop} of \cref{chap:grid-forming}; the virtual synchronous machine, dVOC and matching control each have their own expression. The thesis writes the coefficient of the second derivative as $H_v = 2H$ and the damping as $D_v$, and calls them the \emph{virtual inertia} and the \emph{virtual damping}. They are what the optimisation varies. A budget of each is fixed, \qty{30}{\mega\watt\second\per\mega\volt\ampere} of $H_v$ and 1000 per unit of $D_v$ in the case study, and the question is the split between the converters.
+
+\subsection{What each does to a frequency step}
+
+With a constant imbalance and nothing else acting, the frequency deviation obeys:
+
+\derive{damped-swing-step}
+
+\fig{fig-damped-swing-step}
+
+The initial slope is the RoCoF, \eqr{rocof}, set by inertia alone. The final value is set by damping alone. The time between them is $2H/D$. This is the language in which the metrics are written. The \emph{nadir} is the lowest frequency reached, which also depends on the governors, absent from this first-order picture. The \emph{maximum RoCoF} is the steepest slope. To these one adds the \emph{peak power} that each unit has to inject, since a unit cannot give more than its converter and its energy source allow.
+
+\problem{damped-frequency-response}
+
+\subsection{Metrics and objective}
+
+The thesis takes four metrics: the nadir and the maximum RoCoF of the synchronous machines, the peak power injected by the machines and the peak power injected by the grid-forming units. Each is \emph{normalised} between zero and an upper bound that the engineer chooses:
+
+\eqn{metric-normalisation}
+
+In the case study the bounds are \qty{0.03}{\hertz}, \qty{0.15}{\hertz\per\second}, 0.1 per unit and 0.35 per unit, scaled to the disturbance, the loss of 0.5 per unit (\qty{1.25}{\mega\watt}) of one grid-following unit. The objective is the weighted sum, to be minimised:
+
+\eqn{allocation-objective}
+
+A value above 1 for any normalised metric breaks its bound, and that allocation is \emph{infeasible}. In its examples the thesis gives all the penalty weights the value 1. The problem is therefore to choose the virtual inertia and damping of every grid-forming unit so as to minimise the objective, with each budget fixed, every normalised metric at most 1, and the parameters of each unit between a minimum and a maximum. Because the metrics come from simulating the response, they are non-linear functions of the allocation, and the optimiser needs many evaluations.
+
+\problem{allocation-objective-score}
+
+\fig{thesis-inertia-optimisation-flowchart}
+
+The loop is the one in the figure. It starts from a guess, runs the linearised model for the disturbance, checks the bounds and computes the objective; the optimiser, the \emph{sqp} algorithm of the MATLAB function \texttt{fmincon}, preferred to the default interior-point method because it converged slightly faster, then moves the allocation, and the loop repeats. The thesis reports about two hours per case on an ordinary laptop. It remarks that this is possible only because the evaluation uses the linearised model: using the time-domain simulation inside the loop would not be practical.
+
+\subsection{What the thesis found}
+
+Nine allocations were tried by hand on each topology, with the two inertias summing to the budget. In the first five the inertia changed between the two units (from 5 and 25 up to 25 and 5 \unit{\mega\watt\second\per\mega\volt\ampere}), with the damping at 500 each. In the last four the damping changed, in steps from 100 and 900 up to 900 and 100, with the inertia at 15 each. In the meshed network the even split came out best, and the extremes worst. Some allocations broke a bound: one the RoCoF bound, two the bound on the peak power of the converters.
+
+\fig{thesis-inertia-allocation-objective}
+
+Three observations hold across the cases. The virtual damping matters more than the virtual inertia for the nadir of the machines. The RoCoF depends on both, more strongly on the damping in radial networks. And the peak power of the grid-forming units, which can jump if the damping is concentrated in one unit, dominates the objective and is what makes most allocations infeasible.
+
+Then the optimiser was used, on three topologies.
+
+\begin{itemize}
+  \item \emph{Meshed, symmetric.} Both grid-forming units are at the same electrical distance from the disturbance and from the machines. The optimum is close to the even split: the same inertia and damping everywhere.
+  \item \emph{Radial, from the same nodes.} The unit nearer to the disturbance profits from more damping, and the unit nearer to the machines from more inertia. The optimiser, started from the even split, left it for an allocation close to the best of the manual trials. The nadirs and RoCoFs of the machines improved.
+  \item \emph{Random radial, with the grid-forming units in the middle, between machines and disturbances on both sides.} A near-even distribution was best again. Comparing it with the previous case shows how hard the answer is to guess: the intuition that the closest unit should get the most held in one and not in the other.
+\end{itemize}
+
+The best allocation depends strongly on the topology and on the position of the units. It depends less on where the disturbance comes from. It is homogeneous in meshed symmetric networks and counter-intuitive in radial ones, where it has to be computed. Too much damping at one point is harmful. And a linearised model, rather than a time-domain simulation, is the practical way to evaluate the metrics inside an optimisation.
+
+The case studies are small, with six sources, at medium voltage, with one disturbance each and weights of 1; the objective has the shape of the example and not the only possible one. They do not include the response of the governors over longer times, the energy limits of the sources, or the interactions of the units between themselves. The thesis finds that high active-power droops in neighbouring units can produce poorly damped oscillations (\cref{chap:modes-and-regulators}), which a complete study would check.
+
+\begin{magnitudes}
+  \begin{itemize}
+    \item Illustrative area: \qty{40}{\giga\volt\ampere} of machines with $\sym{inertiaConstant} = \qty{5}{\second}$ and \qty{60}{\giga\volt\ampere} of converters give \qty{2}{\second}; for a loss of \qty{1}{\percent}, the initial RoCoF is \qty{0.125}{\hertz\per\second} instead of \qty{0.05}{\hertz\per\second}.
+    \item RoCoF is estimated over a window of \qty{100}{\milli\second} to \qty{500}{\milli\second}.
+    \item Reference incident in Continental Europe: \qty{3000}{\mega\watt}, with a characteristic of about \qty{19.5}{\giga\watt\per\hertz}, so a settled deviation of \qty{0.15}{\hertz}.
+    \item Primary reserve fully deployed within \qty{30}{\second}; mFRR activation about 12.5 to 15 minutes.
+    \item Short-circuit power: tens of gigavolt-amperes at \qty{400}{\kilo\volt}, a few hundred megavolt-amperes at \qty{20}{\kilo\volt}.
+    \item A \qty{100}{\mega var} bank on a \qty{5}{\giga\volt\ampere} bus: a step of \qty{2}{\percent}.
+    \item A \qty{100}{\mega\volt\ampere}, \qty{11}{\kilo\volt} condenser with $\sym{synchronousReactance} = 1.8$ per unit needs an internal EMF of 2.8 times the grid voltage to deliver its rating, and 0.46 times to absorb \qty{30}{\mega var}. At the first instant of a terminal fault it gives some 4 to 7 times its rated current.
+    \item Condenser inertia: $\sym{inertiaConstant}$ of about \qty{1}{\second} to \qty{2}{\second}; \qty{150}{\mega\joule} for a \qty{100}{\mega\volt\ampere} unit at \qty{1.5}{\second}. Ten of them, \qty{1}{\giga\volt\ampere}, add under \qty{4}{\percent} to the inertia constant of a \qty{20}{\giga\volt\ampere} area: a condenser is mostly bought for fault current and voltage.
+    \item Large synchronous generators have $\sym{inertiaConstant}$ of \qty{2}{\second} to \qty{9}{\second}; an emulated inertia is limited by the energy behind the converter. In an assumed island of \qty{5}{\giga\volt\ampere} with $\sym{inertiaConstant} = \qty{4}{\second}$ and damping 2, a loss of \qty{250}{\mega\watt} gives a RoCoF of \qty{-0.31}{\hertz\per\second} and, after \qty{5}{\second} and before any governor, a deviation of \qty{0.89}{\hertz}; doubling the inertia halves the slope and brings the deviation to \qty{0.58}{\hertz}. The settled value (\qty{1.25}{\hertz}) does not change: it is the damping's.
+  \end{itemize}
+\end{magnitudes}
+
+\begin{towardgrid}
+The loss of inertia is a design question, not a prediction of failure. The tools exist: a market for inertia and fast response, grid-forming codes, synchronous condensers and relay settings that are consistent with the new conditions. What remains is to coordinate them, because the limit on converter share is not one number but a function of everything else on the grid at that moment.
+
+Two further points come from the last sections. The operator pays for what a condenser provides, not for a megawatt hour, so its services (inertia, short-circuit level, reactive power, support for black start) have to be defined and procured separately, as in the British and Australian programmes. And grid-forming specifications written by operators ask for a response, not for numbers at each unit. The allocation study gives the other half: given the response needed, where it should come from. A detailed linearised model of the real network, of the kind that G2ELin builds, is the engine such a procedure needs, with the caveat that a linear model is valid only near its operating point. Inertia, once the same everywhere in a synchronous grid as a consequence of its rigid coupling, becomes a located resource in a converter-dominated one: a quantity with a price and a position, which a planner must allocate.
+
+The layers of frequency control are being rebuilt from the bottom. Batteries make fast reserves cheap, and demand response and converters can add to them, but they have limits: a battery has a state of charge, which has to be managed so that it can respond in both directions, and a plant that responds to the frequency measurement is only as fast as its measurement and its control. Meanwhile the mix of plants that supply the slower layers is changing, as thermal units retire. Questions of how much reserve, of which speed, with which endurance, are the main design questions of frequency control for the coming years. A new load, for instance the data centres considered in \cref{chap:all-electric}, can also change the incident that sets the reserve.
+
+Voltage control, traditionally the work of generators near the load, is moving to converters and devices spread all over the network, with fewer synchronous machines to hold the voltage. The questions that follow are practical: which plants must provide voltage control, how fast and for how long, how their capability varies with the active power they produce, and who pays. The coordination is also changing: secondary voltage control, once designed around a few large generators, must now use many smaller sources. And voltage and frequency, although separate in the textbook, meet in fast converter controls. The same theme returns in \cref{chap:converter-stability}, where it is the control loops of converters, and not only the absence of rotors, that limit the grid. Before that, \cref{chap:distribution-planning} turns to the distribution grid, where the voltage questions of this chapter are met again in planning.
+\end{towardgrid}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994, chapter 11.
+  \item J. Machowski, J.~W. Bialek and J.~R. Bumby, \emph{Power System Dynamics}, 2nd ed., Wiley, 2008.
+  \item AEMO, \emph{Black System South Australia 28 September 2016: final report}, March 2017. \todo{check: title and date}
+  \item National Grid ESO, \emph{Technical report on the events of 9 August 2019}, 2019.
+  \item EirGrid and SONI, \emph{DS3 programme} documents on SNSP and the RoCoF standard. \todo{check: title and years}
+  \item ENTSO-E, \emph{Future system inertia}, 2015, and \emph{Inertia and rate of change of frequency (RoCoF)}, 2020. \todo{check: titles and years}
+  \item N. Cohn, \emph{Control of Generation and Power Flow on Interconnected Systems}, Wiley, 1966. \todo{check: title, year}
+  \item ENTSO-E, \emph{Continental Europe Operation Handbook}, policy 1 (load-frequency control and performance). \todo{check: title and policy numbering}
+  \item Commission Regulation (EU) 2017/1485 (System Operation Guideline). \todo{check: regulation number}
+  \item ENTSO-E, \emph{Deterministic frequency deviations: 2nd stage report}, 2019. \todo{check: title, year}
+  \item T. Van Cutsem and C. Vournas, \emph{Voltage Stability of Electric Power Systems}, Springer, 1998.
+  \item J.~P. Paul, J.~Y. Léost and J.~M. Tesseron, ``Survey of the secondary voltage control in France: present realization and investigations'', \emph{IEEE Transactions on Power Systems}, 2(2), 1987. \todo{check: authors, title, volume and year; unchecked}
+  \item ENTSO-E, \emph{Expert panel factual report on the 28 April 2025 blackout}, October 2025. \todo{check: title and date}
+  \item Spanish government, \emph{Report on the 28 April 2025 blackout}, June 2025. \todo{check: title and date}
+  \item EN 50160, \emph{Voltage characteristics of electricity supplied by public electricity networks}. \todo{check: current edition}
+  \item N.~G. Hingorani and L. Gyugyi, \emph{Understanding FACTS}, IEEE Press, 2000.
+  \item National Grid ESO, \emph{Stability Pathfinder} (reports and tender documents), 2019 onward. \todo{check: title, dates and phases}
+  \item ElectraNet, \emph{South Australian system strength and inertia: synchronous condenser project}, 2019--2021. \todo{check: title and dates}
+  \item F. Kelada, \emph{Study of dynamics and stability in low inertia power systems with high penetration of inverter-based resources}, PhD thesis, Université Grenoble Alpes, 2024, chapter 5. \url{https://theses.fr/2024GRALT065}
+  \item F. Kelada, J. Buire and N. HadjSaid, ``Comparative study of decentralized grid-forming converter controls for inverter-based microgrids'', IEEE PES General Meeting, 2023, doi:10.1109/PESGM52003.2023.10252590.
+  \item F. Milano, F. Dörfler, G. Hug, D.~J. Hill and G. Verbič, ``Foundations and challenges of low-inertia systems'', \emph{Power Systems Computation Conference (PSCC)}, 2018. \todo{check: title and venue}
+  \item B.~K. Poolla, S. Bolognani and F. Dörfler, ``Optimal placement of virtual inertia in power grids'', \emph{IEEE Transactions on Automatic Control}, 62(12), 2017. \todo{check: title, volume and year}
+  \item Other works on placement and tuning reviewed in the thesis (Venkatraman et al., 2021; Markovic et al., 2020; Groß et al., 2017; Hidalgo-González et al., 2018). \todo{check: full references before citing individually}
+\end{itemize}

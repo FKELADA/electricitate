@@ -1,0 +1,15 @@
+% Generated from content/problems/ace-neighbour-trip.yaml. Do not edit.
+\begin{workedexample}{Who must make up for a lost plant?}\label{pb:ace-neighbour-trip}
+\figinline{fig-reserve-timeline}
+A synchronous area with a power–frequency characteristic of $K_\mathrm{f} = 19.5\,\mathrm{GW}/\mathrm{Hz}$ loses $\Delta P = -3000\,\mathrm{MW}$ of generation in control area B. After primary control, area A (characteristic $K_{\mathrm{f},A} = 6\,\mathrm{GW}/\mathrm{Hz}$) exports ${\Delta P}_{\mathrm{tie},A} = 923\,\mathrm{MW}$ more than scheduled, and area B imports ${\Delta P}_{\mathrm{tie},B} = -2692\,\mathrm{MW}$ more than scheduled (its exports change by that negative amount). Compute the frequency deviation and the area control error of A and of B.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the quasi-steady frequency deviation.
+\item[(b)] Find the area control error of A.
+\item[(c)] Find the area control error of B.
+\end{enumerate}
+\solution
+\pbstep{Where primary control leaves the frequency. (\eqr{steady-state-frequency-deviation})}{\Delta f = \frac{{\Delta P}}{{K_\mathrm{f}}}}{\Delta f = \frac{\left(-3\,\mathrm{G}\mathrm{W}\right)}{{1.95\times10^{10}\,\mathrm{W}/\mathrm{Hz}}}}{\Delta f = -154\,\mathrm{m}\mathrm{Hz}}
+\pbstep{Area A's extra exports are its primary response, cancelled by the frequency term. (\eqr{area-control-error})}{{\mathrm{ACE}}_{A} = {{\Delta P}_{\mathrm{tie},A}}+{K_{\mathrm{f},A}}\cdot{\Delta f}}{{\mathrm{ACE}}_{A} = {923\,\mathrm{M}\mathrm{W}}+{6\times10^{9}\,\mathrm{W}/\mathrm{Hz}}\cdot\left(-154\,\mathrm{m}\mathrm{Hz}\right)}{{\mathrm{ACE}}_{A} = -76.9\,\mathrm{k}\mathrm{W}}
+\pbstep{Area B's ACE is the power it lost. (\eqr{area-control-error})}{{\mathrm{ACE}}_{B} = {{\Delta P}_{\mathrm{tie},B}}+{K_{\mathrm{f},B}}\cdot{\Delta f}}{{\mathrm{ACE}}_{B} = \left(-2.69\,\mathrm{G}\mathrm{W}\right)+{2\times10^{9}\,\mathrm{W}/\mathrm{Hz}}\cdot\left(-154\,\mathrm{m}\mathrm{Hz}\right)}{{\mathrm{ACE}}_{B} = -3\,\mathrm{G}\mathrm{W}}
+\pbcheck{About −154 mHz, an ACE of almost zero for A and −3 GW for B: only B's secondary control acts, and it restores both the frequency and the exchanges within minutes.}
+\end{workedexample}

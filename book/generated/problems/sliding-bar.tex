@@ -1,0 +1,20 @@
+% Generated from content/problems/sliding-bar.yaml. Do not edit.
+\begin{workedexample}{The sliding bar on rails}\label{pb:sliding-bar}
+\figinline{fig-sliding-bar}
+A copper bar of length $\ell = 500\,\mathrm{m}\mathrm{m}$ slides without friction at a constant speed $v = 2\,\mathrm{m}/\mathrm{s}$ on two parallel rails, joined at one end by a resistor $R = 500\,\mathrm{m}\Omega$. A uniform field $B = 800\,\mathrm{m}\mathrm{T}$ is perpendicular to the plane of the rails. The bar and the rails have negligible resistance.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the EMF induced in the bar.
+\item[(b)] Find the current in the circuit.
+\item[(c)] Find the braking force on the bar.
+\item[(d)] Find the power the operator must supply to keep the speed constant.
+\end{enumerate}
+\solution
+\pbstep{EMF of a conductor moving through a field. (\eqr{motional-emf})}{\mathcal{E} = {B}\cdot{\ell}\cdot{v}}{\mathcal{E} = {800\,\mathrm{m}\mathrm{T}}\cdot{500\,\mathrm{m}\mathrm{m}}\cdot{2\,\mathrm{m}/\mathrm{s}}}{\mathcal{E} = 800\,\mathrm{m}\mathrm{V}}
+\pbstep{The EMF drives the current through the resistor. (\eqr{ohm-law})}{i = \frac{{\mathcal{E}}}{{R}}}{i = \frac{{800\,\mathrm{m}\mathrm{V}}}{{500\,\mathrm{m}\Omega}}}{i = 1.6\,\mathrm{A}}
+\pbstep{Force on the bar carrying this current. By Lenz it opposes the motion. (\eqr{laplace-force})}{F = {i}\cdot{\ell}\cdot{B}}{F = {1.6\,\mathrm{A}}\cdot{500\,\mathrm{m}\mathrm{m}}\cdot{800\,\mathrm{m}\mathrm{T}}}{F = 640\,\mathrm{m}\mathrm{N}}
+\pbstep{To keep the speed constant, the operator pushes with an equal and opposite force. (\eqr{mechanical-power})}{{p}_{\mathrm{mech}} = {F}\cdot{v}}{{p}_{\mathrm{mech}} = {640\,\mathrm{m}\mathrm{N}}\cdot{2\,\mathrm{m}/\mathrm{s}}}{{p}_{\mathrm{mech}} = 1.28\,\mathrm{W}}
+\pbstep{Power dissipated in the resistor, for comparison. (\eqr{joule-power})}{{p}_{R} = {R}\cdot{{i}}^{2}}{{p}_{R} = {500\,\mathrm{m}\Omega}\cdot{{1.6\,\mathrm{A}}}^{2}}{{p}_{R} = 1.28\,\mathrm{W}}
+\pbcheck{Energy balance: the mechanical power equals the Joule power, B²ℓ²v²/R in both cases. This equality is Lenz's rule; a force helping the motion would create energy from nothing.}
+\pbcheck{Units: T·m·m/s = V; A·m·T = N.}
+\pbwhatif{Release the bar instead of pushing it. The braking force is proportional to the speed, so the bar slows down exponentially, like a magnet falling in a copper tube.}
+\end{workedexample}

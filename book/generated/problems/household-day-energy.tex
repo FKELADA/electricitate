@@ -1,0 +1,18 @@
+% Generated from content/problems/household-day-energy.yaml. Do not edit.
+\begin{workedexample}{A day of electricity at home}\label{pb:household-day-energy}
+\figinline{appliance-powers}
+In one day, a kettle of ${p}_{\mathrm{k}} = 2\,\mathrm{kW}$ runs for ${t}_{\mathrm{k}} = 10\,\mathrm{min}$ in total, a fridge whose compressor averages ${p}_{\mathrm{f}} = 40\,\mathrm{W}$ over the day runs all day long (${t}_{\mathrm{f}} = 24\,\mathrm{h}$), and a television of ${p}_{\mathrm{tv}} = 80\,\mathrm{W}$ is on for ${t}_{\mathrm{tv}} = 4\,\mathrm{h}$. How much energy does each use, and how much in total? (1 kWh = 3.6 MJ.)
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the energy used by the kettle.
+\item[(b)] Find the energy used by the fridge.
+\item[(c)] Find the energy used by the television.
+\item[(d)] Find the total for the day.
+\end{enumerate}
+\solution
+\pbstep{The kettle, at constant power. (\eqr{energy-constant-power})}{{W}_{\mathrm{k}} = {{p}_{\mathrm{k}}}\cdot{{t}_{\mathrm{k}}}}{{W}_{\mathrm{k}} = {2\,\mathrm{k}\mathrm{W}}\cdot{600\,\mathrm{s}}}{{W}_{\mathrm{k}} = 1.2\,\mathrm{M}\mathrm{J}}
+\pbstep{The fridge, at its average power. (\eqr{energy-constant-power})}{{W}_{\mathrm{f}} = {{p}_{\mathrm{f}}}\cdot{{t}_{\mathrm{f}}}}{{W}_{\mathrm{f}} = {40\,\mathrm{W}}\cdot{86.4\,\mathrm{k}\mathrm{s}}}{{W}_{\mathrm{f}} = 3.46\,\mathrm{M}\mathrm{J}}
+\pbstep{The television. (\eqr{energy-constant-power})}{{W}_{\mathrm{tv}} = {{p}_{\mathrm{tv}}}\cdot{{t}_{\mathrm{tv}}}}{{W}_{\mathrm{tv}} = {80\,\mathrm{W}}\cdot{14.4\,\mathrm{k}\mathrm{s}}}{{W}_{\mathrm{tv}} = 1.15\,\mathrm{M}\mathrm{J}}
+\pbstep{Add the three.}{{W}_{\mathrm{day}} = W_\mathrm{k} + W_\mathrm{f} + W_\mathrm{tv}}{{W}_{\mathrm{day}} = {1.2\,\mathrm{M}\mathrm{J}}+{3.46\,\mathrm{M}\mathrm{J}}+{1.15\,\mathrm{M}\mathrm{J}}}{{W}_{\mathrm{day}} = 5.81\,\mathrm{M}\mathrm{J}}
+\pbcheck{The kettle draws fifty times the power of the fridge, yet the fridge uses about three times more energy per day: power is a rate, energy is the rate times the time.}
+\pbcheck{About 1.6 kWh for these three; a whole European household uses roughly 8 to 12 kWh a day without electric heating.}
+\end{workedexample}

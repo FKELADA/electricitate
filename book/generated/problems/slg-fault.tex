@@ -1,0 +1,14 @@
+% Generated from content/problems/slg-fault.yaml. Do not edit.
+\begin{workedexample}{An earth fault on a 225 kV network}\label{pb:slg-fault}
+\figinline{sequence-phasors}
+A phase conductor of a $U_\mathrm{L} = 225\,\mathrm{kV}$ network touches the ground. Seen from the fault, the positive- and negative-sequence reactances are ${X}_{1} = 15\,\Omega$ and ${X}_{2} = 15\,\Omega$, the zero-sequence reactance ${X}_{0} = 45\,\Omega$. Estimate the fault current.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the phase-to-neutral voltage before the fault.
+\item[(b)] Find the fault current.
+\end{enumerate}
+\solution
+\pbstep{Phase voltage from the line voltage. (\eqr{line-voltage-star})}{U = \frac{{U_\mathrm{L}}}{\sqrt{3}}}{U = \frac{{225\,\mathrm{k}\mathrm{V}}}{\sqrt{3}}}{U = 130\,\mathrm{k}\mathrm{V}}
+\pbstep{The three sequence networks in series. (\eqr{slg-fault-current})}{{I}_{\mathrm{f}} = \frac{3\cdot{U}}{{{X}_{1}}+{{X}_{2}}+{{X}_{0}}}}{{I}_{\mathrm{f}} = \frac{3\cdot{130\,\mathrm{k}\mathrm{V}}}{{15\,\Omega}+{15\,\Omega}+{45\,\Omega}}}{{I}_{\mathrm{f}} = 5.2\,\mathrm{k}\mathrm{A}}
+\pbcheck{About 5.2 kA. A three-phase fault at the same point would give U/X1 ≈ 8.7 kA; the earth fault is smaller here because X0 is large.}
+\pbcheck{Breakers on such a network are rated for some 31.5 to 63 kA, to cover the worst faults at the strongest buses.}
+\end{workedexample}

@@ -1,0 +1,18 @@
+% Generated from content/problems/series-parallel-network.yaml. Do not edit.
+\begin{workedexample}{A resistor network, by Kirchhoff's laws}\label{pb:series-parallel-network}
+\figinline{kirchhoff-node-loop}
+A $u = 12\,\mathrm{V}$ battery feeds a resistor ${R}_{1} = 4\,\Omega$ in series with two resistors in parallel, ${R}_{2} = 6\,\Omega$ and ${R}_{3} = 3\,\Omega$. Find the total resistance, the current from the battery, and the current through the third resistor.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the total resistance seen by the battery.
+\item[(b)] Find the current from the battery.
+\item[(c)] Find the current through the third resistor.
+\end{enumerate}
+\solution
+\pbstep{The parallel pair, from KCL and Ohm's law. (\eqr{parallel-resistance})}{{R}_{23} = \frac{{{R}_{2}}\cdot{{R}_{3}}}{{{R}_{2}}+{{R}_{3}}}}{{R}_{23} = \frac{{6\,\Omega}\cdot{3\,\Omega}}{{6\,\Omega}+{3\,\Omega}}}{{R}_{23} = 2\,\Omega}
+\pbstep{In series with the first resistor, from KVL. (\eqr{series-resistance})}{R = {{R}_{1}}+{{R}_{23}}}{R = {4\,\Omega}+{2\,\Omega}}{R = 6\,\Omega}
+\pbstep{Ohm's law for the whole network. (\eqr{ohm-law})}{i = \frac{{u}}{{R}}}{i = \frac{{12\,\mathrm{V}}}{{6\,\Omega}}}{i = 2\,\mathrm{A}}
+\pbstep{Voltage across the parallel pair. (\eqr{ohm-law})}{{u}_{23} = {{R}_{23}}\cdot{i}}{{u}_{23} = {2\,\Omega}\cdot{2\,\mathrm{A}}}{{u}_{23} = 4\,\mathrm{V}}
+\pbstep{Current through the third resistor. (\eqr{ohm-law})}{{i}_{3} = \frac{{{u}_{23}}}{{{R}_{3}}}}{{i}_{3} = \frac{{4\,\mathrm{V}}}{{3\,\Omega}}}{{i}_{3} = 1.33\,\mathrm{A}}
+\pbcheck{KCL check: the current through R₂ is u₂₃/R₂, and i₂ + i₃ must equal i.}
+\pbcheck{KVL check: the voltage across R₁ plus u₂₃ must equal the battery voltage.}
+\end{workedexample}

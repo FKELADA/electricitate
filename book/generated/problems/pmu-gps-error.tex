@@ -1,0 +1,14 @@
+% Generated from content/problems/pmu-gps-error.yaml. Do not edit.
+\begin{workedexample}{How precise must a PMU's clock be?}\label{pb:pmu-gps-error}
+A PMU on a $f = 50\,\mathrm{Hz}$ grid time-stamps its samples with an error of $\Delta t = 10\,\mu\mathrm{s}$. What total vector error does that alone cause? And with an error of ${\Delta t}_{2} = 40\,\mu\mathrm{s}$, after the receiver has lost its satellites for a while?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the angular frequency.
+\item[(b)] Find the TVE from the first timing error.
+\item[(c)] Find the TVE from the second timing error.
+\end{enumerate}
+\solution
+\pbstep{Angular frequency of the grid. (\eqr{angular-frequency})}{\omega = 2\cdot\pi\cdot{f}}{\omega = 2\cdot\pi\cdot{50\,\mathrm{Hz}}}{\omega = 314\,\mathrm{rad}/\mathrm{s}}
+\pbstep{A timing error is a phase error. (\eqr{tve-timing-error})}{{\mathrm{TVE}}_{1} = 2\cdot\sin\left(\frac{{\omega}\cdot{\Delta t}}{2}\right)}{{\mathrm{TVE}}_{1} = 2\cdot\sin\left(\frac{{314\,\mathrm{rad}/\mathrm{s}}\cdot{10\,\mu \mathrm{s}}}{2}\right)}{{\mathrm{TVE}}_{1} = 0.00314}
+\pbstep{The same with the larger error. (\eqr{tve-timing-error})}{{\mathrm{TVE}}_{2} = 2\cdot\sin\left(\frac{{\omega}\cdot{{\Delta t}_{2}}}{2}\right)}{{\mathrm{TVE}}_{2} = 2\cdot\sin\left(\frac{{314\,\mathrm{rad}/\mathrm{s}}\cdot{40\,\mu \mathrm{s}}}{2}\right)}{{\mathrm{TVE}}_{2} = 0.0126}
+\pbcheck{About 0.31 \% and 1.26 \%: the second is above the 1 \% of the standard. GPS gives better than 1 µs, which leaves the error budget to the sensors and the algorithm.}
+\end{workedexample}

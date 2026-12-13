@@ -1,0 +1,16 @@
+% Generated from content/problems/smr-thermal-power.yaml. Do not edit.
+\begin{workedexample}{Heat behind a 300 MW small modular reactor}\label{pb:smr-thermal-power}
+A small modular reactor delivers $p = 300\,\mathrm{MW}$ of electricity for $t = 24\,\mathrm{h}$. Its steam is produced at ${\Theta}_{\mathrm{h}} = 573\,\mathrm{K}$ and its heat is rejected at ${\Theta}_{\mathrm{c}} = 303\,\mathrm{K}$. The plant's net efficiency is $\eta = 33\,\%$. What is the Carnot limit for these temperatures, what thermal power must the reactor core supply, and how much heat is rejected to the cooling water in that time?
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the Carnot limit.
+\item[(b)] Find the thermal power of the reactor.
+\item[(c)] Find the heat rejected to the cooling water.
+\end{enumerate}
+\solution
+\pbstep{The best any heat engine can do between these two temperatures (absolute, in kelvin). (\eqr{carnot-efficiency})}{{\eta}_{\mathrm{C}} = 1-\frac{{{\Theta}_{\mathrm{c}}}}{{{\Theta}_{\mathrm{h}}}}}{{\eta}_{\mathrm{C}} = 1-\frac{{303\,\mathrm{K}}}{{573\,\mathrm{K}}}}{{\eta}_{\mathrm{C}} = 0.471}
+\pbstep{Electric energy produced in the time t. (\eqr{energy-constant-power})}{{W}_{\mathrm{el}} = {p}\cdot{t}}{{W}_{\mathrm{el}} = {300\,\mathrm{M}\mathrm{W}}\cdot{86.4\,\mathrm{k}\mathrm{s}}}{{W}_{\mathrm{el}} = 25900\,\mathrm{G}\mathrm{J}}
+\pbstep{The heat that must enter the cycle, from the net efficiency (energy out over energy in). (\eqr{round-trip-efficiency})}{{W}_{\mathrm{th}} = \frac{{{W}_{\mathrm{el}}}}{{\eta}}}{{W}_{\mathrm{th}} = \frac{{25900\,\mathrm{G}\mathrm{J}}}{{0.33}}}{{W}_{\mathrm{th}} = 78500\,\mathrm{G}\mathrm{J}}
+\pbstep{The thermal power of the core, the same energy spread over the same time. (\eqr{energy-constant-power})}{{p}_{\mathrm{th}} = \frac{{{W}_{\mathrm{th}}}}{{t}}}{{p}_{\mathrm{th}} = \frac{{78500\,\mathrm{G}\mathrm{J}}}{{86.4\,\mathrm{k}\mathrm{s}}}}{{p}_{\mathrm{th}} = 909\,\mathrm{M}\mathrm{W}}
+\pbstep{Energy balance; whatever heat did not become electricity is rejected.}{{W}_{\mathrm{rej}} = W_\mathrm{th} - W_\mathrm{el}}{{W}_{\mathrm{rej}} = {78500\,\mathrm{G}\mathrm{J}}-{25900\,\mathrm{G}\mathrm{J}}}{{W}_{\mathrm{rej}} = 52600\,\mathrm{G}\mathrm{J}}
+\pbcheck{Carnot limit 47 \%; with a net efficiency of 33 \% the core supplies about 909 MW of heat and 609 MW of it, 14.6 GW h in a day, goes to the cooling water. Two thirds of the nuclear heat is rejected, which is why the site needs a river, the sea or cooling towers, and why a small unit still needs a large cold source for its size.}
+\end{workedexample}

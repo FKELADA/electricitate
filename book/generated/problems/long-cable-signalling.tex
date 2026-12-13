@@ -1,0 +1,12 @@
+% Generated from content/problems/long-cable-signalling.yaml. Do not edit.
+\begin{workedexample}{Why the first ocean cables were so slow}\label{pb:long-cable-signalling}
+A submarine telegraph cable of the 1850s type runs $\ell = 3000\,\mathrm{km}$ across an ocean. Its copper core has a resistance of $R' = 3\,\Omega/\mathrm{km}$ and, with the sea water around its insulation, a capacitance of $C' = 150\,\mathrm{nF/km}$. Its inductance and leakage can be neglected. Estimate how long a sharp pulse sent at one end takes to build up at the other.
+\begin{enumerate}[label={}, leftmargin=2em, itemsep=0pt]
+\item[(a)] Find the order of magnitude of the signalling time.
+\end{enumerate}
+\solution
+\pbstep{Thomson's law of squares: the time grows as the square of the length. (\eqr{cable-diffusion-time})}{\Delta t = {R'}\cdot{C'}\cdot{{\ell}}^{2}}{\Delta t = {0.003\,\Omega/\mathrm{m}}\cdot{1.5\times10^{-10}\,\mathrm{F}/\mathrm{m}}\cdot{{3\,\mathrm{M}\mathrm{m}}}^{2}}{\Delta t = 4.05\,\mathrm{s}}
+\pbcheck{Seconds per pulse: a few words per minute at best. Halving the length would make the cable four times faster.}
+\pbcheck{A wave on an overhead line would cross the same distance in about 10 ms. The cable is slow because it behaves like a long chain of resistors charging capacitors, not like a line carrying waves.}
+\pbcheck{Heaviside showed that adding inductance (loading coils) would turn the diffusion back into waves.}
+\end{workedexample}

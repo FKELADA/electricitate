@@ -1,0 +1,412 @@
+\chapter{Wind, sun and storage}
+\label{chap:renewables-storage}
+
+The previous chapter surveyed the ways of turning a primary source into electricity. Two of them, the wind and the sun, now supply a growing share of the energy of many grids, and they differ from the machines met so far in a way that matters to the whole system: they produce when the weather allows, not when the load asks. This chapter follows them in turn: the wind turbine, the cables that bring offshore wind to land, the solar cell, and the mirrors that make steam from sunlight. It then turns to what makes up for their variability, the battery first, and flexibility in general, the capacity of a system to adjust generation or consumption so that supply and demand stay in balance.
+
+\section{Wind power}
+
+\subsection{From windmills to the Danish concept}
+
+Windmills have ground grain and pumped water for a thousand years. The first turbine to make electricity was built by Charles Brush in Cleveland in 1888. In 1941 the Smith–Putnam turbine, in Vermont, delivered \qty{1.25}{\mega\watt} to the grid, the largest for decades. \todo{check: Brush's 1888 turbine in Cleveland, Ohio (about 12 kW); Smith–Putnam, Grandpa's Knob, Vermont, 1941, 1.25 MW}
+
+\dated{1957}The design that established modern wind power was Danish: Johannes Juul's turbine at Gedser, built in 1957, with three blades facing the wind, an induction generator connected straight to the grid, and a fixed speed. It became known as the ``Danish concept''. \todo{check: Gedser turbine, Johannes Juul, 1957, 200 kW, three blades, upwind}
+
+Interest returned after the 1970s, first in Denmark and California, then in Germany and Spain through feed-in tariffs. Rotor diameters grew from tens of metres to over \qty{200}{\metre}, and unit ratings from tens of kilowatts to \qty{15}{\mega\watt} offshore in the 2020s. \todo{check: offshore turbines of 14 to 15 MW in service in the 2020s, rotor diameters above 220 m} The cost of the energy fell enough that wind is, in many places, the cheapest new source.
+
+The wind is variable on every time scale: gusts of seconds, fronts of hours, seasons. A turbine sees a wind speed that changes constantly, and the electrical system has to absorb the result. A farm's average output over a year is a fraction of its rating, a ratio called the \emph{capacity factor}.
+
+\subsection{The power in the wind}
+
+Air of density \sym{massDensity} crossing a rotor disc of area \sym{area} at speed \sym{velocity} carries a kinetic power proportional to the density, to the area and to the cube of the speed. The rotor captures a share \sym{powerCoefficient} of it:
+
+\derive{wind-turbine-power}
+
+Three consequences follow.
+
+\begin{itemize}
+  \item \emph{The cube.} Doubling the wind speed multiplies the power by eight. A place with a mean wind speed of \qty{8}{\metre\per\second} is much better than one with \qty{6}{\metre\per\second}: the ratio is $(8/6)^3 \approx 2.4$.
+  \item \emph{The square of the diameter.} The area grows with the square of the blade length, which is why turbines have grown so large.
+  \item \emph{A limit on the coefficient.} A rotor cannot stop the air behind it, so it cannot capture everything: $\sym{powerCoefficient} \le 16/27 \approx 0.59$, the Betz limit (Albert Betz, 1920). \todo{check: Betz limit 16/27, Albert Betz, 1920; Betz published in 1920 and 1926, and Lanchester and Joukowsky had found it earlier} Good turbines reach 0.45 to 0.50. \todo{check: peak power coefficient of modern turbines, 0.45 to 0.50}
+\end{itemize}
+
+For air at \qty{1.225}{\kilogram\per\metre\cubed}, a rotor of \qty{150}{\metre} diameter (\qty{17700}{\metre\squared}) at \qty{12}{\metre\per\second} with a coefficient of 0.45 would capture about \qty{8.4}{\mega\watt}, which is why such a turbine is rated in the same range.
+
+\problem{wind-turbine-output}
+
+\subsection{The power curve}
+
+\fig{fig-wind-power-curve}
+
+The electrical output against wind speed falls in four regions.
+
+\begin{itemize}
+  \item \emph{Below cut-in} (about 3 to \qty{4}{\metre\per\second}) the turbine does not run. \todo{check: typical cut-in speed 3 to 4 m/s}
+  \item \emph{Between cut-in and rated speed} (about 11 to \qty{13}{\metre\per\second}) the output grows with the cube of the speed, the controller holding \sym{powerCoefficient} near its maximum by adjusting the rotor speed.
+  \item \emph{Between rated and cut-out} the output is held constant at the rated power. The blades are turned about their axis (\emph{pitch control}) to spill wind, so that \sym{powerCoefficient} falls as fast as the cube of the speed rises. Without it, the generator, converter and tower would be overloaded.
+  \item \emph{Above cut-out} (about \qty{25}{\metre\per\second}) the turbine is stopped and feathered for safety. \todo{check: typical cut-out speed of about 25 m/s}
+\end{itemize}
+
+The capacity factor is the energy produced over a year divided by what the rated power would give in the same time. For onshore turbines it is typically 25 to 35 per cent, and for offshore turbines 40 to 55 per cent. \todo{check: typical capacity factors, onshore 25 to 35 per cent, offshore 40 to 55 per cent} Hence a wind farm of \qty{1}{\giga\watt} produces on average closer to 0.3 to \qty{0.5}{\giga\watt}. Installed capacity and the energy it supplies are different things; the same distinction between power and energy returns with batteries below.
+
+Behind a turbine the wind is slower and more turbulent, since the rotor has extracted energy from it. A downstream turbine in the wake produces less and suffers more mechanical stress. In a farm, wake losses cost typically 5 to 15 per cent of the energy, depending on spacing and layout, and spacings of five to ten rotor diameters are common. \todo{check: typical wake losses of 5 to 15 per cent in large offshore wind farms}
+
+\subsection{Four generations of electrical design}
+
+The same rotor can be connected to the grid in four ways, with very different behaviour.
+
+\begin{enumerate}
+  \item \emph{Fixed speed} (the Danish concept): a squirrel-cage induction generator connected straight to the grid, through a gearbox. The speed varies by a per cent or so, so the turbine cannot follow the wind speed, and gusts go straight to the grid as power fluctuations. The generator draws reactive power, supplied by capacitors. It reacts to voltage dips like an induction motor (\cref{chap:machine-models}).
+  \item \emph{Variable slip}: a wound-rotor induction machine with a variable resistor in the rotor circuit, allowing a speed range of a few per cent above synchronous.
+  \item \emph{Doubly-fed induction generator} (DFIG): a wound-rotor induction machine whose stator is connected to the grid and whose rotor is fed through a converter rated at only about 30 per cent of the turbine. The speed range is around $\pm 30$ per cent of synchronous, the converter handles only the \emph{slip power}, and the turbine controls active and reactive power independently. The stator is directly coupled to the grid, so its currents rise in a fault; the converter must be protected, usually by a \emph{crowbar} that short-circuits the rotor.
+  \item \emph{Full converter}: a synchronous (often permanent-magnet) or induction generator whose whole output goes through a back-to-back converter (\cref{chap:power-electronics}). The generator is decoupled from the grid, the speed range is wide, and the grid sees only the converter. A gearless direct-drive version suits large offshore turbines.
+\end{enumerate}
+
+\fig{fig-wind-turbine-types}
+
+Types 3 and 4 dominate new installations. \todo{check: DFIG and full-converter turbines make up nearly all new large turbines since the 2000s} In both, the inertia of the rotor is \emph{hidden} behind the converter: the machine keeps its kinetic energy, but the grid does not feel it, unless the control is designed to release it (\cref{chap:low-inertia}).
+
+\subsection{Grid codes}
+
+Large wind farms are no longer allowed to disconnect at the first disturbance. Grid codes require the following.
+
+\begin{itemize}
+  \item \emph{Fault ride-through}: staying connected during a voltage dip, down to a low voltage for a given duration, and in many codes supplying reactive current during the dip to help the voltage recover. \todo{check: grid codes require low-voltage and high-voltage ride-through, with reactive current injection during faults}
+  \item \emph{Reactive power capability}: operation in a band of power factors (a typical requirement is 0.95 lagging to 0.95 leading), and voltage control on request. \todo{check: typical power-factor range of 0.95 lead and lag in grid codes}
+  \item \emph{Frequency response}: reducing output when the frequency is high and, in some grids, providing power when the frequency is low, if the turbine is run below its maximum (\emph{deloaded}).
+  \item \emph{Fast active-power control} and, more recently, \emph{grid-forming} capability (\cref{chap:grid-forming}).
+\end{itemize}
+
+\section{Offshore wind and DC grids}
+
+The turbines described so far stand as well on land as at sea. At sea the wind is stronger and steadier, so the farms went out, and the difficulty moved from the rotor to the cable that must bring the power ashore. That cable ends by dictating the choice between alternating and direct current, and it points to a network of the second kind, which has yet to be built.
+
+\subsection{Near the shore, alternating current}
+
+The first offshore wind farm, Vindeby in Denmark, dates from 1991: eleven turbines of \qty{450}{\kilo\watt}, two or three kilometres off the coast, connected by an ordinary AC submarine cable. \todo{check: Vindeby, Denmark, 1991, 11 turbines of 450 kW, 2 to 3 km offshore; the pack marks it as fact-checked} Horns Rev~1, in 2002, was the first of the large farms: \qty{160}{\mega\watt} at 14 to \qty{20}{\kilo\metre} from the coast, with a transformer platform at sea and a \qty{150}{\kilo\volt} AC cable. \todo{check: Horns Rev 1, 2002, 160 MW, 150 kV AC, 14 to 20 km from the coast; the pack marks it as fact-checked} Farms then went further out, and the cable stopped behaving as a cable should.
+
+\subsection{Why alternating current runs out}
+
+A submarine cable has ten to thirty times the capacitance of an overhead line (\cref{chap:network-models}), and so produces reactive power in proportion to its length, as in \eqr{line-charging-power}. At \qty{220}{\kilo\volt} and \qty{0.18}{\micro\farad\per\kilo\metre}, that is about \qty{2.7}{\mega\var} for each kilometre, against \qty{0.6}{\mega\var} for a \qty{400}{\kilo\volt} overhead line. The corresponding current passes through the cable and takes up part of its rating, which limits the apparent power \sym{apparentPower} it can carry. The active power left is
+
+\derive{apparent-power-pythagoras}
+
+and it falls to zero at the length where the charging power alone fills the rating:
+
+\derive{cable-critical-length}
+
+\fig{fig-hvac-cable-reach}
+
+\problem{offshore-cable-reach}
+
+For the cable of the figure and of the problem, that length is \qty{139}{\kilo\metre}; at \qty{80}{\kilo\metre}, 82 per cent of the rating can still be used. Reactors at both ends double the reach, at a cost in space and weight that matters on an offshore platform. In practice AC is used up to some 80 to \qty{100}{\kilo\metre}. \todo{check: practical limit of HVAC offshore connections of the order of 80 to 100 km}
+
+A direct-current cable has no charging current in steady state, and its loss is the Joule loss of its two conductors. That loss falls with the square of the voltage between them: doubling the voltage divides it by four. This is why the offshore standard went from \qty{\pm150}{\kilo\volt} to \qty{\pm320}{\kilo\volt} and then to \qty{\pm525}{\kilo\volt} as the power of each link grew. The law is written out with the long links of \cref{chap:storing-and-sharing}; the converters themselves were met in \cref{chap:power-electronics}.
+
+\subsection{The first DC connections}
+
+\dated{2009}The first offshore wind farm connected by HVDC was BorWin1 in the German North Sea: \qty{400}{\mega\watt}, \qty{\pm150}{\kilo\volt}, with voltage-source converters (``HVDC Light'') on a platform at sea and onshore, and about \qty{200}{\kilo\metre} of cable, much of it under the sea. \todo{check: BorWin1, 2009, ABB; the offshore/onshore split of the cable differs between sources; the pack marks it as fact-checked} Larger links followed: DolWin1 with \qty{800}{\mega\watt} at \qty{\pm320}{\kilo\volt} \todo{check: DolWin1, 800 MW, ±320 kV, 2015} and, since the early 2020s, a standard of \qty{2}{\giga\watt} at \qty{\pm525}{\kilo\volt} adopted by the Dutch–German operator TenneT for its new connections, with platforms that weigh many thousands of tonnes. \todo{check: TenneT 2 GW programme, 2 GW standard platform, ±525 kV, first projects due around 2028 to 2030} All of these are point-to-point: one farm, one link, one landing point.
+
+\fig{fig-hvdc-bipole}
+
+The offshore converter is the only source of voltage in the farm's AC network. It sets the frequency and the voltage, and the wind turbines follow it (\cref{chap:grid-forming}), so that the converter is a grid-forming unit. Seen from the onshore grid, the link behaves as a controllable load or source and carries no inertia (\cref{chap:low-inertia}). A \emph{supplementary control} can make a link, or the farm's turbines through it, vary the power with the onshore frequency.
+
+\subsection{Towards a DC grid}
+
+Several farms and several countries could share a network, as onshore AC lines do: fewer cables, a use for the cable when the wind is calm, and trade between countries. A few DC grids have been built on land. Nan'ao in China has three terminals at \qty{\pm160}{\kilo\volt} (2013) and Zhoushan five at \qty{\pm200}{\kilo\volt} (2014). \todo{check: Nan'ao 3-terminal ±160 kV VSC (2013), Zhoushan 5-terminal ±200 kV VSC (2014)} The largest is Zhangbei, a four-terminal \qty{\pm500}{\kilo\volt} network commissioned in 2020 to bring wind, solar and pumped-hydro power to Beijing, with DC circuit breakers on its lines. \todo{check: Zhangbei, 2020, four terminals, DC breakers, State Grid; the pack marks it as fact-checked} No meshed DC grid operates at sea yet. The offshore step so far is the \emph{hybrid interconnector}, a cable that joins two countries and also takes a wind farm's power, such as the Kriegers Flak combined grid solution between Denmark and Germany in the Baltic. \todo{check: Kriegers Flak combined grid solution, DK–DE, 2020, 400 MW}
+
+A DC grid has a voltage everywhere, and a power flow that follows the orders given to the converters, not the angles between voltages (\cref{chap:lines-and-networks}). At least one converter must hold the DC voltage and the others control their power. If it is lost, another must take over, so the control is a droop on the DC voltage, in the spirit of the frequency droop of AC systems (\cref{chap:modes-and-regulators}).
+
+\subsection{The DC fault problem}
+
+A short circuit across a DC cable is seen by every converter on the network. An AC current crosses zero a hundred times a second, and an air gap can interrupt it at that instant. A DC current never does. At first, the only thing that limits its rise is the inductance of the loop, through the voltage law of the inductor, \eqr{inductor-voltage}: with the full DC voltage across it, the current rises by $U/L$, thousands of amperes per millisecond in the problem below.
+
+\problem{dc-fault-current-rise}
+
+A modular multilevel converter with half-bridge sub-modules cannot block this current: even with all its transistors turned off, the AC grid drives current into the fault through the freewheeling diodes. \todo{check: half-bridge MMC cannot block DC fault current through its anti-parallel diodes; full-bridge and hybrid MMC can} There are three ways out.
+
+\begin{itemize}
+  \item \emph{Accept the outage}, as in a point-to-point link: the converters stop, the AC breakers open, and the link restarts after the fault has been cleared. It is simple, and acceptable only if one link is not the main supply of a region.
+  \item \emph{Converters that can block}: full-bridge or hybrid modular converters, which can bring the voltage across the fault to zero. They cost more and lose more.
+  \item \emph{DC circuit breakers} at the ends of every cable, which isolate the faulty cable and keep the rest running. They must interrupt a rising current within a few milliseconds and absorb the energy stored in the inductance. Three kinds exist: \emph{mechanical} breakers, with a resonant circuit that forces a zero crossing; \emph{solid-state} ones, built from semiconductors, which are fast but have high conduction losses; and \emph{hybrid} ones, with a fast mechanical switch in a low-loss branch and a semiconductor branch that takes over to break the current. \todo{check: ABB announced the first hybrid HVDC breaker in November 2012, interrupting current within about 5 ms, 9 kA class; the pack marks it as fact-checked}
+\end{itemize}
+
+\fig{fig-dc-grid-offshore}
+
+Offshore grids are thus the first step towards the long links of \cref{chap:storing-and-sharing}, and a first use of grid-forming control at transmission scale. The next section turns from the wind to the sun.
+
+\section{Photovoltaics}
+
+\subsection{Electricity from light}
+
+\dated{1839}Edmond Becquerel observed in 1839 that light falling on an electrode in a solution produced a current. For a century it was a curiosity. The silicon solar cell was made at Bell Labs in 1954 by Daryl Chapin, Calvin Fuller and Gerald Pearson, with an efficiency of about 6 per cent. Space gave it its first market: the Vanguard~1 satellite carried solar cells in 1958, where weight mattered more than cost. \todo{check: Becquerel 1839; Bell Labs 1954, Chapin, Fuller, Pearson, about 6 per cent; Vanguard 1, 1958}
+
+For decades, solar power was far too expensive for the grid. Then mass production, first in Germany with feed-in tariffs and then in China, moved the module price down by about two orders of magnitude between the 1970s and the 2020s. \todo{check: learning curve of PV modules, roughly 99 per cent cost decline from 1976 to 2019 (Our World in Data, IRENA)} Solar is now often the cheapest source of new energy, and installations range from rooftops to plants of several hundred megawatts.
+
+A solar cell is a thin slice of silicon in which one layer has been doped to carry extra electrons (n-type) and the other to be short of them (p-type). At the junction between the two there is a built-in electric field. A photon of enough energy lifts an electron across the band gap; the field sweeps the electron to one side while the hole it leaves goes to the other. Collected at the terminals, these charges are a current. Light of less energy than the gap passes through; light of more energy loses the excess as heat. These two losses, and others, limit a single-junction cell: the Shockley–Queisser limit (1961) is about 33 per cent for silicon-like gaps. \todo{check: Shockley–Queisser 1961, about 33 per cent for a single junction at the optimum gap, about 1.34 eV} Commercial modules reach 20 to 23 per cent.
+
+\subsection{The cell is a diode}
+
+In the dark, the cell is a p–n junction, whose current–voltage law is Shockley's (1949):
+
+\eqn{shockley-diode}
+
+The current is tiny in reverse, and rises exponentially in forward bias. At \qty{25}{\celsius} the thermal voltage $U_\mathrm{T}$ is about \qty{26}{\milli\volt} for an ideal junction; real cells have an ideality factor above 1, which is folded into $U_\mathrm{T}$ in the registry.
+
+In light, the cell adds a photocurrent $I_\mathrm{ph}$, proportional to the irradiance \sym{irradiance}, flowing in the opposite direction to the diode's forward current:
+
+\derive{pv-cell-model}
+
+Two points are easily read from it. At short circuit the diode carries nothing and the current is simply proportional to the light, about \qty{40}{\milli\ampere\per\centi\metre\squared} for silicon. \todo{check: short-circuit current density of a silicon cell, about 35 to 42 mA/cm$^2$ at 1000 W/m$^2$} At open circuit the diode takes all the photocurrent, giving
+\[
+  U_\mathrm{oc} = U_\mathrm{T}\ln\!\left(\frac{I_\mathrm{ph}}{I_0} + 1\right),
+\]
+of 0.6 to \qty{0.7}{\volt} for silicon, and logarithmic in the light, so that it varies little with irradiance. The model neglects the series and shunt resistances of the cell, which round the knee and cost a few per cent.
+
+\fig{fig-pv-iv-curve}
+
+\subsection{The maximum power point}
+
+The cell's output power is zero at both ends of the curve and has a maximum near the knee, at about 80 to 85 per cent of $U_\mathrm{oc}$. \todo{check: voltage at maximum power about 0.8 to 0.85 of the open-circuit voltage for silicon} The ratio of that power to the product of the open-circuit voltage and the short-circuit current is the \emph{fill factor}, typically 0.75 to 0.85.
+
+Where the maximum lies depends on the light and on the temperature, so the converter connected to the module continuously searches for it, a function called \emph{maximum power point tracking} (MPPT). The simplest algorithm perturbs the operating voltage by a small step and watches whether the power rises (``perturb and observe''). More elaborate ones follow the slope of the curve or sweep the whole curve to cope with partial shading.
+
+The saturation current $I_0$ rises quickly with temperature, so the open-circuit voltage falls by about \qty{2}{\milli\volt} per kelvin per cell, while the current rises very slightly. The result is that the power falls by about 0.3 to 0.4 per cent for each kelvin above \qty{25}{\celsius}. \todo{check: PV power temperature coefficient of $-0.3$ to $-0.4$ per cent per kelvin for crystalline silicon} A module in the sun at \qty{60}{\celsius} therefore loses about 12 per cent of its nominal power.
+
+\subsection{Module, plant and inverter}
+
+A module connects 60 to 72 cells (or half-cells) in series, to reach about 30 to \qty{40}{\volt}. Modules are connected in series into \emph{strings} of about 1000 to \qty{1500}{\volt} DC, and strings in parallel. A bypass diode across each group of cells lets the current go around one that is shaded. The output on the DC side is then:
+
+\eqn{pv-module-power}
+
+with the efficiency \sym{efficiency} defined at standard test conditions (\qty{1000}{\watt\per\metre\squared} and a cell temperature of \qty{25}{\celsius}). A module of \qty{2}{\metre\squared} at 21 per cent in full sun gives about \qty{420}{\watt}. A year of operation yields, in southern Europe, about \qty{1500}{\kilo\watt\hour} per kilowatt installed, a capacity factor of about 17 per cent; in northern Europe about 900 to \qty{1000}{\kilo\watt\hour}. \todo{check: specific yield of about 1500 kWh per kWp per year in southern Europe, capacity factor 15 to 20 per cent}
+
+\problem{pv-open-circuit}
+
+The DC power of the strings is converted to AC by an inverter (\cref{chap:power-electronics}), which also does the MPPT. A \emph{string inverter} serves a few strings, a central inverter a large block. The inverter is typically \emph{grid-following} (\cref{chap:grid-forming}): it measures the grid voltage and injects a current in phase with it, in proportion to the sunshine. Its apparent power is often 10 to 30 per cent smaller than the DC peak of the modules attached to it, since a panel rarely produces its peak.
+
+\section{Concentrated solar power}
+
+\subsection{Mirrors and a steam turbine}
+
+The idea of using mirrors to make steam is old. Augustin Mouchot, in France, built solar engines in the 1860s and 1870s. \todo{check: Mouchot, solar-powered steam engines, 1860s to 1870s} The commercial story starts in the Mojave Desert in California, where the SEGS (Solar Electric Generating Systems) plants of parabolic troughs were built from 1984, reaching nine units and \qty{354}{\mega\watt} in total by 1990. \todo{check: SEGS~I in 1984 at Daggett, nine plants, 354 MW total by 1990} Then came a long pause when support schemes and oil prices changed, and a second wave from about 2007, with plants in Spain and the USA, then Morocco, South Africa, Chile, the United Arab Emirates and China.
+
+A mirror can only focus light that arrives in parallel rays from the disc of the sun. This is the \emph{direct normal irradiance} (DNI): the sunlight arriving on a surface that always faces the sun, without the part scattered by the sky. Haze, dust and clouds reduce it strongly, and a plant needs a clear-sky desert climate, with a yearly DNI of at least about \qty{2000}{\kilo\watt\hour\per\metre\squared}. \todo{check: typical minimum DNI for CSP viability, about 1800 to 2000 kWh/m$^2$/year} A photovoltaic module, on the other hand, also uses diffuse light, as in \eqr{pv-module-power}, and works under a cloudy sky at a reduced output. This difference is why concentrated solar power is limited to a belt of sunny regions.
+
+The collector types differ in how strongly they concentrate.
+
+\begin{itemize}
+  \item \emph{Parabolic trough}: long curved mirrors focus the sun on a tube along the focal line, with oil or molten salt inside. The concentration ratio is of order 70 to 100, and the oil reaches about \qty{390}{\celsius}. This is the most common type. \todo{check: trough concentration 70 to 100, oil limit about 390 °C}
+  \item \emph{Solar tower} (central receiver): thousands of flat mirrors, the \emph{heliostats}, each steered on two axes, point at a receiver at the top of a tower. The concentration is several hundreds, and molten salt can be heated to about \qty{565}{\celsius}.
+  \item \emph{Linear Fresnel}: flat mirror strips close to the ground focus on a fixed receiver above; cheaper, but less efficient.
+  \item \emph{Dish–Stirling}: a dish tracks the sun and focuses it on a Stirling engine at its focus, with concentration of over a thousand and a temperature of several hundred degrees. Each unit is only some 10 to \qty{25}{\kilo\watt}, and this type has not scaled up commercially. \todo{check: dish-Stirling units of 3 to 25 kW, small commercial deployment}
+\end{itemize}
+
+\subsection{Why concentrate}
+
+The receiver loses heat to the air in proportion to its hot surface. With the mirror area many times the receiver area, a small surface can be hot and keep losses low. Concentration raises the working temperature, and the working temperature sets the efficiency of the heat engine behind it, through the Carnot limit \eqr{carnot-efficiency} of \cref{chap:power-stations}.
+
+Take the cold temperature at \qty{30}{\celsius} (\qty{303}{\kelvin}). A trough plant at \qty{390}{\celsius} (\qty{663}{\kelvin}) is limited to $1 - 303/663 \approx 54$ per cent; a tower at \qty{565}{\celsius} (\qty{838}{\kelvin}) to $1 - 303/838 \approx 64$ per cent. Real steam cycles in these plants achieve about 37 to 42 per cent. \todo{check: steam turbine gross efficiency of trough (about 37 per cent) and salt tower (about 42 per cent) plants} When the collector, receiver and parasitic losses are included, the annual efficiency from sunlight to electricity is about 15 to 20 per cent for troughs and towers. \todo{check: annual solar-to-electric efficiency of CSP plants, 12 to 20 per cent} That is comparable to the efficiency of a PV module in the sun (\eqr{pv-module-power}), but with storage.
+
+\subsection{Thermal storage in molten salt}
+
+Heat is much cheaper to store than electricity. The salt used is ``solar salt'', a mixture of about 60 per cent sodium nitrate and 40 per cent potassium nitrate. It is liquid above about \qty{240}{\celsius} and stable up to about \qty{565}{\celsius}. A tower plant keeps the salt in two tanks: \emph{cold} at about \qty{290}{\celsius} and \emph{hot} at about \qty{565}{\celsius}. The sunlight heats the salt as it passes from the cold tank through the receiver to the hot tank, and the turbine draws it from the hot tank at its own pace. The heat stored follows \eqr{sensible-heat} of \cref{chap:ohm-and-joule}, with a specific heat of about \qty{1.5}{\kilo\joule\per\kilogram\per\kelvin} for this salt. \todo{check: specific heat of solar salt about 1.5 kJ/kg/K}
+
+For a temperature span of \qty{275}{\kelvin}, one kilogram holds about \qty{410}{\kilo\joule}, or \qty{0.115}{\kilo\watt\hour} of heat. At a cycle efficiency of 40 per cent this is \qty{0.046}{\kilo\watt\hour} of electricity per kilogram, so a plant must store about \num{22000} tonnes of salt for each gigawatt-hour of electricity. A tower plant of \qty{110}{\mega\watt} with ten hours of storage is of order \qty{1.1}{\giga\watt\hour}, hence tens of thousands of tonnes. Trough plants that use oil in the collectors can reach only about \qty{390}{\celsius}, so their salt is warmed over a smaller span of about \qty{100}{\kelvin}, and they need more salt for the same energy: the Andasol plants in Spain, \qty{50}{\mega\watt} with 7.5 hours of storage, hold about \num{28500} tonnes each. \todo{check: Andasol 1, 50 MW, 7.5 h, about 28 500 t of salt, about 1 GWh thermal}
+
+The tanks, the salt and the heat exchangers are cheap per kilowatt-hour compared with batteries when the duration is long, hence the interest of 8 to 17 hours of storage. The salt must however be kept above its freezing point, with heat tracing in the pipes at night, and the heat lost in the tanks is a few per cent a day at most.
+
+\subsection{Plants and difficulties}
+
+With storage, a concentrated solar plant is decoupled from the sun: it can run through a cloud, and it can shift its output to the evening, when demand is high and photovoltaics is gone. This is the profile that the duck curve, described in the section on flexibility below, asks for. A plant with ten hours of storage can also be turned down and up at a defined rate, and provide reserve. The commercial value of that dispatchability is the argument for the technology.
+
+It also ends in a steam turbine and a synchronous machine (\cref{chap:synchronous-machine}, \cref{chap:modes-and-regulators}). It brings inertia, a high short-circuit current and voltage control, while a PV plant is a converter that follows the grid, with no rotating mass and a limited fault current (\cref{chap:grid-forming}, \cref{chap:low-inertia}). In a region with much PV, a concentrated solar plant with storage is a source of inertia that is also solar. The thermal plant has its own limits: the steam turbine takes minutes to start (less with a warm start from hot storage) and has a minimum load.
+
+Some notable plants show the range of outcomes.
+
+\begin{itemize}
+  \item \emph{Andasol} (Spain, 2008 onwards): the first European trough plants with molten-salt storage. \todo{check: Andasol 1 commissioned in 2008, Andasol 3 in 2011}
+  \item \emph{Noor Ouarzazate} (Morocco): a complex of about \qty{510}{\mega\watt} in three stages, troughs with 3 and 7 hours of storage and a tower with about 7 hours. \todo{check: Noor I 160 MW trough 3 h, Noor II 200 MW trough 7 h, Noor III 150 MW tower 7 h}
+  \item \emph{Crescent Dunes} (Nevada, USA): a \qty{110}{\mega\watt} salt tower with 10 hours of storage, started in 2015. It had a leak in a salt tank in 2016, long periods of shutdown and, in 2019, the bankruptcy of its developer. \todo{check: Crescent Dunes 110 MW, 10 h; salt tank leak 2016; SolarReserve bankruptcy 2019}
+  \item \emph{Ivanpah} (California, USA): three direct-steam towers, \qty{392}{\mega\watt} in total, without storage, from 2014. Its output was lower than expected in its first years, and it burns gas to start up each morning. \todo{check: Ivanpah 392 MW, 2014, gas use for start-up, output below projections}
+  \item \emph{Cerro Dominador} (Chile): a \qty{110}{\mega\watt} salt tower with 17.5 hours of storage, combined with a PV plant, in service from about 2021. \todo{check: Cerro Dominador 110 MW tower, 17.5 h storage, 100 MW PV, commissioning 2021}
+\end{itemize}
+
+In the same years the price of PV modules fell by roughly an order of magnitude, and lithium-ion batteries followed. A PV plant with four hours of batteries now delivers an evening output at a lower price than most concentrated solar plants can offer, even if it has no inertia of its own. Deployment therefore stayed slow, at about \qty{7}{\giga\watt} worldwide in the mid-2020s, a tiny fraction of the PV capacity. \todo{check: global CSP capacity about 6.5 to 7 GW in 2023 (IRENA, SolarPACES); new projects in China and the Middle East} Its niche is in long-duration storage (eight hours or more) and in grids where synchronous capacity is valued. How much that is worth is a question for system operators (\cref{chap:grid-today}) and for market design.
+
+\section{Battery storage}
+
+\subsection{From the pile to the grid}
+
+Volta's pile (\cref{chap:the-pile}) was a primary battery: used once. The first rechargeable one was the lead-acid battery of Gaston Planté, in 1859, still the most widely produced battery in the world, in cars and in backup supplies. Lithium-ion cells were commercialised by Sony in 1991, after work by John Goodenough, Stanley Whittingham and Akira Yoshino, who shared the Nobel Prize in Chemistry in 2019. \todo{check: Planté 1859; Sony 1991; Nobel Prize in Chemistry 2019 to Goodenough, Whittingham, Yoshino} Mass production for phones, then electric vehicles, cut the cost of cells by around an order of magnitude over a decade or so, making grid-scale batteries possible.
+
+In South Australia, after the blackout of 2016 (\cref{chap:blackouts}), the Hornsdale Power Reserve was built in 2017, with \qty{100}{\mega\watt} and \qty{129}{\mega\watt\hour} at opening. \todo{check: Hornsdale Power Reserve, 2017, 100 MW and 129 MWh at opening, later expanded to 150 MW and 193.5 MWh} It showed, in public, that a battery could respond to the trip of a power plant in a fraction of a second, and it earned much of its revenue from frequency services. Many projects followed, in California, Great Britain, Germany and elsewhere.
+
+\subsection{Energy and power are different}
+
+A battery has a voltage \sym{voltageRms} (about 3.2 to \qty{3.7}{\volt} per lithium-ion cell, added in series) and a capacity of charge \sym{charge}, given in ampere-hours. The energy it stores is, to a good approximation, the average voltage times the charge delivered:
+
+\derive{battery-energy}
+
+A cell of \qty{3.6}{\volt} and \qty{5}{\ampere\hour} stores \qty{18}{\watt\hour}, remembering that one ampere-hour is \qty{3600}{\coulomb}. The \emph{power} that the battery can deliver is a different limit, set by the current the cells and converter can carry. Grid batteries therefore carry two ratings: the megawatts, how fast, and the megawatt-hours, how long. Their ratio is the \emph{duration}, obtained from the energy at constant power, \eqr{energy-constant-power} of Appendix~A.
+
+A battery of \qty{100}{\mega\watt} and \qty{129}{\mega\watt\hour} can deliver its full power for 1.29 hours. Most grid batteries have a duration of one to four hours. \todo{check: typical grid battery durations of 1 to 4 h} For the same energy, a shorter duration means more power and more expense on converters.
+
+The current of a cell is also given as a multiple of its capacity, the C-rate: 1C discharges it in one hour, 2C in half an hour, 0.25C in four hours. High C-rates heat the cell (Joule losses) and shorten its life.
+
+Energy is lost in charging and discharging, in the converter and in the auxiliary loads such as cooling. The \emph{round-trip efficiency} is what comes out over what went in:
+
+\eqn{round-trip-efficiency}
+
+It is about 85 to 90 per cent for lithium-ion systems, including their converters; 70 to 80 per cent for pumped hydro; and 30 to 40 per cent for hydrogen produced by electrolysis and burnt, or used in a fuel cell, again. \todo{check: round-trip efficiencies, Li-ion 85 to 90 per cent, pumped hydro 70 to 80 per cent, power-to-hydrogen-to-power 30 to 40 per cent}
+
+\problem{battery-duration}
+
+\subsection{Chemistries, cycling and ageing}
+
+Four families are in use.
+
+\begin{itemize}
+  \item \emph{Lead-acid}: cheap, mature, heavy, with a short cycle life (a few hundred to a couple of thousand cycles) and limited depth of discharge. \todo{check: lead-acid cycle life of a few hundred to about 1500 cycles}
+  \item \emph{Lithium-ion NMC} (nickel–manganese–cobalt): high energy density, widely used in vehicles and in many grid systems; more sensitive to heat, with thermal runaway risks that call for careful design.
+  \item \emph{Lithium iron phosphate} (LFP): lower energy density and voltage, but safer, with a longer life of several thousand cycles and no cobalt. It has become dominant for stationary storage. \todo{check: LFP's growing share of stationary storage installations in the 2020s}
+  \item \emph{Flow batteries} (for example vanadium): the energy is stored in tanks of liquid electrolyte, pumped through a cell stack. Power (the stack) and energy (the tanks) are sized independently, and the life is long, but the density is low and the system complex. It suits long durations.
+\end{itemize}
+
+A battery loses capacity in two ways: with each charge–discharge cycle (depending on depth of discharge, C-rate and temperature) and with time, even unused (\emph{calendar} ageing), faster when hot and when stored fully charged. The end of life is commonly taken as 70 to 80 per cent of the initial capacity. \todo{check: end of life defined at 70 to 80 per cent of initial capacity} Operators hold the state of charge in a middle band and manage the temperature to extend life. The cost of ageing is part of the economics of every service below.
+
+\subsection{What a battery does for the grid}
+
+\begin{itemize}
+  \item \emph{Fast frequency response and frequency containment reserve} (FCR). A battery with a converter can change its power in tens to hundreds of milliseconds, much faster than the governor of a turbine. In Europe FCR must be fully delivered within \qty{30}{\second}; a battery can do it nearly at once, and a small energy store suffices because it only needs to deliver for 15 to 30 minutes (\cref{chap:low-inertia}). \todo{check: ENTSO-E FCR full activation within 30 s}
+  \item \emph{Energy arbitrage}: buying when prices are low (midday solar, a windy night) and selling when they are high (the evening peak).
+  \item \emph{Congestion and voltage support}: relieving a line at peak, absorbing or supplying reactive power with the converter.
+  \item \emph{Black start}: restarting a dead network, since a voltage-source converter does not need a grid to run.
+  \item \emph{Grid-forming operation}: a battery whose converter \emph{sets} the voltage and frequency, as a synchronous machine does, and thereby supports weak grids. It is a natural platform for the grid-forming control of \cref{chap:grid-forming}. The energy behind it is what supplies the extra power during the first seconds.
+\end{itemize}
+
+Pumped hydro stores energy as water lifted to a reservoir: very large (gigawatt-hours to tens of gigawatt-hours), long-lived (decades), with synchronous machines that bring inertia, but needing geography. Hydrogen stores energy for weeks or seasons, at a low round-trip efficiency. Batteries sit in between: short to medium duration, any site, modular, and fast. They complement the other two rather than replace them, as the storage need grows with the share of wind and solar.
+
+\fig{fig-storage-map}
+
+\section{Flexibility}
+
+\subsection{Balance, and what changed}
+
+Electricity cannot be stored cheaply in large quantities, so at every instant generation must equal consumption plus losses. For a century, the work of keeping this balance fell on a few controllable power plants: demand was the thing to be followed, and generation the thing that was moved (\cref{chap:low-inertia}).
+
+Wind and solar power are not controlled in the same way. Their output follows the weather and the sun. A system with a large share of them still has to be balanced, but now the variable part is on both sides. The word \emph{flexibility} came into use in the 2000s and 2010s to name what is needed: the capability to change generation or consumption, fast enough and for long enough, to follow what remains once the variable renewables are accounted for. \todo{check: date of the spread of the term; the IEA and ENTSO-E use it widely from the 2010s}
+
+\dated{2013}In 2013 the California ISO (CAISO) published a chart of the net load of a spring day in the following years: a belly in the middle of the day, when solar covers much of demand, and a steep rise at sunset, when solar falls and demand peaks. \todo{check: CAISO ``duck chart'', 2012 to 2013, forecast of net load for 2020} The shape looked like a duck, and the name stuck. It made a general point concrete: what matters is not the load but what is left after variable generation, and above all how fast that changes.
+
+\subsection{The residual load}
+
+Flexibility is the ability of the power system to adjust the injection or the withdrawal of power to keep the balance, over all time scales, from seconds to seasons, at an acceptable cost and without violating the limits of the network. It has no single unit. It is described by what can be changed (megawatts), how fast (megawatts per minute), for how long (megawatt-hours), and after what notice.
+
+The quantity to follow is the residual load, the demand left for dispatchable resources once the variable renewables have been taken off:
+
+\eqn{residual-load}
+
+\fig{fig-residual-load-day}
+
+Its swings, not those of the load alone, set the need for flexibility. Three features matter: the \emph{range} (peak minus trough), the \emph{ramp} (the largest change over one hour or three), and the \emph{frequency} of the swings. A system with 40 per cent of solar can see its residual load drop to near zero or below at midday, and rise by a third or more of the peak demand within three hours in the late afternoon. \todo{check: general order of magnitude, as in the CAISO duck curve, about 13 GW three-hour ramp forecast for 2020} When the residual load goes negative, the surplus has to be exported, stored, consumed or \emph{curtailed}.
+
+\subsection{Time scales}
+
+Flexibility is needed at every scale, and different resources serve each.
+
+\begin{itemize}
+  \item \emph{Seconds.} The inertia of rotating machines and synthetic inertia, then fast frequency control, are the first lines of action (\cref{chap:low-inertia}). Batteries and flexible loads are well suited.
+  \item \emph{Minutes to hours.} Frequency restoration, balancing and then intraday adjustment. Fast gas turbines, hydropower, batteries and demand response operate here.
+  \item \emph{Days.} Day-ahead scheduling and the daily cycle of solar power: storage over a few hours, shifting of loads, pumped hydro.
+  \item \emph{Weeks to seasons.} Wind lulls over several days and the seasonal imbalance (heating demand in winter, more solar in summer) need long-duration storage such as hydrogen, hydropower reservoirs, and dispatchable plants kept for rare events.
+\end{itemize}
+
+\fig{thesis-frequency-control-timescales}
+
+\subsection{Sources of flexibility}
+
+\begin{itemize}
+  \item \emph{Dispatchable plants.} Gas turbines and combined cycles, coal, biomass, and especially hydropower, which can change its output in seconds to minutes (\cref{chap:power-stations}). Nuclear plants, designed for baseload, can also follow load: in France, a large part of the fleet modulates its output daily. \todo{check: load-following of the French nuclear fleet, ramp capability of several per cent of nominal power per minute, as in IEA and NEA reports} A plant's flexibility is judged by its minimum stable output, its ramp rate and its start-up time and cost.
+  \item \emph{Storage.} Batteries for seconds to a few hours; pumped hydro for hours to days and, in the biggest installations, the largest reserves of energy in the grid; hydrogen and other chemical storage for the longest durations, at a lower round-trip efficiency.
+  \item \emph{Demand response.} Consumers change their use of power. Industrial processes (electrolysis, aluminium, cement and paper, cold storage), the thermal inertia of buildings with \emph{heat pumps}, the \emph{smart charging} of electric vehicles, and vehicle-to-grid (\emph{V2G}), in which the car's battery sends power back. Large data centres (\cref{chap:all-electric}) are a load that could shift or reduce, but whose own need for continuity limits this. \todo{check: data-centre flexibility, an active topic with pilot projects}
+  \item \emph{Networks and interconnection.} Linking areas spreads the variability over a wider region, so that the surplus of one is the deficit of another (\cref{chap:interconnection}, \cref{chap:power-electronics}). It is often the cheapest flexibility, as long as the lines are free.
+  \item \emph{Sector coupling.} Converting electricity to heat (\emph{power-to-heat}: electric boilers, heat pumps with a hot-water tank) or to gas (\emph{power-to-gas}: hydrogen by electrolysis, then methane) uses a surplus and stores energy in another form.
+  \item \emph{Curtailment.} Reducing the output of wind and solar is also a form of flexibility, the cheapest one at small shares: some energy is thrown away to avoid building capacity for the rarest moments. It becomes costly when it grows.
+\end{itemize}
+
+A congested line is also a limit on flexibility, because power cannot go where it is needed. Three ways loosen it: \emph{dynamic line rating} (the thermal limit of a line depends on wind and temperature, and is on average higher than the static rating; \cref{chap:lines-and-networks}), \emph{topology changes} (opening or closing breakers to redistribute flows) and \emph{flexible connection agreements}, in which a new generator or load accepts being curtailed when the network is constrained, in exchange for a quicker connection. \todo{check: flexible connection agreements, used by UK distribution operators} FACTS and HVDC controllers add to this (\cref{chap:power-electronics}).
+
+\subsection{Markets, metrics and adequacy}
+
+Flexibility is bought through different products, which differ by time scale. Examples are the \emph{balancing} products (FCR, aFRR and mFRR in the European system) bought by the transmission operator; \emph{capacity mechanisms}, paying for the availability of resources in rare scarcity events; and \emph{local flexibility markets}, where distribution operators buy the right to reduce or shift a load or generation in a zone to avoid a reinforcement. \todo{check: examples of local flexibility markets in Europe, such as those of UK Power Networks and Piclo Flex, Enedis, or the Nordic projects} The roles of system operators (\cref{chap:grid-today}) are therefore changing: transmission and distribution operators must coordinate on who uses which resource.
+
+To compare resources, a few quantities are used: the \emph{ramp rate}, in megawatts per minute or in per cent of the rated power per minute; the \emph{power range}, from the minimum to the maximum output (for a plant, its minimum stable level); the \emph{duration and energy}, how long a change can be held; the \emph{activation time}, from the signal to the full response, with the \emph{notice} needed; and the \emph{cost}, including start-up and the effect on equipment life.
+
+\emph{Adequacy} asks whether there is enough capacity to cover the peak. \emph{Flexibility} asks whether the system can follow the changes in between. A system can be adequate and not flexible, for example when its capacity is made up of plants with slow ramps. The two are linked by the same data but need different indicators, and planners now study both. \todo{check: ENTSO-E Mid-term Adequacy Forecast and European Resource Adequacy Assessment treat flexibility needs explicitly}
+
+\begin{magnitudes}
+\begin{itemize}
+  \item A pumped hydro plant of \qty{1}{\giga\watt} with 8 hours of storage holds \qty{8}{\giga\watt\hour}.
+  \item A grid battery of \qty{100}{\mega\watt} and one hour holds \qty{100}{\mega\watt\hour}.
+  \item A fleet of one million electric vehicles with \qty{50}{\kilo\watt\hour} each represents \qty{50}{\giga\watt\hour}, of which only a fraction can be used at a given time.
+  \item A gas turbine can ramp at several per cent of its rating per minute, a combined cycle a bit less, a coal plant 1 to 3 per cent per minute. \todo{check: typical ramp rates, gas turbine 8 to 10 per cent per minute, CCGT 2 to 5, coal 1 to 3}
+  \item A battery responds in about \qty{100}{\milli\second}.
+  \item A wind farm of \qty{1}{\giga\watt} produces on average 0.3 to \qty{0.5}{\giga\watt}; a solar plant in southern Europe about 17 per cent of its peak rating.
+  \item An AC cable of \qty{220}{\kilo\volt} and 300 to \qty{400}{\mega\volt\ampere} reaches 80 to \qty{100}{\kilo\metre} before its charging current takes most of its rating.
+  \item DC links of \qty{400}{\mega\watt} to \qty{2}{\giga\watt} at \qty{\pm150}{\kilo\volt} to \qty{\pm525}{\kilo\volt}: a line loss of a few tenths of a per cent for a \qty{100}{\kilo\metre} export cable, plus 0.5 to 1 per cent in each station. \todo{check: line loss of about 3 per cent per 1000 km as in the HVDC chapter; 0.5 to 1 per cent per station}
+  \item A DC fault at \qty{320}{\kilo\volt} across an assumed \qty{0.1}{\henry} raises the current by \qty{3.2}{\kilo\ampere\per\milli\second}, so \qty{10}{\kilo\ampere} in under \qty{3}{\milli\second}; a hybrid DC breaker opens in a few milliseconds.
+\end{itemize}
+\end{magnitudes}
+
+\begin{towardgrid}
+\emph{Variable and non-synchronous.} Wind farms produce when the wind blows, not when the load wants. Their output is forecast, and scheduled with reserves behind it. Because the turbines of types 3 and 4 are connected through converters, a high share of wind displaces synchronous machines, and with them the inertia and the short-circuit power of the system. That is the starting point of \cref{chap:low-inertia} and \cref{chap:converter-stability}. Solar contributes no rotating mass either, and limits its fault current to little more than its rating.
+
+\emph{Offshore.} Far from shore, farms are connected by AC cables or, beyond about 80 to \qty{100}{\kilo\metre}, by HVDC (\cref{chap:power-electronics}). The wind is stronger and steadier, and the capacity factor higher, but installation, maintenance and connection cost more.
+
+\emph{A 2 GW infeed.} The loss of one \qty{2}{\giga\watt} link is the largest single loss for many systems. The reference incident of Continental Europe is \qty{3}{\giga\watt}, and smaller systems allow less for their largest loss, so a link of this size is a large share of the problem of frequency stability (\cref{chap:stability-classes}). Grid codes ask HVDC links to ride through faults and to limit their ramps. \todo{check: reference incident of Continental Europe of 3 GW, as in the pack's offshore-grids page}
+
+\emph{Standards and ownership.} A multi-vendor DC grid needs a common voltage level, control interface and protection scheme, which manufacturers do not yet share. Regulation is a third obstacle: it is not settled who owns a cable that serves two countries and a wind farm (\cref{chap:interconnection}).
+
+\emph{Rooftop solar and distribution networks.} Most low-voltage networks were designed for power flowing from the substation to the customers. When rooftop PV exceeds the local load at midday, the flow reverses, and the voltage rises along the feeder in the direction of the flow. The voltage at the end of a feeder may exceed the upper limit (typically $+10$ per cent of nominal in the European standard EN~50160), because the line is mainly resistive at low voltage, where the voltage rise is approximately proportional to the product of resistance and power. \todo{check: EN 50160 voltage range of $\pm 10$ per cent at LV terminals} Remedies are inverters that absorb reactive power or curtail power when the voltage is high, on-load tap changers, and storage (\cref{chap:grid-today}, \cref{chap:low-inertia}). Reverse flows also confuse protection that was set for one-way fault currents (\cref{chap:protection-digital}).
+
+\emph{The evening ramp.} The sharp rise of the net load at sunset, of several gigawatts per hour in a grid with much solar, must be supplied by flexible plants, hydro or batteries; and the midday low at times requires the curtailment of solar, or its sale at negative prices.
+
+\emph{Flexibility is the other half of low inertia.} A grid with little inertia needs fast flexibility, in seconds, which converters can provide. A grid with a lot of weather-driven generation needs slower flexibility over hours to seasons, which they cannot provide alone. The two needs are linked but call for different resources.
+
+\emph{Where it will come from.} In an all-electric world (\cref{chap:all-electric}), heating, transport and industry become electric, and much of that load can be moved in time. This turns what looks like extra demand into a source of flexibility, provided it is equipped with communication, controls and prices that make it respond. The converter plays the same enabling role on the demand side as on the generation side. The value of flexibility depends on the system around it, and the same battery can serve different needs in turn: markets and regulation, more than technology, decide how much of the potential is used. The next chapter turns to those markets, and to the meters, vehicle chargers and electrolysers through which new loads take part in them (\cref{chap:markets-and-new-loads}).
+
+\emph{The long view.} Offshore grids are the building blocks of the long links of \cref{chap:storing-and-sharing}.
+\end{towardgrid}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item T. Burton, N. Jenkins, D. Sharpe and E. Bossanyi, \emph{Wind Energy Handbook}, Wiley, 2nd ed., 2011.
+  \item A. Betz, ``Das Maximum der theoretisch möglichen Ausnützung des Windes durch Windmotoren'', \emph{Zeitschrift für das gesamte Turbinenwesen}, 1920.
+  \item V. Akhmatov, \emph{Induction Generators for Wind Power}, Multi-Science Publishing, 2005.
+  \item ENTSO-E, \emph{Network Code on Requirements for Grid Connection of Generators} (Regulation (EU) 2016/631).
+  \item IEA Wind and IRENA, annual statistics on capacity factors.
+  \item C. Meyer, M. Höing, A. Peterson and R.~W. De Doncker, ``Control and design of DC grids for offshore wind farms'', \emph{IEEE Transactions on Industry Applications} 43(6), 2007.
+  \item D. Van Hertem and M. Ghandhari, ``Multi-terminal VSC HVDC for the European supergrid: obstacles'', \emph{Renewable and Sustainable Energy Reviews} 14(9), 2010.
+  \item J. Häfner and B. Jacobson, ``Proactive hybrid HVDC breakers: a key innovation for reliable HVDC grids'', CIGRE Bologna Symposium, 2011. \todo{check: title, venue, year}
+  \item CIGRE Working Groups B4.57 and B4.58, technical brochures on the development and operation of multi-terminal DC grids. \todo{check: numbers and titles}
+  \item TenneT, \emph{2 GW Program} (platform standard), project documentation. \todo{check: title and year}
+  \item N. Flourentzou, V.~G. Agelidis and G.~D. Demetriades, ``VSC-based HVDC power transmission systems: an overview'', \emph{IEEE Transactions on Power Electronics} 24(3), 2009.
+  \item D.~M. Chapin, C.~S. Fuller and G.~L. Pearson, ``A new silicon p–n junction photocell for converting solar radiation into electrical power'', \emph{Journal of Applied Physics} 25, 1954.
+  \item W. Shockley and H.~J. Queisser, ``Detailed balance limit of efficiency of p–n junction solar cells'', \emph{Journal of Applied Physics} 32, 1961.
+  \item S.~M. Sze and K.~K. Ng, \emph{Physics of Semiconductor Devices}, Wiley, 3rd ed., 2007.
+  \item A. Smets et al., \emph{Solar Energy: The Physics and Engineering of Photovoltaic Conversion, Technologies and Systems}, UIT Cambridge, 2016.
+  \item K. Lovegrove and W. Stein (eds.), \emph{Concentrating Solar Power Technology: Principles, Developments and Applications}, Woodhead Publishing, 2nd ed., 2021.
+  \item U. Herrmann, B. Kelly and H. Price, ``Two-tank molten salt storage for parabolic trough solar power plants'', \emph{Energy} 29, 2004. \todo{check: Herrmann, Kelly, Price, Energy 29 (5--6), 2004}
+  \item NREL, \emph{Concentrating Solar Power Projects} database (SolarPACES).
+  \item IRENA, \emph{Renewable Power Generation Costs} and \emph{Renewable Capacity Statistics}, annual.
+  \item D. Linden and T.~B. Reddy (eds.), \emph{Handbook of Batteries}, McGraw-Hill, 3rd ed., 2002.
+  \item Y. Yang, S. Bremner, C. Menictas and M. Kay, ``Battery energy storage system size determination in renewable energy systems: a review'', \emph{Renewable and Sustainable Energy Reviews} 91, 2018.
+  \item The Royal Swedish Academy of Sciences, Nobel Prize in Chemistry 2019, scientific background on lithium-ion batteries.
+  \item AEMO, \emph{Hornsdale Power Reserve} performance reports (2018 and later).
+  \item IEA, \emph{Batteries and Secure Energy Transitions}, 2024.
+  \item P.~D. Lund, J. Lindgren, J. Mikkola and J. Salpakari, ``Review of energy system flexibility measures to enable high levels of variable renewable electricity'', \emph{Renewable and Sustainable Energy Reviews} 45, 2015.
+  \item International Energy Agency, \emph{Status of Power System Transformation 2018: Advanced Power Plant Flexibility}, Paris, 2018. \todo{check: exact title and year}
+  \item California ISO, \emph{What the duck curve tells us about managing a green grid}, 2016. \todo{check: title and year}
+  \item ENTSO-E, \emph{European Resource Adequacy Assessment} and \emph{Mid-term Adequacy Forecast}, annual editions. \todo{check: titles}
+\end{itemize}

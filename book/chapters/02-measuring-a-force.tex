@@ -1,0 +1,168 @@
+\chapter{Measuring a force}
+\label{chap:measuring-a-force}
+
+The previous chapter ended with electricity still described in words: two kinds of charge, one that attracts and one that repels, a jar that stores it, and a principle that the total never changes. What was missing was a number. How strongly do two charges act on each other, and how does the force change as they move apart? This chapter follows the answer, from the torsion balance of Coulomb to the ideas that grew out of it: the electric field, Gauss's law, the potential and the capacitance of the Leyden jar.
+
+\section{Coulomb and the torsion balance}
+
+\fig{portrait-charles-augustin-coulomb}
+
+\begin{portrait}{Charles-Augustin Coulomb}{1736--1806}
+Charles-Augustin Coulomb was born on 14 June 1736 in Angoulême, in south-western France, into a well-off family. He studied mathematics and then trained as a military engineer at the school of Mézières, and was commissioned in the Corps royal du génie. In the 1760s he was sent to Martinique, where for several years he directed work on the fortifications of Fort-Bourbon. Back in France he worked on projects in several ports, and sent memoirs to the Académie royale des sciences on the mechanics of structures: the stability of masonry, the thrust of earth against walls, and the strength of beams. In 1781 the Académie awarded him a prize for a memoir on friction, and the law that friction force is proportional to the normal load, today called Amontons--Coulomb friction, is largely his. The same year he was elected to the Académie and moved to Paris. He remained in public service through the Revolution, as an inspector, and later became one of the inspectors general of public education under the Consulate. He died in Paris on 23 August 1806. \todo{check: birth date and place; Mézières; Martinique from 1764 for about nine years; 1781 prize and memoir title; inspector of public instruction after 1802; death date.}
+\end{portrait}
+
+By the 1750s experimenters knew that electric charges attract and repel, but not how the force changes with distance. Guesses abounded, and the obvious model was the other great action at a distance, Newton's gravitation, which weakens with the square of the distance.
+
+\dated{1767}In 1767 Joseph Priestley gave an indirect argument for it. Franklin had told him that a hollow metal vessel, charged, showed no electricity inside, and that a cork ball hung inside felt nothing. Priestley remembered that the same is true of gravity inside a hollow shell, and wrote that the electric force might therefore follow the same law. It was an inference from an analogy, not a measurement. \todo{check: the passage in Priestley's \textit{History} (1767) on Franklin's experiment with the cup, before quoting.}
+
+Henry Cavendish went further and measured. Around 1771--1773 he charged a sphere inside a hollow shell made of two hemispheres, joined them, and checked with an electrometer whether any charge had passed to the inner sphere once the shell was earthed. He found none to within the limits of his instrument, and concluded that the force varies as the distance to a power within about 2 per cent of $-2$. He never published it. His manuscripts were edited by James Clerk Maxwell in 1879, more than a century later. \todo{check: dates of Cavendish's experiment and his exponent limit (about 1/50), from Maxwell's 1879 edition.}
+
+The public measurement came from Coulomb. By the 1780s his career had taken a new direction. In 1784 he published a study of the torsion of fine metal threads, showing that the twisting force is proportional to the angle, and realising that such a thread could serve as an extremely sensitive instrument for measuring small forces. He applied it to electricity. \dated{1785}In memoirs presented to the Académie royale des sciences in 1785 he reported measurements made with a torsion balance he had designed: a light horizontal needle hung from a very fine silver wire, with a charged ball at one end. A second charged ball brought near pushed the needle round and twisted the wire, and the wire's torsion, proportional to the angle, balanced the electric force. Turning the top of the wire by a known amount brought the balls closer, and he could read off the force at several distances.
+
+\fig{fig-torsion-balance}
+
+The measurement was hard for good reasons. The forces are tiny, much smaller than the weight of the balls, so he needed a very sensitive balance with almost no friction. Charge leaks away through humid air within minutes, so the readings had to be fast. And to compare different charges he used a trick: touching a charged ball with an identical uncharged one shares the charge equally between them, halving it. \todo{check: Coulomb's charge-halving method and distance measurements in the 1785 first memoir.}
+
+His result was that the repulsion between two small charged bodies varies inversely as the square of the distance, and that the force is proportional to each of the charges. In a series of memoirs between 1785 and 1789 he also reported the attraction between charges, and the same method measured forces between magnetic poles, which also follow the inverse square of distance. He studied too how electric charge distributes itself on conductors, concluding that it lies on the surface. \todo{check: details of the memoirs of 1785--1789 (repulsion first, then attraction and charge leakage, later distribution of charge and magnetism).} The unit of charge, the coulomb, was named after him by the electrical congress of 1881. \todo{check: unit named at the International Electrical Congress in Paris, 1881.}
+
+\section{Gauss's law}
+
+Carl Friedrich Gauss was not working on electricity in 1813. He was working on the gravitational attraction of ellipsoids, and in a memoir on that subject he proved a theorem about integrals over a volume and its boundary surface, today called the divergence theorem. \todo{check: attribution of the divergence theorem is shared (Lagrange 1762, Ostrogradsky, Green).} The same mathematics applies to any force that falls with the square of the distance. That is the case of the electric force of Coulomb's law, and of magnetism as it was then understood. Gauss gave the general treatment in 1839, in a memoir on attractive and repulsive forces that vary as the inverse square of the distance, written during his work with Wilhelm Weber on terrestrial magnetism. \todo{check: dates of the memoir (Leipzig, 1840; read 1839) and the claim of an electrostatic application.}
+
+In this form the law says something simple and geometric. Take any closed surface. The net amount of field that crosses it outward depends only on the charge inside the surface, not on how that charge is arranged and not on the charges outside. Charges produce field lines the way sources produce a flow, and the lines can only start or end on charges.
+
+\fig{fig-gauss-sphere}
+
+In 1865 Maxwell made it part of his equations of the electromagnetic field (twenty equations at the time), and Oliver Heaviside reduced them to the four vector equations used today in the 1880s (\cref{chap:maxwell}). \todo{check: Heaviside's vector form of the equations, 1884--1885.}
+
+In this book Gauss's law is the canonical statement of electrostatics, and Coulomb's law will be derived from it. In local form it relates the divergence of the electric field at a point, the rate at which field lines spread out from it, to the density of charge there. The symbol \sym{chargeDensity} is the charge per unit volume and \sym{eps0} is the vacuum permittivity, which fixes the strength of electric forces in SI units. The electric field itself, \sym{electricField}, is introduced below as the force per unit charge.
+
+\eqn{gauss-law-local}
+
+Where there is no charge the divergence is zero: the lines continue without starting or stopping. Integrating the local law over a volume and applying the divergence theorem gives the integral form, usually the one used in calculations.
+
+\derive{gauss-integral}
+
+The left side is the flux of the field through the closed surface, and the right side is the charge enclosed, divided by \sym{eps0}. The integral form is most useful when symmetry fixes the direction and magnitude of the field.
+
+\section{From flux to force}
+
+The simplest case is a point charge \sym{charge}. By symmetry, the field at a distance \sym{distance} is radial and has the same magnitude everywhere on a sphere centred on the charge, so the flux through the sphere is the field times the area of the sphere. Gauss's law in integral form says that this flux equals the charge divided by \sym{eps0}.
+
+\derive{point-charge-field}
+
+The result confirms what Coulomb measured, and it shows why the exponent is exactly 2: the area of a sphere grows as the square of its radius, and the total flux through it must stay the same for every radius, since no charge appears or disappears between spheres.
+
+The same trick gives the field of an infinite plane of charge (a uniform field on each side, independent of distance) and the field outside a spherical charge distribution, which is the same as if all the charge were at the centre. The field inside a hollow conducting shell is zero, the observation that Priestley and Cavendish used long before the law had this name. The law is also a statement about the field of the whole universe, not only of a lone charge: charges outside a surface contribute to the field on it, but their contribution to the net flux cancels.
+
+The field is defined as the force that a small positive test charge placed at a point would feel, divided by its charge. Turned around, a charge \sym{charge} in a field \sym{electricField} feels a force. This relation is the electric part of the Lorentz force. History gives it as an experimental law first, and it is stated here as such; it will be derived in \cref{chap:oersted-ampere}.
+
+\eqn{force-on-charge}
+
+Combining the field of a point charge with the force on a second charge in that field gives the law that Coulomb measured. For two point charges at rest, the force on each, along the line joining them, is:
+
+\derive{coulomb-force}
+
+A positive force means repulsion (same signs), a negative one attraction. The law is symmetric: each charge pulls or pushes the other with the same force, in the opposite direction. History ran the other way round from this derivation: Coulomb measured the force, and Gauss and Maxwell generalised it into a local law that holds for any distribution of charge.
+
+The resemblance with Newton's gravitation is striking. In both cases the force falls with the square of the distance and is proportional to a property of each body (mass in one case, charge in the other). The differences matter as much: gravity is always attractive, while electric forces can attract or repel and are able to cancel almost exactly. The electric force between two protons is far greater than their gravitational attraction, and yet the world is not electrically dominated, because matter is made of almost equal amounts of positive and negative charge. The worked example below compares the two for the electron and proton of a hydrogen atom.
+
+\problem{hydrogen-coulomb}
+
+\section{The field and the potential}
+
+Coulomb's law says how two charges act on each other across empty space, and for several decades that was how electricity was thought about: forces acting at a distance between particles, as in Newton's gravitation. Michael Faraday (\cref{chap:faraday-induction}) could not accept it. From the 1830s he explained electric and magnetic effects through \textit{lines of force} that fill the space around bodies, curved lines that run from charge to charge, and that pull along their length and push each other apart sideways. \todo{check: Faraday's use of ``lines of force'' for electricity (\textit{Experimental Researches}, series 11 and 12, 1837--1838).}
+
+He had no mathematics to put into them, and for many physicists they were a way of speaking. Meanwhile, others were making the quantitative side precise. For gravitation, and then for electricity, Laplace and Poisson had shown that all the force at a point could be derived from a single function of position, which George Green in 1828 named the \textit{potential}. \todo{check: Green's \textit{Essay} (1828) and the term ``potential function''; Laplace and Poisson's earlier work.}
+
+\dated{1855}In 1855--1856 James Clerk Maxwell joined the two views in “On Faraday's Lines of Force”: the lines are real, they have a direction and a density at each point, and a precise mathematical object describes them, the \textit{field}. This is the change of viewpoint that makes everything after it possible. The charge does not act on a distant charge. It modifies the space around it, and the space acts on the other charge. The field lines of two opposite charges, shown in \cref{fig:fig-charge-field-lines}, trace the direction of the force on a small positive test charge, which is the vector sum of the forces from each charge. Charges also add their fields in general: the field of several charges is the vector sum of the fields of each, the superposition principle.
+
+\lab{charges-field}{Place a few charges, move them, and look at the force and the field around them. Try an electric dipole, then two like charges, and look for the points where the force on a test charge vanishes.}
+
+In electrostatics nothing changes in time, and the Maxwell--Faraday equation reduces to a statement that the field has no circulation. A field with that property is the gradient of a scalar function, the \textbf{potential} \sym{potential}. This relation also comes from a law whose ancestors appear later: it is stated here, and derived in \cref{chap:faraday-induction}.
+
+\eqn{potential-gradient}
+
+The minus sign makes the field point from high to low potential, the way a ball rolls downhill. Where the potential changes rapidly with position, the field is strong. The potential has a physical meaning only through differences, and a difference of potential between two points is the voltage between them. Taking the potential of a point charge as zero far away gives:
+
+\derive{point-charge-potential}
+
+Lines of equal potential, the equipotentials, always cross the field lines at a right angle. The surface of a conductor in equilibrium is an equipotential, which is why field lines leave it perpendicular to its surface. The limits of the potential relation are as important as the relation: it holds only for static fields. In a changing magnetic field the electric field has a circulation, and a voltage depends on the path (\cref{chap:faraday-induction}).
+
+A uniform field is a useful special case. The potential falls linearly across it, so that the voltage between two parallel equipotential surfaces is the field times the distance between them:
+
+\derive{uniform-field-voltage}
+
+\section{Capacitance}
+
+\dated{1745}The Leyden jar of the previous chapter was the first capacitor. In October 1745 Ewald Georg von Kleist, a cleric in Cammin in Pomerania, held a glass vial of water with a nail through its cork, charged the nail from an electrostatic machine, and touched it with the other hand. A few months later in Leiden, Pieter van Musschenbroek and his colleagues, working independently, got the same result with a glass jar of water and a wire, and Musschenbroek's letter describing a shock that he would not repeat “for the kingdom of France” spread the news all over Europe. \todo{check: that the remark about the kingdom of France is documented rather than legend.}
+
+Nobody understood where the charge was kept. The natural guess was that it was in the water. Franklin, from 1747 on, took a jar apart and showed that the charge actually resides in the glass: the water and the metal outside can be replaced by other conductors, and the same shock comes. He also saw that the jar holds equal and opposite charges on its two sides, which is why a jar cannot be charged unless the outer coating can supply or take away charge, for instance by being held in the hand or earthed. A flat sheet of glass coated with metal on each face, the “Franklin square”, behaved just as the jar did, and showed that the shape of the container did not matter, only the two conducting surfaces and the thin insulator between them. \todo{check: Franklin's flat glass ``plate'' experiments, c.\ 1748.}
+
+Two conductors, with charge $+\sym{charge}$ on one and $-\sym{charge}$ on the other, have a potential difference, a voltage, between them. Doubling the charge doubles the field everywhere, so the voltage doubles. The ratio of the two does not depend on either, only on the geometry of the conductors. It is the \textbf{capacitance} \sym{capacitance} of the pair, the charge per volt:
+
+\eqn{capacitor-def}
+
+The unit is the farad (\unit{\farad}), the coulomb per volt. The farad is a large unit: real capacitors are measured in microfarads, nanofarads or picofarads.
+
+The simplest case is two parallel plates of area \sym{area} separated by a small gap \sym{gap}, so that the field between them is almost uniform. Gauss's law on a box around one plate gives the field in terms of the charge on it, the voltage follows from the uniform-field relation, and the capacitance comes out of the ratio.
+
+\derive{parallel-plate-capacitance}
+
+\cref{fig:fig-parallel-plate} shows the arrangement.
+
+\fig{fig-parallel-plate}
+
+Capacitance grows with the area and falls with the gap, which fits the idea of storing charge: a larger plate holds more charge at the same field, and a thin gap needs less voltage for the same field. Filling the gap with an insulator, a \textit{dielectric}, increases the capacitance by a factor that depends on the material; the formula above is for vacuum or air. Edge effects are neglected, so the formula holds when the plates are much larger than the gap.
+
+The charge on a plate is the capacitance times the voltage, so when the voltage changes, a current flows in the circuit to bring or remove charge. Differentiating gives the relation used in circuit analysis. It involves current, which the next chapter defines, and so it is displayed there (\cref{chap:the-pile}). Its content can be said now: the capacitor does not conduct a direct current, but it passes alternating current more easily the faster the voltage changes.
+
+A capacitor also stores energy, in the electric field of the gap. Its value, proportional to the capacitance and to the square of the voltage, is stated here as a law; it follows from the definitions of power and current, and is derived in \cref{chap:the-pile}.
+
+\eqn{capacitor-energy}
+
+This is the electric twin of the energy stored in an inductance (\cref{chap:faraday-induction}). Together they make oscillations possible: the energy swings back and forth between the electric field of a capacitor and the magnetic field of an inductor, the subject of \cref{chap:circuits}.
+
+The Leyden jar of \cref{chap:amber-and-lodestone} can now be put into numbers, with its coatings flattened into two plates.
+
+\problem{capacitor-plates}
+
+There is a puzzle in the charging of a capacitor: the current flows in the wires, but no charge crosses the gap. Maxwell's resolution is the displacement current (\cref{chap:maxwell}).
+
+\begin{towardgrid}
+\textbf{Fields around conductors.} Around a high-voltage conductor the electric field is a map of the force that would act on any charge nearby. The field is strongest at the surface of the conductor, particularly where the surface is curved sharply, and weakens with distance. On thin wires, sharp edges, bolts and nuts it is strongest. Air can only withstand a limited field before it breaks down and conducts, roughly \qty{3}{\mega\volt\per\metre} near sea level. \todo{check: dielectric strength of air, about 3~MV/m for uniform fields at standard conditions.}
+
+That is the reason for the long strings of insulators on a transmission tower: they keep the line at a distance from the grounded steel, and their ridged shape lengthens the surface path along which a spark could creep, particularly in rain or pollution. When the field at the surface of a line conductor exceeds a threshold a little below the breakdown value, a faint discharge appears in the air around the wire. It is called \textit{corona}, and it hisses and crackles, particularly in damp weather, and wastes some power. To reduce it, line designers use conductors of larger diameter, or bundles of two to four conductors in parallel, which behave as a single thicker conductor from the point of view of the field. Corona and the choice of clearances belong to the discussion of transmission lines (\cref{chap:lines-and-networks}).
+
+\textbf{Cables.} Gauss's law gives a quick way to estimate the field around cables. In a coaxial cable or a cylindrical conductor, symmetry lets Gauss's law be applied around the axis, and the field falls with the inverse of the distance outside the conductor: the highest field, and the highest risk of breakdown, is at the surface of the inner conductor. This is the reason for the thickness of insulation and the smooth shapes of cable terminations. A power cable is also a long capacitor: the core and the sheath, with insulation between, have a capacitance of the order of \qtyrange{100}{300}{\nano\farad\per\kilo\metre}, depending on voltage level and design, so a long underground cable draws a considerable charging current even without a load. An overhead line has a much smaller capacitance, but it matters at high voltage and long distance (\cref{chap:lines-and-networks}). \todo{check: typical capacitance per km of HV cables (0.1--0.3 uF/km).}
+
+\textbf{Capacitors on the network.} Loads such as motors draw reactive power that makes the current lag behind the voltage, and capacitor banks installed in substations and factories supply it locally, which reduces the current on the line and the losses (\cref{chap:low-inertia}). In power electronics, capacitors on the DC side of converters smooth the voltage and store energy for a fraction of a cycle.
+\end{towardgrid}
+
+\begin{magnitudes}
+\begin{itemize}
+\item Two charges of \qty{1}{\coulomb}, \qty{1}{\metre} apart: about \qty{9e9}{\newton}, roughly the weight of a million tonnes. A coulomb is therefore a very large static charge: no one can collect it on an object, since the repulsion between its parts would break the object apart, or ionise the air around it long before.
+\item Static charges encountered in practice are of the order of nanocoulombs to microcoulombs, and forces between them are fractions of a newton to a few newtons.
+\item Inside the hydrogen atom, the electron and proton attract each other with about \qty{8e-8}{\newton}, small in absolute value but enormous relative to the electron's mass.
+\item A Leyden jar: a capacitance of the order of a nanofarad. \todo{check: order of magnitude of a Leyden jar capacitance, against a source.}
+\item Two plates of \qty{1}{\metre\squared} separated by \qty{1}{\milli\metre} of air: about \qty{9}{\nano\farad}. This follows from the parallel-plate relation \eqr{parallel-plate-capacitance} with \sym{eps0}${} = \qty{8.85e-12}{\farad\per\metre}$.
+\item A capacitance of \qty{1}{\farad} with plates \qty{1}{\milli\metre} apart would need an area of about \qty{100}{\kilo\metre\squared} of plates, in vacuum: hence the use of dielectrics, folded films and, for supercapacitors, porous electrodes.
+\end{itemize}
+\end{magnitudes}
+
+\section*{Further reading}
+
+\begin{itemize}
+\item C.-A. Coulomb, \textit{Mémoires sur l'électricité et le magnétisme}, in \textit{Histoire de l'Académie royale des sciences}, 1785--1789; in particular the “Premier mémoire sur l'électricité et le magnétisme” and the “Second mémoire\ldots” (1785, published 1788).
+\item J. Priestley, \textit{The History and Present State of Electricity}, London, 1767.
+\item H. Cavendish, manuscripts published in J.\,C. Maxwell (ed.), \textit{The Electrical Researches of the Honourable Henry Cavendish}, Cambridge, 1879.
+\item G. Green, \textit{An Essay on the Application of Mathematical Analysis to the Theories of Electricity and Magnetism}, Nottingham, 1828.
+\item M. Faraday, \textit{Experimental Researches in Electricity}, series 11--12 (1837--1838).
+\item C.\,F. Gauss, “Theoria attractionis corporum sphaeroidicorum ellipticorum homogeneorum methodo nova tractata”, \textit{Commentationes Societatis Regiae Scientiarum Gottingensis recentiores} 2 (1813); and “Allgemeine Lehrsätze in Beziehung auf die im verkehrten Verhältnisse des Quadrates der Entfernung wirkenden Anziehungs- und Abstossungs-Kräfte”, Leipzig, 1840.
+\item J.\,C. Maxwell, “On Faraday's Lines of Force”, \textit{Transactions of the Cambridge Philosophical Society} 10 (1856); “A Dynamical Theory of the Electromagnetic Field”, \textit{Philosophical Transactions of the Royal Society} 155 (1865).
+\item E.\,G. von Kleist, letters of 1745--1746, in J.\,G. Krüger, \textit{Geschichte der Erde}, 1746; P.~van Musschenbroek, letter to R.-A.\,F. de Réaumur, 1746, \textit{Histoire de l'Académie royale des sciences} (1746).
+\item B. Franklin, \textit{Experiments and Observations on Electricity, Made at Philadelphia in America}, London, 1751.
+\item R.\,P. Feynman, R.\,B. Leighton, M. Sands, \textit{The Feynman Lectures on Physics}, vol.~II, ch.~1--5.
+\item C.\,S. Gillmor, \textit{Coulomb and the Evolution of Physics and Engineering in Eighteenth-Century France}, Princeton University Press, 1971.
+\item J.\,L. Heilbron, \textit{Electricity in the 17th and 18th Centuries}, University of California Press, 1979.
+\end{itemize}

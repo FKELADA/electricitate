@@ -1,0 +1,240 @@
+\chapter{How electricity is generated}
+\label{chap:generation}
+
+The previous chapters described the grid and the devices that connect to it: the machines that turn, the lines that carry, the converters that reshape the current. This chapter steps back to the plants themselves. It draws one map of the ways electricity is made and sorts them in a way that matters for the grid. Then it takes three sources that have not yet had their turn: nuclear power, geothermal power and marine energy. Thermal plants and hydropower are in \cref{chap:power-stations}; wind, sun and storage follow in \cref{chap:renewables-storage}.
+
+\section{One map of the sources}
+
+Almost all electricity in the world is made in one of two ways. In the first, something makes a shaft turn (steam, hot gas, water, wind) and the shaft drives a synchronous machine, the subject of \cref{chap:synchronous-machine}. In the second, a device produces direct current (a solar cell, a battery) or current of variable frequency (a wind turbine with a full converter), and a converter turns it into alternating current at the grid frequency (\cref{chap:power-electronics}).
+
+Heat from coal, gas, oil, biomass or waste makes steam or hot gas that drives a turbine; these thermal plants are described in \cref{chap:power-stations}. Combined cycles, a gas turbine followed by a steam turbine, are the most efficient. Nuclear plants are also thermal plants, with fission as the source of heat. Hydropower, also in \cref{chap:power-stations}, turns the fall of water through a turbine, from a river, from a reservoir, or from a pumped-storage pair of reservoirs that also acts as a store. Marine energy (tides, waves, currents) is related but far smaller.
+
+Wind and photovoltaics are the fast-growing sources, and they come through converters (\cref{chap:renewables-storage}). Concentrated solar power is different: mirrors make heat and a steam turbine follows, so it is a synchronous plant with the sun as its fuel. Geothermal power uses heat from the ground, again with a turbine.
+
+Two further items are connected to the grid without being sources. Battery storage moves energy in time, and HVDC links move power in space. Neither makes energy, and both connect through converters, so they belong in the same discussion of how plants meet the grid.
+
+\subsection{Two classifications that are often confused}
+
+A plant can be renewable or not, which concerns its energy source. It can be synchronous or inverter-based, which concerns how it connects to the grid. The two are independent, as \cref{fig:thesis-generation-technologies} shows.
+
+\fig{thesis-generation-technologies}
+
+Hydro, geothermal, biomass and solar-thermal plants are renewable but turn synchronous machines. Coal, gas and nuclear plants are not renewable and are synchronous. Wind and solar PV are renewable and inverter-based. Batteries and HVDC are neither sources nor synchronous.
+
+The second classification is what decides the dynamics. A synchronous machine brings rotating mass (\cref{chap:synchronous-machine}), a large fault current and a response set by its governor and its excitation. A converter brings none of these by itself, and has the behaviour its control gives it (\cref{chap:grid-forming}).
+
+\subsection{A compact comparison}
+
+\Cref{tab:generation-comparison} gives typical orders of magnitude, not guarantees; they vary widely with site and design. \todo{check: every value of the table (capacity factors, ramp rates, inertia constants) is flagged for verification in the encyclopedia}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.7cm}LLLLL@{}}
+\toprule
+Technology & Capacity factor & Dispatchable & Grid interface & Inertia constant & Ramp capability \\
+\midrule
+Coal & \qty{40}{}--\qty{70}{\percent} & yes & synchronous & high (4--\qty{9}{\second}) & slow, a few per cent of rating per minute \\
+Gas, combined cycle & \qty{40}{}--\qty{60}{\percent} & yes & synchronous & medium to high & medium, 2--\qty{5}{\percent} per minute \\
+Gas turbine (open cycle) & \qty{5}{}--\qty{30}{\percent} & yes & synchronous & low to medium & fast, minutes to full load \\
+Nuclear & \qty{80}{}--\qty{90}{\percent} & yes, mostly base load & synchronous & high & slow by design, with exceptions \\
+Hydro (reservoir) & \qty{30}{}--\qty{50}{\percent} & yes & synchronous & low (2--\qty{4}{\second}) & very fast, seconds \\
+Wind & \qty{25}{}--\qty{45}{\percent} onshore, \qty{40}{}--\qty{55}{\percent} offshore & no, curtailable only & converter & none unless emulated & follows the wind \\
+Solar PV & \qty{10}{}--\qty{25}{\percent} & no, curtailable only & converter & none unless emulated & follows the sun \\
+Geothermal & \qty{70}{}--\qty{90}{\percent} & yes, mostly base load & synchronous & medium & slow \\
+Batteries & not a source & yes, within their energy & converter & none unless emulated & very fast, milliseconds to seconds \\
+\bottomrule
+\end{tabularx}
+\caption{Typical characteristics of the main generation technologies.}
+\label{tab:generation-comparison}
+\end{table}
+
+The capacity factor is the energy produced in a year divided by what the plant would produce at full power all year. It tells how often a plant works, not how good it is. Dispatchable means that the operator can choose the output (see \cref{chap:renewables-storage}). The last three columns give the grid role: a synchronous plant stores kinetic energy and responds to frequency by itself; a converter-based plant responds only as it is programmed to.
+
+\section{Nuclear power}
+
+\subsection{First electricity from the atom}
+
+\dated{1954}The Soviet plant at Obninsk, of \qty{5}{\mega\watt}, was connected to the grid in 1954. Calder Hall, in Cumberland, England, a gas-cooled reactor, started to supply the grid in 1956. Shippingport, in Pennsylvania, USA, the first full-scale pressurised-water plant for civil use, followed in 1957. Fleets grew quickly in the 1970s and 1980s, in the USA, France, the USSR, Japan and elsewhere. \todo{check: Obninsk AM-1 5 MW, June 1954; Calder Hall first power 1956, 50 MW per unit; Shippingport 1957, 60 MW}
+
+Two accidents marked the history of the technology. At Chernobyl, in Ukraine, on 26 April 1986, an RBMK reactor was destroyed during a test, in an explosion and fire that released radioactive material over a large part of Europe. At Fukushima Daiichi, in Japan, on 11 March 2011, an earthquake and tsunami cut off power to the plant and its cooling, and three reactors melted their cores. Both led to new safety rules, and to a pause or phase-out of nuclear programmes in some countries, such as Germany, which closed its last reactors in April 2023. \todo{check: Chernobyl unit 4 date; Fukushima Daiichi date and three core melts; Germany's last three reactors closed 15 April 2023}
+
+Today about 440 reactors operate in some 30 countries. They produce about \qty{9}{\percent} of the world's electricity, and about \qty{70}{\percent} in France. \todo{check: number of operable reactors (410 to 440 per IAEA PRIS); nuclear shares, world about 9 per cent, France 65 to 70 per cent}
+
+\subsection{Fission and the chain reaction}
+
+When a nucleus of uranium-235 absorbs a neutron, it splits into two lighter nuclei and two or three neutrons, and about \qty{200}{\mega\electronvolt} is released. \todo{check: about 200 MeV per fission} The products weigh slightly less than the starting nucleus and neutron, and the difference of mass appears as energy:
+
+\eqn{mass-energy}
+
+A gram of fissioned material gives some \qty{1}{\mega\watt}-day of heat, as much as about 3 tonnes of coal. This is why the fuel is a small part of the cost and of the logistics.
+
+If, on average, one of the neutrons released goes on to cause another fission, the reaction is steady, or \emph{critical}. With more, the power grows; with fewer, it dies. Neutrons from fission are fast, but uranium-235 splits more easily with slow ones, so a \emph{moderator} (light water, heavy water, graphite) slows them down. Control rods that absorb neutrons adjust the balance.
+
+About \qty{0.65}{\percent} of the neutrons from fission of uranium-235 are not emitted at once but seconds later, by the decay of some fission products. \todo{check: delayed neutron fraction about 0.65 per cent for U-235} Without them, the chain would respond in a fraction of a millisecond, too fast for any control. With them, the reactor is controllable on a time scale of seconds and minutes. As long as the reactor needs the delayed neutrons to stay critical (it is then \emph{below prompt critical}), the power changes slowly, which is what makes control rods work.
+
+\subsection{Reactor types}
+
+\begin{itemize}
+  \item \emph{PWR} (pressurised water): water at about \qty{155}{\bar} stays liquid at \qty{300}{\celsius}, and a steam generator makes steam in a second loop. It is the most common type worldwide. \todo{check: PWR about two-thirds of reactors}
+  \item \emph{BWR} (boiling water): the water boils in the core and the steam goes to the turbine directly.
+  \item \emph{PHWR} (CANDU): heavy-water moderated, with natural uranium fuel, refuelled online.
+  \item \emph{RBMK}: graphite-moderated and water-cooled, of Soviet design, the type of Chernobyl.
+  \item \emph{Gas-cooled}: carbon dioxide coolant and graphite moderator (Magnox, AGR) in the UK.
+  \item \emph{Fast reactors}: no moderator, a liquid-metal coolant such as sodium; they can breed fuel. Few have operated commercially.
+\end{itemize}
+
+\subsection{The steam cycle and the turbo-generator}
+
+A nuclear plant has the same Rankine cycle as a coal plant (\cref{chap:power-stations}), but with steam at only about 280 to \qty{300}{\celsius}, to protect the fuel cladding and keep the pressure low. By the Carnot limit, \eqr{carnot-efficiency}, this gives a lower efficiency than modern fossil plants: 33 to \qty{37}{\percent}. \todo{check: net efficiency 32 to 37 per cent} A large part of the heat is rejected to a river, the sea or cooling towers.
+
+The steam is wetter and at lower pressure, so the turbine has a very large volume flow. It runs at half speed: \qty{1500}{rpm} at \qty{50}{\hertz} and \qty{1800}{rpm} at \qty{60}{\hertz}, with four-pole generators (\cref{chap:synchronous-machine}). The machines are large, up to \qty{1.6}{\giga\watt} for an EPR, one of the largest single generating units in the world. \todo{check: EPR 1.6 GW net, Taishan 1.75 GW gross; Flamanville 3 connected December 2024} Their inertia constant is high, in the same range as other steam units.
+
+\subsection{Load following and small reactors}
+
+Nuclear plants are built for base load, but in France, where nuclear is the main source, they adjust their output. EDF has described reactors which can move between about \qty{100}{\percent} and 20 to \qty{50}{\percent} of rated power, at rates of up to about \qty{5}{\percent} per minute, sometimes twice a day. \todo{check: EDF load-following figures, per the OECD-NEA 2011 report} The reactor can do this, but the cost is more wear and fuel-management constraints, and the effect is greater late in the fuel cycle. The OECD-NEA report on load following covers the practice in France and Germany.
+
+Small modular reactors, of up to a few hundred megawatts per module and factory-built, are promised as cheaper and quicker to build. As of the mid-2020s only a few are in operation, in Russia (a floating plant) and China (HTR-PM). \todo{check: Akademik Lomonosov 2020; HTR-PM Shidaowan grid connection 2021 to 2023} Their costs and schedules remain to be shown.
+
+\subsection{A plant that needs the grid}
+
+A 1.6-gigawatt unit is the largest single loss the grid may have to face. Operators size their primary reserves from it: in the Continental European system the reference incident is \qty{3}{\giga\watt}. \todo{check: ENTSO-E reference incident of 3 GW} A smaller grid may find a single reactor a very large share of its load. The reserves and the frequency control that answer such a loss are the subject of \cref{chap:low-inertia}. A large inertia helps hold the frequency in the first seconds after a trip, as the swing equation of \cref{chap:synchronous-machine} shows.
+
+A reactor also continues to produce decay heat after shutdown, about 6 to \qty{7}{\percent} of full power at first, and falling to around \qty{1}{\percent} within hours. \todo{check: decay heat figures} It needs electric power for the pumps that remove it. This comes from the grid (the \emph{off-site power}) and, if that fails, from on-site diesel generators. The grid connection of a nuclear plant is therefore a safety function, and the grid operators must keep the supply to the plant highly reliable and warn of any threat to it. Pumps and auxiliaries are also sensitive to frequency and voltage, and the plant is tripped by its protections when the grid leaves a narrow band. That makes a nuclear fleet vulnerable to disturbances and, as part of a blackout, more difficult to restart.
+
+During the Iberian blackout in 2025, the Spanish reactors shut down safely, and their auxiliaries ran on diesel generators until the restored grid could supply them again. Restoring that supply was one of the priorities of the operators; the units themselves returned to service only over the following days. \todo{check: Iberian blackout 28 April 2025, timing of the return to service of the Spanish reactors} The event is told in \cref{chap:blackouts}.
+
+Nuclear power is not renewable, but it is low-carbon, with high, synchronous inertia, a large short-circuit current and a steady output. In a low-inertia grid (\cref{chap:low-inertia}) that is a useful combination. The flexible operation of many plants, to follow wind and solar, is a matter of design and cost, not of the physics of the reactor.
+
+\section{Geothermal power}
+
+\subsection{Five bulbs at Larderello}
+
+The Larderello region of Tuscany had long been known for its natural steam jets and its boric acid industry. \dated{1904}On 4 July 1904 Prince Piero Ginori Conti ran a small steam engine coupled to a dynamo with that steam and lit a few light bulbs. \todo{check: Larderello 1904, Piero Ginori Conti, five bulbs, date 4 July} The first commercial power station followed in 1913, with a \qty{250}{\kilo\watt} turbine. \todo{check: Larderello 1913, 250 kW} Larderello is still producing today, and is the oldest geothermal field in use for electricity.
+
+\subsection{Where the heat comes from}
+
+The temperature of the Earth's crust rises with depth by about 25 to \qty{30}{\kelvin} per kilometre in ordinary regions. \todo{check: mean continental gradient 25 to 30 K/km} The heat comes from the slow decay of radioactive elements in the rocks and from the heat left over from the formation of the planet. At \qty{3}{\kilo\metre}, an ordinary region therefore reaches about \qty{100}{\celsius}, which is too cold for a good power plant.
+
+A good resource needs a much higher gradient: near plate boundaries, volcanoes and rifts, where hot rock or magma lies close to the surface and where water in permeable rock carries the heat up. Iceland, Kenya's Rift Valley, Indonesia, the Philippines, New Zealand, western USA and Tuscany are of this kind.
+
+\subsection{Types of resource and plant}
+
+Plants are grouped by the fluid that comes out of the well.
+
+\begin{itemize}
+  \item \emph{Dry steam} fields, such as Larderello and The Geysers in California, give steam that goes directly to the turbine. They are rare.
+  \item \emph{Flash} plants use water above about \qty{180}{\celsius} under pressure. When the pressure falls at the surface, part of the water flashes to steam, which drives the turbine. This is the most common type. \todo{check: flash plants typically need reservoir temperatures above about 180 degrees Celsius}
+  \item \emph{Binary} plants use lower temperatures, from about 100 to \qty{180}{\celsius}. The geothermal water gives its heat to a second fluid with a low boiling point (an \emph{organic Rankine cycle}, ORC), which drives the turbine and is condensed again. The brine is sent back underground without being released.
+  \item \emph{Enhanced geothermal systems} (EGS) create the resource where the rock is hot but dry or impermeable: water is injected at high pressure to open fractures, and circulates between an injection well and a production well. Oil and gas drilling methods (horizontal wells, multi-stage fracturing) have made this more promising. Fervo Energy has demonstrated EGS wells in Nevada (2023) and is building a larger plant in Utah. \todo{check: Fervo Project Red, Nevada, about 3.5 MW, 2023; Cape Station, Utah, first phase about 100 MW planned from 2026} The technique remains young, and costs and long-term performance are still being shown.
+\end{itemize}
+
+\subsection{A heat engine fed by a modest temperature}
+
+Every thermal plant is limited by the second law, as the Carnot limit \eqr{carnot-efficiency} of \cref{chap:power-stations} states: heat is taken at an absolute temperature $\Theta_\mathrm{h}$ and rejected at $\Theta_\mathrm{c}$, and the efficiency cannot exceed one minus their ratio. Geothermal sources are cool, so the limit is low. Take a binary plant with brine at \qty{150}{\celsius} (\qty{423}{\kelvin}) rejecting heat to air at \qty{25}{\celsius} (\qty{298}{\kelvin}): the limit is $1 - 298/423 \approx \qty{30}{\percent}$. A steam power plant at \qty{565}{\celsius} and \qty{30}{\celsius} could reach, in theory, about \qty{64}{\percent}. Real engines reach a fraction of the limit, and the net output of a geothermal plant also pays for the well pumps and cooling fans. Net efficiencies are about 10 to \qty{15}{\percent} of the heat taken from the brine. \todo{check: net conversion efficiency about 10 to 15 per cent (DiPippo)}
+
+\fig{fig-carnot-technologies}
+
+The plant needs a lot of heat for each kilowatt-hour: with \qty{12}{\percent} efficiency, \qty{1}{\kilo\watt\hour} of electricity means \qty{8.3}{\kilo\watt\hour} of heat, \qty{7.3}{\kilo\watt\hour} of which goes to the cooling system. The heat is free, but wells are expensive, and drilling is the main part of the cost. Cooling is a real constraint in the hot desert climate where many fields lie: hot air lowers $\Theta_\mathrm{h}-\Theta_\mathrm{c}$ and so the output in summer.
+
+Heat from the ground is not always geothermal power. A ground-source heat pump uses the nearly constant temperature of the soil at a few metres to some tens of metres, around 10 to \qty{15}{\celsius}, as the cold source for a heat pump. It consumes electricity and delivers heat to a building; it does not generate electricity and is not geothermal power. Its performance is set by the Carnot limit of a heat pump, which is taken up in \cref{chap:all-electric}. Geothermal heat, in contrast, uses hot water directly for district heating, as in Reykjavik, with no heat pump needed.
+
+A well extracts heat faster than the rock replaces it by conduction, so a field can cool down. The extraction is managed by reinjecting the brine and spacing the wells. This is why geothermal energy counts as renewable only if it is managed with care over decades.
+
+\subsection{Steady output, local impacts}
+
+A geothermal plant has a steam or ORC turbine on the shaft of a synchronous machine. It gives inertia and short-circuit current like a coal or nuclear unit, with a speed governor and an excitation system (\cref{chap:modes-and-regulators}), and the machine responds to the grid frequency as the swing equation describes (\cref{chap:synchronous-machine}). In a system that adds converter-connected wind and solar, such units are a source of the inertia that low-inertia grids are missing (\cref{chap:low-inertia}).
+
+Because the heat source does not vary with weather, the plant produces nearly all the time at nearly full power: a \emph{baseload} profile. The wells and the turbine are expensive and the fuel is free, so the economics push to run at the highest output. Plants can however follow a schedule. Kenya, Iceland and New Zealand, and also some American plants, use some geothermal capacity at part load or provide reserve, and EGS developers speak of using the reservoir as a flexible thermal store. \todo{check: flexible operation of geothermal plants (Kenya, New Zealand, Fervo's claims)} Since its output is flat, a geothermal plant lowers the residual load seen by the other plants only modestly (\cref{chap:renewables-storage}).
+
+The good fields are where the rock is hot, not where the demand is, so the grid connection may be a weak, long line. Like hydropower, geothermal is a site-based source.
+
+Injecting or extracting fluid changes the pressure in the rock and can cause small earthquakes, mostly too weak to be felt. Strong events have happened with EGS. The project in Basel (Switzerland) was stopped after an earthquake of magnitude 3.4 in December 2006, which caused damage and claims. \todo{check: Basel, 8 December 2006, ML 3.4} A magnitude 5.5 earthquake near Pohang (South Korea) in November 2017 was linked by an investigation panel in 2019 to the nearby EGS project. \todo{check: Pohang, 15 November 2017, Mw 5.5, panel of 2019}
+
+Other impacts are local: hydrogen sulphide and carbon dioxide in the gas of some fields (flash plants emit some CO$_2$, much less per kilowatt-hour than gas, and binary plants emit almost none), water use, land subsidence if the fluid is not reinjected, and the footprint of well pads.
+
+\section{Marine energy}
+
+\subsection{La Rance, 1966}
+
+\dated{1966}The tidal power station on the Rance estuary, near Saint-Malo in Brittany, was inaugurated in 1966. It has 24 bulb turbines of \qty{10}{\mega\watt}, \qty{240}{\mega\watt} in total. A barrage closes the estuary, and the turbines work with the water flowing in both directions and can also pump. For 45 years it was the largest tidal plant in the world, and it has been running ever since, with a yearly output of about \qty{500}{\giga\watt\hour}. \todo{check: La Rance 1966, 24 x 10 MW; annual output 500 to 540 GWh} In 2011 it was overtaken by Sihwa Lake in South Korea, of \qty{254}{\mega\watt}, a tidal station built on a barrage that already existed for flood control. \todo{check: Sihwa Lake, 254 MW, 2011} Few new barrages have followed: they close an estuary, with consequences for sediments, fish and birds.
+
+\subsection{Four sources of ocean energy}
+
+The sea offers four.
+
+\begin{itemize}
+  \item \emph{Tidal range}: the difference in water level between high and low tide, used with a barrage or a lagoon.
+  \item \emph{Tidal streams}: the currents that the tide pushes through straits and around headlands, used with underwater turbines.
+  \item \emph{Waves}: the energy that wind puts into the surface.
+  \item \emph{Thermal and chemical gradients}: the difference of temperature between warm surface water and cold deep water (OTEC), and the difference of salinity between river and sea water.
+\end{itemize}
+
+The first two come from the motion of the Moon, the Sun and the Earth, and are predictable years ahead; the others follow the weather or the climate.
+
+\subsection{The energy of a tidal basin}
+
+An estimate shows what matters. Suppose a basin of area $A$ is filled at high tide and held there, and that the sea outside then falls by the tidal range $R$. If the basin is emptied through turbines, its water has its centre of mass lowered by about $R/2$. With the water density \sym{massDensity} of about \qty{1025}{\kilo\gram\per\metre\cubed}, the potential energy released is of order
+\[
+  W \approx \tfrac{1}{2}\,\sym{massDensity}\,g\,A\,R^{2}.
+\]
+This is an order of magnitude, not a law: it assumes vertical walls, that the basin empties completely and that the head is fully used. Real stations use only a part of it. For $A = \qty{22}{\kilo\metre\squared}$ and $R = \qty{8}{\metre}$, values of order those of La Rance, it gives $W \approx \num{7e12}\,\unit{\joule}$, or about \qty{2}{\giga\watt\hour} per emptying. \todo{check: La Rance basin area about 22 km2, mean range about 8 m, maximum 13 m} With two emptyings a day this is about \qty{4}{\giga\watt\hour} per day, to be compared to the actual \qty{1.4}{\giga\watt\hour} per day (\qty{500}{\giga\watt\hour} per year): the real plant uses about a third of the ideal. The factor $R^2$ shows that range is what matters: a site with double the range has four times the energy per tide.
+
+\subsection{Tidal streams follow the cube law}
+
+A tidal turbine is a wind turbine under water. The power it captures is given by the same law, which is derived in \cref{chap:renewables-storage}: it grows with the area swept by the rotor, with the density of the fluid, with the cube of the flow speed, and with a power coefficient that measures how much of the flow's power the rotor takes.
+
+\fig{fig-tidal-vs-wind}
+
+Sea water has a density of about \qty{1025}{\kilo\gram\per\metre\cubed}, against \qty{1.2}{\kilo\gram\per\metre\cubed} for air, so it is about 840 times denser. For the same power per square metre of rotor, the speeds satisfy $1025\,v_\mathrm{w}^3 = 1.2\,v_\mathrm{a}^3$. A current of $v_\mathrm{w} = \qty{2}{\metre\per\second}$ therefore carries as much power per square metre as an air flow of $v_\mathrm{a} = 2\,(1025/1.2)^{1/3} \approx \qty{19}{\metre\per\second}$, a gale. A rotor of \qty{20}{\metre} in diameter in a \qty{3}{\metre\per\second} stream captures, with a power coefficient of 0.4, about \qty{1.7}{\mega\watt}. This is why turbines of 1 to \qty{2}{\mega\watt} with small rotors are practical, and why the rated power is reached at only 2 to \qty{3}{\metre\per\second}. The cube law also means that the output follows the spring--neap cycle (the 14-day alternation of larger and smaller tides) strongly.
+
+\subsection{Waves, OTEC and salinity}
+
+A wave carries power per metre of crest, of order 10 to \qty{50}{\kilo\watt\per\metre} in good ocean sites. \todo{check: annual mean wave power 20 to 70 kW/m on Atlantic coasts of Europe} Devices include the \emph{oscillating water column} (the waves push air through a turbine in a chamber), \emph{point absorbers} (a buoy that heaves against a fixed reference) and \emph{attenuators} such as the Pelamis, a floating chain of hinged cylinders that was tested in Scotland and Portugal around 2004--2008, and whose developer went into administration in 2014. \todo{check: Pelamis P1/P2, Agucadoura 2008, EMEC Orkney, administration in 2014} Hundreds of designs have been tested, and none dominates. The sea is a hard place: the largest wave in a decade may be 10 times the average, and the structure must survive it at an acceptable cost. Wave energy remains mostly at the prototype stage.
+
+Ocean thermal energy conversion runs a heat engine between the warm tropical surface water, about \qty{25}{\celsius}, and the cold water pumped from \qty{1000}{\metre} depth, about \qty{5}{\celsius}. The Carnot limit \eqr{carnot-efficiency} gives $1 - 278/298 \approx \qty{6.7}{\percent}$ with absolute temperatures. After the pumping of large water flows through the long cold-water pipe, a net efficiency of 2 to \qty{3}{\percent} remains. \todo{check: OTEC net efficiency 2 to 3 per cent} The energy is there, but the machines and pipes must be huge for each megawatt, so plants have been pilot size only. Salinity-gradient power (osmotic power) uses the energy released when fresh and salt water mix through a membrane; a pilot plant was run by Statkraft in Norway from 2009 and stopped in 2013. \todo{check: Statkraft prototype at Tofte, 2009 to 2013}
+
+\subsection{Marine energy and the grid}
+
+The tide can be forecast years ahead, to a precision of centimetres and minutes. No other renewable resource offers this. The weakness is the timing: output follows the Moon's day of 24 hours 50 minutes, not the human day, with two cycles per day, so that the peak moves later every day, and the output varies between springs and neaps over two weeks. A single site cannot supply a firm profile, but several sites with different phases (the tide arrives at different times around the coast) make a smoother total. For the system operator (\cref{chap:grid-today}), the tidal output is a perfectly known part of the generation schedule.
+
+The bulb turbines of La Rance have synchronous generators. For many newer devices, the speed of the turbine varies with the flow, the waves are irregular and the output oscillates at the wave period (seconds), so the devices connect through back-to-back converters (\cref{chap:power-electronics}). They are then grid-following sources (\cref{chap:grid-forming}) with no inertia of their own and with a fault current limited by the converter, and they do not help low-inertia grids unless they are asked to be grid-forming. The wave period creates a power fluctuation of its own that needs smoothing, by the inertia of the rotor or by a storage on the DC link.
+
+The devices are far from the load, in a place with corrosion, marine growth, storms and difficult maintenance. The export is by a subsea cable, AC for short distances and HVDC for long ones, with the cost and the failures of cables as a risk. MeyGen, in the Pentland Firth in Scotland, the first large tidal stream array, began its first phase of four \qty{1.5}{\mega\watt} turbines in 2016. \todo{check: MeyGen phase 1A, four 1.5 MW turbines, first power November 2016} It showed that the technology can deliver, and also the high cost per kilowatt-hour of small series. For the near future, marine energy will matter regionally (islands, estuaries), not globally.
+
+\section{Orders of magnitude and the grid}
+
+\begin{magnitudes}
+\begin{itemize}
+  \item Global mix: roughly \qty{60}{\percent} of world electricity from fossil fuels, about \qty{14}{\percent} hydro, about \qty{9}{\percent} nuclear, and wind and solar together about \qty{15}{\percent} and rising quickly, the rest being biomass, geothermal and others. Coal is still the largest single source. The shares change every year. \todo{check: global mix, 2023 to 2024 (Ember Global Electricity Review, IEA); coal as largest single source}
+  \item Nuclear: about 440 reactors; single units up to \qty{1.6}{\giga\watt}; steam at 280 to \qty{300}{\celsius}; net efficiency 33 to \qty{37}{\percent}.
+  \item Geothermal: gradient of 25 to \qty{30}{\kelvin} per kilometre, and \qty{100}{\kelvin} per kilometre or more for good resources; binary plants at 100 to \qty{180}{\celsius}, flash plants above \qty{180}{\celsius}; net efficiency about 10 to \qty{15}{\percent}; capacity factor typically 70 to \qty{90}{\percent}, among the highest of all sources. \todo{check: capacity factors (IRENA 70 to 85 per cent)}
+  \item Geothermal capacity: about 15 to \qty{16}{\giga\watt} at the end of 2023, much less than wind (about \qty{1000}{\giga\watt}) or solar PV (over \qty{1500}{\giga\watt}). The largest producers are the United States (about \qty{3.9}{\giga\watt}), Indonesia, the Philippines, Turkey, New Zealand, Mexico, Kenya, Italy and Iceland. In Iceland and Kenya geothermal gives a large part of the electricity, of the order of 25 to \qty{45}{\percent}. \todo{check: world capacities end of 2023, ranking and country values, shares for Iceland and Kenya}
+  \item Marine: a tidal range of 5 to \qty{10}{\metre} is good for a barrage, and the Bay of Fundy exceeds \qty{15}{\metre}. Tidal streams of 2.5 to \qty{3.5}{\metre\per\second} are attractive; the energy density at \qty{3}{\metre\per\second} is about \qty{14}{\kilo\watt} per square metre of flow. Installed marine energy is about \qty{0.5}{\giga\watt} worldwide, most of it the two big barrages, La Rance (\qty{240}{\mega\watt}) and Sihwa (\qty{254}{\mega\watt}): about a thousandth of the installed wind capacity. \todo{check: Bay of Fundy over 15 m; global ocean energy capacity about 0.5 GW (IEA-OES, IRENA)}
+\end{itemize}
+\end{magnitudes}
+
+\begin{towardgrid}
+When the share of inverter-based plants rises, the system loses rotating inertia and fault current at the same moment as it gains variability. \Cref{chap:low-inertia} and \cref{chap:converter-stability} follow that thread. Synchronous plants then supply services that were once free: inertia, short-circuit power, reactive power and fast reserves. Knowing how each technology is built tells which of these services it can give back, and at what cost.
+
+The three sources of this chapter show the range. Nuclear units are very large, with high inertia and a large single contingency, and they depend on the grid for their own safety. Geothermal plants are synchronous and steady, but tied to their sites. Marine devices are predictable and mostly converter-connected, and small. The next chapters take the sources that connect through converters, and then the question of how such plants can follow or form the grid voltage (\cref{chap:grid-forming}).
+\end{towardgrid}
+
+\section*{Further reading}
+
+\begin{itemize}
+  \item P. Kundur, \emph{Power System Stability and Control}, McGraw-Hill, 1994.
+  \item A. Wood, B. Wollenberg and G. Sheblé, \emph{Power Generation, Operation and Control}, Wiley, 3rd ed., 2013.
+  \item International Energy Agency, \emph{World Energy Outlook}, annual. \todo{check: latest edition}
+  \item Ember, \emph{Global Electricity Review}, annual. \todo{check: year}
+  \item J. R. Lamarsh and A. J. Baratta, \emph{Introduction to Nuclear Engineering}, Prentice Hall, 3rd ed., 2001.
+  \item International Atomic Energy Agency, \emph{Power Reactor Information System (PRIS)}, online database.
+  \item OECD Nuclear Energy Agency, \emph{Technical and Economic Aspects of Load Following with Nuclear Power Plants}, 2011.
+  \item R. DiPippo, \emph{Geothermal Power Plants: Principles, Applications, Case Studies and Environmental Impact}, Butterworth-Heinemann, 4th ed., 2016.
+  \item IEA, \emph{The Future of Geothermal Energy}, 2024. \todo{check: title and publication date}
+  \item IRENA, \emph{Renewable Capacity Statistics}, annual, and \emph{Innovation Outlook: Ocean Energy Technologies}, 2020. \todo{check: title and year of the second}
+  \item R. H. Charlier and C. W. Finkl, \emph{Ocean Energy: Tide and Tidal Power}, Springer, 2009. \todo{check: title and year}
+  \item Ocean Energy Systems (IEA-OES), \emph{Annual Report}, various years.
+  \item J. Twidell and T. Weir, \emph{Renewable Energy Resources}, Routledge, 3rd ed., 2015.
+\end{itemize}
