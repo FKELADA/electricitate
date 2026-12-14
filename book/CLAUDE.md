@@ -31,4 +31,4 @@ TeX Live 2026 is at `C:\texlive\2026`. Before committing: `node tools/export.mjs
 - **No invented quotes, dates or anecdotes.** Facts come from the encyclopedia pages (already fact-checked) or from a cited source; otherwise `\todo{check: …}`. Legends are presented as legends.
 - The `notebook` box ("Engineer's notebook") is for Fadi's own experience: Claude never writes it, at most `\todo{notebook: …}`.
 - Style: careful British English, short sentences in the narrative, a storyteller's tone without emphasis; no reader-addressed "you". Units with `\qty`.
-- Chapters are written by `writer` agents from the adaptation packs, then reviewed, checked and compiled in the main session (see Fadi-Global's model routing).
+- Chapters are written by `writer` agents from the adaptation packs, then reviewed, checked and compiled in the main session (see Fido-Ecosystem's model routing).
